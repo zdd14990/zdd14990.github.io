@@ -10,7 +10,9 @@
 """
 
 import html as html_lib
+import json
 import re
+from html.parser import HTMLParser
 
 from .blog_statements import _GENERIC_PREFIX, plain_text, statement_name, trim_unmatched_parens
 
@@ -19,14 +21,32 @@ KINDS = {
     "corollary": "推论", "definition": "定义", "example": "例", "problem": "习题",
     "property": "性质",
 }
+KINDS_EN = {
+    "theorem": "Theorem", "proposition": "Proposition", "prop": "Proposition",
+    "lemma": "Lemma", "corollary": "Corollary", "definition": "Definition",
+    "example": "Example", "problem": "Problem", "property": "Property",
+}
 WORDS = ("定理", "命题", "引理", "推论", "定义", "例子", "例", "习题", "练习", "性质")
+WORDS_EN = (
+    ("proposition", "Proposition"), ("lemma", "Lemma"), ("corollary", "Corollary"),
+    ("theorem", "Theorem"), ("definition", "Definition"), ("example", "Example"),
+    ("exercise", "Problem"), ("problem", "Problem"), ("property", "Property"),
+)
 _CN = {"零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 _H1 = re.compile(r'^\s*<h1(?: id="(?P<id>[^"]*)")?>(?P<title>.*?)</h1>\s*', re.S)
 _LEAD_PARAGRAPH = re.compile(r'^(\s*(?:<h2[^>]*>.*?</h2>\s*)?)<p>((?:(?!</p>).)*)</p>\s*', re.S)
 _FIRST_PARAGRAPH = re.compile(r'^(?P<ws>\s*)<p>(?P<body>(?:(?!</p>).)*)</p>', re.S)
 _INLINE_HEAD = re.compile(r'^\s*<(?:strong|b|em|code|a|img|span|br)\b', re.I)
 _CHAPTER = re.compile(r"^第([零〇一二三四五六七八九十\d]+)章[：:\s]\s*(.+)$")
+_EXPLICIT_NUM = re.compile(
+    r"^\s*(?:定理|命题|引理|推论|定义|习题|练习|例子|例题|例|性质"
+    r"|theorem|proposition|lemma|corollary|definition|exercise|problem|example|property)"
+    r"\s*(\d+(?:[.．]\d+)*)",
+    re.IGNORECASE,
+)
+_FIG_ALT = re.compile(r"^\s*(?:图|Figure|Fig\.)\s*(\d+(?:\.\d+)*)\s*[：:.\-–—]\s*(.+)$", re.S | re.I)
 _TOKENS = re.compile(
     r'(?P<h2><h2(?P<h2attrs>[^>]*)>(?P<num>\d+)[.．、]\s*)'
     r'|(?P<plainh2><h2[^>]*>)'
@@ -36,6 +56,15 @@ _TOKENS = re.compile(
     re.S,
 )
 _ID = re.compile(r'\sid="([^"]+)"')
+_EM_RE = re.compile(r"^(?:(?:&emsp;|\u2003)\s*)+")
+_ALGO_BOX_RE = re.compile(
+    r"<hr\s*/?>\s*<p>(<strong>Algorithm[\s\S]*?)</p>\s*<hr\s*/?>\s*<p>([\s\S]*?<strong>end procedure</strong>)</p>\s*<hr\s*/?>",
+    re.S,
+)
+_TABLE_CAP_RE = re.compile(
+    r"<p>\s*<strong>\s*((?:表|Table)\s*\d+(?:\.\d+)*)\s*</strong>\s*([\s\S]*?)\s*</p>\s*<table>",
+    re.S,
+)
 
 
 def chinese_number(text):
@@ -79,13 +108,18 @@ def _lift_opener(content, page_title):
     return content, {"title_html": title_html, "anchor": anchor, "number": number, "lead_html": lead}
 
 
-def _statement_title(kind, title_html):
+def _statement_title(kind, title_html, lang="zh"):
     """Return the label word and the descriptive name (HTML, may be empty)."""
     plain = plain_text(title_html)
+    kinds_map = KINDS_EN if lang == "en" else KINDS
     if plain.lower() in KINDS:
-        return KINDS[kind], ""
-    word = next((w for w in WORDS if plain.startswith(w)), None)
-    word = KINDS[kind] if word is None else "习题" if word == "练习" else "例" if word == "例子" else word
+        return kinds_map[kind], ""
+    if lang == "en":
+        lower = plain.lower()
+        word = next((label for prefix, label in WORDS_EN if lower.startswith(prefix)), kinds_map[kind])
+    else:
+        word = next((w for w in WORDS if plain.startswith(w)), None)
+        word = kinds_map[kind] if word is None else "习题" if word == "练习" else "例" if word == "例子" else word
     name = statement_name(plain)
     if not name:
         return word, ""
@@ -112,8 +146,49 @@ def _mark_dropcap(content):
     return f'{match.group("ws")}<p class="has-dropcap">{body}</p>{content[match.end():]}'
 
 
-def apply_book_layout(content, page_title):
+def _wrap_caption_math(text):
+    return re.sub(r"(\\\([\s\S]*?\\\))", r'<span class="arithmatex">\1</span>', text)
+
+
+def _format_algo_boxes(content):
+    def repl(match):
+        caption = match.group(1).strip()
+        raw_lines = re.split(r"<br\s*/?>\s*\n?", match.group(2).strip())
+        line_divs = []
+        for raw in raw_lines:
+            line = raw.strip()
+            if not line:
+                continue
+            em_match = _EM_RE.match(line)
+            indent = 0
+            if em_match:
+                prefix = em_match.group(0)
+                indent = prefix.count("&emsp;") + prefix.count("\u2003")
+                line = line[len(prefix):].lstrip()
+            cls = "zdd-algo-line zdd-algo-step" if "<strong>Step" in line else "zdd-algo-line"
+            pad = f"padding-left:{indent * 1.15 + (0.9 if indent >= 2 else 0):.2f}em"
+            if indent >= 2:
+                pad += ";text-indent:-0.9em"
+            line_divs.append(f'<div class="{cls}" style="{pad}">{line}</div>')
+        return (
+            f'<div class="zdd-algo-box"><div class="zdd-algo-caption">{caption}</div>'
+            f'<div class="zdd-algo-body">{"".join(line_divs)}</div></div>'
+        )
+
+    return _ALGO_BOX_RE.sub(repl, content)
+
+
+def _format_table_captions(content):
+    return _TABLE_CAP_RE.sub(
+        r'<table><caption class="zdd-table-caption"><b>\1</b><span>\2</span></caption>',
+        content,
+    )
+
+
+def apply_book_layout(content, page_title, lang="zh", preserve_numbers=False):
     """Return ``(html, opener, numbers)``; ``numbers`` maps anchors to labels."""
+    if preserve_numbers:
+        content = _format_algo_boxes(_format_table_captions(content))
     content, opener = _lift_opener(content, page_title)
     numbered = bool(re.search(r"<h2[^>]*>\d+[.．、]", content))
     section, count, figure = 0, 0, 0
@@ -133,8 +208,16 @@ def apply_book_layout(content, page_title):
                 # Commutative diagrams are displayed maths, not figures: no number or caption.
                 return f'<p class="book-figure book-diagram">{match.group("img")}</p>'
             figure += 1
+            alt_text = match.group("alt")
+            if preserve_numbers:
+                fig_match = _FIG_ALT.match(alt_text)
+                if fig_match:
+                    badge = f"Fig. {fig_match.group(1)}" if lang == "en" else f"图 {fig_match.group(1)}"
+                    cap = _wrap_caption_math(fig_match.group(2).strip())
+                    return f'<p class="book-figure">{match.group("img")}<span class="book-caption"><b>{badge}</b>{cap}</span></p>'
+            badge = f"Fig. {figure}"
             return (f'<p class="book-figure">{match.group("img")}<span class="book-caption">'
-                    f'<b>Fig. {figure}</b>{match.group("alt")}</span></p>')
+                    f'<b>{badge}</b>{_wrap_caption_math(alt_text)}</span></p>')
         head, classes, title = (
             (match.group("div"), match.group("dclass"), match.group("dtitle")) if match.group("div")
             else (match.group("det"), match.group("sclass"), match.group("stitle")))
@@ -142,8 +225,9 @@ def apply_book_layout(content, page_title):
         if kind is None:
             return match.group(0)
         count += 1
-        label = f"{section}.{count}" if numbered and section else str(count)
-        word, name = _statement_title(kind, title)
+        explicit = _EXPLICIT_NUM.match(plain_text(title)) if preserve_numbers else None
+        label = explicit.group(1).replace("．", ".") if explicit else (f"{section}.{count}" if numbered and section else str(count))
+        word, name = _statement_title(kind, title, lang=lang)
         anchor = _ID.search(head)
         if anchor:
             numbers[anchor.group(1)] = f"{word} {label}"
@@ -152,3 +236,89 @@ def apply_book_layout(content, page_title):
         return f'{head}<span class="book-label">{word} {label}</span>{name_html}{close}'
 
     return _mark_dropcap(_TOKENS.sub(replace, content)), opener, numbers
+
+
+class _TopLevelStamper(HTMLParser):
+    def __init__(self, content):
+        super().__init__(convert_charrefs=False)
+        self.content = content
+        self.line_starts = [0]
+        for match in re.finditer("\n", content):
+            self.line_starts.append(match.end())
+        self.depth = 0
+        self.insertions = []
+        self.feed(content)
+        self.close()
+
+    def _offset(self):
+        line, col = self.getpos()
+        return self.line_starts[line - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        if self.depth == 0:
+            self.insertions.append(self._offset() + 1 + len(tag))
+        if tag.lower() not in _VOID_TAGS:
+            self.depth += 1
+
+    def handle_startendtag(self, tag, attrs):
+        if self.depth == 0:
+            self.insertions.append(self._offset() + 1 + len(tag))
+
+    def handle_endtag(self, tag):
+        if tag.lower() not in _VOID_TAGS and self.depth > 0:
+            self.depth -= 1
+
+
+def _stamp_top_level(fragment, attr_str):
+    stamper = _TopLevelStamper(fragment)
+    for pos in sorted(stamper.insertions, reverse=True):
+        fragment = fragment[:pos] + attr_str + fragment[pos:]
+    return fragment
+
+
+def apply_bilingual_book_layout(content, page_meta, page_title):
+    """Apply editorial layout independently to zh and en segments and inject the top language switch."""
+    zh_marker, en_marker = "<!-- zdd-lang:zh -->", "<!-- zdd-lang:en -->"
+    pre_part, rest = content.split(zh_marker, 1) if zh_marker in content else ("", content)
+    zh_raw, en_raw = rest.split(en_marker, 1)
+    zh_html, opener_zh, numbers = apply_book_layout(pre_part + zh_raw, page_title, lang="zh", preserve_numbers=True)
+    title_en = page_meta.get("title_en") or page_title
+    en_html, opener_en, _ = apply_book_layout(en_raw, title_en, lang="en", preserve_numbers=True)
+    if page_meta.get("standfirst_zh"):
+        opener_zh["lead_html"] = html_lib.escape(page_meta["standfirst_zh"])
+    if page_meta.get("standfirst_en"):
+        opener_en["lead_html"] = html_lib.escape(page_meta["standfirst_en"])
+
+    payload = {
+        "zh": {
+            "title_html": opener_zh["title_html"],
+            "lead_html": opener_zh["lead_html"],
+            "category": (page_meta.get("taxonomy") or {}).get("categories", ["笔记"])[0],
+            "words": page_meta.get("reading_words", 0),
+            "minutes": page_meta.get("reading_minutes", 1),
+            "date": str(page_meta.get("reading_date") or ""),
+            "updated": str(page_meta.get("reading_updated") or ""),
+        },
+        "en": {
+            "title_html": opener_en["title_html"],
+            "lead_html": opener_en["lead_html"],
+            "category": page_meta.get("category_en") or "Applied Mathematics",
+            "words": page_meta.get("reading_words_en", 0),
+            "minutes": page_meta.get("reading_minutes_en", 1),
+            "date": str(page_meta.get("reading_date") or ""),
+            "updated": str(page_meta.get("reading_updated") or ""),
+        },
+    }
+    encoded = html_lib.escape(json.dumps(payload, ensure_ascii=False), quote=True)
+    switch_bar = (
+        f'<div class="zdd-lang-switch" role="region" aria-label="文章语言切换 / Language switch" data-zdd-bilingual="{encoded}">'
+        '<span class="zdd-lang-label">Language / 语言</span>'
+        '<div class="zdd-lang-seg" role="group" aria-label="选择阅读语言">'
+        '<button type="button" class="zdd-lang-btn is-active" data-set-lang="zh" aria-pressed="true">中文</button>'
+        '<button type="button" class="zdd-lang-btn" data-set-lang="en" aria-pressed="false">English</button>'
+        '</div>'
+        '</div>\n'
+    )
+    stamped_zh = _stamp_top_level(zh_html, ' data-zdd-lang="zh"')
+    stamped_en = _stamp_top_level(en_html, ' data-zdd-lang="en" lang="en" hidden')
+    return switch_bar + stamped_zh + "\n" + stamped_en, opener_zh, numbers

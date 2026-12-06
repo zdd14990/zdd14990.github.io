@@ -4,7 +4,7 @@ import os
 import re
 
 from zdd_build.blog_taxonomy import article_tags
-from zdd_build.book_layout import apply_book_layout
+from zdd_build.book_layout import apply_bilingual_book_layout, apply_book_layout
 from zdd_build.blog_content import begin_build, end_build, content_store, normalize_metadata
 from zdd_build.blog_links import backlink_map
 from zdd_build.blog_statements import extract_statements, statement_records
@@ -209,10 +209,18 @@ def on_page_markdown(markdown, page, config, files):
         page.meta['reading_date'] = published
         page.meta['reading_updated'] = modified if modified != published else ''
         from main import _word_count  # local import keeps hook start-up independent of the macros module
-        words = _word_count(markdown)
+        if "<!-- zdd-lang:en -->" in markdown:
+            zh_md, en_md = markdown.split("<!-- zdd-lang:en -->", 1)
+            words = _word_count(zh_md)
+            words_en = _word_count(en_md)
+            page.meta['reading_words_en'] = words_en
+            page.meta['reading_minutes_en'] = max(1, round(words_en / 220))
+        else:
+            zh_md = markdown
+            words = _word_count(markdown)
         page.meta['reading_words'] = words
         page.meta['reading_minutes'] = max(1, round(words / 350))
-    _set_article_description(markdown, page)
+    _set_article_description(zh_md if "<!-- zdd-lang:en -->" in markdown else markdown, page)
     markdown = _fix_pdf_embed_paths(markdown, page, config)
 
     # 判断逻辑：如果当前页面不是首页 (index.md)
@@ -239,10 +247,20 @@ def on_page_content(html, page, config, files):
     source = page.file.src_path.replace("\\", "/")
     if source.startswith("blog/") and not source.endswith("index.md"):
         store = content_store(config["docs_dir"])
-        store.rendered_headings[source] = rendered_headings(html)
-        html, items = extract_statements(html)
-        records = statement_records(items, page.title, "/" + page.url, source, page.meta.get("tags", []))
-        html, page.meta["book_opener"], numbers = apply_book_layout(html, page.title)
+        if "<!-- zdd-lang:en -->" in html:
+            zh_part, en_part = html.split("<!-- zdd-lang:en -->", 1)
+            zh_part, items = extract_statements(zh_part)
+            en_part, _ = extract_statements(en_part, anchor_prefix="en-")
+            records = statement_records(items, page.title, "/" + page.url, source, page.meta.get("tags", []))
+            html, page.meta["book_opener"], numbers = apply_bilingual_book_layout(
+                zh_part + "<!-- zdd-lang:en -->" + en_part, page.meta, page.title
+            )
+            store.rendered_headings[source] = rendered_headings(html)
+        else:
+            store.rendered_headings[source] = rendered_headings(html)
+            html, items = extract_statements(html)
+            records = statement_records(items, page.title, "/" + page.url, source, page.meta.get("tags", []))
+            html, page.meta["book_opener"], numbers = apply_book_layout(html, page.title)
         for record in records:
             record["number"] = numbers.get(record["url"].rsplit("#", 1)[1], "")
         store.statements[source] = records

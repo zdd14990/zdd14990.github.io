@@ -45,7 +45,7 @@ _TITLE_KINDS = (
 _GENERIC_PREFIX = re.compile(
     r"^\s*(?:定理|命题|引理|推论|定义|习题|练习|例子|例题|例|性质"
     r"|(?:theorem|proposition|lemma|corollary|definition|exercise|problem|example|property)(?![a-z]))?"
-    r"\s*[\d.．\-–()（）]*\s*[:：.。]?\s*",
+    r"\s*[\d.．\-–]*\s*[()（）]*\s*[:：.。]?\s*",
     re.IGNORECASE,
 )
 ANSWER_HTML_LIMIT = 12000
@@ -186,7 +186,7 @@ def trim_unmatched_parens(text):
     return text
 
 
-def extract_statements(content):
+def extract_statements(content, anchor_prefix=""):
     """Add anchors to statement admonitions; return ``(html, items)``."""
     try:
         blocks = sorted(_BlockScanner(content).blocks, key=lambda block: block["start"])
@@ -218,7 +218,7 @@ def extract_statements(content):
         if existing:
             anchor = existing.group(1)
         else:
-            prefix = ANCHOR_PREFIX[kind]
+            prefix = anchor_prefix + ANCHOR_PREFIX[kind]
             counters[prefix] = counters.get(prefix, 0) + 1
             anchor = f"{prefix}-{counters[prefix]}"
             while anchor in used_ids:
