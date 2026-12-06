@@ -511,6 +511,11 @@ body .md-typeset p.book-figure {
     text-align: center;
 }
 
+body.article-layout .md-typeset p.book-figure:not(.book-diagram) img {
+    max-width: 100%;
+    margin: 0 auto;
+}
+
 body .md-typeset p.book-figure img {
     border-radius: 0;
     box-shadow: none !important;
@@ -760,23 +765,36 @@ body.lab-layout:has(.zdd-lab-list) .md-content__inner {
 }
 
 /* ---------- Article layout: contents | gutter | text ----------
-   The text column has a fixed measure (about 40 characters) and sits on the
-   optical centre of the window; the contents list tucks closer to the left
-   edge so it never pushes the text rightward. Equations, tables, code and wide
-   figures may extend into the right margin. reading-aids.css hangs statement
-   labels and section numbers in the gutter. */
+   Every article block shares one unified measure (48rem, matching directory
+   pages) and sits on the optical centre of the window; the contents list tucks
+   closer to the left edge so it never pushes the text rightward. reading-aids.css
+   hangs statement labels and section numbers in the gutter. */
 body.article-layout {
-    --art-measure: var(--zdd-measure, 36rem); /* 40em of the 0.9rem body text */
-    --art-wide: 46rem;                        /* equations, tables, code, wide figures */
+    --art-measure: var(--zdd-measure, 48rem);
+    --art-wide: var(--art-measure);
     --art-gutter: 0px;                        /* label room left of the text (wide screens) */
     --art-toc-w: 8.8rem;
     --art-toc-x: 1.5rem;                      /* distance of the contents from the window edge */
 }
 
-/* Every block keeps to the measure; equations, tables, code and wide figures may run wider. */
+/* Every block keeps to the unified measure, including tables, code, figures and display maths. */
 body.article-layout .md-content__inner > * { max-width: var(--art-measure); }
 body.article-layout .md-content__inner > :is(div.arithmatex, .md-typeset__scrollwrap, p.book-figure.is-wide, .highlight, [class^="language-"], embed, iframe) {
     max-width: min(var(--art-wide), 100%);
+}
+body.article-layout .md-typeset :is(.md-typeset__scrollwrap, .admonition .md-typeset__scrollwrap, details .md-typeset__scrollwrap) {
+    margin: 1.4em 0;
+}
+body.article-layout .md-typeset :is(.md-typeset__table, .admonition .md-typeset__table, details .md-typeset__table) {
+    display: block;
+    width: 100%;
+    margin-bottom: 0;
+    padding: 0;
+}
+body.article-layout .md-typeset table:not([class]) {
+    display: table;
+    width: 100%;
+    overflow: visible;
 }
 body.article-layout .md-content__inner > .zdd-rail { max-width: none; }
 @media screen and (max-width: 59.984375em) {
@@ -1027,7 +1045,7 @@ html body .zdd-toc-list a[aria-current] { color: var(--ed-accent); }
 body .md-typeset .zdd-statement-item { grid-template-columns: 4.6rem minmax(0, 1fr); }
 body .md-typeset .zdd-statement-item > * { min-width: 0; }
 body .md-typeset .zdd-statement-kind { text-align: left; white-space: nowrap; min-width: 0; padding-left: 0; }
-body .md-typeset .zdd-statement-text mjx-container[display] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+body .md-typeset .zdd-statement-text mjx-container[display] { max-width: none; overflow: visible; }
 @media screen and (max-width: 30em) {
     body .md-typeset .zdd-statement-item { grid-template-columns: minmax(0, 1fr); }
     body .md-typeset .zdd-statement-kind { grid-row: auto; }

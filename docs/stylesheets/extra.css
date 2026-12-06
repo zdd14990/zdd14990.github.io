@@ -159,13 +159,11 @@ body.article-layout .md-content img:not(.twemoji):not(.emojione) {
 }
 
 /* ==========================================
-   数学公式横向滚动（仅外层容器单层滚动，避免双滚动条）
+   行间数学公式（无横向滚动条，超出容器宽度时由 mathjax.js 等比微缩）
    ========================================== */
 .md-typeset div.arithmatex {
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: var(--zdd-scroll-thumb) transparent;
+    margin-inline: 0;
+    overflow: visible;
 }
 
 .md-typeset div.arithmatex > mjx-container,
@@ -175,21 +173,26 @@ body.article-layout .md-content img:not(.twemoji):not(.emojione) {
     padding-bottom: 0;
 }
 
-.md-typeset div.arithmatex > mjx-container[display="true"]:not([width="full"]) {
+.md-typeset div.arithmatex > mjx-container[display="true"] {
+    margin: 1rem 0 !important;
+}
+
+.md-typeset mjx-container[display="true"]:not([width="full"]) {
     width: max-content;
     min-width: 100%;
 }
 
 .md-typeset div.arithmatex > mjx-container[display="true"][width="full"] {
-    width: auto;
+    width: 100%;
 }
 
 .md-typeset :not(div.arithmatex) > mjx-container[display="true"] {
-    overflow-x: auto;
-    overflow-y: hidden;
-    max-width: 100%;
-    scrollbar-width: thin;
-    scrollbar-color: var(--zdd-scroll-thumb) transparent;
+    overflow: visible;
+    max-width: none;
+}
+
+:is(.md-typeset, .zdd-code-note-body) mjx-container[display="true"][data-zdd-scaled] {
+    font-size: calc(var(--zdd-math-base, 100%) * var(--zdd-math-fit, 1)) !important;
 }
 
 .md-typeset span.arithmatex > mjx-container:not([display="true"]) {
