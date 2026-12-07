@@ -32,9 +32,10 @@ class BlogShelfTests(unittest.TestCase):
                 self.assertEqual(rendered.count(f'id="{book["key"]}"'), 1, book['key'])
 
     def test_longest_source_wins(self):
-        rb = 'blog/applied-math/numerical-pde/rb-learning-notes.md'
-        self.assertEqual(shelf_for_source(rb)[1]['key'], 'paper-notes')
+        rb = 'blog/applied-math/rayleigh-benard/rb-learning-notes.md'
+        self.assertEqual(shelf_for_source(rb)[1]['key'], 'rayleigh-benard')
         self.assertEqual(shelf_for_source('blog/applied-math/numerical-pde/chapter1.md')[1]['key'], 'numerical-pde')
+        self.assertEqual(shelf_for_source('blog/probability-statistics/probability-theory/gtm295/chapter-01.md')[1]['key'], 'gtm295')
         self.assertEqual(shelf_categories('blog/nowhere/page.md'), [])
 
     def test_bad_shelves_are_rejected(self):

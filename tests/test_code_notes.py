@@ -66,7 +66,7 @@ Visible tail.
 class CodeNotesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.text = (ROOT / 'docs/blog/applied-math/numerical-pde/rb-learning-notes.md').read_text(encoding='utf-8-sig').split('---', 2)[2]
+        cls.text = (ROOT / 'docs/blog/applied-math/rayleigh-benard/rb-learning-notes.md').read_text(encoding='utf-8-sig').split('---', 2)[2]
         cls.html = render(cls.text)
         cls.result = add_code_notes(cls.html, 'inline')
 

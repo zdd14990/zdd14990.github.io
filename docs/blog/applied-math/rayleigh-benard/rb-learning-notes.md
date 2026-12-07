@@ -7,7 +7,7 @@ hide:
   - navigation
 categories:
   - 应用数学
-  - PDE 数值解
+  - Rayleigh–Bénard
 tags:
   - fortran
   - heat-equation

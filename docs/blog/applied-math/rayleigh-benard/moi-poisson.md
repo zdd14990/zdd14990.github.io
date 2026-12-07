@@ -7,7 +7,7 @@ hide:
   - navigation
 categories:
   - 应用数学
-  - 论文笔记
+  - Rayleigh–Bénard
 tags:
   - poisson-equation
   - method-of-images
