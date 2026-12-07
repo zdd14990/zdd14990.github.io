@@ -61,8 +61,12 @@
     rail.style.setProperty("--rail-top", top + "px");
     rail.style.setProperty("--rail-height", Math.max(0, bottom - top) + "px");
     statements.forEach(function (node) {
+      if (node.hidden) {
+        node.style.minHeight = "";
+        return;
+      }
       var title = node.querySelector(":scope > .admonition-title, :scope > summary");
-      node.style.minHeight = wide.matches && title ? title.offsetHeight + "px" : "";
+      node.style.minHeight = wide.matches && title ? Math.ceil(title.offsetTop + title.offsetHeight) + "px" : "";
     });
   }
   layout();
@@ -145,6 +149,11 @@
     requestAnimationFrame(function () { queued = false; updateRun(); });
   }, {capture: true, passive: true});
   updateRun();
+  window.zddRefreshReadingAids = function () {
+    layout();
+    lastKey = "";
+    updateRun();
+  };
 
   /* Outline mode. */
   if (headings.length + statements.length < 4) return;

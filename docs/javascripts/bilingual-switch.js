@@ -198,6 +198,9 @@
 
     updateOpener(lang);
     syncTocAndChrome(lang);
+    if (window.zddRefreshReadingAids) {
+      window.zddRefreshReadingAids();
+    }
 
     if (options.persist) {
       try {
