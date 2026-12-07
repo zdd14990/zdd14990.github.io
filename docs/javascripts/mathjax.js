@@ -102,7 +102,11 @@
   }
 
   window.MathJax = {
+    loader: {
+      load: ["ui/lazy", "[tex]/boldsymbol"]
+    },
     tex: {
+      packages: { "[+]": ["boldsymbol"] },
       inlineMath: [["$", "$"], ["\\(", "\\)"]],
       displayMath: [["$$", "$$"], ["\\[", "\\]"]],
       processEscapes: true,
@@ -112,7 +116,7 @@
       }
     },
     options: {
-      ignoreHtmlClass: ".*|",
+      ignoreHtmlClass: ".*|zdd-mml",
       processHtmlClass: "arithmatex",
       enableMenu: true,
       renderActions: {

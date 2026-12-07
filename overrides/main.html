@@ -121,7 +121,7 @@
 {% block scripts %}
 {% if page and page.meta.reading_math %}
   <script src="{{ 'javascripts/mathjax.js' | url }}"></script>
-  <script defer src="{{ zdd_mathjax_url }}"></script>
+  <script id="MathJax-script" defer src="{{ zdd_mathjax_url }}"></script>
 {% endif %}
   {{ super() }}
 {% for asset in zdd_assets %}
@@ -129,12 +129,12 @@
   <script defer src="{{ script | url }}"></script>
 {% endfor %}
 {% endfor %}
-  <script src="{{ 'javascripts/site-shell.js' | url }}"></script>
+  <script defer src="{{ 'javascripts/site-shell.js' | url }}"></script>
 {% if zdd_is_article %}
   {% include 'partials/reading-dialogs.html' %}
-  <script src="{{ 'javascripts/reading.js' | url }}"></script>
+  <script defer src="{{ 'javascripts/reading.js' | url }}"></script>
 {% if page.meta.code_notes %}
-  <script src="{{ 'javascripts/code-notes.js' | url }}"></script>
+  <script defer src="{{ 'javascripts/code-notes.js' | url }}"></script>
 {% endif %}
 {% endif %}
 {% if zdd_is_article and page.toc and 'toc' not in page.meta.get('hide', []) %}
@@ -151,6 +151,6 @@
     </div>
     <nav aria-label="本文目录"><ol class="zdd-toc-list"></ol></nav>
   </dialog>
-  <script src="{{ 'javascripts/article-toc.js' | url }}"></script>
+  <script defer src="{{ 'javascripts/article-toc.js' | url }}"></script>
 {% endif %}
 {% endblock %}

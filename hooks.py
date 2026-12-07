@@ -14,6 +14,7 @@ from pathlib import Path
 from mkdocs.utils import get_relative_url
 from zdd_build.reading_features import article_dates, page_needs_math
 from zdd_build.code_notes import add_code_notes, prune_note_toc
+from zdd_build.math_ssr import close_math_worker, render_page_math_ssr
 
 
 PDF_EMBED_RE = re.compile(r'(<embed\s+[^>]*?src=")([^"]+\.pdf)("[^>]*>)', re.IGNORECASE)
@@ -38,10 +39,12 @@ def on_page_read_source(page, config):
 
 
 def on_post_build(config):
+    close_math_worker()
     end_build()
 
 
 def on_build_error(error):
+    close_math_worker()
     end_build()
 
 
@@ -243,8 +246,8 @@ def on_page_content(html, page, config, files):
     html = add_code_notes(html, page.meta.get("code_notes"))
     if page.meta.get("code_notes"):
         prune_note_toc(html, page.toc)
-    page.meta['reading_math'] = bool(page.meta.get("code_notes")) or page_needs_math(html, page.file.src_path.replace('\\', '/'))
     source = page.file.src_path.replace("\\", "/")
+    page_dir = Path(page.file.abs_src_path).parent if getattr(page, "file", None) and getattr(page.file, "abs_src_path", None) else None
     if source.startswith("blog/") and not source.endswith("index.md"):
         store = content_store(config["docs_dir"])
         if "<!-- zdd-lang:en -->" in html:
@@ -253,15 +256,17 @@ def on_page_content(html, page, config, files):
             en_part, _ = extract_statements(en_part, anchor_prefix="en-")
             records = statement_records(items, page.title, "/" + page.url, source, page.meta.get("tags", []))
             html, page.meta["book_opener"], numbers = apply_bilingual_book_layout(
-                zh_part + "<!-- zdd-lang:en -->" + en_part, page.meta, page.title
+                zh_part + "<!-- zdd-lang:en -->" + en_part, page.meta, page.title, page_dir=page_dir
             )
             store.rendered_headings[source] = rendered_headings(html)
         else:
             store.rendered_headings[source] = rendered_headings(html)
             html, items = extract_statements(html)
             records = statement_records(items, page.title, "/" + page.url, source, page.meta.get("tags", []))
-            html, page.meta["book_opener"], numbers = apply_book_layout(html, page.title)
+            html, page.meta["book_opener"], numbers = apply_book_layout(html, page.title, page_dir=page_dir)
         for record in records:
             record["number"] = numbers.get(record["url"].rsplit("#", 1)[1], "")
         store.statements[source] = records
+    html = render_page_math_ssr(html, page.meta, source)
+    page.meta['reading_math'] = bool(page.meta.get("code_notes")) or page_needs_math(html, source)
     return html

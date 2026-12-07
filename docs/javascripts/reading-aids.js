@@ -23,6 +23,19 @@
       timer = setTimeout(function () { header.classList.remove("is-loading"); }, 10000);
     });
     window.addEventListener("pageshow", function () { header.classList.remove("is-loading"); });
+    var prefetched = new Set();
+    document.addEventListener("pointerover", function (event) {
+      var a = event.target.closest && event.target.closest("a[href]");
+      if (!a || a.origin !== location.origin || a.hasAttribute("download")) return;
+      if (/\.(pdf|zip|png|jpe?g|webp|svg|xml|json)$/i.test(a.pathname)) return;
+      var href = a.origin + a.pathname;
+      if (href === location.origin + location.pathname || prefetched.has(href)) return;
+      prefetched.add(href);
+      var link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = href;
+      document.head.appendChild(link);
+    }, { passive: true });
   }
 
   if (!inner || !document.body.classList.contains("article-layout")) return;

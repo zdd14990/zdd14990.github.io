@@ -23,7 +23,8 @@ class MathProbe(HTMLParser):
         self.feed(content)
 
     def handle_starttag(self, tag, attrs):
-        if 'arithmatex' in dict(attrs).get('class', '').split():
+        classes = dict(attrs).get('class', '').split()
+        if 'arithmatex' in classes and 'zdd-mml' not in classes:
             self.has_math = True
 
 

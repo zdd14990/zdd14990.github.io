@@ -784,6 +784,8 @@ body.article-layout .md-content__inner > :is(div.arithmatex, .md-typeset__scroll
 }
 body.article-layout .md-typeset :is(.md-typeset__scrollwrap, .admonition .md-typeset__scrollwrap, details .md-typeset__scrollwrap) {
     margin: 1.4em 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 body.article-layout .md-typeset :is(.md-typeset__table, .admonition .md-typeset__table, details .md-typeset__table) {
     display: block;
@@ -795,6 +797,10 @@ body.article-layout .md-typeset table:not([class]) {
     display: table;
     width: 100%;
     overflow: visible;
+}
+body.article-layout .md-typeset :is(p.book-figure, .md-typeset__scrollwrap) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 260px;
 }
 body.article-layout .md-content__inner > .zdd-rail { max-width: none; }
 @media screen and (max-width: 59.984375em) {
@@ -1059,8 +1065,67 @@ body .md-typeset :is(.zdd-lab-button, .zdd-lab-example, .zdd-lab-output, .zdd-pl
 /* Autograd figures (class lost in the CSS prune). */
 body .md-typeset .zdd-computation-graph { display: block; width: 100%; max-width: 520px; height: auto; margin: 1.25rem auto; }
 
-/* Formulas wait for MathJax instead of flashing their TeX source. */
-body.article-layout:not(.zdd-math-ready) .md-content__inner .arithmatex:not(:has(mjx-container)) { visibility: hidden; }
+/* Formulas wait for MathJax instead of flashing their TeX source; static MathML (.zdd-mml) paints immediately. */
+body.article-layout:not(.zdd-math-ready) .md-content__inner .arithmatex:not(.zdd-mml):not(:has(mjx-container)) { visibility: hidden; }
+
+/* ---------- Build-time native MathML (Temml) ---------- */
+@font-face {
+    font-family: "Temml";
+    src: url("../assets/fonts/temml/Temml.woff2") format("woff2");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+.zdd-mml {
+    cursor: pointer;
+}
+.zdd-mml math {
+    font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", "Noto Sans Math", math, serif;
+    font-style: normal;
+    font-weight: normal;
+    line-height: normal;
+    font-size-adjust: none;
+    text-indent: 0;
+    text-transform: none;
+    letter-spacing: normal;
+    direction: ltr;
+    font-feature-settings: "dtls" off;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+}
+.zdd-mml math * { border-color: currentColor; }
+.zdd-mml math > mrow { padding: 0.4ex 0; }
+.zdd-mml math.tml-display {
+    display: block;
+    width: 100%;
+    margin: 1.05rem 0;
+    text-align: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+.zdd-mml math .mathcal { font-feature-settings: "ss01"; }
+.zdd-mml math .mathscr, .zdd-mml mo.tml-prime { font-family: "Temml"; }
+.zdd-mml .tml-sml-pad { padding-left: 0.05em; }
+.zdd-mml .tml-med-pad { padding-left: 0.10em; }
+.zdd-mml .tml-lrg-pad { padding-left: 0.15em; }
+.zdd-mml .tml-right { text-align: right; text-align: -webkit-right; }
+.zdd-mml .tml-left { text-align: left; text-align: -webkit-left; }
+.zdd-mml menclose { position: relative; padding: 0.5ex 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.zdd-mml .tml-fbox { padding: 3.5pt 5pt; border: 1px solid currentColor; }
+.zdd-mml .tml-overline { padding: 0.1em 0 0; border-top: 0.065em solid; }
+.zdd-mml .tml-underline { padding: 0 0 0.1em; border-bottom: 0.065em solid; }
+.zdd-mml .tml-crooked-2 { transform: scale(2, 1.1); }
+.zdd-mml .tml-crooked-3 { transform: scale(3, 1.3); }
+.zdd-mml .tml-crooked-4 { transform: scale(4, 1.4); }
+.zdd-mml mtable.tml-jot mtd { padding-top: 0.7ex; padding-bottom: 0.7ex; }
+.zdd-mml mtable.tml-small mtd { padding-top: 0.35ex; padding-bottom: 0.35ex; }
+@-moz-document url-prefix() {
+    .zdd-mml math { display: inline; }
+    .zdd-mml math > mrow { padding: 0; }
+    .zdd-mml math.tml-display { display: block; }
+}
 
 /* ---------- 404 (docs/404.md and overrides/404.html) ---------- */
 body:has(.zdd-404-only) :is(.md-footer, .md-sidebar, .md-content__inner > h1, .md-source-file, .md-content__button) { display: none !important; }

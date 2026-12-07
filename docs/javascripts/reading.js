@@ -49,16 +49,31 @@
     article.querySelectorAll('table').forEach(function (table) {
       if (table.dataset.readingEnhanced) return;
       table.dataset.readingEnhanced = 'true';
-      var wrap = table.closest('.md-typeset__scrollwrap') || table.parentElement;
+      var wrap = table.closest('.md-typeset__scrollwrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'md-typeset__scrollwrap';
+        if (table.hasAttribute('data-zdd-lang')) {
+          wrap.setAttribute('data-zdd-lang', table.getAttribute('data-zdd-lang'));
+        }
+        var innerWrap = document.createElement('div');
+        innerWrap.className = 'md-typeset__table';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(innerWrap);
+        innerWrap.appendChild(table);
+      }
       var button = expandButton('展开表格'); wrap.insertAdjacentElement('beforebegin', button);
       function check() {
         var wide = table.scrollWidth > Math.min(article.clientWidth, wrap.clientWidth) + 2;
-        button.hidden = !wide; table.classList.toggle('zdd-wide-table', wide);
+        button.hidden = !wide;
+        if (wide) table.setAttribute('data-zdd-wide', '');
+        else table.removeAttribute('data-zdd-wide');
       }
       new ResizeObserver(check).observe(wrap); check();
       button.addEventListener('click', function () { openMedia(table, table.caption?.textContent || '表格', ''); });
     });
   }
+  window.zddEnhanceMedia = enhanceMedia;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhanceMedia);
   else enhanceMedia();
 })();

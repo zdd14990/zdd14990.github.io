@@ -226,7 +226,10 @@
       }
     }
 
-    if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+    if (window.zddFitStaticMath) {
+      window.zddFitStaticMath(inner);
+    }
+    if (window.MathJax && typeof MathJax.typesetPromise === "function" && inner.querySelector(".arithmatex:not(.zdd-mml)")) {
       var nodesToTypeset = opener ? [opener, inner] : [inner];
       MathJax.typesetPromise(nodesToTypeset).catch(function () {});
     }

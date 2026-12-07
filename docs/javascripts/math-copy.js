@@ -7,6 +7,9 @@
   var toastTimer = 0;
 
   function texFor(container) {
+    if (container && container.hasAttribute("data-tex")) {
+      return container.getAttribute("data-tex") || null;
+    }
     var math = window.MathJax;
     var doc = math && math.startup && math.startup.document;
     if (!doc || !doc.getMathItemsWithin) return null;
@@ -67,7 +70,7 @@
 
   document.addEventListener("click", function(event) {
     if (event.button !== 0 || event.defaultPrevented) return;
-    var container = event.target.closest && event.target.closest("mjx-container");
+    var container = event.target.closest && event.target.closest(".zdd-mml[data-tex], mjx-container");
     if (!eligible(container)) return;
     var tex = texFor(container);
     if (!tex) return;
@@ -79,10 +82,59 @@
   });
 
   document.addEventListener("mouseover", function(event) {
-    var container = event.target.closest && event.target.closest("mjx-container");
+    var container = event.target.closest && event.target.closest(".zdd-mml[data-tex], mjx-container");
     if (container && !container.hasAttribute("data-zdd-copy") && eligible(container)) {
       container.setAttribute("data-zdd-copy", "");
       container.setAttribute("title", "点击复制 LaTeX");
     }
   });
+
+  var fitPending = false;
+  function fitStaticMath(scope) {
+    var root = scope && scope.querySelectorAll ? scope : document;
+    var blocks = root.querySelectorAll("div.zdd-mml > math.tml-display");
+    if (!blocks.length) return;
+    var visible = [];
+    for (var i = 0; i < blocks.length; i += 1) {
+      var m = blocks[i];
+      var wrap = m.parentElement;
+      if (!wrap || wrap.offsetParent === null) continue;
+      if (m.hasAttribute("data-zdd-mml-scaled")) {
+        m.removeAttribute("data-zdd-mml-scaled");
+        m.style.fontSize = "";
+      }
+      visible.push({ math: m, wrap: wrap });
+    }
+    if (!visible.length) return;
+    var toScale = [];
+    for (var j = 0; j < visible.length; j += 1) {
+      var availW = visible[j].wrap.clientWidth;
+      var natW = visible[j].math.scrollWidth;
+      if (availW > 0 && natW > availW + 1.5) {
+        toScale.push({ math: visible[j].math, ratio: Math.max(0.45, (availW - 1) / natW) });
+      }
+    }
+    for (var k = 0; k < toScale.length; k += 1) {
+      toScale[k].math.style.fontSize = (toScale[k].ratio * 100).toFixed(2) + "%";
+      toScale[k].math.setAttribute("data-zdd-mml-scaled", "1");
+    }
+  }
+  function scheduleStaticFit() {
+    if (fitPending) return;
+    fitPending = true;
+    window.requestAnimationFrame(function() {
+      fitPending = false;
+      fitStaticMath();
+    });
+  }
+  window.zddFitStaticMath = fitStaticMath;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { fitStaticMath(); }, { once: true });
+  } else {
+    fitStaticMath();
+  }
+  window.addEventListener("resize", scheduleStaticFit, { passive: true });
+  document.addEventListener("toggle", function(event) {
+    if (event.target && event.target.open) fitStaticMath(event.target);
+  }, true);
 })();
