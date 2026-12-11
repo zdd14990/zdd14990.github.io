@@ -1,0 +1,986 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="实分析笔记第二章：Lebesgue 外测度的性质、Lebesgue 可测性。">
+      
+      
+        <meta name="author" content="zdd">
+      
+      
+        <link rel="canonical" href="https://zdd14990.github.io/blog/analysis/real-analysis/chapter-02/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+  <style>html { background: #f4f1ea !important; color-scheme: light; }</style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('zdd-js');
+      var scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'default';
+      try {
+        var scope = new URL("../../../..", location);
+        var saved = JSON.parse(localStorage.getItem(scope.pathname + '.__palette'));
+        if (saved && saved.color && saved.color.media !== '(prefers-color-scheme)') {
+          scheme = saved.color.scheme === 'slate' ? 'slate' : 'default';
+        }
+      } catch (error) {}
+      root.dataset.zddScheme = scheme;
+      root.style.setProperty('background', scheme === 'slate' ? '#151412' : '#f4f1ea', 'important');
+      root.style.colorScheme = scheme === 'slate' ? 'dark' : 'light';
+      // Remove data left by the retired reading controls without touching other settings.
+      try {
+        localStorage.removeItem('zdd.readingRecords');
+        localStorage.removeItem('zdd.readingPreferences');
+      } catch (error) {}
+    })();
+  </script>
+
+    
+      
+        <title>第二章：Lebesgue 测度 - zdd14990</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/theme-tokens.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/solid-background.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/site-layout.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/article-toc.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/pages.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/knowledge.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/polish.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/editorial.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading-aids.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/console.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/zdd-story.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/blog-shelf.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+
+  <script src="../../../../javascripts/page-transitions.js"></script>
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/400.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/700.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/900.css">
+  <link rel="alternate" type="application/rss+xml" title="zdd14990" href="../../../../feed.xml">
+
+
+  <script>
+    window.zddContentCatalogUrl = "../../../../assets/zdd-content-catalog.json";
+    window.zddPublicSearchIndexUrl = "../../../../assets/zdd-public-search-index.json";
+    window.zddStatementsUrl = "../../../../assets/zdd-statements.json";
+    window.zddQuizUrl = "../../../../assets/zdd-quiz.json";
+    window.zddMathJaxConfigUrl = "../../../../javascripts/mathjax.js";
+    window.zddMathJaxUrl = "../../../../assets/vendor/mathjax/tex-mml-chtml.js";
+  </script>
+
+  <meta property="og:site_name" content="zdd14990">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://zdd14990.github.io/blog/analysis/real-analysis/chapter-02/">
+  <meta property="og:title" content="第二章：Lebesgue 测度 - zdd14990">
+  <meta property="og:description" content="实分析笔记第二章：Lebesgue 外测度的性质、Lebesgue 可测性。">
+  <meta property="og:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <meta property="article:published_time" content="2025-11-19">
+
+<meta property="article:modified_time" content="2026-10-15">
+
+
+  <meta property="article:tag" content="measure-theory">
+
+
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="zdd14990.github.io">
+  <meta property="twitter:url" content="https://zdd14990.github.io/blog/analysis/real-analysis/chapter-02/">
+  <meta name="twitter:title" content="第二章：Lebesgue 测度 - zdd14990">
+  <meta name="twitter:description" content="实分析笔记第二章：Lebesgue 外测度的性质、Lebesgue 可测性。">
+  <meta name="twitter:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "\u7b2c\u4e8c\u7ae0\uff1aLebesgue \u6d4b\u5ea6",
+    "description": "\u5b9e\u5206\u6790\u7b14\u8bb0\u7b2c\u4e8c\u7ae0\uff1aLebesgue \u5916\u6d4b\u5ea6\u7684\u6027\u8d28\u3001Lebesgue \u53ef\u6d4b\u6027\u3002",
+    "url": "https://zdd14990.github.io/blog/analysis/real-analysis/chapter-02/",
+    "mainEntityOfPage": "https://zdd14990.github.io/blog/analysis/real-analysis/chapter-02/",
+    "image": "https://zdd14990.github.io/assets/cover.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "zdd"
+    },
+    "datePublished": "2025-11-19",
+    "dateModified": "2026-10-15",
+    "keywords": ["measure-theory"]
+  }
+  </script>
+
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#top" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  <script>
+    document.body.setAttribute('data-md-color-scheme', document.documentElement.dataset.zddScheme);
+    document.body.classList.add('zdd-minimal-layout', "article-layout");
+  </script>
+  
+      
+
+
+<header class="md-header md-header--shadow" data-md-component="header" data-zdd-place='[["\u5206\u6790", "analysis"], ["\u5b9e\u5206\u6790", "real-analysis"]]'>
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          
+          <a class="md-ellipsis zdd-wordmark" href="../../../.." title="zdd14990">zdd14990</a>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    <div class="zdd-header-nav" aria-label="Primary navigation">
+      <a href="../../../../index.html" data-zdd-nav="home">Home</a>
+      <a href="../../../" data-zdd-nav="blog" aria-current="true">Blog</a>
+      <a href="../../../../tags/" data-zdd-nav="tags">Tags</a>
+      <a href="../../../../friends/friends/" data-zdd-nav="friends">Friends</a>
+      <button type="button" class="zdd-header-search" data-zdd-open-search>Search</button>
+    </div>
+  </nav>
+</header>
+    
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="zdd14990" class="md-nav__button md-logo" aria-label="zdd14990" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 8-1.33.09C9.81 7.07 7.4 4.5 5 4.5c0 0-1.97 2.96-.04 6.91-.55.83-.89 1.26-.96 2.25l-1.93.29.21.98 1.76-.26.14.71-1.57.94.47.89 1.45-.89C5.68 18.76 8.59 20 12 20s6.32-1.24 7.47-3.68l1.45.89.47-.89-1.57-.94.14-.71 1.76.26.21-.98-1.93-.29c-.07-.99-.41-1.42-.96-2.25C20.97 7.46 19 4.5 19 4.5c-2.4 0-4.81 2.57-5.67 3.59zm-3 3a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-4 3h2l-.7 1.39c.2.64.76 1.11 1.45 1.11a1.5 1.5 0 0 0 1.5-1.5h.5a2 2 0 0 1-2 2c-.75 0-1.4-.41-1.75-1-.35.59-1 1-1.75 1a2 2 0 0 1-2-2h.5a1.5 1.5 0 0 0 1.5 1.5c.69 0 1.25-.47 1.45-1.11z"/></svg>
+
+    </a>
+    zdd14990
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../friends/friends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Friends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#s1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Lebesgue 外测度的性质
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#s2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Lebesgue 可测性
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+
+
+
+
+
+
+<header class="book-opener">
+  <div class="book-runhead">
+    
+    <a href="../../../#real-analysis">实分析</a>
+    <span>Part 2 of 6</span>
+    
+  </div>
+  <div class="book-title-row has-numeral">
+    <div class="book-numeral" aria-hidden="true">02</div>
+    <h1 id="top"><span class="book-visually-hidden">第 2 章：</span>Lebesgue 测度</h1>
+  </div>
+  
+  
+  <div class="book-meta">
+    <span>发布于 <time datetime="2025-11-19">2025-11-19</time></span>
+    <span>更新于 <time datetime="2026-10-15">2026-10-15</time></span>
+    <span>2,099 字 · 约 6 分钟</span>
+  </div>
+  
+</header>
+
+<p>Jordan 测度的问题在于，当一个集合内部的空隙太多时，如 <span class="arithmatex zdd-mml" data-tex="$[0,1]^2\setminus \mathbb{Q}^2$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><msup><mo form="postfix" stretchy="false">]</mo><mn>2</mn></msup><mo>∖</mo><msup><mi>ℚ</mi><mn>2</mn></msup></mrow></math></span>，内测度与外测度就不相等，这是我们希望改进的。同时无限交和无限并不能保持 Jordan 可测性。我们通过 Jordan 外测度的定义来引出 Lebesgue 外测度的定义：</p>
+<div id="def-1" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1</span></p>
+<p>定义 <strong>Lebesgue 外测度</strong></p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^{*}(E) := \inf_{\substack{\bigcup_{n=1}^\infty B_n \supset E \\ B_1,B_2,\cdots \text{ 为长方体}}} \sum_{n=1}^{\infty}\left|B_n\right|.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo lspace="0em" rspace="0em">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0em">:</mo><mo lspace="0em">=</mo><munder><mi>inf</mi><mstyle scriptlevel="1"><mtable class="tml-small"><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><msubsup><mo movablelimits="false">⋃</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><msub><mi>B</mi><mi>n</mi></msub><mo>⊃</mo><mi>E</mi></mrow></mtd></mtr><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><msub><mi>B</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>B</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mtext> 为长方体</mtext></mrow></mtd></mtr></mtable></mstyle></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mi>B</mi><mi>n</mi></msub><mo fence="true" form="postfix">|</mo></mrow><mi>.</mi></mrow></math></div>
+</div>
+<div id="def-2" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 2</span></p>
+<p>集合 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 称为<strong>Lebesgue 可测的</strong>，若对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon &gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span> 存在开集 <span class="arithmatex zdd-mml" data-tex="$U\subset \mathbb{R}^d$"><math><mrow><mi>U</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 且 <span class="arithmatex zdd-mml" data-tex="$E\subset U$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><mi>U</mi></mrow></math></span>，满足 <span class="arithmatex zdd-mml" data-tex="$m^*(U\setminus E)&lt;\varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>∖</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。此时记 <span class="arithmatex zdd-mml" data-tex="$m(E):=m^*(E)$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 作为 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 的 Lebesgue 测度。类似地，当需强调维数 <span class="arithmatex zdd-mml" data-tex="$d$"><math><mi>d</mi></math></span> 时，记 <span class="arithmatex zdd-mml" data-tex="$m(E)$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$m^d(E)$"><math><mrow><msup><mi>m</mi><mi>d</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+</div>
+<h2 id="s1"><span class="book-secnum">§ 01</span>Lebesgue 外测度的性质</h2>
+<div id="prop-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.1</span></p>
+<ul>
+<li>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^*(\emptyset)=0
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>∅</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math></div>
+</li>
+<li>
+<p>(单调性)若 <span class="arithmatex zdd-mml" data-tex="$E\subset F$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><mi>F</mi></mrow></math></span>，有</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^*(E)\le m^*(F)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</li>
+<li>
+<p>(可数次可加性) 设 <span class="arithmatex zdd-mml" data-tex="$E_1,E_2,\cdots\subset \mathbb{R}^d$"><math><mrow><msub><mi>E</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>E</mi><mn>2</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 是可数个集合，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^*(\bigcup_{n=1}^\infty E_n)\le \sum_{n=1}^\infty m^*(E_n)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mrow><munderover><mo movablelimits="false">⋃</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</li>
+</ul>
+</div>
+<div id="lem-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 1.2</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E,F\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo separator="true">,</mo></mrow><mrow><mi>F</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$\mathrm{dist}(E,F):=\inf \left\{\left|x-y\right|\Big| x\in E,y\in F\right\}&gt;0$"><math><mrow><mpadded lspace="0"><mi>dist</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><mrow><mi>inf</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix">{</mo><mrow><mo fence="true" form="prefix">|</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo fence="true" form="postfix">|</mo></mrow><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mi>x</mi><mo>∈</mo><mi>E</mi><mo separator="true">,</mo><mi>y</mi><mo>∈</mo><mi>F</mi><mo fence="true" form="postfix">}</mo></mrow><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^*(E\cup F)=m^*(E)+m^*(F)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo>∪</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</div>
+<div id="prop-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.3</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E,F\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo separator="true">,</mo></mrow><mrow><mi>F</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 为不交的闭集，且有一者是紧的。则 <span class="arithmatex zdd-mml" data-tex="$\mathrm{dist}(E,F)&gt;0$"><math><mrow><mpadded lspace="0"><mi>dist</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>。</p>
+</div>
+<div id="lem-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 1.4</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是简单集合，则 <span class="arithmatex zdd-mml" data-tex="$m^*(E)=m(E)$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+</div>
+<div id="def-3" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.5</span></p>
+<p>称两个长方体是<strong>几乎不交的(almost disjoint)</strong>，若其内部不交。</p>
+</div>
+<p>容易看到 <span class="arithmatex zdd-mml" data-tex="$m(B_1\cup \cdots \cup B_k)=\left|B_1\right|+\cdots+\left|B_k\right|$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>B</mi><mn>1</mn></msub><mo>∪</mo><mo>⋯</mo><mo>∪</mo><msub><mi>B</mi><mi>k</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mi>B</mi><mn>1</mn></msub><mo fence="true" form="postfix">|</mo></mrow><mo>+</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>+</mo></mrow><mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mi>B</mi><mi>k</mi></msub><mo fence="true" form="postfix">|</mo></mrow></mrow></math></span> 不仅对不交的 <span class="arithmatex zdd-mml" data-tex="$B_i$"><math><msub><mi>B</mi><mi>i</mi></msub></math></span> 成立，对几乎不交也成立。</p>
+<div id="lem-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 1.6</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E=\bigcup_{n=1}^\infty B_n$"><math><mrow><mi>E</mi><mo>=</mo></mrow><mrow><msubsup><mo movablelimits="false">⋃</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><msub><mi>B</mi><mi>n</mi></msub></mrow></math></span> 为可数个几乎不交的长方体 <span class="arithmatex zdd-mml" data-tex="$B_1,B_2,\cdots$"><math><mrow><msub><mi>B</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>B</mi><mn>2</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>⋯</mo></mrow></math></span> 的并，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^*(E)=\sum_{n=1}^\infty \left|B_n\right|
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mi>B</mi><mi>n</mi></msub><mo fence="true" form="postfix">|</mo></mrow></mrow></math></div>
+</div>
+<div id="prop-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.7</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 可以写成可数个几乎不交的长方体的并，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^*(E)=m_{*,(J)}(E)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>m</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo separator="true">,</mo><mo form="prefix" stretchy="false">(</mo><mi>J</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</div>
+<div id="lem-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 1.8</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 为开集，则 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 可以写成可数个几乎不交的长方体的并。</p>
+</div>
+<p>至此，我们对所有开集都给出了 Lebesgue 外测度公式，更进一步地，我们终于能给出任意集合的 Lebesgue 外测度公式：</p>
+<div id="lem-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 1.9</span><span class="book-name">外部正则</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 为任意集合，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m^*(E)=\inf_{\substack{E\subset U\\ U \text{开集}}}m^*(U)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mi>inf</mi><mstyle scriptlevel="1"><mtable class="tml-small"><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><mi>E</mi><mo>⊂</mo><mi>U</mi></mrow></mtd></mtr><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><mi>U</mi><mtext>开集</mtext></mrow></mtd></mtr></mtable></mstyle></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</div>
+<h2 id="s2"><span class="book-secnum">§ 02</span>Lebesgue 可测性</h2>
+<div id="lem-6" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 2.1</span></p>
+<ul>
+<li>任意开集是 Lebesgue 可测的。</li>
+<li>任意闭集是 Lebesgue 可测的。</li>
+<li>任意 Lebesgue 外测度为 <span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span> 的集合是 Lebesgue 可测的，称为<strong>零测集(null sets)</strong>。</li>
+<li>空集 <span class="arithmatex zdd-mml" data-tex="$\emptyset$"><math><mi>∅</mi></math></span> 是 Lebesgue 可测的。</li>
+<li>若 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 Lebesgue 可测的，则 <span class="arithmatex zdd-mml" data-tex="$\mathbb{R}^d\setminus E$"><math><mrow><msup><mi>ℝ</mi><mi>d</mi></msup><mo>∖</mo></mrow><mrow><mi>E</mi></mrow></math></span> 是 Lebesgue 可测的。</li>
+<li>若 <span class="arithmatex zdd-mml" data-tex="$E_1,E_2,\cdots\subset \mathbb{R}^d$"><math><mrow><msub><mi>E</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>E</mi><mn>2</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 是 Lebesgue 可测的，则 <span class="arithmatex zdd-mml" data-tex="$\bigcup_{n=1}^\infty E_n$"><math><mrow><msubsup><mo movablelimits="false">⋃</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><msub><mi>E</mi><mi>n</mi></msub></mrow></math></span> 是 Lebesgue 可测的。</li>
+<li>若 <span class="arithmatex zdd-mml" data-tex="$E_1,E_2,\cdots\subset \mathbb{R}^d$"><math><mrow><msub><mi>E</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>E</mi><mn>2</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 是 Lebesgue 可测的，则 <span class="arithmatex zdd-mml" data-tex="$\bigcap_{n=1}^\infty E_n$"><math><mrow><msubsup><mo movablelimits="false">⋂</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><msub><mi>E</mi><mi>n</mi></msub></mrow></math></span> 是 Lebesgue 可测的。</li>
+</ul>
+</div>
+<div id="prop-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.2</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{E}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>𝔼</mi><mi>d</mi></msup></mrow></math></span>，则如下命题等价：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> Lebesgue 可测。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在开集 <span class="arithmatex zdd-mml" data-tex="$U\supset E$"><math><mrow><mi>U</mi><mo>⊃</mo></mrow><mrow><mi>E</mi></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(U\setminus E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>∖</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在开集 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(U\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在闭集 <span class="arithmatex zdd-mml" data-tex="$F\subset E$"><math><mrow><mi>F</mi><mo>⊂</mo></mrow><mrow><mi>E</mi></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(E\setminus F)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo>∖</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在闭集 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(F\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>F</mi><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在 Lebesgue 可测集 <span class="arithmatex zdd-mml" data-tex="$E_\varepsilon$"><math><msub><mi>E</mi><mi>ε</mi></msub></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(E_\varepsilon\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>ε</mi></msub><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+</ul>
+</div>
+<div id="prop-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.3</span></p>
+<p>任意 Jordan 可测集都是 Lebesgue 可测的。</p>
+</div>
+<div id="prop-6" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.4</span><span class="book-name">Cantor set</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$I_0 := [0, 1]$"><math><mrow><msub><mi>I</mi><mn>0</mn></msub><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 为单位区间，<span class="arithmatex zdd-mml" data-tex="$I_1 := [0, 1/3] \cup [2/3, 1]$"><math><mrow><msub><mi>I</mi><mn>1</mn></msub><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">]</mo><mo>∪</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>2</mn><mi>/</mi><mn>3</mn><mo separator="true">,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 为从 <span class="arithmatex zdd-mml" data-tex="$I_0$"><math><msub><mi>I</mi><mn>0</mn></msub></math></span> 中移除中间三分之一开区间后的集合，<span class="arithmatex zdd-mml" data-tex="$I_2 := [0, 1/9] \cup [2/9, 1/3] \cup [2/3, 7/9] \cup [8/9, 1]$"><math><mrow><msub><mi>I</mi><mn>2</mn></msub><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mi>/</mi><mn>9</mn><mo form="postfix" stretchy="false">]</mo><mo>∪</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>2</mn><mi>/</mi><mn>9</mn><mo separator="true">,</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">]</mo><mo>∪</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>2</mn><mi>/</mi><mn>3</mn><mo separator="true">,</mo><mn>7</mn><mi>/</mi><mn>9</mn><mo form="postfix" stretchy="false">]</mo><mo>∪</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>8</mn><mi>/</mi><mn>9</mn><mo separator="true">,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 为从 <span class="arithmatex zdd-mml" data-tex="$I_1$"><math><msub><mi>I</mi><mn>1</mn></msub></math></span> 的每个区间中再移除中间三分之一开区间后的集合，依此类推。更形式化地，定义</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+I_n := \bigcup_{a_1, \ldots, a_n \in \{0, 2\}} \left[ \sum_{i=1}^n \frac{a_i}{3^i}, \sum_{i=1}^n \frac{a_i}{3^i} + \frac{1}{3^n} \right].
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>I</mi><mi>n</mi></msub><mo lspace="0.2222em" rspace="0em">:</mo><mo lspace="0em">=</mo><mrow><munder><mo movablelimits="false">⋃</mo><mrow><msub><mi>a</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>a</mi><mi>n</mi></msub><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">}</mo></mrow></munder></mrow><mrow><mo fence="true" form="prefix">[</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover></mrow><mfrac><msub><mi>a</mi><mi>i</mi></msub><msup><mn>3</mn><mi>i</mi></msup></mfrac><mo separator="true">,</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover></mrow><mfrac><msub><mi>a</mi><mi>i</mi></msub><msup><mn>3</mn><mi>i</mi></msup></mfrac><mo>+</mo><mfrac><mn>1</mn><msup><mn>3</mn><mi>n</mi></msup></mfrac><mo fence="true" form="postfix">]</mo></mrow><mi>.</mi></mrow></math></div>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$C := \bigcap_{n=1}^{\infty} I_n$"><math><mrow><mi>C</mi><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><msubsup><mo movablelimits="false">⋂</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><msub><mi>I</mi><mi>n</mi></msub></mrow></math></span> 为所有初等集 <span class="arithmatex zdd-mml" data-tex="$I_n$"><math><msub><mi>I</mi><mi>n</mi></msub></math></span> 的交集。证明 <span class="arithmatex zdd-mml" data-tex="$C$"><math><mi>C</mi></math></span> 是紧的、不可数的且为零测集。</p>
+</div>
+<div id="ex-1" class="admonition problem">
+<p class="admonition-title"><span class="book-label">习题 2.5</span></p>
+<p>证明 <span class="arithmatex zdd-mml" data-tex="$[0,1)$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 不能写成可数个不交闭区间的并。更强地，不能写成闭集的并。</p>
+</div>
+<div id="lem-7" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 2.6</span></p>
+<ul>
+<li>
+<div class="arithmatex zdd-mml" data-tex="$$
+m(\emptyset)=0
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>∅</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math></div>
+</li>
+<li>
+<p>(可数可加性)若 <span class="arithmatex zdd-mml" data-tex="$E_1,E_2,\cdots\subset \mathbb{R}^d$"><math><mrow><msub><mi>E</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>E</mi><mn>2</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 为可数个不交 Lebesgue 可测集，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m(\bigcup_{n=1}^\infty E_n)=\sum_{n=1}^\infty m(E_n)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mrow><munderover><mo movablelimits="false">⋃</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</li>
+</ul>
+</div>
+<div id="thm-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 2.7</span><span class="book-name">单调收敛定理</span></p>
+<ul>
+<li>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E_1\subset E_2\subset \cdots \subset \mathbb{R}^d$"><math><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>⊂</mo></mrow><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>⊂</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 为可数 Lebesgue 可测集，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m(\bigcup_{n=1}^\infty E_n)=\lim_{n\rightarrow \infty } m(E_n)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mrow><munderover><mo movablelimits="false">⋃</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mi>lim</mi><mrow><mi>n</mi><mo stretchy="false">→</mo><mi>∞</mi></mrow></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>m</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</li>
+<li>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$\mathbb{R}^d\supset E_1\supset E_2\supset \cdots$"><math><mrow><msup><mi>ℝ</mi><mi>d</mi></msup><mo>⊃</mo></mrow><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>⊃</mo></mrow><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>⊃</mo></mrow><mrow><mo>⋯</mo></mrow></math></span> 为可数 Lebesgue 可测集，且至少一个 <span class="arithmatex zdd-mml" data-tex="$m(E_n)$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是有限的，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m(\bigcap_{n=1}^\infty E_n)=\lim_{n\rightarrow \infty } m(E_n)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mrow><munderover><mo movablelimits="false">⋂</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mi>lim</mi><mrow><mi>n</mi><mo stretchy="false">→</mo><mi>∞</mi></mrow></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>m</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</li>
+</ul>
+</div>
+<div id="prop-7" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.8</span><span class="book-name">内部正则</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 是 Lebesgue 可测集，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m(E)=\sup_{\substack{K\subset E\\ K \text{紧}}} m(K)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mi>sup</mi><mstyle scriptlevel="1"><mtable class="tml-small"><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><mi>K</mi><mo>⊂</mo><mi>E</mi></mrow></mtd></mtr><mtr><mtd style="padding-left:0em;padding-right:0em;"><mrow><mi>K</mi><mtext>紧</mtext></mrow></mtd></mtr></mtable></mstyle></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>K</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</div>
+<div id="prop-8" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.9</span><span class="book-name">有限测度的性质</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span>，则如下命题等价：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 Lebesgue 可测集且测度有限。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在有限测度的开集 <span class="arithmatex zdd-mml" data-tex="$U\supset E$"><math><mrow><mi>U</mi><mo>⊃</mo></mrow><mrow><mi>E</mi></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(U\setminus E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>∖</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在有界开集 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(U\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在有限测度的紧集 <span class="arithmatex zdd-mml" data-tex="$F\subset E$"><math><mrow><mi>F</mi><mo>⊂</mo></mrow><mrow><mi>E</mi></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(E\setminus F)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo>∖</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在紧集 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(F\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>F</mi><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在有界 Lebesgue 可测集 <span class="arithmatex zdd-mml" data-tex="$E_\varepsilon$"><math><msub><mi>E</mi><mi>ε</mi></msub></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(E_\varepsilon\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>ε</mi></msub><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在有限测度的 Lebesgue 可测集 <span class="arithmatex zdd-mml" data-tex="$E_\varepsilon$"><math><msub><mi>E</mi><mi>ε</mi></msub></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(E_\varepsilon\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>ε</mi></msub><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在简单集合 <span class="arithmatex zdd-mml" data-tex="$E&#x27;$"><math><msup><mi>E</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(E&#x27;\bigtriangleup E)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo>△</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\varepsilon&gt;0$"><math><mrow><mi>ε</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，存在 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span> 与有限个边长为 <span class="arithmatex zdd-mml" data-tex="$2^{-n}$"><math><msup><mn>2</mn><mrow><mo lspace="0em" rspace="0em">−</mo><mi>n</mi></mrow></msup></math></span> 的闭长方体的并 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$m^*(E\bigtriangleup F)\le \varepsilon$"><math><mrow><msup><mi>m</mi><mo>∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo>△</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>ε</mi></mrow></math></span>。</li>
+</ul>
+</div>
+<div id="prop-9" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.10</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span>，则如下命题等价：</p>
+<ul>
+<li>
+<p><span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> Lebesgue 可测。</p>
+</li>
+<li>
+<p>对任意简单集合 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span>，有</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m(A)=m^*(A\cap E)+m^*(A\setminus E)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>∖</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</li>
+<li>
+<p>对任意长方体 <span class="arithmatex zdd-mml" data-tex="$B$"><math><mi>B</mi></math></span>，有</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m(B)=m^*(B\cap E)+m^*(B\setminus E)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo>∩</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo>∖</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</li>
+</ul>
+</div>
+<div id="thm-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 2.11</span></p>
+<p>对有界集 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span>，对任意简单集合 <span class="arithmatex zdd-mml" data-tex="$A\supset E$"><math><mrow><mi>A</mi><mo>⊃</mo></mrow><mrow><mi>E</mi></mrow></math></span>，定义<strong>Lebesgeu 内测度</strong></p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m_*(E):=m(A)-m^*(A\setminus E)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>m</mi><mo>∗</mo></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0em">:</mo><mo lspace="0em">=</mo><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>∖</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+</div>
+<div id="prop-10" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.12</span></p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$m_*(E)$"><math><mrow><msub><mi>m</mi><mo>∗</mo></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 与 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 的选取无关。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$m_*(E)\le m^*(E)$"><math><mrow><msub><mi>m</mi><mo>∗</mo></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，取等当且仅当 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> Lebesgue 可测。</li>
+</ul>
+</div>
+<div id="def-4" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 2.13</span></p>
+<p>记 <span class="arithmatex zdd-mml" data-tex="$G_\delta$"><math><msub><mi>G</mi><mi>δ</mi></msub></math></span> 为所有可数个开集的交构成的集合，<span class="arithmatex zdd-mml" data-tex="$F_\sigma$"><math><msub><mi>F</mi><mi>σ</mi></msub></math></span> 为所有可数个闭集的并构成的集合。</p>
+</div>
+<div id="prop-11" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.14</span></p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span>，则如下命题等价：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> Lebesgue 可测。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$G_\delta$"><math><msub><mi>G</mi><mi>δ</mi></msub></math></span> 集差掉一个零测集。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$F_\sigma$"><math><msub><mi>F</mi><mi>σ</mi></msub></math></span> 集并上一个零测集。</li>
+</ul>
+</div>
+<div id="prop-12" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.15</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E\subset \mathbb{R}^d$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 为 Lebesgue 可测集，<span class="arithmatex zdd-mml" data-tex="$T:\mathbb{R}^d\rightarrow {\mathbb{R}^d}$"><math><mrow><mi>T</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup><mo stretchy="false">→</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 为线性变换，则</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$T(E)$"><math><mrow><mi>T</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> Lebesgue 可测。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$m(T(E))=\left|\det T\right|m(E)$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mrow><mo fence="true" form="prefix">|</mo><mrow><mi>det</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>T</mi><mo fence="true" form="postfix">|</mo></mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span></li>
+</ul>
+</div>
+<div id="ex-2" class="admonition problem">
+<p class="admonition-title"><span class="book-label">习题 2.16</span><span class="book-name">勒贝格测度的唯一性</span></p>
+<p>证明勒贝格测度 <span class="arithmatex zdd-mml" data-tex="$E \mapsto m(E)$"><math><mrow><mi>E</mi><mo>↦</mo></mrow><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是唯一一个从 Lebesgue 可测集到 <span class="arithmatex zdd-mml" data-tex="$[0, +\infty]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mo form="prefix" stretchy="false">+</mo><mi>∞</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 的映射，满足以下公理：</p>
+<ul>
+<li>
+<p>(空集)<span class="arithmatex zdd-mml" data-tex="$m(\emptyset) = 0$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>∅</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>。</p>
+</li>
+<li>
+<p>(可数可加性)若 <span class="arithmatex zdd-mml" data-tex="$E_1, E_2, \ldots \subset \mathbb{R}^d$"><math><mrow><msub><mi>E</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>E</mi><mn>2</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>…</mo></mrow><mrow><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span> 是一列互不相交的 Lebesgue 可测集，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+m\left( \bigcup_{n=1}^{\infty} E_n \right) = \sum_{n=1}^{\infty} m(E_n).
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>m</mi><mrow><mo fence="true" form="prefix">(</mo><mrow><munderover><mo movablelimits="false">⋃</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><msub><mi>E</mi><mi>n</mi></msub><mo fence="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover></mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow></math></div>
+</li>
+<li>
+<p>(平移不变性)若 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 Lebesgue 可测集且 <span class="arithmatex zdd-mml" data-tex="$x \in \mathbb{R}^d$"><math><mrow><mi>x</mi><mo>∈</mo></mrow><mrow><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$m(E + x) = m(E)$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo>+</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+</li>
+<li>
+<p>(归一化)<span class="arithmatex zdd-mml" data-tex="$m([0, 1]^d) = 1$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">]</mo><mi>d</mi></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math></span>。</p>
+</li>
+</ul>
+</div>
+<div id="ex-3" class="admonition problem">
+<p class="admonition-title"><span class="book-label">习题 2.17</span><span class="book-name">勒贝格测度作为简单测度的完备化</span></p>
+<p>本习题旨在说明勒贝格测度在某种意义下可视为简单测度的度量完备化。为避免技术细节，我们不在整个 <span class="arithmatex zdd-mml" data-tex="$\mathbb{R}^d$"><math><msup><mi>ℝ</mi><mi>d</mi></msup></math></span> 中讨论，而是固定某个简单集 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span>（例如 <span class="arithmatex zdd-mml" data-tex="$A = [0, 1]^d$"><math><mrow><mi>A</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">]</mo><mi>d</mi></msup></mrow></math></span>）：</p>
+<ul>
+<li>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$2^A := \{E : E \subset A\}$"><math><mrow><msup><mn>2</mn><mi>A</mi></msup><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>E</mi><mo>⊂</mo><mi>A</mi><mo form="postfix" stretchy="false">}</mo></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 的幂集。若两集合 <span class="arithmatex zdd-mml" data-tex="$E, F \in 2^A$"><math><mrow><mi>E</mi><mo separator="true">,</mo></mrow><mrow><mi>F</mi><mo>∈</mo></mrow><mrow><msup><mn>2</mn><mi>A</mi></msup></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$E \Delta F$"><math><mrow><mi>E</mi><mpadded lspace="0"><mi mathvariant="normal">Δ</mi></mpadded><mi>F</mi></mrow></math></span> 是零测集，则称其等价。证明这是一个等价关系。</p>
+</li>
+<li>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$2^A / \sim$"><math><mrow><msup><mn>2</mn><mi>A</mi></msup><mi>/</mi><mo>∼</mo></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$2^A$"><math><msup><mn>2</mn><mi>A</mi></msup></math></span> 关于上述等价关系的等价类集合，其中 <span class="arithmatex zdd-mml" data-tex="$[E] := \{F \in 2^A : E \sim F\}$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo form="postfix" stretchy="false">]</mo><mo lspace="0.2222em" rspace="0em">:</mo></mrow><mrow><mo lspace="0em">=</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><mi>F</mi><mo>∈</mo><msup><mn>2</mn><mi>A</mi></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>E</mi><mo>∼</mo><mi>F</mi><mo form="postfix" stretchy="false">}</mo></mrow></math></span>。定义两个等价类 <span class="arithmatex zdd-mml" data-tex="$[E], [E&#x27;]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo form="postfix" stretchy="false">]</mo><mo separator="true">,</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 之间的距离 <span class="arithmatex zdd-mml" data-tex="$d : 2^A / \sim \times 2^A / \sim \rightarrow \mathbb{R}^+$"><math><mrow><mi>d</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mn>2</mn><mi>A</mi></msup><mi>/</mi><mo>∼</mo></mrow><mrow><mo form="prefix" stretchy="false">×</mo></mrow><mrow><msup><mn>2</mn><mi>A</mi></msup><mi>/</mi><mo rspace="0em">∼</mo></mrow><mrow><mo stretchy="false" lspace="0em">→</mo></mrow><mrow><msup><mi>ℝ</mi><mo form="prefix" stretchy="false">+</mo></msup></mrow></math></span> 为</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+d([E], [E&#x27;]) := m^*(E \Delta E&#x27;).
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo form="postfix" stretchy="false">]</mo><mo separator="true">,</mo><mo form="prefix" stretchy="false">[</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0em">:</mo><mo lspace="0em">=</mo><msup><mi>m</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mpadded lspace="0"><mi mathvariant="normal">Δ</mi></mpadded><msup><mi>E</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow></math></div>
+<p>证明此距离是良定义的（即当 <span class="arithmatex zdd-mml" data-tex="$[E] = [F]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 且 <span class="arithmatex zdd-mml" data-tex="$[E&#x27;] = [F&#x27;]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>E</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo form="postfix" stretchy="false">]</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>F</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 时，<span class="arithmatex zdd-mml" data-tex="$m(E \Delta E&#x27;) = m(F \Delta F&#x27;)$"><math><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mpadded lspace="0"><mi mathvariant="normal">Δ</mi></mpadded><msup><mi>E</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>F</mi><mpadded lspace="0"><mi mathvariant="normal">Δ</mi></mpadded><msup><mi>F</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span>），并使得 <span class="arithmatex zdd-mml" data-tex="$2^A / \sim$"><math><mrow><msup><mn>2</mn><mi>A</mi></msup><mi>/</mi><mo>∼</mo></mrow></math></span> 成为完备度量空间。</p>
+</li>
+<li>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$\mathcal{E} \subset 2^A$"><math><mrow><mi class="mathcal">ℰ</mi><mo>⊂</mo></mrow><mrow><msup><mn>2</mn><mi>A</mi></msup></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 的简单子集，<span class="arithmatex zdd-mml" data-tex="$\mathcal{L} \subset 2^A$"><math><mrow><mi class="mathcal">ℒ</mi><mo>⊂</mo></mrow><mrow><msup><mn>2</mn><mi>A</mi></msup></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 的 Lebesgue 可测子集。证明 <span class="arithmatex zdd-mml" data-tex="$\mathcal{L} / \sim$"><math><mrow><mi class="mathcal">ℒ</mi><mi>/</mi><mo>∼</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$\mathcal{E} / \sim$"><math><mrow><mi class="mathcal">ℰ</mi><mi>/</mi><mo>∼</mo></mrow></math></span> 关于上述度量的闭包。特别地，<span class="arithmatex zdd-mml" data-tex="$\mathcal{L} / \sim$"><math><mrow><mi class="mathcal">ℒ</mi><mi>/</mi><mo>∼</mo></mrow></math></span> 是一个完备度量空间，且包含 <span class="arithmatex zdd-mml" data-tex="$\mathcal{E} / \sim$"><math><mrow><mi class="mathcal">ℰ</mi><mi>/</mi><mo>∼</mo></mrow></math></span> 作为其稠密子集；即 <span class="arithmatex zdd-mml" data-tex="$\mathcal{L} / \sim$"><math><mrow><mi class="mathcal">ℒ</mi><mi>/</mi><mo>∼</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$\mathcal{E} / \sim$"><math><mrow><mi class="mathcal">ℰ</mi><mi>/</mi><mo>∼</mo></mrow></math></span> 的度量完备化。</p>
+</li>
+<li>
+<p>证明 Lebesgue 测度 <span class="arithmatex zdd-mml" data-tex="$m : \mathcal{L} \rightarrow \mathbb{R}^+$"><math><mrow><mi>m</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi class="mathcal">ℒ</mi><mo stretchy="false">→</mo></mrow><mrow><msup><mi>ℝ</mi><mo form="prefix" stretchy="false">+</mo></msup></mrow></math></span> 可降为连续函数 <span class="arithmatex zdd-mml" data-tex="$m : \mathcal{L} / \sim \rightarrow \mathbb{R}^+$"><math><mrow><mi>m</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi class="mathcal">ℒ</mi><mi>/</mi><mo rspace="0em">∼</mo></mrow><mrow><mo stretchy="false" lspace="0em">→</mo></mrow><mrow><msup><mi>ℝ</mi><mo form="prefix" stretchy="false">+</mo></msup></mrow></math></span>（仍记为 <span class="arithmatex zdd-mml" data-tex="$m$"><math><mi>m</mi></math></span>）。进一步证明，<span class="arithmatex zdd-mml" data-tex="$m : \mathcal{L} / \sim \rightarrow \mathbb{R}^+$"><math><mrow><mi>m</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi class="mathcal">ℒ</mi><mi>/</mi><mo rspace="0em">∼</mo></mrow><mrow><mo stretchy="false" lspace="0em">→</mo></mrow><mrow><msup><mi>ℝ</mi><mo form="prefix" stretchy="false">+</mo></msup></mrow></math></span> 是简单测度函数 <span class="arithmatex zdd-mml" data-tex="$m : \mathcal{E} / \sim \rightarrow \mathbb{R}^+$"><math><mrow><mi>m</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi class="mathcal">ℰ</mi><mi>/</mi><mo rspace="0em">∼</mo></mrow><mrow><mo stretchy="false" lspace="0em">→</mo></mrow><mrow><msup><mi>ℝ</mi><mo form="prefix" stretchy="false">+</mo></msup></mrow></math></span> 到 <span class="arithmatex zdd-mml" data-tex="$\mathcal{L} / \sim$"><math><mrow><mi class="mathcal">ℒ</mi><mi>/</mi><mo>∼</mo></mrow></math></span> 的唯一连续延拓。</p>
+</li>
+</ul>
+</div>
+<hr />
+<p><a class="md-button" href="../">返回目录</a> <a class="md-button" download="real-analysis.pdf" href="../../../../assets/real-analysis.pdf">下载 PDF 完整版</a></p>
+
+<p class="zdd-colophon" aria-label="正文完"><span>完</span></p>
+
+
+
+
+
+<footer class="zdd-article-end">
+  
+  <nav class="zdd-course-navigation zdd-pager" aria-label="实分析章节导航">
+    
+    <a class="zdd-pager-link is-prev" href="../chapter-01/" rel="prev">
+      <span class="zdd-pager-label">← 上一章</span>
+      <span class="zdd-pager-title">第一章：前言：Jordan 测度与 Riemann 积分</span>
+    </a>
+    
+    
+    <a class="zdd-pager-link is-next" href="../chapter-03/" rel="next">
+      <span class="zdd-pager-label">下一章 →</span>
+      <span class="zdd-pager-title">第三章：Lebesgue 积分</span>
+    </a>
+    
+    <a class="zdd-pager-catalog" href="../../../#real-analysis">实分析 · 第 2 / 6 章 · 系列目录</a>
+  </nav>
+  
+  
+  <div class="zdd-article-taxonomy zdd-end-row">
+    <span class="zdd-end-label">归档</span>
+    <div class="zdd-end-chips">
+      <a class="zdd-end-chip is-category" href="../../../../blog/#analysis">分析</a><a class="zdd-end-chip is-category" href="../../../../blog/#real-analysis">实分析</a>
+      <a class="zdd-end-chip" href="../../../../tags/?tag=measure-theory">#measure-theory</a>
+    </div>
+  </div>
+  
+  
+</footer>
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+
+<section class="zdd-comments" aria-labelledby="zdd-comments-title">
+  <h2 id="zdd-comments-title" class="zdd-comments-title">评论</h2>
+  <div class="zdd-comments-frame" data-zdd-giscus></div>
+</section>
+<script>
+  (function () {
+    var holder = document.querySelector("[data-zdd-giscus]");
+    if (!holder) return;
+    function theme() {
+      return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark_dimmed" : "light";
+    }
+    var config = {"category": "Announcements", "category_id": "DIC_kwDOQYFCW84CyE0w", "repo": "zdd14990/zdd14990.github.io", "repo_id": "R_kgDOQYFCWw"};
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    var attrs = {
+      "data-repo": config.repo,
+      "data-repo-id": config.repo_id,
+      "data-category": config.category,
+      "data-category-id": config.category_id,
+      "data-mapping": "pathname",
+      "data-strict": "1",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "top",
+      "data-theme": theme(),
+      "data-lang": "zh-CN",
+      "data-loading": "lazy"
+    };
+    Object.keys(attrs).forEach(function (name) { script.setAttribute(name, attrs[name]); });
+    holder.appendChild(script);
+
+    // Follow the site light/dark switch without reloading the iframe.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({giscus: {setConfig: {theme: theme()}}}, "https://giscus.app");
+      }
+    }).observe(document.body, {attributes: true, attributeFilter: ["data-md-color-scheme"]});
+  })();
+</script>
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">Copyright © zdd. All rights reserved.</div>
+  
+  <div class="zdd-footer-credit">Made with <span class="zdd-footer-heart" aria-label="love">❤</span> by zdd</div>
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/zdd14990" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.top", "navigation.tracking", "toc.follow", "navigation.indexes", "navigation.expand", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+
+  
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../javascripts/theme-fade.js"></script>
+      
+        <script src="../../../../javascripts/zdd-content-data.js"></script>
+      
+        <script src="../../../../javascripts/zdd-search-core.js"></script>
+      
+        <script src="../../../../javascripts/zdd-command-search.js"></script>
+      
+        <script src="../../../../javascripts/zdd-story.js"></script>
+      
+        <script src="../../../../javascripts/knowledge-preview.js"></script>
+      
+        <script src="../../../../javascripts/math-copy.js"></script>
+      
+        <script src="../../../../javascripts/reading-aids.js"></script>
+      
+        <script src="../../../../javascripts/blog-shelf.js"></script>
+      
+    
+
+  <script defer src="../../../../javascripts/site-shell.js"></script>
+
+  <template id="zdd-icon-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></template>
+<dialog id="zdd-media-dialog" class="zdd-reader-dialog zdd-media-dialog" aria-labelledby="zdd-media-title">
+  <div class="zdd-reader-dialog-header"><strong id="zdd-media-title">查看图表</strong><a class="md-icon" data-media-download title="下载原图" aria-label="下载原图" download><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></a><button type="button" class="md-icon" data-reader-close title="关闭" aria-label="关闭图表"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+  <div class="zdd-media-viewport" tabindex="0"></div>
+</dialog>
+  <script defer src="../../../../javascripts/reading.js"></script>
+
+
+
+  <button type="button" class="zdd-toc-toggle" aria-label="打开本文目录" title="本文目录" aria-haspopup="dialog" aria-controls="zdd-toc-dialog" aria-expanded="false" hidden>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 5h14v2H7zm0 8v-2h14v2zM4 4.5A1.5 1.5 0 0 1 5.5 6 1.5 1.5 0 0 1 4 7.5 1.5 1.5 0 0 1 2.5 6 1.5 1.5 0 0 1 4 4.5m0 6A1.5 1.5 0 0 1 5.5 12 1.5 1.5 0 0 1 4 13.5 1.5 1.5 0 0 1 2.5 12 1.5 1.5 0 0 1 4 10.5M7 19v-2h14v2zm-3-2.5A1.5 1.5 0 0 1 5.5 18 1.5 1.5 0 0 1 4 19.5 1.5 1.5 0 0 1 2.5 18 1.5 1.5 0 0 1 4 16.5"/></svg><span>目录</span>
+  </button>
+  <dialog id="zdd-toc-dialog" class="zdd-toc-dialog" aria-labelledby="zdd-toc-title">
+    <div class="zdd-toc-header">
+      <strong id="zdd-toc-title">本文目录</strong>
+      <button type="button" class="zdd-toc-outline" data-zdd-toc-outline aria-pressed="false" hidden>大纲模式</button>
+      <button type="button" class="md-icon" aria-label="关闭目录" title="关闭目录" data-zdd-toc-close>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <nav aria-label="本文目录"><ol class="zdd-toc-list"></ol></nav>
+  </dialog>
+  <script defer src="../../../../javascripts/article-toc.js"></script>
+
+
+  </body>
+</html>

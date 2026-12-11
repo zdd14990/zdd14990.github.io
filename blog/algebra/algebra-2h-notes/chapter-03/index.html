@@ -1,0 +1,964 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="代数2-H 笔记第三章：可分扩张、正规扩张。">
+      
+      
+        <meta name="author" content="zdd">
+      
+      
+        <link rel="canonical" href="https://zdd14990.github.io/blog/algebra/algebra-2h-notes/chapter-03/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+  <style>html { background: #f4f1ea !important; color-scheme: light; }</style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('zdd-js');
+      var scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'default';
+      try {
+        var scope = new URL("../../../..", location);
+        var saved = JSON.parse(localStorage.getItem(scope.pathname + '.__palette'));
+        if (saved && saved.color && saved.color.media !== '(prefers-color-scheme)') {
+          scheme = saved.color.scheme === 'slate' ? 'slate' : 'default';
+        }
+      } catch (error) {}
+      root.dataset.zddScheme = scheme;
+      root.style.setProperty('background', scheme === 'slate' ? '#151412' : '#f4f1ea', 'important');
+      root.style.colorScheme = scheme === 'slate' ? 'dark' : 'light';
+      // Remove data left by the retired reading controls without touching other settings.
+      try {
+        localStorage.removeItem('zdd.readingRecords');
+        localStorage.removeItem('zdd.readingPreferences');
+      } catch (error) {}
+    })();
+  </script>
+
+    
+      
+        <title>第三章：可分扩张与正规扩张 - zdd14990</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/theme-tokens.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/solid-background.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/site-layout.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/article-toc.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/pages.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/knowledge.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/polish.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/editorial.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading-aids.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/console.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/zdd-story.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/blog-shelf.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+
+  <script src="../../../../javascripts/page-transitions.js"></script>
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/400.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/700.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/900.css">
+  <link rel="alternate" type="application/rss+xml" title="zdd14990" href="../../../../feed.xml">
+
+
+  <script>
+    window.zddContentCatalogUrl = "../../../../assets/zdd-content-catalog.json";
+    window.zddPublicSearchIndexUrl = "../../../../assets/zdd-public-search-index.json";
+    window.zddStatementsUrl = "../../../../assets/zdd-statements.json";
+    window.zddQuizUrl = "../../../../assets/zdd-quiz.json";
+    window.zddMathJaxConfigUrl = "../../../../javascripts/mathjax.js";
+    window.zddMathJaxUrl = "../../../../assets/vendor/mathjax/tex-mml-chtml.js";
+  </script>
+
+  <meta property="og:site_name" content="zdd14990">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://zdd14990.github.io/blog/algebra/algebra-2h-notes/chapter-03/">
+  <meta property="og:title" content="第三章：可分扩张与正规扩张 - zdd14990">
+  <meta property="og:description" content="代数2-H 笔记第三章：可分扩张、正规扩张。">
+  <meta property="og:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <meta property="article:published_time" content="2025-11-19">
+
+<meta property="article:modified_time" content="2026-10-15">
+
+
+  <meta property="article:tag" content="galois-theory">
+
+  <meta property="article:tag" content="field-theory">
+
+
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="zdd14990.github.io">
+  <meta property="twitter:url" content="https://zdd14990.github.io/blog/algebra/algebra-2h-notes/chapter-03/">
+  <meta name="twitter:title" content="第三章：可分扩张与正规扩张 - zdd14990">
+  <meta name="twitter:description" content="代数2-H 笔记第三章：可分扩张、正规扩张。">
+  <meta name="twitter:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "\u7b2c\u4e09\u7ae0\uff1a\u53ef\u5206\u6269\u5f20\u4e0e\u6b63\u89c4\u6269\u5f20",
+    "description": "\u4ee3\u65702-H \u7b14\u8bb0\u7b2c\u4e09\u7ae0\uff1a\u53ef\u5206\u6269\u5f20\u3001\u6b63\u89c4\u6269\u5f20\u3002",
+    "url": "https://zdd14990.github.io/blog/algebra/algebra-2h-notes/chapter-03/",
+    "mainEntityOfPage": "https://zdd14990.github.io/blog/algebra/algebra-2h-notes/chapter-03/",
+    "image": "https://zdd14990.github.io/assets/cover.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "zdd"
+    },
+    "datePublished": "2025-11-19",
+    "dateModified": "2026-10-15",
+    "keywords": ["galois-theory", "field-theory"]
+  }
+  </script>
+
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#top" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  <script>
+    document.body.setAttribute('data-md-color-scheme', document.documentElement.dataset.zddScheme);
+    document.body.classList.add('zdd-minimal-layout', "article-layout");
+  </script>
+  
+      
+
+
+<header class="md-header md-header--shadow" data-md-component="header" data-zdd-place='[["\u4ee3\u6570", "algebra"], ["\u4ee3\u6570 2-H \u7b14\u8bb0", "algebra-2h-notes"]]'>
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          
+          <a class="md-ellipsis zdd-wordmark" href="../../../.." title="zdd14990">zdd14990</a>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    <div class="zdd-header-nav" aria-label="Primary navigation">
+      <a href="../../../../index.html" data-zdd-nav="home">Home</a>
+      <a href="../../../" data-zdd-nav="blog" aria-current="true">Blog</a>
+      <a href="../../../../tags/" data-zdd-nav="tags">Tags</a>
+      <a href="../../../../friends/friends/" data-zdd-nav="friends">Friends</a>
+      <button type="button" class="zdd-header-search" data-zdd-open-search>Search</button>
+    </div>
+  </nav>
+</header>
+    
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="zdd14990" class="md-nav__button md-logo" aria-label="zdd14990" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 8-1.33.09C9.81 7.07 7.4 4.5 5 4.5c0 0-1.97 2.96-.04 6.91-.55.83-.89 1.26-.96 2.25l-1.93.29.21.98 1.76-.26.14.71-1.57.94.47.89 1.45-.89C5.68 18.76 8.59 20 12 20s6.32-1.24 7.47-3.68l1.45.89.47-.89-1.57-.94.14-.71 1.76.26.21-.98-1.93-.29c-.07-.99-.41-1.42-.96-2.25C20.97 7.46 19 4.5 19 4.5c-2.4 0-4.81 2.57-5.67 3.59zm-3 3a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-4 3h2l-.7 1.39c.2.64.76 1.11 1.45 1.11a1.5 1.5 0 0 0 1.5-1.5h.5a2 2 0 0 1-2 2c-.75 0-1.4-.41-1.75-1-.35.59-1 1-1.75 1a2 2 0 0 1-2-2h.5a1.5 1.5 0 0 0 1.5 1.5c.69 0 1.25-.47 1.45-1.11z"/></svg>
+
+    </a>
+    zdd14990
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../friends/friends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Friends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#s1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 可分扩张
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#s2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 正规扩张
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+
+
+
+
+
+
+<header class="book-opener">
+  <div class="book-runhead">
+    
+    <a href="../../../#algebra-2h-notes">代数2-H笔记</a>
+    <span>Part 3 of 10</span>
+    
+  </div>
+  <div class="book-title-row has-numeral">
+    <div class="book-numeral" aria-hidden="true">03</div>
+    <h1 id="top"><span class="book-visually-hidden">第 3 章：</span>可分扩张与正规扩张</h1>
+  </div>
+  
+  
+  <div class="book-meta">
+    <span>发布于 <time datetime="2025-11-19">2025-11-19</time></span>
+    <span>更新于 <time datetime="2026-10-15">2026-10-15</time></span>
+    <span>1,966 字 · 约 6 分钟</span>
+  </div>
+  
+</header>
+
+<h2 id="s1"><span class="book-secnum">§ 01</span>可分扩张</h2>
+<div id="def-1" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.1</span></p>
+<p>域 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span>，<span class="arithmatex zdd-mml" data-tex="$f(x)\in F[x]$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 称为<strong>可分多项式(separable polynomial)</strong>若 <span class="arithmatex zdd-mml" data-tex="$f(x)$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的每个不可约因子在 <span class="arithmatex zdd-mml" data-tex="$f(x)$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的分裂域中均无重根。</p>
+</div>
+<div id="def-2" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.2</span></p>
+<p>域扩张 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span>，代数元 <span class="arithmatex zdd-mml" data-tex="$u\in E$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span> 的极小多项式是可分多项式，则称 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上的<strong>可分元</strong>。</p>
+</div>
+<div id="def-3" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.3</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张且 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 中每个元都是 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上的可分元，则称 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上的<strong>可分扩张</strong>。</p>
+</div>
+<div id="thm-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.4</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张，则如下命题等价：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是可分扩张；</li>
+<li><span class="arithmatex zdd-mml" data-tex="$E=F(\left\{a_i\right\}_{i\in I})$"><math><mrow><mi>E</mi><mo>=</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mrow><mo fence="true" form="prefix">{</mo><msub><mi>a</mi><mi>i</mi></msub><mo fence="true" form="postfix">}</mo></mrow><mrow><mi>i</mi><mo>∈</mo><mi>I</mi></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，其中 <span class="arithmatex zdd-mml" data-tex="$a_i$"><math><msub><mi>a</mi><mi>i</mi></msub></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上的可分元；</li>
+<li>若 <span class="arithmatex zdd-mml" data-tex="$[E:F]&lt;\infty$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo><mo>&lt;</mo></mrow><mrow><mi>∞</mi></mrow></math></span>，我们有 <span class="arithmatex zdd-mml" data-tex="$\left|\mathrm{Hom}_F(E,\bar{F})\right|=[E:F]$"><math><mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo fence="true" form="postfix">|</mo></mrow><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span>。</li>
+</ul>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p><span class="arithmatex zdd-mml" data-tex="$(1)\Longrightarrow(2)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">⟹</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是显然的。<span class="arithmatex zdd-mml" data-tex="$(2)\Longrightarrow(3)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">⟹</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 由<strong>推论 1.7</strong>即得。</p>
+<p><span class="arithmatex zdd-mml" data-tex="$(3)\Longrightarrow(1)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">⟹</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：对于代数元 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 的极小多项式 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，我们有下图交换：</p>
+<p class="book-figure book-diagram"><img alt="交换图" loading="lazy" src="../../../../assets/algebra-2h-notes/diagrams/ch03-fig-01.svg" decoding="async" /></p>
+<p>则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\left|\mathrm{Hom}_F(E,\bar{F})\right|\le [E:F(u)]\cdot \#\left\{ g(x) \text{在} \bar{F} \text{中的根}\right\}\le [E:F]
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo fence="true" form="postfix">|</mo></mrow><mo>≤</mo><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo>⋅</mo><mi>#</mi><mrow><mo fence="true" form="prefix">{</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mtext>在</mtext><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mtext>中的根</mtext><mo fence="true" form="postfix">}</mo></mrow><mo>≤</mo><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></div>
+<p>故</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\#\left\{ g(x) \text{在} \bar{F} \text{中的根}\right\}=[F(u):F]
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>#</mi><mrow><mo fence="true" form="prefix">{</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mtext>在</mtext><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mtext>中的根</mtext><mo fence="true" form="postfix">}</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></div>
+<p>即 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 无重根。</p>
+</details>
+<div id="cor-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 1.5</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$f(x)$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的分裂域，则 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是可分的 <span class="arithmatex zdd-mml" data-tex="$\Longleftrightarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟺</mo></math></span> <span class="arithmatex zdd-mml" data-tex="$f(x)$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是可分的 <span class="arithmatex zdd-mml" data-tex="$\Longleftrightarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟺</mo></math></span> <span class="arithmatex zdd-mml" data-tex="$\mathrm{Aut}_F(E)=[E:F]$"><math><mrow><msub><mpadded lspace="0"><mi>Aut</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span>。</p>
+</div>
+<div id="prop-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.6</span></p>
+<p>域扩张 <span class="arithmatex zdd-mml" data-tex="$E/K/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是可分的当且仅当 <span class="arithmatex zdd-mml" data-tex="$E/K,K/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mo separator="true">,</mo></mrow><mrow><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是可分的。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>“<span class="arithmatex zdd-mml" data-tex="$\Longrightarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟹</mo></math></span>”是显然的。</p>
+<p>“<span class="arithmatex zdd-mml" data-tex="$\Longleftarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟸</mo></math></span>”：<span class="arithmatex zdd-mml" data-tex="$\forall u \in E$"><math><mrow><mi>∀</mi><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span>，设 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$K$"><math><mi>K</mi></math></span> 上的极小多项式为 <span class="arithmatex zdd-mml" data-tex="$u^n+k_{n-1}u^{n-1}+\cdots+k_0=0$"><math><mrow><msup><mi>u</mi><mi class="tml-sml-pad">n</mi></msup><mo>+</mo></mrow><mrow><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><msup><mi>u</mi><mrow class="tml-sml-pad"><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>+</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>+</mo></mrow><mrow><msub><mi>k</mi><mn>0</mn></msub><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>。则 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$F(k_0,\cdots,k_{n-1})$"><math><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 上可分。注意到</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\begin{aligned}
+\left|\mathrm{Hom}_F(F(k_0,\cdots,k_{n-1}),\bar{F})\right| &amp;=[F(u,k_0,\cdots,k_{n-1}):F(k_0,\cdots,k_{n-1})][F(k_0,\cdots,k_{n-1}):F]\\
+&amp;=[F(u,k_0,\cdots,k_{n-1}):F]
+\end{aligned}
+$$"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><mo fence="true" form="prefix">|</mo><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo fence="true" form="postfix">|</mo></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><msub><mi>k</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo form="prefix" stretchy="false">[</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>k</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mo form="prefix" stretchy="false">[</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><msub><mi>k</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></mtd></mtr></mtable></math></div>
+<p>故 <span class="arithmatex zdd-mml" data-tex="$F(u,k_0,\cdots,k_{n-1})$"><math><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><msub><mi>k</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>k</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是可分的，这表示 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 是可分的，即 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是可分的。</p>
+</details>
+<div id="def-4" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.7</span></p>
+<p>域扩张 <span class="arithmatex zdd-mml" data-tex="$E/K/F,E/K&#x27;/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mi>/</mi><mi>F</mi><mo separator="true">,</mo></mrow><mrow><mi>E</mi><mi>/</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mi>/</mi><mi>F</mi></mrow></math></span>，记 <span class="arithmatex zdd-mml" data-tex="$K$"><math><mi>K</mi></math></span> 和 <span class="arithmatex zdd-mml" data-tex="$K&#x27;$"><math><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup></math></span> 的<strong>复合</strong> <span class="arithmatex zdd-mml" data-tex="$KK&#x27;$"><math><mrow><mi>K</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup></mrow></math></span> 为包含 <span class="arithmatex zdd-mml" data-tex="$K$"><math><mi>K</mi></math></span> 和 <span class="arithmatex zdd-mml" data-tex="$K&#x27;$"><math><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup></math></span> 的 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 的最小子域。</p>
+</div>
+<p>代数(可分)扩张的复合还是代数(可分)扩张。</p>
+<p>我们想知道哪些多项式是可分的。</p>
+<div id="def-5" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.8</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$f(x)=a_0+a_1x+\cdots+a_nx^n\in F[x]$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo></mrow><mrow><msub><mi>a</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>+</mo></mrow><mrow><msub><mi>a</mi><mi>n</mi></msub><msup><mi>x</mi><mi class="tml-sml-pad">n</mi></msup><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span>，定义 <span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span> 的导数</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+f&#x27;(x)=a_1+2a_2x+\cdots+na_nx^{n-1}
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>f</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-lrg-pad">′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>a</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mo>⋯</mo><mo>+</mo><mi>n</mi><msub><mi>a</mi><mi>n</mi></msub><msup><mi>x</mi><mrow class="tml-sml-pad"><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math></div>
+</div>
+<p>当 <span class="arithmatex zdd-mml" data-tex="$\mathrm{char}F=0$"><math><mrow><mpadded lspace="0"><mi>char</mi></mpadded><mi>F</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 时，<span class="arithmatex zdd-mml" data-tex="$f&#x27;(x)=0\Longleftrightarrow f(x)\in F$"><math><mrow><msup><mi>f</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-lrg-pad">′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>0</mn><mo stretchy="false">⟺</mo></mrow><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span>；</p>
+<p>当 <span class="arithmatex zdd-mml" data-tex="$\mathrm{char}F=p$"><math><mrow><mpadded lspace="0"><mi>char</mi></mpadded><mi>F</mi><mo>=</mo></mrow><mrow><mi>p</mi></mrow></math></span> 时，<span class="arithmatex zdd-mml" data-tex="$f&#x27;(x)=0\Longleftrightarrow f(x)=a_0+a_px^p+a_{2p}x^{2p}+\cdots=g(x^p)$"><math><mrow><msup><mi>f</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-lrg-pad">′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>0</mn><mo stretchy="false">⟺</mo></mrow><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo></mrow><mrow><msub><mi>a</mi><mi>p</mi></msub><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>+</mo></mrow><mrow><msub><mi>a</mi><mrow><mn>2</mn><mi>p</mi></mrow></msub><msup><mi>x</mi><mrow class="tml-sml-pad"><mn>2</mn><mi>p</mi></mrow></msup><mo>+</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>=</mo></mrow><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+<div id="thm-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.9</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$f(x)\in F[x]$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 是可分的当且仅当 <span class="arithmatex zdd-mml" data-tex="$(f(x),f&#x27;(x))=1$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo><msup><mi>f</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-lrg-pad">′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>。</p>
+</div>
+<div id="cor-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 1.10</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$f\in F[x]$"><math><mrow><mi>f</mi><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 是首一不可约多项式，则若 <span class="arithmatex zdd-mml" data-tex="$\mathrm{char}F=0$"><math><mrow><mpadded lspace="0"><mi>char</mi></mpadded><mi>F</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$f(x)$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 总是可分的；若 <span class="arithmatex zdd-mml" data-tex="$\mathrm{char}F=p$"><math><mrow><mpadded lspace="0"><mi>char</mi></mpadded><mi>F</mi><mo>=</mo></mrow><mrow><mi>p</mi></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span> 可分当且仅当 <span class="arithmatex zdd-mml" data-tex="$f(x)\neq g(x^p)$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>≠</mo></mrow><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$g(x)\in F[x]$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span>。</p>
+</div>
+<p>进而特征为零的域都是可分的，下面我们考虑特征为 <span class="arithmatex zdd-mml" data-tex="$p$"><math><mi>p</mi></math></span> 的域。我们在 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上定义 Frobenius 同态：<span class="arithmatex zdd-mml" data-tex="$\varphi :a\mapsto a^p$"><math><mrow><mi>φ</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>a</mi><mo>↦</mo></mrow><mrow><msup><mi>a</mi><mi>p</mi></msup></mrow></math></span>，记 <span class="arithmatex zdd-mml" data-tex="$F^p=\mathrm{Im}\varphi$"><math><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi>Im</mi></mpadded><mi>φ</mi></mrow></math></span>。</p>
+<div id="lem-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 1.11</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$x^p-a$"><math><mrow><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>−</mo></mrow><mrow><mi>a</mi></mrow></math></span> 是可约的当且仅当 <span class="arithmatex zdd-mml" data-tex="$a\in F^p$"><math><mrow><mi>a</mi><mo>∈</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$a\in F^p$"><math><mrow><mi>a</mi><mo>∈</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>，设 <span class="arithmatex zdd-mml" data-tex="$a=b^p$"><math><mrow><mi>a</mi><mo>=</mo></mrow><mrow><msup><mi>b</mi><mi>p</mi></msup></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$x^p-a=(x-b)^p$"><math><mrow><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>−</mo></mrow><mrow><mi>a</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>b</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>p</mi></msup></mrow></math></span> 可约。</p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$x^p-a$"><math><mrow><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>−</mo></mrow><mrow><mi>a</mi></mrow></math></span> 可约，设 <span class="arithmatex zdd-mml" data-tex="$x^p-a=f(x)g(x)$"><math><mrow><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>−</mo></mrow><mrow><mi>a</mi><mo>=</mo></mrow><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，考虑 <span class="arithmatex zdd-mml" data-tex="$x^p-a$"><math><mrow><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>−</mo></mrow><mrow><mi>a</mi></mrow></math></span> 的分裂域，则存在 <span class="arithmatex zdd-mml" data-tex="$b\in E$"><math><mrow><mi>b</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$b^p=a$"><math><mrow><msup><mi>b</mi><mi>p</mi></msup><mo>=</mo></mrow><mrow><mi>a</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$x^p-a=(x-b)^p\in E[x]$"><math><mrow><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>−</mo></mrow><mrow><mi>a</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>b</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>p</mi></msup><mo>∈</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span>，故 <span class="arithmatex zdd-mml" data-tex="$f(x)=(x-b)^r\in E[x]$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>b</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>r</mi></msup><mo>∈</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span>，其中 <span class="arithmatex zdd-mml" data-tex="$0&lt;r&lt;p$"><math><mrow><mn>0</mn><mo>&lt;</mo></mrow><mrow><mi>r</mi><mo>&lt;</mo></mrow><mrow><mi>p</mi></mrow></math></span>。则 <span class="arithmatex zdd-mml" data-tex="$b^r\in F$"><math><mrow><msup><mi>b</mi><mi>r</mi></msup><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span>，由裴蜀定理我们可以得到 <span class="arithmatex zdd-mml" data-tex="$b\in F$"><math><mrow><mi>b</mi><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span>，即 <span class="arithmatex zdd-mml" data-tex="$a\in F^p$"><math><mrow><mi>a</mi><mo>∈</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>。</p>
+</details>
+<div id="def-6" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.12</span></p>
+<p>一个域 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上任一多项式都是可分多项式，则称 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 是<strong>完全域(complete)</strong>。</p>
+</div>
+<p>由<strong>推论 1.9</strong>我们知道特征为零的域都是完全域。而对于特征为 <span class="arithmatex zdd-mml" data-tex="$p$"><math><mi>p</mi></math></span> 的域，我们有如下定理：</p>
+<div id="thm-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.13</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\mathrm{char} F=p$"><math><mrow><mpadded lspace="0"><mi>char</mi></mpadded><mi>F</mi><mo>=</mo></mrow><mrow><mi>p</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 是完全域当且仅当 <span class="arithmatex zdd-mml" data-tex="$F=F^p$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>“<span class="arithmatex zdd-mml" data-tex="$\Longrightarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟹</mo></math></span>”：若 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 是完全域，<span class="arithmatex zdd-mml" data-tex="$\forall a\in F$"><math><mrow><mi>∀</mi><mi>a</mi><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span> 且 <span class="arithmatex zdd-mml" data-tex="$a\notin F^p$"><math><mrow><mi>a</mi><mo>∉</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>，考虑 <span class="arithmatex zdd-mml" data-tex="$f(x)=x^p-a$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo>−</mo></mrow><mrow><mi>a</mi></mrow></math></span>，由<strong>引理 1.5</strong>知 <span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span> 不是可分的，矛盾！故 <span class="arithmatex zdd-mml" data-tex="$F=F^p$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>。</p>
+<p>“<span class="arithmatex zdd-mml" data-tex="$\Longleftarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟸</mo></math></span>”：若 <span class="arithmatex zdd-mml" data-tex="$F=F^p$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span> 且 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 不是完全域，取不可分的不可约多项式 <span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span>，由<strong>推论 1.9</strong>知 <span class="arithmatex zdd-mml" data-tex="$f(x)=g(x^p)=\sum a_ix^{pi}$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo movablelimits="false">∑</mo><msub><mi>a</mi><mi>i</mi></msub><msup><mi>x</mi><mrow class="tml-sml-pad"><mi>p</mi><mi>i</mi></mrow></msup></mrow></math></span>。由于 <span class="arithmatex zdd-mml" data-tex="$F=F^p$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$a_i=b_i^p$"><math><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo></mrow><mrow><msubsup><mi>b</mi><mi>i</mi><mi>p</mi></msubsup></mrow></math></span>，于是 <span class="arithmatex zdd-mml" data-tex="$f(x)=(\sum b_ix^i)^p$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mo movablelimits="false">∑</mo><msub><mi>b</mi><mi>i</mi></msub><msup><mi>x</mi><mi class="tml-sml-pad">i</mi></msup><msup><mo form="postfix" stretchy="false">)</mo><mi>p</mi></msup></mrow></math></span>，矛盾！</p>
+</details>
+<div id="cor-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 1.14</span></p>
+<p>有限域都是完备的。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>由于 <span class="arithmatex zdd-mml" data-tex="$\varphi$"><math><mi>φ</mi></math></span> 是单射，我们有 <span class="arithmatex zdd-mml" data-tex="$\left|F\right|\le \left|F^p\right|$"><math><mrow><mrow><mo fence="true" form="prefix">|</mo><mi>F</mi><mo fence="true" form="postfix">|</mo></mrow><mo>≤</mo></mrow><mrow><mrow><mo fence="true" form="prefix">|</mo><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup><mo fence="true" form="postfix">|</mo></mrow></mrow></math></span>，即 <span class="arithmatex zdd-mml" data-tex="$F=F^p$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msup><mi>F</mi><mi class="tml-med-pad">p</mi></msup></mrow></math></span>。</p>
+</details>
+<div id="def-7" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.15</span></p>
+<p>域扩张 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span>，可以证明 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 中所有 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上的可分元构成了 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 的一个子域，称为 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 中的<strong>可分闭包(separable closure)</strong>，记为 <span class="arithmatex zdd-mml" data-tex="$F^\mathrm{sep}$"><math><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></math></span>。</p>
+</div>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张。若 <span class="arithmatex zdd-mml" data-tex="$\mathrm{char}F=0$"><math><mrow><mpadded lspace="0"><mi>char</mi></mpadded><mi>F</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>，显然 <span class="arithmatex zdd-mml" data-tex="$F^\mathrm{sep}=E$"><math><mrow><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup><mo>=</mo></mrow><mrow><mi>E</mi></mrow></math></span>。</p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$\mathrm{char}F=p$"><math><mrow><mpadded lspace="0"><mi>char</mi></mpadded><mi>F</mi><mo>=</mo></mrow><mrow><mi>p</mi></mrow></math></span>，取 <span class="arithmatex zdd-mml" data-tex="$u\in E\setminus F^\mathrm{sep}$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi><mo>∖</mo></mrow><mrow><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></mrow></math></span>，设 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 的极小多项式。由<strong>推论 1.9</strong>我们有 <span class="arithmatex zdd-mml" data-tex="$g(x)=g_1(x^p)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mi>g</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mi class="tml-sml-pad">p</mi></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$g_1(x)$"><math><mrow><msub><mi>g</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$u^p$"><math><msup><mi>u</mi><mi class="tml-sml-pad">p</mi></msup></math></span> 的极小多项式。继续这个过程，若 <span class="arithmatex zdd-mml" data-tex="$u^p\notin F^\mathrm{sep}$"><math><mrow><msup><mi>u</mi><mi class="tml-sml-pad">p</mi></msup><mo>∉</mo></mrow><mrow><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></mrow></math></span>，我们可以继续构造 <span class="arithmatex zdd-mml" data-tex="$g_2(x)$"><math><mrow><msub><mi>g</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$u^{p^2}$"><math><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mn class="tml-med-pad">2</mn></msup></msup></math></span> 的极小多项式。这个过程最终会停止，即 <span class="arithmatex zdd-mml" data-tex="$u^{p^n}\in F^\mathrm{sep}$"><math><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>∈</mo></mrow><mrow><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></mrow></math></span> 对某个 <span class="arithmatex zdd-mml" data-tex="$n&gt;0$"><math><mrow><mi>n</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>。</p>
+<div id="def-8" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.16</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张，称 <span class="arithmatex zdd-mml" data-tex="$u\in E$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span> 是<strong>完全不可分的(purely inseparable)</strong>，若 <span class="arithmatex zdd-mml" data-tex="$u^{p^n}\in F$"><math><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span> 对某个 <span class="arithmatex zdd-mml" data-tex="$n&gt;0$"><math><mrow><mi>n</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>。<span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 称为完全不可分的若 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 中每个元素都完全不可分。</p>
+</div>
+<p>由上面的讨论，<span class="arithmatex zdd-mml" data-tex="$E/F^\mathrm{sep}$"><math><mrow><mi>E</mi><mi>/</mi><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></mrow></math></span> 是完全不可分的。</p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是完全不可分的，取 <span class="arithmatex zdd-mml" data-tex="$u\in E\setminus F$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi><mo>∖</mo></mrow><mrow><mi>F</mi></mrow></math></span>，设 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上的极小多项式为 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，设 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span> 是最小的正整数满足 <span class="arithmatex zdd-mml" data-tex="$u^{p^n}\in F$"><math><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$x^{p^n}-u^{p^n}\in F[x]$"><math><mrow><msup><mi>x</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>−</mo></mrow><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 的根，故 <span class="arithmatex zdd-mml" data-tex="$g(x)\mid x^{p^n}-u^{p^n}$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo lspace="0.22em" rspace="0.22em" stretchy="false">|</mo></mrow><mrow><msup><mi>x</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>−</mo></mrow><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup></mrow></math></span>。</p>
+<p>注意到 <span class="arithmatex zdd-mml" data-tex="$x^{p^n}-u^{p^n}=(x-u)^{p^n}$"><math><mrow><msup><mi>x</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>−</mo></mrow><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>u</mi><msup><mo form="postfix" stretchy="false">)</mo><msup><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup></mrow></math></span>，故 <span class="arithmatex zdd-mml" data-tex="$g(x)=(x-u)^m=x^m-u^m$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>u</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>m</mi></msup><mo>=</mo><msup><mi>x</mi><mi class="tml-sml-pad">m</mi></msup><mo>−</mo><msup><mi>u</mi><mi class="tml-sml-pad">m</mi></msup></mrow></math></span> 对某个 <span class="arithmatex zdd-mml" data-tex="$m$"><math><mi>m</mi></math></span>，这表示 <span class="arithmatex zdd-mml" data-tex="$u^m\in F$"><math><mrow><msup><mi>u</mi><mi class="tml-sml-pad">m</mi></msup><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span>，进而 <span class="arithmatex zdd-mml" data-tex="$u^{(m,p^n)}\in F$"><math><mrow><msup><mi>u</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">(</mo><mi>m</mi><mo separator="true">,</mo><msup><mi>p</mi><mi class="tml-med-pad">n</mi></msup><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span>，由 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span> 的取法知 <span class="arithmatex zdd-mml" data-tex="$m=p^n$"><math><mrow><mi>m</mi><mo>=</mo></mrow><mrow><msup><mi>p</mi><mi class="tml-med-pad">n</mi></msup></mrow></math></span>。</p>
+<p>这表示若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是完全不可分的且 <span class="arithmatex zdd-mml" data-tex="$E\neq F$"><math><mrow><mi>E</mi><mo>≠</mo></mrow><mrow><mi>F</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是不可分的。</p>
+<div class="admonition example">
+<p class="admonition-title"><span class="book-label">例 1.17</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\mathbb{Z}_p(t^{1/p})/\mathbb{Z}_p(t)$"><math><mrow><msub><mi>ℤ</mi><mi>p</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>t</mi><mrow class="tml-med-pad"><mn>1</mn><mi>/</mi><mi>p</mi></mrow></msup><mo form="postfix" stretchy="false">)</mo><mi>/</mi><msub><mi>ℤ</mi><mi>p</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是完全不可分的。</p>
+</div>
+<div id="def-9" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.18</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张，<span class="arithmatex zdd-mml" data-tex="$[F^\mathrm{sep}:F]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 称作 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 的<strong>可分次数(separable degree)</strong>，<span class="arithmatex zdd-mml" data-tex="$[E:F^\mathrm{sep}]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 称作 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 的<strong>不可分次数(inseparable degree)</strong>。</p>
+</div>
+<div id="prop-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.19</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是有限扩张，则 <span class="arithmatex zdd-mml" data-tex="$[E:F^\mathrm{sep}]=p^n$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup><mo form="postfix" stretchy="false">]</mo><mo>=</mo></mrow><mrow><msup><mi>p</mi><mi class="tml-med-pad">n</mi></msup></mrow></math></span> 对某个 <span class="arithmatex zdd-mml" data-tex="$n\ge 0$"><math><mrow><mi>n</mi><mo>≥</mo></mrow><mrow><mn>0</mn></mrow></math></span>。特别的，若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是完全不可分的，<span class="arithmatex zdd-mml" data-tex="$F=F^\mathrm{sep}$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></mrow></math></span>，故 <span class="arithmatex zdd-mml" data-tex="$[E:F]=p^n$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo></mrow><mrow><msup><mi>p</mi><mi class="tml-med-pad">n</mi></msup></mrow></math></span>。</p>
+</div>
+<div id="prop-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.20</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$E/K,K/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mo separator="true">,</mo></mrow><mrow><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是完全不可分扩张，则 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是完全不可分扩张。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>对任意 <span class="arithmatex zdd-mml" data-tex="$u\in E$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span>，存在 <span class="arithmatex zdd-mml" data-tex="$m$"><math><mi>m</mi></math></span> 使得 <span class="arithmatex zdd-mml" data-tex="$u^{p^m}\in K$"><math><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">m</mi></msup></msup><mo>∈</mo></mrow><mrow><mi>K</mi></mrow></math></span>，则存在 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span> 使得 <span class="arithmatex zdd-mml" data-tex="$(u^{p^m})^{p^n}\in F$"><math><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">m</mi></msup></msup><msup><mo form="postfix" stretchy="false">)</mo><msup><mi>p</mi><mi class="tml-med-pad">n</mi></msup></msup><mo>∈</mo><mi>F</mi></mrow></math></span>，即 <span class="arithmatex zdd-mml" data-tex="$u^{p^{m+n}}\in F$"><math><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mrow class="tml-med-pad"><mi>m</mi><mo>+</mo><mi>n</mi></mrow></msup></msup><mo>∈</mo></mrow><mrow><mi>F</mi></mrow></math></span>，故 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 是完全不可分的。</p>
+</details>
+<p>利用可分闭包我们可以推广<strong>定理 1.12</strong>：</p>
+<div id="prop-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.21</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是有限扩张，则</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\left|\mathrm{Hom}_F(E,\bar{F})\right|=[F^\mathrm{sep}:F]
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo fence="true" form="postfix">|</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">[</mo><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>F</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></div>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>即证对给定的 <span class="arithmatex zdd-mml" data-tex="$\psi:F^\mathrm{sep}\rightarrow \bar{F}$"><math><mrow><mi>ψ</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup><mo stretchy="false">→</mo></mrow><mrow><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover></mrow></math></span>，保持 <span class="arithmatex zdd-mml" data-tex="$F^\mathrm{sep}$"><math><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></math></span> 不变的扩张 <span class="arithmatex zdd-mml" data-tex="$\varphi:E\rightarrow \bar{F}$"><math><mrow><mi>φ</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>E</mi><mo stretchy="false">→</mo></mrow><mrow><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover></mrow></math></span> 是唯一的。</p>
+<p>取 <span class="arithmatex zdd-mml" data-tex="$u\in E\setminus F^\mathrm{sep}$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi><mo>∖</mo></mrow><mrow><msup><mi>F</mi><mpadded lspace="0" class="tml-med-pad"><mi>sep</mi></mpadded></msup></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$x^{p^i}-u^{p^i}$"><math><mrow><msup><mi>x</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo>−</mo></mrow><mrow><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup></mrow></math></span> 的根。故 <span class="arithmatex zdd-mml" data-tex="$\varphi(u)$"><math><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$x^{p^i}-\varphi(u^{p^i})=x^{p^i}-\psi(u^{p^i})$"><math><mrow><msup><mi>x</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo>−</mo></mrow><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msup><mi>x</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo>−</mo></mrow><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的根。</p>
+<p>由于 <span class="arithmatex zdd-mml" data-tex="$\psi(u^{p^i})\in \bar{F}$"><math><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover></mrow></math></span>，故存在 <span class="arithmatex zdd-mml" data-tex="$v\in \bar{F},v^{p^i}=\psi(u^{p^i})$"><math><mrow><mi>v</mi><mo>∈</mo></mrow><mrow><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo separator="true">,</mo></mrow><mrow><msup><mi>v</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo>=</mo></mrow><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，则<span class="arithmatex zdd-mml" data-tex="$x^{p^i}-\psi(u^{p^i})=(x-v)^{p^i}$"><math><mrow><msup><mi>x</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo>−</mo></mrow><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>u</mi><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>v</mi><msup><mo form="postfix" stretchy="false">)</mo><msup><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup></mrow></math></span>，这表明 <span class="arithmatex zdd-mml" data-tex="$\varphi(x)=v$"><math><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>v</mi></mrow></math></span>。更进一步的，因为 <span class="arithmatex zdd-mml" data-tex="$v_1^{p^i}-v_2^{p^i}=(v_1-v_2)^{p^i}$"><math><mrow><msubsup><mi>v</mi><mn>1</mn><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msubsup><mo>−</mo></mrow><mrow><msubsup><mi>v</mi><mn>2</mn><msup class="tml-sml-pad"><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msubsup><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub><msup><mo form="postfix" stretchy="false">)</mo><msup><mi>p</mi><mi class="tml-med-pad">i</mi></msup></msup></mrow></math></span>，故 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 是唯一的。</p>
+<p class="book-figure book-diagram"><img alt="交换图" loading="lazy" src="../../../../assets/algebra-2h-notes/diagrams/ch03-fig-02.svg" decoding="async" /></p>
+</details>
+<div id="cor-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 1.22</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是完全不可分的，则 <span class="arithmatex zdd-mml" data-tex="$\left|\mathrm{Hom}_F(E,\bar{F})\right|=1$"><math><mrow><mrow><mo fence="true" form="prefix">|</mo><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo fence="true" form="postfix">|</mo></mrow><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>。</p>
+</div>
+<h2 id="s2"><span class="book-secnum">§ 02</span>正规扩张</h2>
+<div id="lem-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 2.1</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$f(x)\in F[x]$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 的分裂域，<span class="arithmatex zdd-mml" data-tex="$u\in E$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$u$"><math><mi>u</mi></math></span> 的极小多项式，则 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 上可分。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$K$"><math><mi>K</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 上的分裂域，<span class="arithmatex zdd-mml" data-tex="$r\in K$"><math><mrow><mi>r</mi><mo>∈</mo></mrow><mrow><mi>K</mi></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的一个根。我们有下图交换：</p>
+<p class="book-figure book-diagram"><img alt="交换图" loading="lazy" src="../../../../assets/algebra-2h-notes/diagrams/ch03-fig-03.svg" decoding="async" /></p>
+<p>这里 <span class="arithmatex zdd-mml" data-tex="$\varphi:F(u)\rightarrow F(r),u\mapsto r$"><math><mrow><mi>φ</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo></mrow><mrow><mi>u</mi><mo>↦</mo></mrow><mrow><mi>r</mi></mrow></math></span> 是同构，注意到 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$f(x)$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$F(u)[x]$"><math><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 上的分裂域，<span class="arithmatex zdd-mml" data-tex="$E(r)$"><math><mrow><mi>E</mi><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$\varphi(f(x))\in F(r)[x]$"><math><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">[</mo><mi>x</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 的分裂域，故由<strong>定理 1.11</strong>存在同构 <span class="arithmatex zdd-mml" data-tex="$\tau:E\rightarrow E(r)$"><math><mrow><mi>τ</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>E</mi><mo stretchy="false">→</mo></mrow><mrow><mi>E</mi><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。故 <span class="arithmatex zdd-mml" data-tex="$E(r)\cong E$"><math><mrow><mi>E</mi><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo><mo>≅</mo></mrow><mrow><mi>E</mi></mrow></math></span>，即 <span class="arithmatex zdd-mml" data-tex="$r\in E$"><math><mrow><mi>r</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span>。</p>
+</details>
+<p>我们将分裂域推广：</p>
+<div id="def-10" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 2.2</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张，<span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 称作正规扩张，若 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 上任意不可约多项式在 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 中或者无根或者根都在 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 中，则称 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 的正规扩张。</p>
+</div>
+<p>由<strong>引理 1.6</strong>我们知道所有的分裂域都是正规的。</p>
+<div id="thm-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 2.3</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张，则如下命题等价：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的；</li>
+<li>对任意 <span class="arithmatex zdd-mml" data-tex="$\tau \in \mathrm{Hom}_F(E,\bar{F})$"><math><mrow><mi>τ</mi><mo>∈</mo></mrow><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$\tau(E)=E$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>E</mi></mrow></math></span>；</li>
+<li>嵌入映射 <span class="arithmatex zdd-mml" data-tex="$\mathrm{End}_F(E)\rightarrow \mathrm{Hom}_F(E,\bar{F})$"><math><mrow><msub><mpadded lspace="0"><mi>End</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是一一对应的。</li>
+</ul>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p><span class="arithmatex zdd-mml" data-tex="$(2)\Longleftrightarrow(3)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">⟺</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是显然的。</p>
+<p><span class="arithmatex zdd-mml" data-tex="$(1)\Longrightarrow(2)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">⟹</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：设 <span class="arithmatex zdd-mml" data-tex="$u\in E$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span> 的极小多项式为 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$\tau(g(u))=g(\tau(u))=0$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>，故 <span class="arithmatex zdd-mml" data-tex="$\tau(u)$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的根。由于 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的，故 <span class="arithmatex zdd-mml" data-tex="$\tau(u)\in E$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span>，进而 <span class="arithmatex zdd-mml" data-tex="$\tau(E)\subset E$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>⊂</mo></mrow><mrow><mi>E</mi></mrow></math></span>，即 <span class="arithmatex zdd-mml" data-tex="$\tau\in \mathrm{Hom}(E/F)$"><math><mrow><mi>τ</mi><mo>∈</mo></mrow><mrow><mpadded lspace="0"><mi>Hom</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mi>/</mi><mi>F</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。由于 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数的，由<strong>命题 1.3</strong>知 <span class="arithmatex zdd-mml" data-tex="$\tau\in \mathrm{Aut}(E/F)$"><math><mrow><mi>τ</mi><mo>∈</mo></mrow><mrow><mpadded lspace="0"><mi>Aut</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mi>/</mi><mi>F</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，即 <span class="arithmatex zdd-mml" data-tex="$\tau(E)=E$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>E</mi></mrow></math></span>。</p>
+<p><span class="arithmatex zdd-mml" data-tex="$(2)\Longrightarrow(1)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">⟹</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：设 <span class="arithmatex zdd-mml" data-tex="$u\in E$"><math><mrow><mi>u</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span> 的极小多项式为 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，设 <span class="arithmatex zdd-mml" data-tex="$r$"><math><mi>r</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的另外一根。我们有下图交换：</p>
+<p class="book-figure book-diagram"><img alt="交换图" loading="lazy" src="../../../../assets/algebra-2h-notes/diagrams/ch03-fig-04.svg" decoding="async" /></p>
+<p>这里 <span class="arithmatex zdd-mml" data-tex="$\varphi$"><math><mi>φ</mi></math></span> 是同<strong>引理 1.6</strong>定义的同构，由于 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$F(u)$"><math><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的代数扩张且 <span class="arithmatex zdd-mml" data-tex="$\bar{F}$"><math><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$F(u)$"><math><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的代数闭包故 <span class="arithmatex zdd-mml" data-tex="$\tau$"><math><mi>τ</mi></math></span> 存在。于是 <span class="arithmatex zdd-mml" data-tex="$\tau(u)=\varphi(u)=r\in E$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>r</mi><mo>∈</mo></mrow><mrow><mi>E</mi></mrow></math></span>，这表示 <span class="arithmatex zdd-mml" data-tex="$g(x)$"><math><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 上分裂，即 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的。</p>
+</details>
+<div id="cor-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 2.4</span></p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$E/K/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是域扩张，若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规扩张，则 <span class="arithmatex zdd-mml" data-tex="$E/K$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi></mrow></math></span> 也是正规扩张。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$E/K/F,E/K&#x27;/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mi>/</mi><mi>F</mi><mo separator="true">,</mo></mrow><mrow><mi>E</mi><mi>/</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mi>/</mi><mi>F</mi></mrow></math></span> 是域扩张，<span class="arithmatex zdd-mml" data-tex="$K/F,K&#x27;/F$"><math><mrow><mi>K</mi><mi>/</mi><mi>F</mi><mo separator="true">,</mo></mrow><mrow><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mi>/</mi><mi>F</mi></mrow></math></span> 是正规扩张，则 <span class="arithmatex zdd-mml" data-tex="$KK&#x27;/F$"><math><mrow><mi>K</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mi>/</mi><mi>F</mi></mrow></math></span> 也是正规扩张。</li>
+</ul>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p><span class="arithmatex zdd-mml" data-tex="$(1)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：由于 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的，由上定理对任意 <span class="arithmatex zdd-mml" data-tex="$\tau\in \mathrm{Hom}_F(E,\bar{F}),\tau(E)=E$"><math><mrow><mi>τ</mi><mo>∈</mo></mrow><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo></mrow><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>E</mi></mrow></math></span>。因为 <span class="arithmatex zdd-mml" data-tex="$\mathrm{Hom}_K(E,\bar{F})\subset \mathrm{Hom}_F(E,\bar{F})$"><math><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>K</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo>⊂</mo></mrow><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，再次利用上定理，<span class="arithmatex zdd-mml" data-tex="$E/K$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi></mrow></math></span> 是正规的。</p>
+<p><span class="arithmatex zdd-mml" data-tex="$(2)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：注意到任意 <span class="arithmatex zdd-mml" data-tex="$\tau\in \mathrm{Hom}_F(KK&#x27;,\bar{F}),\tau\subset \mathrm{Hom}_F(K,\bar{F})\cap\mathrm{Hom}_F(K&#x27;,\bar{F})$"><math><mrow><mi>τ</mi><mo>∈</mo></mrow><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>K</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo></mrow><mrow><mi>τ</mi><mo>⊂</mo></mrow><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>K</mi><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo><mo>∩</mo></mrow><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>F</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mo separator="true">,</mo><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，故 <span class="arithmatex zdd-mml" data-tex="$\tau(K&#x27;)=K&#x27;$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup></mrow></math></span>，进而 <span class="arithmatex zdd-mml" data-tex="$\tau(KK&#x27;)=KK&#x27;$"><math><mrow><mi>τ</mi><mo form="prefix" stretchy="false">(</mo><mi>K</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>K</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup></mrow></math></span>，这表示 <span class="arithmatex zdd-mml" data-tex="$KK&#x27;$"><math><mrow><mi>K</mi><msup><mi>K</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">′</mo></msup></mrow></math></span> 是正规的。</p>
+</details>
+<div id="thm-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 2.5</span></p>
+<ul>
+<li>一个有限扩张 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的当且仅当 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是一个分裂域。</li>
+<li>任一有限扩张被包含于一个正规扩张。</li>
+</ul>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p><span class="arithmatex zdd-mml" data-tex="$(1)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：“<span class="arithmatex zdd-mml" data-tex="$\Longleftarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟸</mo></math></span>”由<strong>引理 1.6</strong>直接得出。“<span class="arithmatex zdd-mml" data-tex="$\Longrightarrow$"><math><mo stretchy="false" lspace="0em" rspace="0em">⟹</mo></math></span>”：设 <span class="arithmatex zdd-mml" data-tex="$E=F(u_1,\cdots,u_n)$"><math><mrow><mi>E</mi><mo>=</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>u</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$u_i$"><math><msub><mi>u</mi><mi>i</mi></msub></math></span> 的极小多项式是 <span class="arithmatex zdd-mml" data-tex="$g_i(x)$"><math><mrow><msub><mi>g</mi><mi>i</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$g_1(x)\cdots g_n(x)$"><math><mrow><msub><mi>g</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>⋯</mo></mrow><mrow><msub><mi>g</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的分裂域。</p>
+<p><span class="arithmatex zdd-mml" data-tex="$(2)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：设 <span class="arithmatex zdd-mml" data-tex="$E=F(u_1,\cdots,u_n)$"><math><mrow><mi>E</mi><mo>=</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>u</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 被 <span class="arithmatex zdd-mml" data-tex="$g_1(x)\cdots g_n(x)$"><math><mrow><msub><mi>g</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>⋯</mo></mrow><mrow><msub><mi>g</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的分裂域包含，它是正规的。</p>
+</details>
+<div id="def-11" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 2.6</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$K/E/F$"><math><mrow><mi>K</mi><mi>/</mi><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是代数扩张，称 <span class="arithmatex zdd-mml" data-tex="$K$"><math><mi>K</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 的正规闭包，若：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$K/F$"><math><mrow><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的。</li>
+<li>若 <span class="arithmatex zdd-mml" data-tex="$K/M/E$"><math><mrow><mi>K</mi><mi>/</mi><mi>M</mi><mi>/</mi><mi>E</mi></mrow></math></span> 是域扩张且 <span class="arithmatex zdd-mml" data-tex="$M/F$"><math><mrow><mi>M</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的，则 <span class="arithmatex zdd-mml" data-tex="$K=M$"><math><mrow><mi>K</mi><mo>=</mo></mrow><mrow><mi>M</mi></mrow></math></span>。</li>
+</ul>
+</div>
+<div id="prop-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 2.7</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是有限扩张，设 <span class="arithmatex zdd-mml" data-tex="$E=F(u_1,\cdots,u_n)$"><math><mrow><mi>E</mi><mo>=</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>u</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$u_i$"><math><msub><mi>u</mi><mi>i</mi></msub></math></span> 的极小多项式是 <span class="arithmatex zdd-mml" data-tex="$g_i(x)$"><math><mrow><msub><mi>g</mi><mi>i</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 的正规闭包为 <span class="arithmatex zdd-mml" data-tex="$g_1(x)\cdots g_n(x)$"><math><mrow><msub><mi>g</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>⋯</mo></mrow><mrow><msub><mi>g</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的分裂域并且在 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span>-同构意义下是唯一的。</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title"><span class="book-label">例 2.8</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}(\sqrt2)/\mathbb{Q},\mathbb{Q}(\sqrt[4]2)/\mathbb{Q}(\sqrt2)$"><math><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>ℚ</mi><mo separator="true">,</mo></mrow><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><mroot><mn>2</mn><mn>4</mn></mroot><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是正规的，但是 <span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}(\sqrt[4]2)/\mathbb{Q}$"><math><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><mroot><mn>2</mn><mn>4</mn></mroot><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>ℚ</mi></mrow></math></span> 不是正规的，因为 <span class="arithmatex zdd-mml" data-tex="$x^4-2$"><math><mrow><msup><mi>x</mi><mn class="tml-sml-pad">4</mn></msup><mo>−</mo></mrow><mrow><mn>2</mn></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}$"><math><mi>ℚ</mi></math></span> 中不可约，<span class="arithmatex zdd-mml" data-tex="$x^4-2$"><math><mrow><msup><mi>x</mi><mn class="tml-sml-pad">4</mn></msup><mo>−</mo></mrow><mrow><mn>2</mn></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}(\sqrt[4]2)$"><math><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><mroot><mn>2</mn><mn>4</mn></mroot><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 中有根但是不可分。由<strong>命题 1.8</strong>知 <span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}(\sqrt[4]2)/\mathbb{Q}$"><math><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><mroot><mn>2</mn><mn>4</mn></mroot><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>ℚ</mi></mrow></math></span> 的正规闭包是 <span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}(\sqrt[4]2,\sqrt{-1})$"><math><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><mroot><mn>2</mn><mn>4</mn></mroot><mo separator="true">,</mo><msqrt><mrow><mo lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msqrt><mo form="postfix" stretchy="false">)</mo></mrow></math></span></p>
+</div>
+<div class="admonition example">
+<p class="admonition-title"><span class="book-label">例 2.9</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}(\sqrt[3]2,\omega)/\mathbb{Q}$"><math><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><mroot><mn>2</mn><mn>3</mn></mroot><mo separator="true">,</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>ℚ</mi></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$x^3-2$"><math><mrow><msup><mi>x</mi><mn class="tml-sml-pad">3</mn></msup><mo>−</mo></mrow><mrow><mn>2</mn></mrow></math></span> 的分裂域，它是正规扩张，但是 <span class="arithmatex zdd-mml" data-tex="$\mathbb{Q}(\sqrt[3]2)/\mathbb{Q}$"><math><mrow><mi>ℚ</mi><mo form="prefix" stretchy="false">(</mo><mroot><mn>2</mn><mn>3</mn></mroot><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>ℚ</mi></mrow></math></span> 不是正规的，因为 <span class="arithmatex zdd-mml" data-tex="$x^3-2$"><math><mrow><msup><mi>x</mi><mn class="tml-sml-pad">3</mn></msup><mo>−</mo></mrow><mrow><mn>2</mn></mrow></math></span> 在其中有根但是不可分。</p>
+</div>
+<p>由上两例我们知道，域扩张 <span class="arithmatex zdd-mml" data-tex="$E/K/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span>，若 <span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的，<span class="arithmatex zdd-mml" data-tex="$K/F$"><math><mrow><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 不一定是正规的；若 <span class="arithmatex zdd-mml" data-tex="$E/K,K/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mo separator="true">,</mo></mrow><mrow><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的，<span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 也不一定是正规的。这与正规子群的概念相似。我们将在后文中讲述这种相似的原因。</p>
+<div id="def-12" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 2.10</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$E/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是有限正规域扩张，<span class="arithmatex zdd-mml" data-tex="$E/K/F$"><math><mrow><mi>E</mi><mi>/</mi><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是域扩张，则 <span class="arithmatex zdd-mml" data-tex="$K/F$"><math><mrow><mi>K</mi><mi>/</mi><mi>F</mi></mrow></math></span> 是正规的当且仅当 <span class="arithmatex zdd-mml" data-tex="$\forall \sigma \in \mathrm{Aut}(E/F),\sigma(K)=K$"><math><mrow><mi>∀</mi><mi>σ</mi><mo>∈</mo></mrow><mrow><mpadded lspace="0"><mi>Aut</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>E</mi><mi>/</mi><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo></mrow><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mi>K</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>K</mi></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>证明同<strong>定理 1.15</strong>。</p>
+</details>
+<hr />
+<p><a class="md-button" href="../">返回目录</a> <a class="md-button" download="algebra-2h-notes.pdf" href="../../../../assets/algebra-2h-notes.pdf">下载 PDF 完整版</a></p>
+
+<p class="zdd-colophon" aria-label="正文完"><span>完</span></p>
+
+
+
+
+
+<footer class="zdd-article-end">
+  
+  <nav class="zdd-course-navigation zdd-pager" aria-label="代数2-H笔记章节导航">
+    
+    <a class="zdd-pager-link is-prev" href="../chapter-02/" rel="prev">
+      <span class="zdd-pager-label">← 上一章</span>
+      <span class="zdd-pager-title">第二章：尺规作图与分裂域</span>
+    </a>
+    
+    
+    <a class="zdd-pager-link is-next" href="../chapter-04/" rel="next">
+      <span class="zdd-pager-label">下一章 →</span>
+      <span class="zdd-pager-title">第四章：Galois 扩张与 Galois 对应</span>
+    </a>
+    
+    <a class="zdd-pager-catalog" href="../../../#algebra-2h-notes">代数2-H笔记 · 第 3 / 10 章 · 系列目录</a>
+  </nav>
+  
+  
+  <div class="zdd-article-taxonomy zdd-end-row">
+    <span class="zdd-end-label">归档</span>
+    <div class="zdd-end-chips">
+      <a class="zdd-end-chip is-category" href="../../../../blog/#algebra">代数</a><a class="zdd-end-chip is-category" href="../../../../blog/#algebra-2h-notes">代数 2-H 笔记</a>
+      <a class="zdd-end-chip" href="../../../../tags/?tag=galois-theory">#galois-theory</a><a class="zdd-end-chip" href="../../../../tags/?tag=field-theory">#field-theory</a>
+    </div>
+  </div>
+  
+  
+</footer>
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+
+<section class="zdd-comments" aria-labelledby="zdd-comments-title">
+  <h2 id="zdd-comments-title" class="zdd-comments-title">评论</h2>
+  <div class="zdd-comments-frame" data-zdd-giscus></div>
+</section>
+<script>
+  (function () {
+    var holder = document.querySelector("[data-zdd-giscus]");
+    if (!holder) return;
+    function theme() {
+      return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark_dimmed" : "light";
+    }
+    var config = {"category": "Announcements", "category_id": "DIC_kwDOQYFCW84CyE0w", "repo": "zdd14990/zdd14990.github.io", "repo_id": "R_kgDOQYFCWw"};
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    var attrs = {
+      "data-repo": config.repo,
+      "data-repo-id": config.repo_id,
+      "data-category": config.category,
+      "data-category-id": config.category_id,
+      "data-mapping": "pathname",
+      "data-strict": "1",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "top",
+      "data-theme": theme(),
+      "data-lang": "zh-CN",
+      "data-loading": "lazy"
+    };
+    Object.keys(attrs).forEach(function (name) { script.setAttribute(name, attrs[name]); });
+    holder.appendChild(script);
+
+    // Follow the site light/dark switch without reloading the iframe.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({giscus: {setConfig: {theme: theme()}}}, "https://giscus.app");
+      }
+    }).observe(document.body, {attributes: true, attributeFilter: ["data-md-color-scheme"]});
+  })();
+</script>
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">Copyright © zdd. All rights reserved.</div>
+  
+  <div class="zdd-footer-credit">Made with <span class="zdd-footer-heart" aria-label="love">❤</span> by zdd</div>
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/zdd14990" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.top", "navigation.tracking", "toc.follow", "navigation.indexes", "navigation.expand", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+
+  
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../javascripts/theme-fade.js"></script>
+      
+        <script src="../../../../javascripts/zdd-content-data.js"></script>
+      
+        <script src="../../../../javascripts/zdd-search-core.js"></script>
+      
+        <script src="../../../../javascripts/zdd-command-search.js"></script>
+      
+        <script src="../../../../javascripts/zdd-story.js"></script>
+      
+        <script src="../../../../javascripts/knowledge-preview.js"></script>
+      
+        <script src="../../../../javascripts/math-copy.js"></script>
+      
+        <script src="../../../../javascripts/reading-aids.js"></script>
+      
+        <script src="../../../../javascripts/blog-shelf.js"></script>
+      
+    
+
+  <script defer src="../../../../javascripts/site-shell.js"></script>
+
+  <template id="zdd-icon-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></template>
+<dialog id="zdd-media-dialog" class="zdd-reader-dialog zdd-media-dialog" aria-labelledby="zdd-media-title">
+  <div class="zdd-reader-dialog-header"><strong id="zdd-media-title">查看图表</strong><a class="md-icon" data-media-download title="下载原图" aria-label="下载原图" download><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></a><button type="button" class="md-icon" data-reader-close title="关闭" aria-label="关闭图表"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+  <div class="zdd-media-viewport" tabindex="0"></div>
+</dialog>
+  <script defer src="../../../../javascripts/reading.js"></script>
+
+
+
+  <button type="button" class="zdd-toc-toggle" aria-label="打开本文目录" title="本文目录" aria-haspopup="dialog" aria-controls="zdd-toc-dialog" aria-expanded="false" hidden>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 5h14v2H7zm0 8v-2h14v2zM4 4.5A1.5 1.5 0 0 1 5.5 6 1.5 1.5 0 0 1 4 7.5 1.5 1.5 0 0 1 2.5 6 1.5 1.5 0 0 1 4 4.5m0 6A1.5 1.5 0 0 1 5.5 12 1.5 1.5 0 0 1 4 13.5 1.5 1.5 0 0 1 2.5 12 1.5 1.5 0 0 1 4 10.5M7 19v-2h14v2zm-3-2.5A1.5 1.5 0 0 1 5.5 18 1.5 1.5 0 0 1 4 19.5 1.5 1.5 0 0 1 2.5 18 1.5 1.5 0 0 1 4 16.5"/></svg><span>目录</span>
+  </button>
+  <dialog id="zdd-toc-dialog" class="zdd-toc-dialog" aria-labelledby="zdd-toc-title">
+    <div class="zdd-toc-header">
+      <strong id="zdd-toc-title">本文目录</strong>
+      <button type="button" class="zdd-toc-outline" data-zdd-toc-outline aria-pressed="false" hidden>大纲模式</button>
+      <button type="button" class="md-icon" aria-label="关闭目录" title="关闭目录" data-zdd-toc-close>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <nav aria-label="本文目录"><ol class="zdd-toc-list"></ol></nav>
+  </dialog>
+  <script defer src="../../../../javascripts/article-toc.js"></script>
+
+
+  </body>
+</html>

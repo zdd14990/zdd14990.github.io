@@ -1,0 +1,181 @@
+/* Bilingual article switch, TOC filtering, algorithm boxes and table captions. */
+
+.zdd-lang-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.2rem;
+    margin: -2.2rem 0 2.6rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--ed-rule);
+}
+
+.zdd-lang-label {
+    color: var(--ed-muted);
+    font-family: var(--ed-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.zdd-lang-seg {
+    display: inline-flex;
+    border: 1px solid var(--ed-rule-strong);
+    background: var(--ed-paper);
+}
+
+.zdd-lang-btn {
+    appearance: none;
+    margin: 0;
+    padding: 0.28rem 0.9rem;
+    border: 0;
+    border-right: 1px solid var(--ed-rule-strong);
+    background: transparent;
+    color: var(--ed-ink-soft);
+    font-family: var(--ed-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.zdd-lang-btn:last-child {
+    border-right: 0;
+}
+
+.zdd-lang-btn:hover {
+    color: var(--ed-accent);
+    background: var(--ed-paper-deep);
+}
+
+.zdd-lang-btn.is-active,
+.zdd-lang-btn[aria-pressed="true"] {
+    background: var(--ed-ink);
+    color: var(--ed-paper);
+}
+
+.zdd-lang-btn:focus-visible {
+    outline: 2px solid var(--ed-accent);
+    outline-offset: 2px;
+}
+
+/* Keep hidden language blocks and Material-wrapped tables invisible in all modes. */
+body .md-content__inner [data-zdd-lang][hidden],
+body .md-content__inner .md-typeset__scrollwrap:has([data-zdd-lang][hidden]),
+body .md-content__inner .zdd-media-expand:has(+ [data-zdd-lang][hidden]),
+body .md-content__inner .zdd-media-expand:has(+ .md-typeset__scrollwrap [data-zdd-lang][hidden]) {
+    display: none !important;
+}
+
+body.article-layout .md-content__inner > .zdd-lang-switch + h2,
+body.article-layout[data-zdd-active-lang="en"] .md-content__inner > h2[data-zdd-lang="en"] {
+    margin-top: 3.6em;
+}
+
+body.article-layout:not([data-zdd-active-lang="en"]) .md-content__inner > h2[data-zdd-lang="zh"]:first-of-type,
+body.article-layout[data-zdd-active-lang="en"] .md-content__inner > h2[data-zdd-lang="en"]:first-of-type {
+    margin-top: 1.6em;
+}
+
+body.zdd-outline .md-content__inner > .zdd-lang-switch {
+    display: flex !important;
+    margin-top: -1.6rem !important;
+    margin-bottom: 1.6rem !important;
+}
+
+/* Zero-FOUC TOC language filtering for #zh-* and #en-* section anchors. */
+body:not([data-zdd-active-lang="en"]) .md-nav--secondary .md-nav__item:has(> a[href^="#en-"]),
+body:not([data-zdd-active-lang="en"]) .zdd-toc-list li:has(> a[href^="#en-"]) {
+    display: none !important;
+}
+
+body[data-zdd-active-lang="en"] .md-nav--secondary .md-nav__item:has(> a[href^="#zh-"]),
+body[data-zdd-active-lang="en"] .zdd-toc-list li:has(> a[href^="#zh-"]) {
+    display: none !important;
+}
+
+/* Localized fold hint on collapsible proofs when viewing English. */
+:root body.article-layout[data-zdd-active-lang="en"] .md-typeset details.proof.proof > summary::after {
+    content: "Expand";
+}
+
+:root body.article-layout[data-zdd-active-lang="en"] .md-typeset details.proof.proof[open] > summary::after {
+    content: "Collapse";
+}
+
+/* Widen the left statement-label gutter in English so labels ("Proposition 4.2")
+   and multi-word titles sit cleanly between the TOC and the vertical rail. */
+@media screen and (min-width: 76.25em) {
+    body.article-layout[data-zdd-active-lang="en"] {
+        --art-gutter: clamp(7.8rem, 10.5vw, 8.8rem);
+    }
+
+    body.article-layout[data-zdd-active-lang="en"] .md-content__inner.md-typeset > .admonition > .admonition-title .book-name {
+        text-wrap: pretty;
+    }
+}
+
+/* Structured SIAM-style algorithm boxes matching the Editorial paper/ink palette. */
+.zdd-algo-box {
+    margin: 2em 0;
+    border-top: 1.5px solid var(--ed-rule-strong);
+    border-bottom: 1.5px solid var(--ed-rule-strong);
+    background: color-mix(in srgb, var(--ed-paper-deep) 42%, transparent);
+    font-size: 0.88em;
+    line-height: 1.68;
+}
+
+.zdd-algo-caption {
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--ed-rule-strong);
+    color: var(--ed-ink);
+    font-family: var(--ed-serif);
+    font-size: 0.95em;
+}
+
+.zdd-algo-caption strong {
+    color: var(--ed-accent);
+    font-family: var(--ed-mono);
+    font-size: 0.9em;
+    letter-spacing: 0.05em;
+    margin-right: 0.35em;
+}
+
+.zdd-algo-body {
+    padding: 0.65rem 0.85rem 0.75rem;
+    overflow-x: auto;
+}
+
+.zdd-algo-line {
+    margin: 0.18rem 0;
+    color: var(--ed-ink);
+}
+
+.zdd-algo-step {
+    margin-top: 0.55rem;
+    margin-bottom: 0.2rem;
+    color: var(--ed-ink);
+}
+
+/* Editorial table captions inside <table><caption>. */
+body .md-typeset caption.zdd-table-caption {
+    caption-side: top;
+    margin: 0 0 0.55rem;
+    padding: 0;
+    color: var(--ed-ink-soft);
+    font-family: var(--ed-serif);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    text-align: left;
+}
+
+body .md-typeset caption.zdd-table-caption b {
+    margin-right: 0.7em;
+    color: var(--ed-accent);
+    font-family: var(--ed-mono);
+    font-size: 0.92em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}

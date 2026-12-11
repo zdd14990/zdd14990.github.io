@@ -1,0 +1,925 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="微分几何笔记第三章：微分形式及流形上的积分。">
+      
+      
+        <meta name="author" content="zdd">
+      
+      
+        <link rel="canonical" href="https://zdd14990.github.io/blog/analysis/differential-geometry/chapter-03/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+  <style>html { background: #f4f1ea !important; color-scheme: light; }</style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('zdd-js');
+      var scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'default';
+      try {
+        var scope = new URL("../../../..", location);
+        var saved = JSON.parse(localStorage.getItem(scope.pathname + '.__palette'));
+        if (saved && saved.color && saved.color.media !== '(prefers-color-scheme)') {
+          scheme = saved.color.scheme === 'slate' ? 'slate' : 'default';
+        }
+      } catch (error) {}
+      root.dataset.zddScheme = scheme;
+      root.style.setProperty('background', scheme === 'slate' ? '#151412' : '#f4f1ea', 'important');
+      root.style.colorScheme = scheme === 'slate' ? 'dark' : 'light';
+      // Remove data left by the retired reading controls without touching other settings.
+      try {
+        localStorage.removeItem('zdd.readingRecords');
+        localStorage.removeItem('zdd.readingPreferences');
+      } catch (error) {}
+    })();
+  </script>
+
+    
+      
+        <title>第三章：微分形式及流形上的积分 - zdd14990</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/theme-tokens.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/solid-background.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/site-layout.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/article-toc.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/pages.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/knowledge.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/polish.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/editorial.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading-aids.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/console.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/zdd-story.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/blog-shelf.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+
+  <script src="../../../../javascripts/page-transitions.js"></script>
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/400.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/700.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/900.css">
+  <link rel="alternate" type="application/rss+xml" title="zdd14990" href="../../../../feed.xml">
+
+
+  <script>
+    window.zddContentCatalogUrl = "../../../../assets/zdd-content-catalog.json";
+    window.zddPublicSearchIndexUrl = "../../../../assets/zdd-public-search-index.json";
+    window.zddStatementsUrl = "../../../../assets/zdd-statements.json";
+    window.zddQuizUrl = "../../../../assets/zdd-quiz.json";
+    window.zddMathJaxConfigUrl = "../../../../javascripts/mathjax.js";
+    window.zddMathJaxUrl = "../../../../assets/vendor/mathjax/tex-mml-chtml.js";
+  </script>
+
+  <meta property="og:site_name" content="zdd14990">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://zdd14990.github.io/blog/analysis/differential-geometry/chapter-03/">
+  <meta property="og:title" content="第三章：微分形式及流形上的积分 - zdd14990">
+  <meta property="og:description" content="微分几何笔记第三章：微分形式及流形上的积分。">
+  <meta property="og:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <meta property="article:published_time" content="2025-11-19">
+
+<meta property="article:modified_time" content="2026-10-15">
+
+
+  <meta property="article:tag" content="differential-geometry">
+
+
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="zdd14990.github.io">
+  <meta property="twitter:url" content="https://zdd14990.github.io/blog/analysis/differential-geometry/chapter-03/">
+  <meta name="twitter:title" content="第三章：微分形式及流形上的积分 - zdd14990">
+  <meta name="twitter:description" content="微分几何笔记第三章：微分形式及流形上的积分。">
+  <meta name="twitter:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "\u7b2c\u4e09\u7ae0\uff1a\u5fae\u5206\u5f62\u5f0f\u53ca\u6d41\u5f62\u4e0a\u7684\u79ef\u5206",
+    "description": "\u5fae\u5206\u51e0\u4f55\u7b14\u8bb0\u7b2c\u4e09\u7ae0\uff1a\u5fae\u5206\u5f62\u5f0f\u53ca\u6d41\u5f62\u4e0a\u7684\u79ef\u5206\u3002",
+    "url": "https://zdd14990.github.io/blog/analysis/differential-geometry/chapter-03/",
+    "mainEntityOfPage": "https://zdd14990.github.io/blog/analysis/differential-geometry/chapter-03/",
+    "image": "https://zdd14990.github.io/assets/cover.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "zdd"
+    },
+    "datePublished": "2025-11-19",
+    "dateModified": "2026-10-15",
+    "keywords": ["differential-geometry"]
+  }
+  </script>
+
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#top" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  <script>
+    document.body.setAttribute('data-md-color-scheme', document.documentElement.dataset.zddScheme);
+    document.body.classList.add('zdd-minimal-layout', "article-layout");
+  </script>
+  
+      
+
+
+<header class="md-header md-header--shadow" data-md-component="header" data-zdd-place='[["\u5206\u6790", "analysis"], ["\u5fae\u5206\u51e0\u4f55", "differential-geometry"]]'>
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          
+          <a class="md-ellipsis zdd-wordmark" href="../../../.." title="zdd14990">zdd14990</a>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    <div class="zdd-header-nav" aria-label="Primary navigation">
+      <a href="../../../../index.html" data-zdd-nav="home">Home</a>
+      <a href="../../../" data-zdd-nav="blog" aria-current="true">Blog</a>
+      <a href="../../../../tags/" data-zdd-nav="tags">Tags</a>
+      <a href="../../../../friends/friends/" data-zdd-nav="friends">Friends</a>
+      <button type="button" class="zdd-header-search" data-zdd-open-search>Search</button>
+    </div>
+  </nav>
+</header>
+    
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="zdd14990" class="md-nav__button md-logo" aria-label="zdd14990" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 8-1.33.09C9.81 7.07 7.4 4.5 5 4.5c0 0-1.97 2.96-.04 6.91-.55.83-.89 1.26-.96 2.25l-1.93.29.21.98 1.76-.26.14.71-1.57.94.47.89 1.45-.89C5.68 18.76 8.59 20 12 20s6.32-1.24 7.47-3.68l1.45.89.47-.89-1.57-.94.14-.71 1.76.26.21-.98-1.93-.29c-.07-.99-.41-1.42-.96-2.25C20.97 7.46 19 4.5 19 4.5c-2.4 0-4.81 2.57-5.67 3.59zm-3 3a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-4 3h2l-.7 1.39c.2.64.76 1.11 1.45 1.11a1.5 1.5 0 0 0 1.5-1.5h.5a2 2 0 0 1-2 2c-.75 0-1.4-.41-1.75-1-.35.59-1 1-1.75 1a2 2 0 0 1-2-2h.5a1.5 1.5 0 0 0 1.5 1.5c.69 0 1.25-.47 1.45-1.11z"/></svg>
+
+    </a>
+    zdd14990
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../friends/friends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Friends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#s1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 微分形式及流形上的积分
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+
+
+
+
+
+
+<header class="book-opener">
+  <div class="book-runhead">
+    
+    <a href="../../../#differential-geometry">微分几何</a>
+    <span>Part 3 of 7</span>
+    
+  </div>
+  <div class="book-title-row has-numeral">
+    <div class="book-numeral" aria-hidden="true">03</div>
+    <h1 id="top"><span class="book-visually-hidden">第 3 章：</span>微分形式及流形上的积分</h1>
+  </div>
+  <p class="book-standfirst">约定 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span> 维实线性空间，如果映射 <span class="arithmatex zdd-mml" data-tex="$f:V\rightarrow \mathbb{R}$"><math><mrow><mi>f</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo stretchy="false">→</mo></mrow><mrow><mi>ℝ</mi></mrow></math></span> 满足</p>
+  
+  <div class="book-meta">
+    <span>发布于 <time datetime="2025-11-19">2025-11-19</time></span>
+    <span>更新于 <time datetime="2026-10-15">2026-10-15</time></span>
+    <span>1,966 字 · 约 6 分钟</span>
+  </div>
+  
+</header>
+
+<h2 id="s1"><span class="book-secnum">§ 01</span>微分形式及流形上的积分</h2>
+<div class="arithmatex zdd-mml" data-tex="$$
+f(\lambda u+\mu v)=\lambda f(u)+\mu f(v),\forall u,v \in V,\lambda,\mu \in \mathbb{R}
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>λ</mi><mi>u</mi><mo>+</mo><mi>μ</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>λ</mi><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>μ</mi><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo><mi>∀</mi><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo>∈</mo><mi>V</mi><mo separator="true">,</mo><mi>λ</mi><mo separator="true">,</mo><mi>μ</mi><mo>∈</mo><mi>ℝ</mi></mrow></math></div>
+<p>则称 <span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 上的一个<strong>线性泛函</strong>。用 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 表示 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 上所有线性泛函的集合，则不难验证 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 为线性空间，称为 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 的<strong>对偶空间</strong>。</p>
+<div id="thm-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.1</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\dim V^*=\dim V=n$"><math><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo>=</mo></mrow><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>V</mi><mo>=</mo></mrow><mrow><mi>n</mi></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$\left\{e^1,\cdots,e^n\right\}$"><math><mrow><mo fence="true" form="prefix">{</mo><msup><mi>e</mi><mn class="tml-sml-pad">1</mn></msup><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msup><mi>e</mi><mi class="tml-sml-pad">n</mi></msup><mo fence="true" form="postfix">}</mo></mrow></math></span> 是 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 的一组基，则对任意 <span class="arithmatex zdd-mml" data-tex="$v\in V$"><math><mrow><mi>v</mi><mo>∈</mo></mrow><mrow><mi>V</mi></mrow></math></span> 可以写成 <span class="arithmatex zdd-mml" data-tex="$v=\sum_{i=1}^nv^ie^i$"><math><mrow><mi>v</mi><mo>=</mo></mrow><mrow><msubsup><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msup><mi>v</mi><mi class="tml-sml-pad">i</mi></msup><msup><mi>e</mi><mi class="tml-sml-pad">i</mi></msup></mrow></math></span>，取 <span class="arithmatex zdd-mml" data-tex="$f^i(v)=v^i$"><math><mrow><msup><mi>f</mi><mi class="tml-lrg-pad">i</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msup><mi>v</mi><mi class="tml-sml-pad">i</mi></msup></mrow></math></span>，易验证 <span class="arithmatex zdd-mml" data-tex="$\left\{f^1,\cdots,f^n\right\}$"><math><mrow><mo fence="true" form="prefix">{</mo><msup><mi>f</mi><mn class="tml-lrg-pad">1</mn></msup><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msup><mi>f</mi><mi class="tml-lrg-pad">n</mi></msup><mo fence="true" form="postfix">}</mo></mrow></math></span> 线性无关且为 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 的一组基。</p>
+</details>
+<p>证明中的 <span class="arithmatex zdd-mml" data-tex="$\left\{f^1,\cdots,f^n\right\}$"><math><mrow><mo fence="true" form="prefix">{</mo><msup><mi>f</mi><mn class="tml-lrg-pad">1</mn></msup><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msup><mi>f</mi><mi class="tml-lrg-pad">n</mi></msup><mo fence="true" form="postfix">}</mo></mrow></math></span> 称为 <span class="arithmatex zdd-mml" data-tex="$\left\{e^1,\cdots,e^n\right\}$"><math><mrow><mo fence="true" form="prefix">{</mo><msup><mi>e</mi><mn class="tml-sml-pad">1</mn></msup><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msup><mi>e</mi><mi class="tml-sml-pad">n</mi></msup><mo fence="true" form="postfix">}</mo></mrow></math></span> 的<strong>对偶基</strong>。</p>
+<p>考虑 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 中基的线性变换，线性代数中的知识告诉我们对应的坐标变换是相反的，我们称 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 中的向量为<strong>反协变向量</strong>。同理我们有 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 中向量的变换方法与对偶基的变换相反，因此与原来的基变换相同，我们称 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 中的向量为<strong>协变向量</strong>。</p>
+<div id="def-1" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.2</span></p>
+<p>对线性空间 <span class="arithmatex zdd-mml" data-tex="$V,W$"><math><mrow><mi>V</mi><mo separator="true">,</mo></mrow><mrow><mi>W</mi></mrow></math></span>，定义<strong>张量积</strong> <span class="arithmatex zdd-mml" data-tex="$V\otimes W=\left&lt;V\times W\right&gt;/\sim$"><math><mrow><mi>V</mi><mo>⊗</mo></mrow><mrow><mi>W</mi><mo>=</mo></mrow><mrow><mrow><mo fence="true" form="prefix">⟨</mo><mi>V</mi><mo>×</mo><mi>W</mi><mo fence="true" form="postfix">⟩</mo></mrow><mi>/</mi><mo>∼</mo></mrow></math></span>，其中 <span class="arithmatex zdd-mml" data-tex="$\sim$"><math><mo lspace="0em" rspace="0em">∼</mo></math></span> 定义如下：</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+(\lambda_1 v_1+\lambda_2 v_2,w)\sim\lambda_1(v_1,w)+\lambda_2(v_2,w),(v,\mu_1w_1+\mu_2w_2)\sim\mu_1(v,w_1)+\mu_2(v,w_2)
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>λ</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo separator="true">,</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mo>∼</mo><msub><mi>λ</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo separator="true">,</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mn>2</mn></msub><mo separator="true">,</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><msub><mi>μ</mi><mn>1</mn></msub><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><msub><mi>w</mi><mn>2</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>∼</mo><msub><mi>μ</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><msub><mi>w</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><msub><mi>w</mi><mn>2</mn></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></div>
+<p><span class="arithmatex zdd-mml" data-tex="$[(v,w)]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 记作 <span class="arithmatex zdd-mml" data-tex="$v\otimes w$"><math><mrow><mi>v</mi><mo>⊗</mo></mrow><mrow><mi>w</mi></mrow></math></span>。</p>
+</div>
+<div id="prop-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.3</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\mathrm{Hom}_\mathbb{R}(V^{\otimes r},\mathbb{R})\cong (V^*)^{\otimes r}$"><math><mrow><msub><mpadded lspace="0"><mi>Hom</mi></mpadded><mi>ℝ</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">⊗</mo><mi>r</mi></mrow></msup><mo separator="true">,</mo><mi>ℝ</mi><mo form="postfix" stretchy="false">)</mo><mo>≅</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo lspace="0em" rspace="0em">⊗</mo><mi>r</mi></mrow></msup></mrow></math></span></p>
+</div>
+<div id="def-2" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.4</span></p>
+<p>一个 <strong><span class="arithmatex zdd-mml" data-tex="$(r,s)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo separator="true">,</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 型张量</strong>为一个线性函数 <span class="arithmatex zdd-mml" data-tex="$V\otimes \cdots\otimes V\times V^*\otimes \cdots \otimes V^*\rightarrow \mathbb{R}$"><math><mrow><mi>V</mi><mo>⊗</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊗</mo></mrow><mrow><mi>V</mi><mo>×</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo>⊗</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊗</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo stretchy="false">→</mo></mrow><mrow><mi>ℝ</mi></mrow></math></span>，其中有 <span class="arithmatex zdd-mml" data-tex="$r$"><math><mi>r</mi></math></span> 个 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span>，<span class="arithmatex zdd-mml" data-tex="$s$"><math><mi>s</mi></math></span> 个 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span>。称 <span class="arithmatex zdd-mml" data-tex="$(r,0)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo separator="true">,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 型张量为 <span class="arithmatex zdd-mml" data-tex="$r-$"><math><mrow><mi>r</mi><mo>−</mo></mrow></math></span>协变张量，<span class="arithmatex zdd-mml" data-tex="$(0,s)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 型张量为 <span class="arithmatex zdd-mml" data-tex="$s-$"><math><mrow><mi>s</mi><mo>−</mo></mrow></math></span>反协变张量。</p>
+</div>
+<div id="def-3" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.5</span></p>
+<p>定义<strong>对称向量</strong>与<strong>反对称张量</strong>为：</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\mathrm{Sym}^{\otimes m}V^*=\left\{\varphi\in(V^*)^{\otimes m}\Big| \forall v_1,\cdots,v_m\in V,\sigma \in S_m,\varphi(v_{\sigma(1)},\cdots,v_{\sigma(n)})=\varphi(v_1,\cdots,v_m)\right\}
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mpadded lspace="0"><mi>Sym</mi></mpadded><mrow><mo lspace="0em" rspace="0em">⊗</mo><mi>m</mi></mrow></msup><msup><mi>V</mi><mo>∗</mo></msup><mo>=</mo><mrow><mo fence="true" form="prefix">{</mo><mi>φ</mi><mo>∈</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo lspace="0em" rspace="0em">⊗</mo><mi>m</mi></mrow></msup><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mi>∀</mi><msub><mi>v</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>v</mi><mi>m</mi></msub><mo>∈</mo><mi>V</mi><mo separator="true">,</mo><mi>σ</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub><mo separator="true">,</mo><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>v</mi><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>v</mi><mi>m</mi></msub><mo form="postfix" stretchy="false">)</mo><mo fence="true" form="postfix">}</mo></mrow></mrow></math></div>
+<div class="arithmatex zdd-mml" data-tex="$$
+\varLambda ^mV^*=\left\{\varphi\in(V^*)^{\otimes m}\Big| \forall v_1,\cdots,v_m\in V,\sigma \in S_m,\varphi(v_{\sigma(1)},\cdots,v_{\sigma(n)})=(-1)^{\mathrm{sgn(\sigma)}}\varphi(v_1,\cdots,v_m)\right\}
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>𝛬</mi><mi>m</mi></msup><msup><mi>V</mi><mo>∗</mo></msup><mo>=</mo><mrow><mo fence="true" form="prefix">{</mo><mi>φ</mi><mo>∈</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo lspace="0em" rspace="0em">⊗</mo><mi>m</mi></mrow></msup><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mi>∀</mi><msub><mi>v</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>v</mi><mi>m</mi></msub><mo>∈</mo><mi>V</mi><mo separator="true">,</mo><mi>σ</mi><mo>∈</mo><msub><mi>S</mi><mi>m</mi></msub><mo separator="true">,</mo><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>v</mi><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mpadded lspace="0"><mi mathvariant="normal">s</mi></mpadded><mpadded lspace="0"><mi mathvariant="normal">g</mi></mpadded><mpadded lspace="0"><mi mathvariant="normal">n</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">σ</mi></mpadded><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>v</mi><mi>m</mi></msub><mo form="postfix" stretchy="false">)</mo><mo fence="true" form="postfix">}</mo></mrow></mrow></math></div>
+</div>
+<div id="prop-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.6</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\dim V^*=n$"><math><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo>=</mo></mrow><mrow><mi>n</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$\dim \varLambda ^mV^*=\left(\begin{array}{c} n\\ m\\ \end{array} \right)$"><math><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msup><mi>𝛬</mi><mi>m</mi></msup><msup><mi>V</mi><mo>∗</mo></msup><mo>=</mo></mrow><mrow><mrow><mo fence="true" form="prefix">(</mo><mtable><mtr><mtd style="padding-left:0pt;padding-right:0pt;"><mi>n</mi></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:0pt;"><mi>m</mi></mtd></mtr></mtable><mo fence="true" form="postfix">)</mo></mrow></mrow></math></span></p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>取 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 的一组基 <span class="arithmatex zdd-mml" data-tex="$w_1,\cdots,w_n$"><math><mrow><msub><mi>w</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>⋯</mo><mspace width="0.1667em"></mspace></mrow><mrow><mo separator="true">,</mo></mrow><mrow><msub><mi>w</mi><mi>n</mi></msub></mrow></math></span>，验证</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\varLambda^m V^*=\mathrm{span}_\mathbb{R}\left\{ \sum_{\sigma\in S(i_1,\cdots,i_m)} (-1)^{\mathrm{sgn}(\sigma)}w^{\sigma(i_1)}\otimes \cdots \otimes w^{\sigma(i_m)}\right\}
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>𝛬</mi><mi>m</mi></msup><msup><mi>V</mi><mo>∗</mo></msup><mo>=</mo><msub><mpadded lspace="0"><mi>span</mi></mpadded><mi>ℝ</mi></msub><mrow><mo fence="true" form="prefix">{</mo><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>σ</mi><mo>∈</mo><mi>S</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>i</mi><mi>m</mi></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></munder></mrow><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mpadded lspace="0"><mi>sgn</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>σ</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><msup><mi>w</mi><mrow class="tml-med-pad"><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mn>1</mn></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><mo>⊗</mo><mo>⋯</mo><mo>⊗</mo><msup><mi>w</mi><mrow class="tml-med-pad"><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mi>m</mi></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><mo fence="true" form="postfix">}</mo></mrow></mrow></math></div>
+<p>这样的张量刚好 <span class="arithmatex zdd-mml" data-tex="$\left(\begin{array}{c} n\\ m\\ \end{array} \right)$"><math><mrow><mo fence="true" form="prefix">(</mo><mtable><mtr><mtd style="padding-left:0pt;padding-right:0pt;"><mi>n</mi></mtd></mtr><mtr><mtd style="padding-left:0pt;padding-right:0pt;"><mi>m</mi></mtd></mtr></mtable><mo fence="true" form="postfix">)</mo></mrow></math></span> 个</p>
+</details>
+<p>我们记</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+w^{i_1}\land \cdots \land w^{i_m}=\sum_{\sigma\in S(i_1,\cdots,i_m)} (-1)^{\mathrm{sgn}(\sigma)}w^{\sigma(i_1)}\otimes \cdots \otimes w^{\sigma(i_m)}
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>w</mi><msub class="tml-med-pad"><mi>i</mi><mn>1</mn></msub></msup><mo>∧</mo><mo>⋯</mo><mo>∧</mo><msup><mi>w</mi><msub class="tml-med-pad"><mi>i</mi><mi>m</mi></msub></msup><mo>=</mo><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>σ</mi><mo>∈</mo><mi>S</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>i</mi><mi>m</mi></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></munder></mrow><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mpadded lspace="0"><mi>sgn</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>σ</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><msup><mi>w</mi><mrow class="tml-med-pad"><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mn>1</mn></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><mo>⊗</mo><mo>⋯</mo><mo>⊗</mo><msup><mi>w</mi><mrow class="tml-med-pad"><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mi>m</mi></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup></mrow></math></div>
+<p>，为 <span class="arithmatex zdd-mml" data-tex="$w^{\sigma(i_1)}\otimes \cdots \otimes w^{\sigma(i_m)}$"><math><mrow><msup><mi>w</mi><mrow class="tml-med-pad"><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mn>1</mn></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup><mo>⊗</mo></mrow><mrow><mo>⋯</mo></mrow><mrow><mo>⊗</mo></mrow><mrow><msup><mi>w</mi><mrow class="tml-med-pad"><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>i</mi><mi>m</mi></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msup></mrow></math></span> 的反对称化。</p>
+<div id="def-4" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.7</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\land:\land ^p V^*\otimes \land^q V^*\rightarrow \land ^{p+q}V^*,\alpha\otimes \beta\mapsto \alpha\otimes \beta \text{的反对称化}$"><math><mrow><mo>∧</mo></mrow><mrow><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mo form="prefix" stretchy="false">∧</mo><mi>p</mi></msup><msup><mi>V</mi><mo>∗</mo></msup><mo>⊗</mo></mrow><mrow><msup><mo form="prefix" stretchy="false">∧</mo><mi>q</mi></msup><msup><mi>V</mi><mo>∗</mo></msup><mo stretchy="false">→</mo></mrow><mrow><msup><mo form="prefix" stretchy="false">∧</mo><mrow><mi>p</mi><mo>+</mo><mi>q</mi></mrow></msup><msup><mi>V</mi><mo>∗</mo></msup><mo separator="true">,</mo></mrow><mrow><mi>α</mi><mo>⊗</mo></mrow><mrow><mi>β</mi><mo>↦</mo></mrow><mrow><mi>α</mi><mo>⊗</mo></mrow><mrow><mi>β</mi><mtext>的反对称化</mtext></mrow></math></span></p>
+</div>
+<div id="prop-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.8</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\alpha\land \beta=(-1)^{pq}\beta\land \alpha$"><math><mrow><mi>α</mi><mo>∧</mo></mrow><mrow><mi>β</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mi>p</mi><mi>q</mi></mrow></msup><mi>β</mi><mo>∧</mo><mi>α</mi></mrow></math></span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$(\alpha \land \beta)\land \gamma =\alpha \land (\beta\land \gamma )$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>α</mi><mo>∧</mo><mi>β</mi><mo form="postfix" stretchy="false">)</mo><mo>∧</mo></mrow><mrow><mi>γ</mi><mo>=</mo></mrow><mrow><mi>α</mi><mo>∧</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>β</mi><mo>∧</mo><mi>γ</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span></p>
+</div>
+<div id="def-5" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.9</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$M$"><math><mi>M</mi></math></span> 是微分流形，称 <span class="arithmatex zdd-mml" data-tex="$M$"><math><mi>M</mi></math></span> 上一个微分 <span class="arithmatex zdd-mml" data-tex="$r$"><math><mi>r</mi></math></span> 形式为向量丛 <span class="arithmatex zdd-mml" data-tex="$\land ^r T^*M$"><math><mrow><msup><mo>∧</mo><mi>r</mi></msup><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup><mi>M</mi></mrow></math></span> 的光滑截面，此时称 <span class="arithmatex zdd-mml" data-tex="$\land ^r T^*M$"><math><mrow><msup><mo>∧</mo><mi>r</mi></msup><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup><mi>M</mi></mrow></math></span> 为 <strong><span class="arithmatex zdd-mml" data-tex="$r$"><math><mi>r</mi></math></span> 次微分形式丛</strong>。类似定义 <span class="arithmatex zdd-mml" data-tex="$\Gamma(M,(T^*M)^{\otimes r}\otimes (TM)^{\otimes s})$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Γ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>T</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>M</mi><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo lspace="0em" rspace="0em">⊗</mo><mi>r</mi></mrow></msup><mo>⊗</mo><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mi>M</mi><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo lspace="0em" rspace="0em">⊗</mo><mi>s</mi></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 中的元素为流形 <span class="arithmatex zdd-mml" data-tex="$M$"><math><mi>M</mi></math></span> 上 <span class="arithmatex zdd-mml" data-tex="$(r,s)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo separator="true">,</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 型张量场。</p>
+</div>
+<p>下面我们来定义外微分 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d}$"><math><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></math></span>：</p>
+<div id="def-6" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.10</span></p>
+<p>称 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d} :\Gamma(M,\land ^r T^*M)\rightarrow \Gamma(M,\land ^{r+1}T^*M)$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Γ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><msup><mo form="prefix" stretchy="false">∧</mo><mi>r</mi></msup><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Γ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><msup><mo form="prefix" stretchy="false">∧</mo><mrow><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msup><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 为<strong>外微分</strong>，若 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d}$"><math><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></math></span> 满足：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$\mathrm{d}$"><math><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></math></span> 线性。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$\forall f\in C^{\infty}(M,\mathbb{R}),\mathrm{d} f\in \Gamma(M,\land ^1T^*M)$"><math><mrow><mi>∀</mi><mi>f</mi><mo>∈</mo></mrow><mrow><msup><mi>C</mi><mi class="tml-med-pad">∞</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><mi>ℝ</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>f</mi><mo>∈</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Γ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><msup><mo form="prefix" stretchy="false">∧</mo><mn>1</mn></msup><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 由 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d} f(X)=X(f)\in C^{\infty}(M,\mathbb{R})$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>X</mi><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo></mrow><mrow><msup><mi>C</mi><mi class="tml-med-pad">∞</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><mi>ℝ</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 指定且 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d} (\mathrm{d} f)=0$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>f</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$\mathrm{d}$"><math><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></math></span> 满足 Leibniz 法则，<span class="arithmatex zdd-mml" data-tex="$\mathrm{d} (\alpha\land \beta )=\mathrm{d} \alpha\land \beta+(-1)^{\left|\alpha\right|}\alpha \land \mathrm{d} \beta$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>α</mi><mo>∧</mo><mi>β</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>α</mi><mo>∧</mo></mrow><mrow><mi>β</mi><mo>+</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo fence="true" form="prefix">|</mo><mi>α</mi><mo fence="true" form="postfix">|</mo></mrow></msup><mi>α</mi><mo>∧</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>β</mi></mrow></math></span></li>
+</ul>
+</div>
+<p>记 <span class="arithmatex zdd-mml" data-tex="$\Gamma(M,\land^rT^*M)=A^r(M)$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Γ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><msup><mo form="prefix" stretchy="false">∧</mo><mi>r</mi></msup><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$(A(M)=\oplus_{t=0}^n A^r(M),\land,\mathrm{d} )$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mo form="prefix" stretchy="false">⊕︎</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></msubsup><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo><mo form="prefix" stretchy="false">∧</mo><mo separator="true">,</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 称为<strong>微分分次代数(differential graded algebra)</strong>。</p>
+<div id="lem-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 1.11</span></p>
+<p>外微分算子 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d}$"><math><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></math></span> 若存在，则为局部算子。</p>
+<p>即若 <span class="arithmatex zdd-mml" data-tex="$\alpha,\beta \in A(M)$"><math><mrow><mi>α</mi><mo separator="true">,</mo></mrow><mrow><mi>β</mi><mo>∈</mo></mrow><mrow><mi>A</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，则存在 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 使得：若有 <span class="arithmatex zdd-mml" data-tex="$\alpha\Big|_U=\beta\Big|_U$"><math><mrow><mi>α</mi><msub><mrow><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mrow></mrow></mrow><mi>U</mi></msub><mo>=</mo></mrow><mrow><mi>β</mi><msub><mrow><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mrow></mrow></mrow><mi>U</mi></msub></mrow></math></span> 则有 <span class="arithmatex zdd-mml" data-tex="$(\mathrm{d} \alpha)\Big|_U=(\mathrm{d} \beta)\Big|_U$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>α</mi><mo form="postfix" stretchy="false">)</mo><msub><mrow><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mrow></mrow></mrow><mi>U</mi></msub><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>β</mi><mo form="postfix" stretchy="false">)</mo><msub><mrow><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mrow></mrow></mrow><mi>U</mi></msub></mrow></math></span></p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>略。</p>
+</details>
+<div id="thm-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.12</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\mathrm{d}$"><math><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></math></span> 存在且唯一。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>略。</p>
+</details>
+<div id="thm-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.13</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\mathrm{d} ^2=0$"><math><mrow><msup><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mn>2</mn></msup><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>。</p>
+</div>
+<p>这表明 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d}$"><math><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></math></span> 有某种正合性质。</p>
+<p>首先我们有 <span class="arithmatex zdd-mml" data-tex="$\mathrm{Im} (\mathrm{d} :A^r(M)\rightarrow A^{r+1}(M))\subseteq \mathrm{Ker} (\mathrm{d} :A^{r+1}(M)\rightarrow A^{r+2}(M))$"><math><mrow><mpadded lspace="0"><mi>Im</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo lspace="0.2222em" rspace="0.2222em">:</mo><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo><msup><mi>A</mi><mrow class="tml-lrg-pad"><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>⊆</mo></mrow><mrow><mpadded lspace="0"><mi>Ker</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo lspace="0.2222em" rspace="0.2222em">:</mo><msup><mi>A</mi><mrow class="tml-lrg-pad"><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo><msup><mi>A</mi><mrow class="tml-lrg-pad"><mi>r</mi><mo>+</mo><mn>2</mn></mrow></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，但我们不一定有反过来的包含关系，具有一定的拓扑障碍。</p>
+<div id="thm-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.14</span><span class="book-name">Cartan</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$w\in A^r(M)$"><math><mrow><mi>w</mi><mo>∈</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，那么 <span class="arithmatex zdd-mml" data-tex="$\forall X_0,X_1,\cdots,X_r$"><math><mrow><mi>∀</mi><msub><mi>X</mi><mn>0</mn></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>X</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>⋯</mo><mspace width="0.1667em"></mspace></mrow><mrow><mo separator="true">,</mo></mrow><mrow><msub><mi>X</mi><mi>r</mi></msub></mrow></math></span>，</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\begin{aligned}
+\mathrm{d} w(X_0,\cdots,X_r)=&amp;\sum_{i=0}^r(-1)^iX_i(w(X_1,\cdot,\check{X_i},\cdots,X_r))
+\\
+&amp;+\sum_{i&lt;j} (-1)^{i+j}w([X_i,X_j],X_1,\cdots,\check{X_i},\cdots,\check{X_j}\cdots,X_r)
+\end{aligned}
+$$"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>w</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>0</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>X</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi>r</mi></munderover></mrow><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>i</mi></msup><msub><mi>X</mi><mi>i</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo separator="true">,</mo><mo form="prefix" stretchy="false">⋅</mo><mo separator="true">,</mo><mover><msub><mi>X</mi><mi>i</mi></msub><mo stretchy="false" class="wbk-acc" style="math-depth:0;">ˇ</mo></mover><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>X</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>+</mo><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder></mrow><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mi>i</mi><mo>+</mo><mi>j</mi></mrow></msup><mi>w</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>X</mi><mi>j</mi></msub><mo form="postfix" stretchy="false">]</mo><mo separator="true">,</mo><msub><mi>X</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><mover><msub><mi>X</mi><mi>i</mi></msub><mo stretchy="false" class="wbk-acc" style="math-depth:0;">ˇ</mo></mover><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><mover><msub><mi>X</mi><mi>j</mi></msub><mo stretchy="false" class="wbk-acc" style="math-depth:0;">ˇ</mo></mover><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>X</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></mtd></mtr></mtable></math></div>
+</div>
+<div id="def-7" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.15</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$M$"><math><mi>M</mi></math></span> 是微分流形，<span class="arithmatex zdd-mml" data-tex="$w\in A^r(M)$"><math><mrow><mi>w</mi><mo>∈</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，若 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d} w=0$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>w</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>，称 <span class="arithmatex zdd-mml" data-tex="$w$"><math><mi>w</mi></math></span> 为<strong>闭形式(closed)</strong>，若存在 <span class="arithmatex zdd-mml" data-tex="$\sigma\in A^{r+1}(M)$"><math><mrow><mi>σ</mi><mo>∈</mo></mrow><mrow><msup><mi>A</mi><mrow class="tml-lrg-pad"><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$w=\mathrm{d} \sigma$"><math><mrow><mi>w</mi><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>σ</mi></mrow></math></span>，称 <span class="arithmatex zdd-mml" data-tex="$w$"><math><mi>w</mi></math></span> 为<strong>恰当形式(exact)</strong>。若 <span class="arithmatex zdd-mml" data-tex="$\forall p\in M$"><math><mrow><mi>∀</mi><mi>p</mi><mo>∈</mo></mrow><mrow><mi>M</mi></mrow></math></span>，存在 <span class="arithmatex zdd-mml" data-tex="$p\in U$"><math><mrow><mi>p</mi><mo>∈</mo></mrow><mrow><mi>U</mi></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$w\Big|_U=\mathrm{d} \sigma$"><math><mrow><mi>w</mi><msub><mrow><mo fence="false" stretchy="true" symmetric="true" minsize="1.8em" maxsize="1.8em">|</mo><mrow></mrow></mrow><mi>U</mi></msub><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>σ</mi></mrow></math></span>，则称为<strong>局部恰当</strong>。</p>
+</div>
+<p>闭形式推不出恰当。考虑 <span class="arithmatex zdd-mml" data-tex="$M=S^1$"><math><mrow><mi>M</mi><mo>=</mo></mrow><mrow><msup><mi>S</mi><mn class="tml-med-pad">1</mn></msup></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$\omega=\mathrm{d} \theta$"><math><mrow><mi>ω</mi><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>θ</mi></mrow></math></span>。</p>
+<div id="thm-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.16</span><span class="book-name">Poincare引理</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$\Omega\subset \mathbb{R}^n$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo>⊂</mo></mrow><mrow><msup><mi>ℝ</mi><mi>n</mi></msup></mrow></math></span> 中包含 0 点的星形开集，则在 <span class="arithmatex zdd-mml" data-tex="$\Omega$"><math><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></math></span> 上任一闭形式都是恰当的。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>之后补。</p>
+</details>
+<div id="def-8" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.17</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$F:M\rightarrow N$"><math><mrow><mi>F</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>M</mi><mo stretchy="false">→</mo></mrow><mrow><mi>N</mi></mrow></math></span> 光滑映射。定义：</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\begin{aligned}
+F^*:A^r(M)&amp;\rightarrow A^r(N)
+\\
+f&amp;\mapsto F^*\cdot f=f\circ F
+\\
+\omega&amp;\mapsto F^*\omega((X_1,\cdots,X_r)\mapsto \omega(F_*X_1,\cdots,F_*X_r))
+\end{aligned}
+$$"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo stretchy="false">→</mo><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="postfix" stretchy="false">)</mo></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mi>f</mi></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>↦</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mo>⋅</mo><mi>f</mi><mo>=</mo><mi>f</mi><mo>∘</mo><mi>F</mi></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mi>ω</mi></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>↦</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>ω</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>X</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>↦</mo><mi>ω</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mo form="prefix" stretchy="false">∗</mo></msub><msub><mi>X</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>F</mi><mo form="prefix" stretchy="false">∗</mo></msub><msub><mi>X</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></mtd></mtr></mtable></math></div>
+</div>
+<div id="thm-6" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 1.18</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$F^*:A^r(N)\rightarrow A^r(M)$"><math><mrow><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 满足：</p>
+<ul>
+<li>线性。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$F^*(\alpha\land \beta)=F^*\alpha\land F^*\beta$"><math><mrow><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>α</mi><mo>∧</mo><mi>β</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>α</mi><mo>∧</mo></mrow><mrow><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>β</mi></mrow></math></span>。</li>
+<li><span class="arithmatex zdd-mml" data-tex="$dF^*=F^*\circ d$"><math><mrow><mi>d</mi><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mo>=</mo></mrow><mrow><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mo>∘</mo></mrow><mrow><mi>d</mi></mrow></math></span>。</li>
+</ul>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p><span class="arithmatex zdd-mml" data-tex="$(1)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：线性性显然。</p>
+<p><span class="arithmatex zdd-mml" data-tex="$(2)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：由 <span class="arithmatex zdd-mml" data-tex="$F^*$"><math><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup></math></span> 线性以及 <span class="arithmatex zdd-mml" data-tex="$F^*(\alpha \otimes \beta )=F^*\alpha\otimes F^*\beta$"><math><mrow><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>α</mi><mo>⊗</mo><mi>β</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>α</mi><mo>⊗</mo></mrow><mrow><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>β</mi></mrow></math></span> 知 <span class="arithmatex zdd-mml" data-tex="$F^*$"><math><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup></math></span> 保持反对称化。</p>
+<p><span class="arithmatex zdd-mml" data-tex="$(3)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span>：对 <span class="arithmatex zdd-mml" data-tex="$\omega\in A^0(M)$"><math><mrow><mi>ω</mi><mo>∈</mo></mrow><mrow><msup><mi>A</mi><mn class="tml-lrg-pad">0</mn></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，即 <span class="arithmatex zdd-mml" data-tex="$\omega=f\in C^{\infty }(M,\mathbb{R})$"><math><mrow><mi>ω</mi><mo>=</mo></mrow><mrow><mi>f</mi><mo>∈</mo></mrow><mrow><msup><mi>C</mi><mi class="tml-med-pad">∞</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><mi>ℝ</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\begin{aligned}
+(F^*\circ \mathrm{d} f)(X)=\mathrm{d} f(F_*X)=(F_*X)(f)=X(f\circ F)=X(F^*f)=(\mathrm{d} F^*f)(X)
+\end{aligned}
+$$"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mo>∘</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>f</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>f</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mo form="prefix" stretchy="false">∗</mo></msub><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>F</mi><mo form="prefix" stretchy="false">∗</mo></msub><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>X</mi><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo>∘</mo><mi>F</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>X</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>f</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mi>f</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow></mtd></mtr></mtable></math></div>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$\omega=f\mathrm{d} g$"><math><mrow><mi>ω</mi><mo>=</mo></mrow><mrow><mi>f</mi><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>g</mi></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$f,g\in C^{\infty}(M,\mathbb{R})$"><math><mrow><mi>f</mi><mo separator="true">,</mo></mrow><mrow><mi>g</mi><mo>∈</mo></mrow><mrow><msup><mi>C</mi><mi class="tml-med-pad">∞</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><mi>ℝ</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\begin{aligned}
+F^*\mathrm{d} \omega&amp;=F^*\mathrm{d} (f\mathrm{d} g)=F^*(\mathrm{d} f\land \mathrm{d} g)=F^*(\mathrm{d} f)\land F^*(\mathrm{d} g)
+\\
+&amp;=\mathrm{d} F^*f\land F^*\mathrm{d} g=\mathrm{d} (F^*f\land F^*\mathrm{d} g)=\mathrm{d} F^*(f\land \mathrm{d} g)=\mathrm{d} F^*\omega
+\end{aligned}
+$$"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>ω</mi></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>g</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>f</mi><mo>∧</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>g</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>f</mi><mo form="postfix" stretchy="false">)</mo><mo>∧</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>g</mi><mo form="postfix" stretchy="false">)</mo></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>=</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mi>f</mi><mo>∧</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>g</mi><mo>=</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo form="prefix" stretchy="false">(</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mi>f</mi><mo>∧</mo><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>g</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>f</mi><mo>∧</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>g</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><msup><mi>F</mi><mo class="tml-med-pad">∗</mo></msup><mi>ω</mi></mrow></mtd></mtr></mtable></math></div>
+<p>对一般的 <span class="arithmatex zdd-mml" data-tex="$\omega$"><math><mi>ω</mi></math></span>，由 <span class="arithmatex zdd-mml" data-tex="$\mathrm{d} ,F^*$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo separator="true">,</mo></mrow><mrow><msup><mi>F</mi><mo form="prefix" stretchy="false" class="tml-med-pad">∗</mo></msup></mrow></math></span> 的线性性，只需考虑 <span class="arithmatex zdd-mml" data-tex="$\omega=\omega_1\land \omega_2$"><math><mrow><mi>ω</mi><mo>=</mo></mrow><mrow><msub><mi>ω</mi><mn>1</mn></msub><mo>∧</mo></mrow><mrow><msub><mi>ω</mi><mn>2</mn></msub></mrow></math></span>，其中 <span class="arithmatex zdd-mml" data-tex="$\omega_1$"><math><msub><mi>ω</mi><mn>1</mn></msub></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$1-$"><math><mrow><mn>1</mn><mo>−</mo></mrow></math></span>形式，利用归纳法即证。</p>
+</details>
+<div id="def-9" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 1.19</span></p>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$X\in \Gamma(M,TM)$"><math><mrow><mi>X</mi><mo>∈</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Γ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo separator="true">,</mo><mi>T</mi><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，定义<strong>内积(interior product)</strong> <span class="arithmatex zdd-mml" data-tex="$i_X$"><math><msub><mi>i</mi><mi>X</mi></msub></math></span>：</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\begin{aligned}
+i_X:A^r(M)&amp;\rightarrow A^{r-1}(M)
+\\
+\omega&amp;\mapsto i_X\omega:(X_2,\cdots,X_r)\mapsto \begin{cases}
+0 &amp;,r=0\\
+\omega(X,X_2,\cdots,X_r)&amp;,r\ge 1\\
+\end{cases}
+\end{aligned}
+$$"><math display="block" class="tml-display" style="display:block math;"><mtable displaystyle="true" class="tml-jot"><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mrow><msub><mi>i</mi><mi>X</mi></msub><mo lspace="0.2222em" rspace="0.2222em">:</mo><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo stretchy="false">→</mo><msup><mi>A</mi><mrow class="tml-lrg-pad"><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></mtd></mtr><mtr><mtd class="tml-right" style="padding-left:0em;padding-right:0em;"><mi>ω</mi></mtd><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mo>↦</mo><msub><mi>i</mi><mi>X</mi></msub><mi>ω</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>X</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>↦</mo><mrow><mo fence="true" form="prefix">{</mo><mtable><mtr><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mn>0</mn></mtd><mtd class="tml-left" style="padding-left:1em;padding-right:0em;"><mrow><mo separator="true">,</mo><mi>r</mi><mo>=</mo><mn>0</mn></mrow></mtd></mtr><mtr><mtd class="tml-left" style="padding-left:0em;padding-right:0em;"><mrow><mi>ω</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo separator="true">,</mo><msub><mi>X</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>X</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></mtd><mtd class="tml-left" style="padding-left:1em;padding-right:0em;"><mrow><mo separator="true">,</mo><mi>r</mi><mo>≥</mo><mn>1</mn></mrow></mtd></mtr></mtable><mo fence="true" form="postfix"></mo></mrow></mrow></mtd></mtr></mtable></math></div>
+</div>
+<p>回忆 <span class="arithmatex zdd-mml" data-tex="$L_X\omega=\left.\frac{\mathrm{d} }{\mathrm{d} t}\right|_{t=0}\phi_t^*\omega$"><math><mrow><msub><mi>L</mi><mi>X</mi></msub><mi>ω</mi><mo>=</mo></mrow><mrow><msub><mrow><mo fence="true" form="prefix"></mo><mfrac><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>t</mi></mrow></mfrac><mo fence="true" form="postfix">|</mo></mrow><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><msubsup><mi>ϕ</mi><mi>t</mi><mo>∗</mo></msubsup><mi>ω</mi></mrow></math></span>，其中 <span class="arithmatex zdd-mml" data-tex="$\left\{\phi_t\right\}_t$"><math><msub><mrow><mo fence="true" form="prefix">{</mo><msub><mi>ϕ</mi><mi>t</mi></msub><mo fence="true" form="postfix">}</mo></mrow><mi>t</mi></msub></math></span> 为由 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 诱导的局部单参数变换群。对 <span class="arithmatex zdd-mml" data-tex="$A(M)$"><math><mrow><mi>A</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 上的线性映射 <span class="arithmatex zdd-mml" data-tex="$A:A^{r_1}(M)\rightarrow A^{r_2}(M)$"><math><mrow><mi>A</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>A</mi><msub class="tml-lrg-pad"><mi>r</mi><mn>1</mn></msub></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><msup><mi>A</mi><msub class="tml-lrg-pad"><mi>r</mi><mn>2</mn></msub></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，定义 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 的次数为 <span class="arithmatex zdd-mml" data-tex="$r_2-r_1$"><math><mrow><msub><mi>r</mi><mn>2</mn></msub><mo>−</mo></mrow><mrow><msub><mi>r</mi><mn>1</mn></msub></mrow></math></span>。</p>
+<div id="prop-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.20</span></p>
+<ul>
+<li>
+<p><span class="arithmatex zdd-mml" data-tex="$i_X$"><math><msub><mi>i</mi><mi>X</mi></msub></math></span> 满足分次 Leibniz 法则：</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+i_X(\alpha\land \beta )=i_X\alpha\land \beta+(-1)^{\left|\alpha\right|}\alpha\land i_X\beta
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>i</mi><mi>X</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>α</mi><mo>∧</mo><mi>β</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>i</mi><mi>X</mi></msub><mi>α</mi><mo>∧</mo><mi>β</mi><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mo fence="true" form="prefix">|</mo><mi>α</mi><mo fence="true" form="postfix">|</mo></mrow></msup><mi>α</mi><mo>∧</mo><msub><mi>i</mi><mi>X</mi></msub><mi>β</mi></mrow></math></div>
+</li>
+<li>
+<p>设 <span class="arithmatex zdd-mml" data-tex="$A,B$"><math><mrow><mi>A</mi><mo separator="true">,</mo></mrow><mrow><mi>B</mi></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$A(M)$"><math><mrow><mi>A</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 上的线性映射，若 <span class="arithmatex zdd-mml" data-tex="$A,B$"><math><mrow><mi>A</mi><mo separator="true">,</mo></mrow><mrow><mi>B</mi></mrow></math></span> 满足分次 Leibniz，且 <span class="arithmatex zdd-mml" data-tex="$A,B$"><math><mrow><mi>A</mi><mo separator="true">,</mo></mrow><mrow><mi>B</mi></mrow></math></span> 的次数为奇，则 <span class="arithmatex zdd-mml" data-tex="$AB+BA$"><math><mrow><mi>A</mi><mi>B</mi><mo>+</mo></mrow><mrow><mi>B</mi><mi>A</mi></mrow></math></span> 也满足 Leibniz；若 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 满足分次 Leibniz，<span class="arithmatex zdd-mml" data-tex="$B$"><math><mi>B</mi></math></span> 满足 Leibniz 且 <span class="arithmatex zdd-mml" data-tex="$B$"><math><mi>B</mi></math></span> 次数为偶，则 <span class="arithmatex zdd-mml" data-tex="$AB-BA$"><math><mrow><mi>A</mi><mi>B</mi><mo>−</mo></mrow><mrow><mi>B</mi><mi>A</mi></mrow></math></span> 满足分次 Leibniz.</p>
+</li>
+<li>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$A:A(M)\rightarrow A(M)$"><math><mrow><mi>A</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>A</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><mi>A</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 线性且满足分次 Leibniz 法则，那么 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$A(M)$"><math><mrow><mi>A</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的作用完全由 <span class="arithmatex zdd-mml" data-tex="$A^0(M)$"><math><mrow><msup><mi>A</mi><mn class="tml-lrg-pad">0</mn></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 上的作用确定。</p>
+</li>
+</ul>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>下次补。</p>
+</details>
+<p>我们现在有：</p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$\mathrm{d} :A^r(M)\rightarrow A^{r+1}(M)$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><msup><mi>A</mi><mrow class="tml-lrg-pad"><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span></li>
+<li><span class="arithmatex zdd-mml" data-tex="$i_X:A^r(M)\rightarrow A^{r-1}(M)$"><math><mrow><msub><mi>i</mi><mi>X</mi></msub><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><msup><mi>A</mi><mrow class="tml-lrg-pad"><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span></li>
+<li><span class="arithmatex zdd-mml" data-tex="$L_X:A^r(M)\rightarrow A^r(M)$"><math><mrow><msub><mi>L</mi><mi>X</mi></msub><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo><mo stretchy="false">→</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">r</mi></msup><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span></li>
+</ul>
+<div id="prop-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 1.21</span></p>
+<ul>
+<li><span class="arithmatex zdd-mml" data-tex="$L_x\circ \mathrm{d} =\mathrm{d} \circ L_x$"><math><mrow><msub><mi>L</mi><mi>x</mi></msub><mo>∘</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo>∘</mo></mrow><mrow><msub><mi>L</mi><mi>x</mi></msub></mrow></math></span></li>
+<li><span class="arithmatex zdd-mml" data-tex="$L_x=\mathrm{d} \circ i_X+i_X\circ \mathrm{d}$"><math><mrow><msub><mi>L</mi><mi>x</mi></msub><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mo>∘</mo></mrow><mrow><msub><mi>i</mi><mi>X</mi></msub><mo>+</mo></mrow><mrow><msub><mi>i</mi><mi>X</mi></msub><mo>∘</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded></mrow></math></span></li>
+<li><span class="arithmatex zdd-mml" data-tex="$L_x\circ i_Y-i_Y\circ L_X=i_{[X,Y]}$"><math><mrow><msub><mi>L</mi><mi>x</mi></msub><mo>∘</mo></mrow><mrow><msub><mi>i</mi><mi>Y</mi></msub><mo>−</mo></mrow><mrow><msub><mi>i</mi><mi>Y</mi></msub><mo>∘</mo></mrow><mrow><msub><mi>L</mi><mi>X</mi></msub><mo>=</mo></mrow><mrow><msub><mi>i</mi><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">[</mo><mi>X</mi><mo separator="true">,</mo><mi>Y</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">]</mo></mrow></msub></mrow></math></span></li>
+<li><span class="arithmatex zdd-mml" data-tex="$X(\omega(y_1,\cdots,y_r))=(L_x\omega)(y_1,\cdots,y_r)+\displaystyle\sum_{k=1}^r \omega(y_1,\cdots,L_Xy_k,\cdots,y_r)$"><math><mrow><mi>X</mi><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>y</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>L</mi><mi>x</mi></msub><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>y</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>+</mo></mrow><mrow><mstyle scriptlevel="0" displaystyle="true"><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover></mrow><mi>ω</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>L</mi><mi>X</mi></msub><msub><mi>y</mi><mi>k</mi></msub><mo separator="true">,</mo><mo>⋯</mo><mspace width="0.1667em"></mspace><mo separator="true">,</mo><msub><mi>y</mi><mi>r</mi></msub><mo form="postfix" stretchy="false">)</mo></mstyle></mrow></math></span></li>
+</ul>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>下次补。</p>
+</details>
+<hr />
+<p><a class="md-button" href="../">返回目录</a> <a class="md-button" download="differential-geometry-notes.pdf" href="../../../../assets/differential-geometry-notes.pdf">下载 PDF 完整版</a></p>
+
+<p class="zdd-colophon" aria-label="正文完"><span>完</span></p>
+
+
+
+
+
+<footer class="zdd-article-end">
+  
+  <nav class="zdd-course-navigation zdd-pager" aria-label="微分几何章节导航">
+    
+    <a class="zdd-pager-link is-prev" href="../chapter-02/" rel="prev">
+      <span class="zdd-pager-label">← 上一章</span>
+      <span class="zdd-pager-title">第二章：特殊函数构造、向量场与李群</span>
+    </a>
+    
+    
+    <a class="zdd-pager-link is-next" href="../chapter-04/" rel="next">
+      <span class="zdd-pager-label">下一章 →</span>
+      <span class="zdd-pager-title">第四章：微分形式的应用</span>
+    </a>
+    
+    <a class="zdd-pager-catalog" href="../../../#differential-geometry">微分几何 · 第 3 / 7 章 · 系列目录</a>
+  </nav>
+  
+  
+  <div class="zdd-article-taxonomy zdd-end-row">
+    <span class="zdd-end-label">归档</span>
+    <div class="zdd-end-chips">
+      <a class="zdd-end-chip is-category" href="../../../../blog/#analysis">分析</a><a class="zdd-end-chip is-category" href="../../../../blog/#differential-geometry">微分几何</a>
+      <a class="zdd-end-chip" href="../../../../tags/?tag=differential-geometry">#differential-geometry</a>
+    </div>
+  </div>
+  
+  
+</footer>
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+
+<section class="zdd-comments" aria-labelledby="zdd-comments-title">
+  <h2 id="zdd-comments-title" class="zdd-comments-title">评论</h2>
+  <div class="zdd-comments-frame" data-zdd-giscus></div>
+</section>
+<script>
+  (function () {
+    var holder = document.querySelector("[data-zdd-giscus]");
+    if (!holder) return;
+    function theme() {
+      return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark_dimmed" : "light";
+    }
+    var config = {"category": "Announcements", "category_id": "DIC_kwDOQYFCW84CyE0w", "repo": "zdd14990/zdd14990.github.io", "repo_id": "R_kgDOQYFCWw"};
+    var script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    var attrs = {
+      "data-repo": config.repo,
+      "data-repo-id": config.repo_id,
+      "data-category": config.category,
+      "data-category-id": config.category_id,
+      "data-mapping": "pathname",
+      "data-strict": "1",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "top",
+      "data-theme": theme(),
+      "data-lang": "zh-CN",
+      "data-loading": "lazy"
+    };
+    Object.keys(attrs).forEach(function (name) { script.setAttribute(name, attrs[name]); });
+    holder.appendChild(script);
+
+    // Follow the site light/dark switch without reloading the iframe.
+    new MutationObserver(function () {
+      var frame = document.querySelector("iframe.giscus-frame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({giscus: {setConfig: {theme: theme()}}}, "https://giscus.app");
+      }
+    }).observe(document.body, {attributes: true, attributeFilter: ["data-md-color-scheme"]});
+  })();
+</script>
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">Copyright © zdd. All rights reserved.</div>
+  
+  <div class="zdd-footer-credit">Made with <span class="zdd-footer-heart" aria-label="love">❤</span> by zdd</div>
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/zdd14990" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.top", "navigation.tracking", "toc.follow", "navigation.indexes", "navigation.expand", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+
+  
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../javascripts/theme-fade.js"></script>
+      
+        <script src="../../../../javascripts/zdd-content-data.js"></script>
+      
+        <script src="../../../../javascripts/zdd-search-core.js"></script>
+      
+        <script src="../../../../javascripts/zdd-command-search.js"></script>
+      
+        <script src="../../../../javascripts/zdd-story.js"></script>
+      
+        <script src="../../../../javascripts/knowledge-preview.js"></script>
+      
+        <script src="../../../../javascripts/math-copy.js"></script>
+      
+        <script src="../../../../javascripts/reading-aids.js"></script>
+      
+        <script src="../../../../javascripts/blog-shelf.js"></script>
+      
+    
+
+  <script defer src="../../../../javascripts/site-shell.js"></script>
+
+  <template id="zdd-icon-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></template>
+<dialog id="zdd-media-dialog" class="zdd-reader-dialog zdd-media-dialog" aria-labelledby="zdd-media-title">
+  <div class="zdd-reader-dialog-header"><strong id="zdd-media-title">查看图表</strong><a class="md-icon" data-media-download title="下载原图" aria-label="下载原图" download><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></a><button type="button" class="md-icon" data-reader-close title="关闭" aria-label="关闭图表"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+  <div class="zdd-media-viewport" tabindex="0"></div>
+</dialog>
+  <script defer src="../../../../javascripts/reading.js"></script>
+
+
+
+  <button type="button" class="zdd-toc-toggle" aria-label="打开本文目录" title="本文目录" aria-haspopup="dialog" aria-controls="zdd-toc-dialog" aria-expanded="false" hidden>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 5h14v2H7zm0 8v-2h14v2zM4 4.5A1.5 1.5 0 0 1 5.5 6 1.5 1.5 0 0 1 4 7.5 1.5 1.5 0 0 1 2.5 6 1.5 1.5 0 0 1 4 4.5m0 6A1.5 1.5 0 0 1 5.5 12 1.5 1.5 0 0 1 4 13.5 1.5 1.5 0 0 1 2.5 12 1.5 1.5 0 0 1 4 10.5M7 19v-2h14v2zm-3-2.5A1.5 1.5 0 0 1 5.5 18 1.5 1.5 0 0 1 4 19.5 1.5 1.5 0 0 1 2.5 18 1.5 1.5 0 0 1 4 16.5"/></svg><span>目录</span>
+  </button>
+  <dialog id="zdd-toc-dialog" class="zdd-toc-dialog" aria-labelledby="zdd-toc-title">
+    <div class="zdd-toc-header">
+      <strong id="zdd-toc-title">本文目录</strong>
+      <button type="button" class="zdd-toc-outline" data-zdd-toc-outline aria-pressed="false" hidden>大纲模式</button>
+      <button type="button" class="md-icon" aria-label="关闭目录" title="关闭目录" data-zdd-toc-close>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <nav aria-label="本文目录"><ol class="zdd-toc-list"></ol></nav>
+  </dialog>
+  <script defer src="../../../../javascripts/article-toc.js"></script>
+
+
+  </body>
+</html>
