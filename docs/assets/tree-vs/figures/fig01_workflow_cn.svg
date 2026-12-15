@@ -1,140 +1,159 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 444" width="100%" height="auto" font-family="Microsoft YaHei, PingFang SC, Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 486" width="100%" height="auto" font-family="Microsoft YaHei, Segoe UI, Arial, sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
     </marker>
-    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1d4ed8"/>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0D9488"/>
     </marker>
-    <marker id="arrowRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b91c1c"/>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
     </marker>
   </defs>
 
-  <rect width="980" height="444" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <!-- Outer Slate Card -->
+  <rect width="1000" height="486" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
 
-  <!-- LEFT PANEL -->
-  <rect x="14" y="14" width="604" height="416" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="316" y="36" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">(a) 单步推进流水线 [t<tspan style="baseline-shift: -26%; font-size: 76%">n</tspan>, t<tspan style="baseline-shift: -26%; font-size: 76%">n+1</tspan>]（常规步复杂度 O(N<tspan style="baseline-shift: -26%; font-size: 76%">leaf</tspan>)）</text>
+  <!-- Publication Banner -->
+  <text x="500" y="25" text-anchor="middle" font-size="14.2" font-weight="bold" fill="#0F172A">Tree-VS 纯树涡量–流函数算法：单步三通道推进流水线与 2:1 平衡四叉树耦合几何</text>
+  <text x="500" y="44" text-anchor="middle" font-size="10.4" fill="#64748B">零全局二维辅助网格、零壁面二维 FGT 调用；依托近壁热双层势、双掩码稀疏 MOI-FMM 与分片 C¹ 流函数旋度实现严格无散与无滑移闭合</text>
 
-  <!-- Input state -->
-  <rect x="30" y="48" width="572" height="42" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
-  <text x="316" y="66" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">步初物理树状态：(θ<tspan style="baseline-shift: 36%; font-size: 76%">n</tspan>, ω<tspan style="baseline-shift: 36%; font-size: 76%">n</tspan>, ū<tspan style="baseline-shift: 36%; font-size: 76%">n</tspan>, u<tspan style="baseline-shift: 36%; font-size: 76%">n</tspan>)</text>
-  <text x="316" y="82" text-anchor="middle" font-size="10.6" fill="#475569">每个活动叶盒配置 8×8 第一类 Chebyshev 节点（无二维全局辅助网格）</text>
+  <!-- LEFT PANEL (a) -->
+  <rect x="14" y="58" width="614" height="414" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="321" y="80" text-anchor="middle" font-size="12.4" font-weight="bold" fill="#0F172A">(a) 从步初状态到步末接受解的单步推进流水线 [t<tspan style="baseline-shift:-26%;font-size:76%">n</tspan>, t<tspan style="baseline-shift:-26%;font-size:76%">n+1</tspan>]</text>
 
-  <!-- 3 Channels -->
-  <rect x="30" y="110" width="180" height="82" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.2"/>
-  <text x="120" y="129" text-anchor="middle" font-size="11.6" font-weight="bold" fill="#9a3412">1. 温度与半步浮力</text>
-  <text x="120" y="147" text-anchor="middle" font-size="10.6" fill="#334155">齐次边值 θ(z=0,1) = 0</text>
-  <text x="120" y="164" text-anchor="middle" font-size="10.6" font-weight="bold" fill="#334155">moi_fgt_forced × 4</text>
-  <text x="120" y="181" text-anchor="middle" font-size="10.6" fill="#9a3412">输出 θ<tspan style="baseline-shift: 36%; font-size: 76%">n+1</tspan> 与 θ<tspan style="baseline-shift: 36%; font-size: 76%">n+2/3</tspan></text>
+  <!-- Initial State Box -->
+  <rect x="30" y="92" width="582" height="42" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="321" y="110" text-anchor="middle" font-size="11.6" font-weight="bold" fill="#1E3A8A">步初物理四叉树状态：(θ<tspan style="baseline-shift:34%;font-size:76%">n</tspan>, ω<tspan style="baseline-shift:34%;font-size:76%">n</tspan>, ū<tspan style="baseline-shift:34%;font-size:76%">n</tspan>, u<tspan style="baseline-shift:34%;font-size:76%">n</tspan>)</text>
+  <text x="321" y="126" text-anchor="middle" font-size="10.2" fill="#475569">每个活动叶盒配置 8×8 第一类 Chebyshev 根节点（全流程无全局二维辅助网格）</text>
 
-  <rect x="226" y="110" width="180" height="82" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2"/>
-  <text x="316" y="129" text-anchor="middle" font-size="11.6" font-weight="bold" fill="#166534">2. 齐次体积涡量</text>
-  <text x="316" y="147" text-anchor="middle" font-size="10.5" fill="#334155">浮力源 +Ra Pr ∂<tspan style="baseline-shift: -26%; font-size: 76%">x</tspan>θ<tspan style="baseline-shift: 36%; font-size: 76%">n+2/3</tspan></text>
-  <text x="316" y="164" text-anchor="middle" font-size="10.6" font-weight="bold" fill="#334155">moi_fgt_forced × 2</text>
-  <text x="316" y="181" text-anchor="middle" font-size="10.6" fill="#166534">输出体积项 ω<tspan style="baseline-shift: -26%; font-size: 76%">vol</tspan><tspan style="baseline-shift: 36%; font-size: 76%">n+1</tspan></text>
+  <!-- 3 Parallel Parabolic Channels -->
+  <rect x="30" y="152" width="184" height="82" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
+  <text x="122" y="171" text-anchor="middle" font-size="11.3" font-weight="bold" fill="#92400E">1. 温度与中间浮力</text>
+  <text x="122" y="188" text-anchor="middle" font-size="10.2" fill="#334155">齐次边值 θ(z=0,1) = 0</text>
+  <text x="122" y="204" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#0F172A">受迫热核传播 (Duhamel)</text>
+  <text x="122" y="221" text-anchor="middle" font-size="10.2" fill="#92400E">输出 θ<tspan style="baseline-shift:34%;font-size:76%">n+1</tspan> 与 θ<tspan style="baseline-shift:34%;font-size:76%">n+2/3</tspan></text>
 
-  <rect x="422" y="110" width="180" height="82" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
-  <text x="512" y="129" text-anchor="middle" font-size="11.6" font-weight="bold" fill="#334155">3. 一维平均剪切流</text>
-  <text x="512" y="147" text-anchor="middle" font-size="10.6" fill="#334155">叶诱导二进分段 {I<tspan style="baseline-shift: -26%; font-size: 76%">s</tspan>}</text>
-  <text x="512" y="164" text-anchor="middle" font-size="10.6" font-weight="bold" fill="#334155">一维热核推进 (&lt;0.05 ms)</text>
-  <text x="512" y="181" text-anchor="middle" font-size="10.6" fill="#334155">输出 ū<tspan style="baseline-shift: 36%; font-size: 76%">n+1</tspan>(z) 与 Ψ̄(z)</text>
+  <rect x="229" y="152" width="184" height="82" rx="6" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.2"/>
+  <text x="321" y="171" text-anchor="middle" font-size="11.3" font-weight="bold" fill="#0F766E">2. 齐次体积涡量</text>
+  <text x="321" y="188" text-anchor="middle" font-size="10.2" fill="#334155">浮力扭矩 +Ra Pr ∂<tspan style="baseline-shift:-26%;font-size:76%">x</tspan>θ<tspan style="baseline-shift:34%;font-size:76%">n+2/3</tspan></text>
+  <text x="321" y="204" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#0F172A">体积热传播 + 近壁修正</text>
+  <text x="321" y="221" text-anchor="middle" font-size="10.2" fill="#0F766E">输出体积项 ω<tspan style="baseline-shift:-26%;font-size:76%">vol</tspan><tspan style="baseline-shift:34%;font-size:76%">n+1</tspan></text>
 
-  <line x1="120" y1="90" x2="120" y2="107" stroke="#334155" stroke-width="1.3" marker-end="url(#arrow)"/>
-  <line x1="316" y1="90" x2="316" y2="107" stroke="#334155" stroke-width="1.3" marker-end="url(#arrow)"/>
-  <line x1="512" y1="90" x2="512" y2="107" stroke="#334155" stroke-width="1.3" marker-end="url(#arrow)"/>
-  <line x1="210" y1="151" x2="223" y2="151" stroke="#ea580c" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="428" y="152" width="184" height="82" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+  <text x="520" y="171" text-anchor="middle" font-size="11.3" font-weight="bold" fill="#334155">3. 一维平均剪切流</text>
+  <text x="520" y="188" text-anchor="middle" font-size="10.2" fill="#334155">叶诱导二进分段 {I<tspan style="baseline-shift:-26%;font-size:76%">s</tspan>}</text>
+  <text x="520" y="204" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#0F172A">一维热核矩阵作用</text>
+  <text x="520" y="221" text-anchor="middle" font-size="10.2" fill="#334155">输出 ū<tspan style="baseline-shift:34%;font-size:76%">n+1</tspan>(z) 与 Ψ̄(z)</text>
 
-  <!-- Step 4: Clean 3-card pipeline inside red frame -->
-  <rect x="30" y="214" width="572" height="108" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
-  <text x="316" y="234" text-anchor="middle" font-size="11.8" font-weight="bold" fill="#991b1b">4. 一维贴壁面板无滑移闭合：(C<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan> K<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan> R<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan>) μ<tspan style="baseline-shift: 36%; font-size: 76%">n+1</tspan> = −C<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan> K<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan> ω<tspan style="baseline-shift: -26%; font-size: 76%">known</tspan><tspan style="baseline-shift: 36%; font-size: 76%">n+1</tspan></text>
+  <line x1="122" y1="134" x2="122" y2="149" stroke="#334155" stroke-width="1.3" marker-end="url(#arrSlate)"/>
+  <line x1="321" y1="134" x2="321" y2="149" stroke="#334155" stroke-width="1.3" marker-end="url(#arrSlate)"/>
+  <line x1="520" y1="134" x2="520" y2="149" stroke="#334155" stroke-width="1.3" marker-end="url(#arrSlate)"/>
+  <line x1="214" y1="193" x2="226" y2="193" stroke="#D97706" stroke-width="1.4" marker-end="url(#arrSlate)"/>
 
-  <rect x="42" y="245" width="170" height="66" rx="5" fill="#ffffff" stroke="#fca5a5" stroke-width="1.1"/>
-  <text x="127" y="263" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#991b1b">近壁热双层势 R<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan></text>
-  <text x="127" y="281" text-anchor="middle" font-size="10.1" fill="#334155">仅作用 ≤ 6.8σ<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan> 近壁带</text>
-  <text x="127" y="298" text-anchor="middle" font-size="10.1" fill="#475569">解析积分查表（0 次 FGT）</text>
+  <!-- Step 4: 1D Wall-Panel No-Slip Closure -->
+  <rect x="30" y="254" width="582" height="110" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.35"/>
+  <text x="321" y="274" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#991B1B">4. 一维贴壁面板无滑移闭合：(C<tspan style="baseline-shift:-26%;font-size:76%">h</tspan> K<tspan style="baseline-shift:-26%;font-size:76%">h</tspan> R<tspan style="baseline-shift:-26%;font-size:76%">h</tspan>) g<tspan style="baseline-shift:34%;font-size:76%">n+1</tspan> = −C<tspan style="baseline-shift:-26%;font-size:76%">h</tspan> K<tspan style="baseline-shift:-26%;font-size:76%">h</tspan> ω<tspan style="baseline-shift:-26%;font-size:76%">known</tspan><tspan style="baseline-shift:34%;font-size:76%">n+1</tspan></text>
 
-  <rect x="228" y="245" width="176" height="66" rx="5" fill="#ffffff" stroke="#fca5a5" stroke-width="1.1"/>
-  <text x="316" y="263" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#991b1b">分裂预条件热启动 GMRES</text>
-  <text x="316" y="281" text-anchor="middle" font-size="10.1" font-weight="bold" fill="#1e293b">双侧稀疏 MOI-FMM × (2+k)</text>
-  <text x="316" y="298" text-anchor="middle" font-size="10.1" fill="#475569">实测 k ≤ 2 收敛至 2×10<tspan style="baseline-shift: 36%; font-size: 76%">−13</tspan></text>
+  <rect x="42" y="286" width="174" height="66" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.1"/>
+  <text x="129" y="304" text-anchor="middle" font-size="10.6" font-weight="bold" fill="#991B1B">近壁热双层势 R<tspan style="baseline-shift:-26%;font-size:76%">h</tspan></text>
+  <text x="129" y="321" text-anchor="middle" font-size="9.9" fill="#334155">仅投放 ≤ 6.8σ<tspan style="baseline-shift:-26%;font-size:76%">h</tspan> 近壁带</text>
+  <text x="129" y="338" text-anchor="middle" font-size="9.8" fill="#64748B">局部积分表（0 次二维 FGT）</text>
 
-  <rect x="420" y="245" width="170" height="66" rx="5" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
-  <text x="505" y="263" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#991b1b">全域流函数与滑移复核</text>
-  <text x="505" y="281" text-anchor="middle" font-size="10.1" font-weight="bold" fill="#991b1b">全树黑盒 MOI-FMM × 1</text>
-  <text x="505" y="298" text-anchor="middle" font-size="10.1" fill="#334155">解出 ψ<tspan style="baseline-shift: -26%; font-size: 76%">2D</tspan><tspan style="baseline-shift: 36%; font-size: 76%">n+1</tspan>（滑移 ~10<tspan style="baseline-shift: 36%; font-size: 76%">−14</tspan>）</text>
+  <rect x="231" y="286" width="180" height="66" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.1"/>
+  <text x="321" y="304" text-anchor="middle" font-size="10.6" font-weight="bold" fill="#991B1B">分裂预条件热启动 GMRES</text>
+  <text x="321" y="321" text-anchor="middle" font-size="9.9" font-weight="bold" fill="#0F172A">双侧掩码稀疏 MOI-FMM</text>
+  <text x="321" y="338" text-anchor="middle" font-size="9.8" fill="#64748B">相对停止准则 2×10⁻¹³ (k ≤ 2)</text>
 
-  <line x1="212" y1="278" x2="225" y2="278" stroke="#b91c1c" stroke-width="1.3" marker-end="url(#arrowRed)"/>
-  <line x1="404" y1="278" x2="417" y2="278" stroke="#b91c1c" stroke-width="1.3" marker-end="url(#arrowRed)"/>
-  <line x1="316" y1="192" x2="316" y2="211" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#arrowRed)"/>
+  <rect x="426" y="286" width="174" height="66" rx="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.15"/>
+  <text x="513" y="304" text-anchor="middle" font-size="10.6" font-weight="bold" fill="#991B1B">全域流函数与滑移复核</text>
+  <text x="513" y="321" text-anchor="middle" font-size="9.9" font-weight="bold" fill="#991B1B">全树 MOI-FMM × 1</text>
+  <text x="513" y="338" text-anchor="middle" font-size="9.8" fill="#334155">解出 ψ<tspan style="baseline-shift:-26%;font-size:76%">2D</tspan><tspan style="baseline-shift:34%;font-size:76%">n+1</tspan> 并独立复核壁迹</text>
 
-  <!-- Step 5 -->
-  <rect x="30" y="344" width="572" height="72" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
-  <text x="316" y="364" text-anchor="middle" font-size="11.8" font-weight="bold" fill="#1e3a8a">5. 流函数合成、分片 C<tspan style="baseline-shift: 36%; font-size: 76%">1</tspan> 速度重构与自适应重网格</text>
-  <text x="316" y="384" text-anchor="middle" font-size="10.6" fill="#1e293b">Ψ = ψ<tspan style="baseline-shift: -26%; font-size: 76%">2D</tspan> + b<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan> + Ψ̄   →   粗边主导 C<tspan style="baseline-shift: 36%; font-size: 76%">1</tspan> Hermite 旋度 (u, w) = (∂<tspan style="baseline-shift: -26%; font-size: 76%">z</tspan>Ψ̃, −∂<tspan style="baseline-shift: -26%; font-size: 76%">x</tspan>Ψ̃)（叶内逐点无散）</text>
-  <text x="316" y="402" text-anchor="middle" font-size="10.4" fill="#475569">16×16 过采样计算无混叠平流源；每 4 步按尾模态能量分裂/保矩粗化</text>
+  <line x1="216" y1="319" x2="228" y2="319" stroke="#DC2626" stroke-width="1.3" marker-end="url(#arrRed)"/>
+  <line x1="411" y1="319" x2="423" y2="319" stroke="#DC2626" stroke-width="1.3" marker-end="url(#arrRed)"/>
+  <line x1="321" y1="234" x2="321" y2="251" stroke="#DC2626" stroke-width="1.4" marker-end="url(#arrRed)"/>
 
-  <line x1="316" y1="322" x2="316" y2="341" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrowBlue)"/>
-  <path d="M 556 192 L 556 203 L 610 203 L 610 380 L 605 380" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <!-- Step 5: Streamfunction Synthesis, C1 Curl & Remeshing -->
+  <rect x="30" y="384" width="582" height="74" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text x="321" y="404" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1E3A8A">5. 流函数合成、跨悬挂边分片 C¹ 速度旋度重构与自适应重网格</text>
+  <text x="321" y="424" text-anchor="middle" font-size="10.3" fill="#0F172A">Ψ = ψ<tspan style="baseline-shift:-26%;font-size:76%">2D</tspan> + b<tspan style="baseline-shift:-26%;font-size:76%">h</tspan> + Ψ̄   →   粗边主导 C¹ 拼接旋度 (u, w) = (∂<tspan style="baseline-shift:-26%;font-size:76%">z</tspan>Ψ̃, −∂<tspan style="baseline-shift:-26%;font-size:76%">x</tspan>Ψ̃)  (∇·u ≡ 0)</text>
+  <text x="321" y="443" text-anchor="middle" font-size="9.9" fill="#475569">16×16 过采样计算无混叠输运源；按场截断与历史回投误差执行分裂与保矩粗化</text>
 
-  <!-- RIGHT PANEL -->
-  <rect x="630" y="14" width="336" height="416" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="798" y="36" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">(b) 四叉树空间耦合几何</text>
+  <line x1="321" y1="364" x2="321" y2="381" stroke="#1D4ED8" stroke-width="1.4" marker-end="url(#arrBlue)"/>
+  <path d="M 564 234 L 564 244 L 619 244 L 619 421 L 614 421" fill="none" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrSlate)"/>
 
-  <!-- Top wall -->
-  <text x="762" y="60" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#991b1b">上固壁 z = 1（贴壁 Chebyshev 面板）</text>
-  <rect x="654" y="66" width="216" height="7" fill="#dc2626"/>
+  <!-- RIGHT PANEL (b) -->
+  <rect x="640" y="58" width="346" height="414" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="813" y="80" text-anchor="middle" font-size="12.4" font-weight="bold" fill="#0F172A">(b) 2:1 平衡四叉树空间耦合几何</text>
 
-  <!-- Near-wall bands -->
-  <rect x="654" y="73" width="216" height="30" fill="#fee2e2" opacity="0.78"/>
-  <line x1="654" y1="103" x2="870" y2="103" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="4,3"/>
-  <rect x="654" y="253" width="216" height="30" fill="#fee2e2" opacity="0.78"/>
-  <line x1="654" y1="253" x2="870" y2="253" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <!-- Top Wall -->
+  <text x="770" y="102" text-anchor="middle" font-size="10.4" font-weight="bold" fill="#991B1B">上固壁 z = 1（贴壁 Chebyshev 面板）</text>
+  <rect x="662" y="108" width="216" height="6.5" fill="#DC2626"/>
 
-  <!-- Quadtree domain: x=654..870 (216), y=73..283 (210) -->
-  <rect x="654" y="73" width="216" height="210" fill="none" stroke="#1e293b" stroke-width="1.5"/>
-  <line x1="762" y1="73" x2="762" y2="283" stroke="#64748b" stroke-width="1.1"/>
-  <line x1="654" y1="178" x2="870" y2="178" stroke="#64748b" stroke-width="1.1"/>
-  <line x1="708" y1="178" x2="708" y2="283" stroke="#64748b" stroke-width="1"/>
-  <line x1="654" y1="230.5" x2="762" y2="230.5" stroke="#64748b" stroke-width="1"/>
-  <line x1="735" y1="230.5" x2="735" y2="283" stroke="#2563eb" stroke-width="1"/>
-  <line x1="708" y1="256.75" x2="762" y2="256.75" stroke="#2563eb" stroke-width="1"/>
-  <line x1="721.5" y1="256.75" x2="721.5" y2="283" stroke="#1d4ed8" stroke-width="0.9"/>
-  <line x1="708" y1="269.88" x2="735" y2="269.88" stroke="#1d4ed8" stroke-width="0.9"/>
-  <line x1="748.5" y1="256.75" x2="748.5" y2="283" stroke="#1d4ed8" stroke-width="0.9"/>
-  <line x1="735" y1="269.88" x2="762" y2="269.88" stroke="#1d4ed8" stroke-width="0.9"/>
+  <!-- Near-wall Thermal DLP Support Strips -->
+  <rect x="662" y="114.5" width="216" height="29" fill="#FEE2E2" opacity="0.82"/>
+  <line x1="662" y1="143.5" x2="878" y2="143.5" stroke="#EF4444" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <rect x="662" y="295.5" width="216" height="29" fill="#FEE2E2" opacity="0.82"/>
+  <line x1="662" y1="295.5" x2="878" y2="295.5" stroke="#EF4444" stroke-width="1.1" stroke-dasharray="4,3"/>
 
-  <!-- Plume glow -->
-  <ellipse cx="735" cy="267" rx="15" ry="14" fill="#fb923c" opacity="0.55" stroke="#ea580c" stroke-width="1.2"/>
-  <text x="712" y="220" text-anchor="middle" font-size="10.3" font-weight="bold" fill="#c2410c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">局部羽流加密区</text>
+  <!-- Strictly 2:1 Balanced Periodic Quadtree: x=662..878 (216), y=114.5..324.5 (210) -->
+  <rect x="662" y="114.5" width="216" height="210" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+  <!-- L1 splits -->
+  <line x1="770" y1="114.5" x2="770" y2="324.5" stroke="#64748B" stroke-width="1.1"/>
+  <line x1="662" y1="219.5" x2="878" y2="219.5" stroke="#64748B" stroke-width="1.1"/>
+  <!-- L2 splits in bottom-left & bottom-right (ensuring periodic 2:1 balance) -->
+  <line x1="716" y1="219.5" x2="716" y2="324.5" stroke="#64748B" stroke-width="1.0"/>
+  <line x1="662" y1="272.0" x2="770" y2="272.0" stroke="#64748B" stroke-width="1.0"/>
+  <line x1="824" y1="219.5" x2="824" y2="324.5" stroke="#64748B" stroke-width="1.0"/>
+  <line x1="770" y1="272.0" x2="878" y2="272.0" stroke="#64748B" stroke-width="1.0"/>
+  <!-- L3 splits in BL-BL, BL-BR, and BR-BL -->
+  <line x1="689" y1="272.0" x2="689" y2="324.5" stroke="#2563EB" stroke-width="1.0"/>
+  <line x1="662" y1="298.25" x2="716" y2="298.25" stroke="#2563EB" stroke-width="1.0"/>
+  <line x1="743" y1="272.0" x2="743" y2="324.5" stroke="#2563EB" stroke-width="1.0"/>
+  <line x1="716" y1="298.25" x2="770" y2="298.25" stroke="#2563EB" stroke-width="1.0"/>
+  <line x1="797" y1="272.0" x2="797" y2="324.5" stroke="#2563EB" stroke-width="1.0"/>
+  <line x1="770" y1="298.25" x2="824" y2="298.25" stroke="#2563EB" stroke-width="1.0"/>
+  <!-- L4 splits around bottom-wall plume core (x=716..770, y=298.25..324.5) -->
+  <line x1="729.5" y1="298.25" x2="729.5" y2="324.5" stroke="#1D4ED8" stroke-width="0.9"/>
+  <line x1="716" y1="311.38" x2="743" y2="311.38" stroke="#1D4ED8" stroke-width="0.9"/>
+  <line x1="756.5" y1="298.25" x2="756.5" y2="324.5" stroke="#1D4ED8" stroke-width="0.9"/>
+  <line x1="743" y1="311.38" x2="770" y2="311.38" stroke="#1D4ED8" stroke-width="0.9"/>
 
-  <!-- Bottom wall -->
-  <rect x="654" y="283" width="216" height="7" fill="#dc2626"/>
-  <text x="762" y="306" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#991b1b">下固壁 z = 0（贴壁 Chebyshev 面板）</text>
+  <!-- Plume Core Glow + Clean White Pill Callout (zero paint-order ghosting!) -->
+  <ellipse cx="743" cy="309" rx="16" ry="14" fill="#FB923C" opacity="0.58" stroke="#EA580C" stroke-width="1.25"/>
+  <rect x="678" y="241" width="114" height="20" rx="4" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.0" opacity="0.96"/>
+  <text x="735" y="255" text-anchor="middle" font-size="10.0" font-weight="bold" fill="#C2410C">局部羽流加密区</text>
 
-  <!-- 1D induced z-segments bar on the right with horizontal callout -->
-  <line x1="892" y1="73" x2="892" y2="283" stroke="#0f766e" stroke-width="2.8"/>
-  <line x1="885" y1="73" x2="899" y2="73" stroke="#0f766e" stroke-width="1.4"/>
-  <line x1="885" y1="178" x2="899" y2="178" stroke="#0f766e" stroke-width="1.4"/>
-  <line x1="885" y1="230.5" x2="899" y2="230.5" stroke="#0f766e" stroke-width="1.4"/>
-  <line x1="885" y1="256.75" x2="899" y2="256.75" stroke="#0f766e" stroke-width="1.3"/>
-  <line x1="885" y1="269.88" x2="899" y2="269.88" stroke="#0f766e" stroke-width="1.2"/>
-  <line x1="885" y1="283" x2="899" y2="283" stroke="#0f766e" stroke-width="1.4"/>
-  <text x="930" y="172" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#0f766e">诱导分段</text>
-  <text x="930" y="188" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#0f766e">{I<tspan style="baseline-shift: -26%; font-size: 76%">s</tspan>}</text>
+  <!-- Bottom Wall -->
+  <rect x="662" y="324.5" width="216" height="6.5" fill="#DC2626"/>
+  <text x="770" y="347" text-anchor="middle" font-size="10.4" font-weight="bold" fill="#991B1B">下固壁 z = 0（贴壁 Chebyshev 面板）</text>
 
-  <!-- Legend -->
-  <rect x="646" y="320" width="306" height="96" rx="5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="656" y="331" width="15" height="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1" stroke-dasharray="2,2"/>
-  <text x="678" y="340" font-size="10.2" fill="#1e293b">近壁 ≤ 6.8σ<tspan style="baseline-shift: -26%; font-size: 76%">h</tspan> 热双层势支撑带（稀疏源）</text>
+  <!-- 1D Induced z-Segments Bar -->
+  <line x1="900" y1="114.5" x2="900" y2="324.5" stroke="#0D9488" stroke-width="2.8"/>
+  <line x1="893" y1="114.5" x2="907" y2="114.5" stroke="#0D9488" stroke-width="1.4"/>
+  <line x1="893" y1="219.5" x2="907" y2="219.5" stroke="#0D9488" stroke-width="1.4"/>
+  <line x1="893" y1="272.0" x2="907" y2="272.0" stroke="#0D9488" stroke-width="1.4"/>
+  <line x1="893" y1="298.25" x2="907" y2="298.25" stroke="#0D9488" stroke-width="1.3"/>
+  <line x1="893" y1="311.38" x2="907" y2="311.38" stroke="#0D9488" stroke-width="1.2"/>
+  <line x1="893" y1="324.5" x2="907" y2="324.5" stroke="#0D9488" stroke-width="1.4"/>
+  <text x="942" y="213" text-anchor="middle" font-size="10.0" font-weight="bold" fill="#0F766E">诱导分段</text>
+  <text x="942" y="229" text-anchor="middle" font-size="10.6" font-weight="bold" fill="#0F766E">{I<tspan style="baseline-shift:-26%;font-size:76%">s</tspan>}</text>
 
-  <rect x="656" y="352" width="15" height="6" fill="#dc2626"/>
-  <text x="678" y="359" font-size="10.2" fill="#1e293b">上下贴壁一维叶面板（稀疏求迹目标）</text>
+  <!-- Right Legend Box -->
+  <rect x="654" y="360" width="318" height="98" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <rect x="665" y="372" width="15" height="10" fill="#FEE2E2" stroke="#EF4444" stroke-width="1" stroke-dasharray="2,2"/>
+  <text x="687" y="381" font-size="9.9" fill="#1E293B">近壁 ≤ 6.8σ<tspan style="baseline-shift:-26%;font-size:76%">h</tspan> 热双层势支撑带（稀疏源）</text>
 
-  <line x1="656" y1="375" x2="671" y2="375" stroke="#0f766e" stroke-width="2.8"/>
-  <text x="678" y="379" font-size="10.2" fill="#1e293b">叶诱导一维 z 分段（免切碎粗叶存均值）</text>
+  <rect x="665" y="394" width="15" height="6" fill="#DC2626"/>
+  <text x="687" y="400" font-size="9.9" fill="#1E293B">上下贴壁一维叶面板（稀疏求迹目标）</text>
 
-  <line x1="656" y1="396" x2="671" y2="396" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="678" y="400" font-size="10.2" fill="#1e293b">2:1 悬挂边粗边主导 C<tspan style="baseline-shift: 36%; font-size: 76%">1</tspan> 拼接（零法向跳变）</text>
+  <line x1="665" y1="418" x2="680" y2="418" stroke="#0D9488" stroke-width="2.8"/>
+  <text x="687" y="422" font-size="9.9" fill="#1E293B">叶诱导一维 z 分段（免切碎粗叶存均值）</text>
+
+  <line x1="665" y1="440" x2="680" y2="440" stroke="#2563EB" stroke-width="1.9"/>
+  <text x="687" y="444" font-size="9.9" fill="#1E293B">2:1 悬挂边粗边主导 C¹ 拼接（零法向跳变）</text>
 </svg>

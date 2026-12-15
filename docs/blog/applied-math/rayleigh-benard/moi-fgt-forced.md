@@ -2,10 +2,11 @@
 title: "通道受迫与半线性热传导方程的裁剪镜像快速高斯变换及近壁修正"
 title_en: "Target-Clipped Method-of-Images Fast Gauss Transform and Near-Wall Boundary-Layer Correction for Forced and Semilinear Channel Heat Equations"
 date: 2026-12-06
+updated: 2026-12-15
 render_macros: false
-description: "无需椭圆/FMM 求解的通道受迫与半线性热方程高阶时间推进：分析固壁偶次法向导数跳变引起的降阶机理，给出基于重复积分互补误差函数的一维闭式近壁短时修正与时间半离散误差证明，并在 Fisher–KPP 方程上恢复完整四阶精度。"
-standfirst_zh: "基于单次裁剪镜像 FGT 与左端线性合并构造无椭圆求解的通道热方程高阶推进格式；剖析奇反射下固壁偶次法向导数跳变导致的时间求积降阶，利用重复积分互补误差函数导出一维闭式近壁短时修正，在不增加任何二维 FGT 调用的前提下恢复完整设计阶。"
-standfirst_en: "Elliptic-solver-free high-order time integration for forced and semilinear 2D channel heat equations via target-clipped MOI-FGT: analyzing order reduction from even wall-normal derivative jumps under odd reflection and restoring full design order via closed-form 1D half-space ierfc deficit corrections with zero extra 2D FGT calls."
+description: "无需椭圆/FMM 求解的通道受迫与半线性热方程高阶时间推进：分析固壁偶次法向导数跳变引起的降阶机理，给出基于重复积分互补误差函数的一维闭式近壁短时修正、变步长多步指数 Adams 与同核双通道零额外 FGT 时间自适应，并在 Fisher–KPP 方程上恢复完整四阶精度。"
+standfirst_zh: "基于单次裁剪镜像 FGT、左端线性合并与同核双通道批量传播构造无椭圆求解的通道热方程高阶定步长/变步长推进格式；剖析奇反射下固壁偶次法向导数跳变导致的时间求积降阶，利用重复积分互补误差函数导出一维闭式近壁短时修正，在不增加任何二维 FGT 调用的前提下恢复完整设计阶并支持零额外 FGT 时间自适应。"
+standfirst_en: "Elliptic-solver-free fixed- and variable-step high-order time integration for forced and semilinear 2D channel heat equations via target-clipped MOI-FGT and dual-channel batch propagation: analyzing order reduction from even wall-normal derivative jumps under odd reflection and restoring full design order with zero-extra-FGT temporal adaptivity via closed-form 1D half-space ierfc deficit corrections."
 category_en: "Applied Mathematics"
 bilingual: true
 zdd_assets:
@@ -119,16 +120,16 @@ $$
 1. **步内单步自启动求积**：在 $s\in[0,h]$ 内取 Gauss–Legendre 或 Gauss–Lobatto 节点，包含二阶梯形（`METH_TRAP`）、二阶中点（`METH_GL1`）、四阶 Simpson（`METH_SIMPSON`）、四阶 2 点 Gauss（`METH_GL2`）与六阶 3 点 Gauss（`METH_GL3`）。
 2. **多步 Lawson 型（积分因子）Adams 求积（代号 `EAM`）**：对被积函数 $W_n(s)=H(s)f(\cdot,t_{n+1}-s)$ 在等距历史时刻 $\tau = t_{n+1-i}$（滞后 $s_i = ih$）上的取值作 Lagrange 插值并在 $[0,h]$ 上积分（插值对象是半群作用后的被积函数，而非 [12] 指数 Adams 方法中的源项 $f$）。相应的隐式与显式预测权重系数为
 
-    $$
-    \begin{aligned}
-    b^{\text{AM3}} &= \left(\frac{5}{12},\; \frac{8}{12},\; -\frac{1}{12}\right), &
-    b^{\text{AM4}} &= \left(\frac{9}{24},\; \frac{19}{24},\; -\frac{5}{24},\; \frac{1}{24}\right), \\[4pt]
-    b^{\text{AB2}} &= \left(\frac{3}{2},\; -\frac{1}{2}\right), &
-    b^{\text{AB4}} &= \left(\frac{55}{24},\; -\frac{59}{24},\; \frac{37}{24},\; -\frac{9}{24}\right),
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+b^{\text{AM3}} &= \left(\frac{5}{12},\; \frac{8}{12},\; -\frac{1}{12}\right), &
+b^{\text{AM4}} &= \left(\frac{9}{24},\; \frac{19}{24},\; -\frac{5}{24},\; \frac{1}{24}\right), \\[4pt]
+b^{\text{AB2}} &= \left(\frac{3}{2},\; -\frac{1}{2}\right), &
+b^{\text{AB4}} &= \left(\frac{55}{24},\; -\frac{59}{24},\; \frac{37}{24},\; -\frac{9}{24}\right),
+\end{aligned}
+$$
 
-    线性模式下 `EAM3`/`EAM4` 的前 $1\sim 2$ 步用六阶 `GL-3` 启动。
+   线性模式下 `EAM3`/`EAM4` 的前 $1\sim 2$ 步用六阶 `GL-3` 启动。
 
 凡是包含左端点 $s_1 = h$（权重 $w_{\text{left}}$）的格式，其左端源传播项 $w_{\text{left}}H(h)f(\cdot, t_n)$ 与齐次初值项 $H(h)u_n$ 具有相同的核宽 $\delta = 4dh$。利用算子 $H(h)$ 的线性性，可先在公共细分树上相加，再合并为单次 FGT 调用：
 
@@ -205,15 +206,28 @@ $$
     考虑半线性方程 $\partial_t u = d\Delta u + \mathcal{N}(u, x, z, t)$，设 $\mathcal{N}$ 对 $u$ 局部 Lipschitz（常数 $L_f$）。以下调用数均按无容量重试计；收敛阶结论要求精确解对应的源项具备外推所需的时间正则性，修正后的求积余项满足相应 Peano 界，且启动步、空间离散与壁迹近似均达到对应阶数：
 
     1. **逐点隐式 `AM-s`（`SEMI_IMPLICIT_PT`，适用代数反应源 $\gamma u(1-u)+g$）**：右端点 $s_0=0$ 在各叶盒节点上解耦为独立的标量二次方程，左端点 $s_1=h$ 合并计算 $H(h)(u_n + h b_1^{\text{AM}}f_n)$，平稳步每步只需 **$s - 1$ 次 FGT**（`AM2` 为 1 次，`AM4` 为 3 次）。
-    2. **经典预测–校正 `AB-s–AM-s`（`SEMI_PC_AB_AM`）**：预测步分别计算 $W_0 = H(h)u_n$（1 次）与历史源传播 $W_i = H(ih)f_{n+1-i}$（$i=1,\dots,s$，共 $s$ 次），共调用 **$s + 1$ 次 FGT**（`AB2–AM2` 为 3 次，`AB4–AM4` 为 5 次）；校正步通过树上线性组合直接复用预测步算出的 $W_0, W_1,\dots,W_{s-1}$，**不增加额外 FGT 调用**。
+    2. **经典预测–校正 `AB-s–AM-s`（`SEMI_PC_AB_AM`）**。双通道调用同时返回 $W_0=H(h)u_n$ 与 $W_1=H(h)f_n$，其余 $s-1$ 个滞后分别计算 $W_i=H(ih)f_{n+1-i}$（$i=2,\dots,s$）。预测步平稳时共调用 **$s$ 次 FGT**，`AB2–AM2` 为 2 次，`AB4–AM4` 为 4 次。校正步直接重组已保存的场，无需额外调用 FGT。
     3. **同权右端外推预测–校正 `EAM-s-PEC`（`SEMI_PC_EAM`）**：平稳步先用 **$s - 1$ 次 MOI-FGT**（`EAM4-PEC` 为 3 次）合成历史半群和，右端点用历史源线性外推（四阶取三点外推 $3f_n-3f_{n-1}+f_{n-2}$；二阶在有两层时取 $2f_n-f_{n-1}$，仅一层时取 $f_n$），再做一次 $\mathrm{PECE}$ 显式预测–前向校正（每步 2 次非线性求值、0 次额外 FGT、0 次求逆），在上述正则与启动假设下具有 $O(h^{s+1})$ 局部截断误差与 $O(h^s)$ 全局精度。该格式的出发点是处理右端点不能逐点代数求解的非线性项；但当前代码与实验仅实现了代数反应源 Fisher–KPP，在该问题上其调用数与精度同逐点隐式 `AM4` 相当（表 6.10），梯度型非线性项尚待实现与验证。
     4. **半线性自启动器（`step_semi_rich_simpson`）**：在启动步 $[t_k, t_k+h]$ 上，先分别以 1 步 $h/2$ 和 2 步 $h/4$ 运行 `AM2`（子步取 $M=2$），按对称 Richardson 公式外推中点值：
 
-        $$
-        u_{k+1/2}^{\text{Rich}} = \frac{4u^{(h/4)} - u^{(h/2)}}{3},
-        $$
+    $$
+    u_{k+1/2}^{\text{Rich}} = \frac{4u^{(h/4)} - u^{(h/2)}}{3},
+    $$
 
-        再将中点预测值代入 Simpson 步完成启动，单步共调用 5 次 FGT、0 次椭圆求解。需注意，中点达到四阶精度要求粗细子步的主误差在空间上一致相消，一般光滑源在固壁处未必满足：例如取零初值、$\gamma=0$、$g(t)=t^2$，本壁修正后的梯形子步（步长 $a$）仍有时间积分误差 $a^3/6$，代入上式后中点壁面误差主项为 $-h^3/288 \neq 0$。若启动步带有 $O(h^3)$ 局部误差，经收缩半群传播（$\lVert H\rVert_{L_\infty\to L_\infty}\le 1$）后会保留在终态中，使全局 $L_\infty$ 观测阶可能受限于 3 阶（表 6.10 中 `AM4` 与 `AB4–AM4` 在 $16\to 32$ 步观测阶跌至 `3.42` 与 `2.94` 可能与此相关；归档未单独记录启动步误差）。后续可对显式源改用 `GL-3` 单步启动，或进一步加密启动子步。
+       再将中点预测值代入 Simpson 步完成启动，单步共调用 5 次 FGT、0 次椭圆求解。需注意，中点达到四阶精度要求粗细子步的主误差在空间上一致相消，一般光滑源在固壁处未必满足：例如取零初值、$\gamma=0$、$g(t)=t^2$，本壁修正后的梯形子步（步长 $a$）仍有时间积分误差 $a^3/6$，代入上式后中点壁面误差主项为 $-h^3/288 \neq 0$。若启动步带有 $O(h^3)$ 局部误差，经收缩半群传播（$\lVert H\rVert_{L_\infty\to L_\infty}\le 1$）后会保留在终态中，使全局 $L_\infty$ 观测阶可能受限于 3 阶（表 6.10 的两种方法在 16 至 32 步区间观测阶下降，因未单独记录启动误差，尚不能据此归因）。后续可对显式源改用 `GL-3` 单步启动，或进一步加密启动子步。
+
+!!! theorem "命题 2.4（任意非等距变步长指数 Adams 权重与同核批量零额外 FGT 时间自适应）"
+    设非等距时间网格为 $t_{n+1-s} < \dots < t_{n-1} < t_n < t_{n+1}$，当前步长 $h_n := t_{n+1} - t_n > 0$，引入归一化滞后坐标 $\xi := (t_{n+1} - \tau) / h_n \in [0, 1]$ 与历史节点比 $\xi_i := (t_{n+1} - t_{n+1-i}) / h_n$（满足 $0 = \xi_0 < 1 = \xi_1 < \xi_2 < \dots < \xi_s$）。
+
+    1. 变步长矩积分权重：记节点集 $\{\xi_i\}_{i\in\mathcal{I}}$ 上的 Lagrange 基多项式为 $\ell_i(\xi) = \prod_{j\in\mathcal{I},\, j\neq i}\frac{\xi - \xi_j}{\xi_i - \xi_j}$，则隐式 `EAM-s`（$\mathcal{I}=\{0,\dots,s-1\}$）与显式 `EAB-s`（$\mathcal{I}=\{1,\dots,s\}$）在当前步上的精确求积权重由 $[0,1]$ 上的多项式矩积分唯一给出：
+
+    $$
+    b_i^{\text{AM}}(h_n) = \int_0^1 \prod_{\substack{j=0 \\ j\neq i}}^{s-1}\frac{\xi - \xi_j}{\xi_i - \xi_j}\,d\xi \quad (0 \le i \le s-1), \qquad
+    b_i^{\text{AB}}(h_n) = \int_0^1 \prod_{\substack{j=1 \\ j\neq i}}^{s}\frac{\xi - \xi_j}{\xi_i - \xi_j}\,d\xi \quad (1 \le i \le s).
+    $$
+
+       由于本框架每步本来即按真实滞后时间 $s_i = t_{n+1} - t_{n+1-i}$ 对历史源树调用 `adaptive_heat`，非等距步长不增加历史树存储或半群传播复杂度；对时间次数 $\le s-1$ 的相容多项式被积函数，任意步长序列下的时间截断误差恒为零。
+    2. `nd = 2` 同核批量传播与调用数削减：在定步长、变步长半线性预测–校正 `SEMI_PC_AB_AM` 以及内嵌误差估计模式中，$H(h_n)u_n$ 与 $H(h_n)f_n$ 共享同一高斯核宽 $\delta_n = 4dh_n$，但需分别保留两项输出以供预测/校正或高低阶重组。调用上游多通道向量化算子 `adaptive_heat_vec`（`nd = 2`，含 2 的整数次幂 0-ULP 通道幅值均衡）在公共 2:1 平衡并集树上一次性输出 $(H(h_n)u_n,\, H(h_n)f_n)$，可将 `SEMI_PC_AB_AM` 的平稳步调用数由 $s+1$ 次降至 $s$ 次（$s=4$ 时每步 4 次），并使单步 `METH_SIMPSON`（内嵌 `SIMPSON(4)/TRAP(2)`，每尝试步 2 次 FGT）以及变步长多步 `METH_EAM3`（`EAM3/EAM2`，2 次 FGT）、`METH_EAM4`（`EAM4/EAM3`，3 次 FGT）均以 0 次额外 FGT 获得同步含近壁修正的局部误差指示子。
 
 ## 3. 固壁偶次导数不相容降阶机理与近壁短时修正理论 {#zh-sec-3}
 
@@ -233,23 +247,23 @@ $$
 
 上统计最大值与均方根，不含固壁 $z=0,1$ 上的点（最近采样点距壁 $1/(2n_z)$）；固壁误差单独作为“壁温残差”（贴壁叶盒多项式在 $z=0,1$ 处迹的最大绝对值）列出。因此内点采样最大误差可以小于壁温残差，例如表 3.1 中 Case 3 梯形格式 64 步的采样最大误差为 `5.26e-04`，而壁温残差为 `5.76e-04`。第 1–3 节的理论推导则使用连续空间范数。
 
-表 3.1 与图 3.1 给出了未修正直接求积的收敛表现：Case 1 上 7 种格式均达到各自设计的 2、3、4、6 阶收敛率；换为抛物剖面源 Case 2 后，四阶与六阶格式的采样最大误差收敛阶全部退化至 `2.02` 左右，$L_2$ 阶退化至 `2.26`（三阶 `EAM3` 因 $\omega = 20$ 的内部时间误差项 $(\omega\Delta t)^3$ 在 $N_T = 64$ 时掩盖了近壁项，表观阶仍为 `2.98`，继续加密至 $N_T = 128, 256, 512$ 后最细区间即跌至 `2.04` 与 `2.64`，见表 6.2）。在壁值非零的 Case 3 上，所有格式的采样最大误差阶进一步降至 `1.00–1.07`，且含右端点 $s=0$ 的闭型格式在固壁上留下 $\lvert w_{\text{right}}\rvert\lvert f(T)\rvert_w = O(\Delta t)$ 的非零温度残差。
+表 3.1 与图 3.1 比较三个边界相容程度不同的源项。每个步数区间的观测阶由相邻实测误差给出。
 
 **表 3.1** 未作近壁修正时七种时间推进格式在三类光滑源项（Case 1–Case 3，$d=0.2,\; T=0.1$）上的误差、实测收敛阶与固壁温度残差。
 
 |时间推进格式|步数 $N_T$|Case 1 ($\sin 2\pi z$) $\lVert e\rVert_{L_\infty}$ (阶)|Case 2 ($z(1-z)$) $\lVert e\rVert_{L_\infty}$ (阶)|Case 2 ($z(1-z)$) $\lVert e\rVert_{L_2}$ (阶)|Case 3 ($f\rvert_w\neq 0$) $\lVert e\rVert_{L_\infty}$ (阶)|Case 3 壁温残差|
 |---|---:|---:|---:|---:|---:|---:|
 |梯形 / EAM2 (2 阶)|64|`5.40e-06` (2.00)|`4.87e-07` (2.00)|`3.76e-07` (2.00)|`5.26e-04` (1.04)|`5.76e-04`|
-|中点 GL-1 (2 阶)|64|`2.70e-06` (2.00)|`2.44e-07` (2.00)|`1.88e-07` (2.00)|`8.47e-05` (1.01)|`1.93e-14`|
+|中点 GL-1 (2 阶)|64|`2.70e-06` (2.00)|`2.44e-07` (2.00)|`1.88e-07` (2.00)|`8.47e-05` (1.01)|`1.90e-14`|
 |多步 EAM3 (3 阶)|64|`3.76e-08` (3.00)|`2.31e-08` (2.98)|`1.68e-08` (2.95)|`4.33e-04` (1.04)|`4.80e-04`|
 |Simpson (4 阶)|64|`2.02e-11` (4.00)|`2.98e-09` (2.02)|`3.99e-10` (2.26)|`1.62e-04` (1.07)|`1.92e-04`|
-|Gauss GL-2 (4 阶)|64|`1.35e-11` (4.00)|`1.49e-09` (2.03)|`2.14e-10` (2.26)|`2.77e-05` (1.00)|`4.25e-13`|
+|Gauss GL-2 (4 阶)|64|`1.35e-11` (4.00)|`1.49e-09` (2.03)|`2.14e-10` (2.26)|`2.77e-05` (1.00)|`6.26e-16`|
 |多步 EAM4 (4 阶)|64|`1.48e-09` (3.94)|`1.66e-08` (2.02)|`2.78e-09` (2.30)|`3.86e-04` (1.05)|`4.32e-04`|
-|Gauss GL-3 (6 阶)|8|`1.57e-11` (6.02)|`2.34e-08` (2.03)|`4.76e-09` (2.29)|`1.12e-04` (1.01)|`1.28e-12`|
+|Gauss GL-3 (6 阶)|8|`1.57e-11` (6.02)|`2.34e-08` (2.03)|`4.76e-09` (2.29)|`1.12e-04` (1.01)|`3.21e-15`|
 
 ![图 3.1：三类光滑源项在未修正 MOI-FGT 求积下的收敛阶对比、近壁边界层逐点误差分布与自相似标度重合曲线。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_discovery.png)
 
-图 3.1(b) 绘出 Case 2 在 $x=0.25$ 处从下壁到 $z=0.20$ 的误差分布：远离固壁的内部区域（$0.16\le z\le 0.20$）上，未修正 `GL-3` 在 8、16、32、64 步的最大误差迅速降至 `1.29e-10`、`1.68e-12`、`1.96e-14`、`4.95e-15`，误差集中在厚约 $O(\sqrt{d\Delta t})$ 的近壁薄层内。图 3.1(c) 将未修正 Simpson 在四个步长下的近壁误差除以 $\Delta t^2$，并对归一化壁距 $z/\sqrt{4d\Delta t}$ 作图，四条曲线基本重合，印证了近壁误差幅值正比于 $\Delta t^2$、层厚正比于 $\sqrt{d\Delta t}$ 的自相似标度。
+图 3.1(b) 取 x = 0.25，展示下壁附近的误差剖面及其随步长的变化。
 
 “源项壁值为零、但偶次法向导数非零”在非线性方程中普遍存在：当场量本身满足零温壁且壁面二阶导数为零时，二次反应源与无滑移等温壁 Rayleigh–Bénard 对流输运项在壁面处的二阶法向导数分别为
 
@@ -267,33 +281,31 @@ $$
 
 - **零次项 $p_0(\eta) = 1$（对应 Case 3 壁值非零）**：奇延拓 $\tilde p_0(\eta) = \operatorname{sgn}(\eta) = 1 - 2\,\mathbf{1}_{(-\infty,0)}(\eta)$ 在壁面 $\eta = 0$ 发生幅值为 $2$ 的阶跃。直接积分得
 
-    $$
-    \big(H_z^D(s)p_0\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\operatorname{sgn}(\eta)\,d\eta = 1 - \operatorname{erfc}\!\left(\frac{z}{\sqrt{4ds}}\right) = \operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
-    $$
+$$
+\big(H_z^D(s)p_0\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\operatorname{sgn}(\eta)\,d\eta = 1 - \operatorname{erfc}\!\left(\frac{z}{\sqrt{4ds}}\right) = \operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
+$$
 
-    对任意固定内点 $z > 0$，当 $s \to 0^+$ 时上式指数趋近于常数 $1$；但在厚度 $z \sim \sqrt{4ds}$ 的近壁层内，对滞后时间 $s$ 求一阶导数给出
+  对任意固定内点 $z > 0$，当 $s \to 0^+$ 时上式指数趋近于常数 $1$；但在厚度 $z \sim \sqrt{4ds}$ 的近壁层内，对滞后时间 $s$ 求一阶导数给出
 
-    $$
-    \partial_s\big(H_z^D(s)p_0\big)(z) = -\frac{1}{\sqrt{\pi}\,s}\,\frac{z}{\sqrt{4ds}}\,\exp\!\left(-\frac{z^2}{4ds}\right) = \Theta(s^{-1}) \qquad \big(z \sim \sqrt{4ds}\big).
-    $$
+$$
+\partial_s\big(H_z^D(s)p_0\big)(z) = -\frac{1}{\sqrt{\pi}\,s}\,\frac{z}{\sqrt{4ds}}\,\exp\!\left(-\frac{z^2}{4ds}\right) = \Theta(s^{-1}) \qquad \big(z \sim \sqrt{4ds}\big).
+$$
 
-    一阶时间导数在 $s \to 0^+$ 发散，导致 $[0,h]$ 上的任何固定节点求积在近壁薄层 $z \lesssim \sqrt{4dh}$ 内都会留下 $\Theta(h)$ 的求积亏量。
-
+  一阶时间导数在 $s \to 0^+$ 发散，导致 $[0,h]$ 上的任何固定节点求积在近壁薄层 $z \lesssim \sqrt{4dh}$ 内都会留下 $\Theta(h)$ 的求积亏量。
 - **一次项 $p_1(\eta) = \eta$（对应 Case 1 奇次模态）**：负半轴上 $-\lvert\eta\rvert = \eta$，奇延拓在全实轴上恰好拼成无穷光滑的线性函数 $\tilde p_1(\eta) \equiv \eta \in C^\infty(\mathbb{R})$，跨壁面没有任何导数跳变。高斯卷积结果为
 
-    $$
-    \big(H_z^D(s)p_1\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\eta\,d\eta = z,
-    $$
+$$
+\big(H_z^D(s)p_1\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\eta\,d\eta = z,
+$$
 
-    关于 $s$ 是零次多项式，一切满足基本相容性的求积规则对其时间积分都精确无误。
-
+  关于 $s$ 是零次多项式，一切满足基本相容性的求积规则对其时间积分都精确无误。
 - **二次项 $p_2(\eta) = \frac{1}{2}\eta^2$（对应 Case 2 壁值为零但二阶导数非零）**：奇延拓为 $\tilde p_2(\eta) = \frac{1}{2}\eta\lvert\eta\rvert = \frac{1}{2}\eta^2 - \mathbf{1}_{(-\infty,0)}(\eta)\eta^2$。它在 $\eta=0$ 处函数值与一阶导数连续，但二阶导数 $\tilde p_2''(\eta) = \operatorname{sgn}(\eta)$ 发生阶跃。分部积分算出其热卷积与一阶时间导数：
 
-    $$
-    \big(H_z^D(s)p_2\big)(z) = \Big(\frac{1}{2}z^2 + ds\Big)\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right) + z\sqrt{\frac{ds}{\pi}}\,\exp\!\left(-\frac{z^2}{4ds}\right), \qquad \partial_s\big(H_z^D(s)p_2\big)(z) = d\,\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
-    $$
+$$
+\big(H_z^D(s)p_2\big)(z) = \Big(\frac{1}{2}z^2 + ds\Big)\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right) + z\sqrt{\frac{ds}{\pi}}\,\exp\!\left(-\frac{z^2}{4ds}\right), \qquad \partial_s\big(H_z^D(s)p_2\big)(z) = d\,\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
+$$
 
-    可以看到，此时一阶时间导数在全域有界，但再对 $s$ 求一次导就回到零次项的情形，$\partial_s^2(H_z^D(s)p_2)$ 在 $z \sim \sqrt{4ds}$ 内按 $\Theta(s^{-1})$ 发散。因此，单步积分误差被限制在 $O(h^2)$，所有四阶与六阶格式都会在 Case 2 上退化为二阶。
+  可以看到，此时一阶时间导数在全域有界，但再对 $s$ 求一次导就回到零次项的情形，$\partial_s^2(H_z^D(s)p_2)$ 在 $z \sim \sqrt{4ds}$ 内按 $\Theta(s^{-1})$ 发散。因此，单步积分误差被限制在 $O(h^2)$，所有四阶与六阶格式都会在 Case 2 上退化为二阶。
 
 把上述规律推广到任意奇次幂 $j = 2k+1$ 与偶次幂 $j = 2k$，就得到下面的引理。
 
@@ -304,9 +316,9 @@ $$
 
     1. **奇次项（$j = 2k+1,\; k \ge 0$）**：在全实轴上 $\tilde p_{2k+1}(\eta) \equiv \frac{\eta^{2k+1}}{(2k+1)!} \in C^\infty(\mathbb{R})$，其高斯卷积关于滞后时间 $s$ 是精确的 $k$ 次多项式：
 
-        $$
-        \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\tilde p_{2k+1}(\eta)\,d\eta = \sum_{r=0}^{k} \frac{(ds)^r}{r!}\,\frac{z^{2k+1-2r}}{(2k+1-2r)!};
-        $$
+    $$
+    \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\tilde p_{2k+1}(\eta)\,d\eta = \sum_{r=0}^{k} \frac{(ds)^r}{r!}\,\frac{z^{2k+1-2r}}{(2k+1-2r)!};
+    $$
 
     2. **偶次项（$j = 2k,\; k \ge 0$）**：$\tilde p_{2k}(\eta) = \frac{\eta^{2k}}{(2k)!} - 2\,\mathbf{1}_{(-\infty,0)}(\eta)\frac{\eta^{2k}}{(2k)!}$ 的第 $2k$ 阶导数跨 $\eta = 0$ 发生跳变，其高斯卷积拆成关于 $s$ 的 $k$ 次多项式与非解析的近壁边界层积分：
 
@@ -322,10 +334,9 @@ $$
 从单步局部亏量走向 $N_T = T/h$ 步终态全局误差时，有两个初看容易困惑的现象值得先说明清楚：
 
 - **为什么单步误差是 $O(h^{k_0+1})$，累加 $N_T = T/h$ 步后全局误差没有掉到 $O(h^{k_0})$，而是保持 $O(h^{k_0+1})$？**
-    把全时程解写成 $u(\cdot,T) = \int_0^T H(s)f(\cdot,T-s)\,ds = \sum_{m=0}^{N_T-1}\int_{mh}^{(m+1)h} W(s)\,ds$。只有紧挨终态的最后几步（$m=0,1,2,\dots$，滞后时间 $s\sim mh$ 很小）保留着尖锐的近壁奇异层；更早的历史步（$m \ge 1$）已经过热半群 $H(mh)$ 较长时间的扩散平滑，其 $p$ 阶时间导数按 $(mh)^{k_0-p}$ 迅速衰减，单步求积误差随之缩减为 $O(h^{p+1}(mh)^{k_0-p}) = O(h^{k_0+1}m^{-(p-k_0)})$。只要设计阶 $p \ge k_0 + 2$，级数 $\sum_{m=1}^{N_T-1} m^{-(p-k_0)}$ 对 $N_T$ 一致收敛，历史步不会累积出 $N_T = T/h$ 的放大因子。
-
+  把全时程解写成 $u(\cdot,T) = \int_0^T H(s)f(\cdot,T-s)\,ds = \sum_{m=0}^{N_T-1}\int_{mh}^{(m+1)h} W(s)\,ds$。只有紧挨终态的最后几步（$m=0,1,2,\dots$，滞后时间 $s\sim mh$ 很小）保留着尖锐的近壁奇异层；更早的历史步（$m \ge 1$）已经过热半群 $H(mh)$ 较长时间的扩散平滑，其 $p$ 阶时间导数按 $(mh)^{k_0-p}$ 迅速衰减，单步求积误差随之缩减为 $O(h^{p+1}(mh)^{k_0-p}) = O(h^{k_0+1}m^{-(p-k_0)})$。只要设计阶 $p \ge k_0 + 2$，级数 $\sum_{m=1}^{N_T-1} m^{-(p-k_0)}$ 对 $N_T$ 一致收敛，历史步不会累积出 $N_T = T/h$ 的放大因子。
 - **为什么 $L_2(D)$ 收敛阶比 $L_\infty(D)$ 高出 $1/4$ 阶（如表 3.1 中 Case 2 的 `2.26` 对比 `2.02`）？**
-    主导误差集中在厚度 $\delta_{\text{BL}} = \sqrt{4dh} = O(h^{1/2})$ 的近壁薄层内，幅值为 $O(h^{k_0+1})$。计算空间 $L_2(D)$ 范数时，对薄层积分再开方会额外乘上层厚的平方根 $\sqrt{\delta_{\text{BL}}} = O(h^{1/4})$，因此呈现 $O(h^{k_0+5/4})$ 收敛率。
+  主导误差集中在厚度 $\delta_{\text{BL}} = \sqrt{4dh} = O(h^{1/2})$ 的近壁薄层内，幅值为 $O(h^{k_0+1})$。计算空间 $L_2(D)$ 范数时，对薄层积分再开方会额外乘上层厚的平方根 $\sqrt{\delta_{\text{BL}}} = O(h^{1/4})$，因此呈现 $O(h^{k_0+5/4})$ 收敛率。
 
 下面的定理给出这一降阶上界的严格表述。
 
@@ -440,46 +451,46 @@ $$
 
     $$
     i^{2k}\operatorname{erfc}(0) = \frac{1}{4^k k!}, \qquad
-    i^{n-2}\operatorname{erfc}(\xi) = 2\xi\,i^{n-1}\operatorname{erfc}(\xi) + 2n\,i^n\operatorname{erfc}(\xi) \quad (n \ge 1).\ \blacksquare
+    i^{n-2}\operatorname{erfc}(\xi) = 2\xi\,i^{n-1}\operatorname{erfc}(\xi) + 2n\,i^n\operatorname{erfc}(\xi) \quad (n \ge 1).
     $$
 
-    借助偶次阶 $i^{2k}\operatorname{erfc}$，引理 3.1(2) 的近壁积分不仅能写成紧凑闭式，而且相邻阶核之间恰好构成“对时间求导降一阶、对时间积分升一阶”的精确原函数链：
+借助偶次阶 $i^{2k}\operatorname{erfc}$，引理 3.1(2) 的近壁积分不仅能写成紧凑闭式，而且相邻阶核之间恰好构成“对时间求导降一阶、对时间积分升一阶”的精确原函数链：
 
 !!! theorem "命题 3.1（半空间边界层核 $\mathcal{J}_k(\zeta,s)$ 与时间导数递推恒等式）"
     设壁距 $\zeta \ge 0$，滞后时间 $s \ge 0$：
 
     1. **边界层核表示**：引理 3.1(2) 中的近壁边界层积分等于 $d^k \mathcal{J}_k(\zeta, s)$，其中
 
-        $$
-        \mathcal{J}_k(\zeta, s) := \begin{cases}
-        (4s)^k\,i^{2k}\operatorname{erfc}\!\left(\dfrac{\zeta}{\sqrt{4ds}}\right), & s > 0, \\[8pt]
-        0, & s = 0 \quad (\forall\,\zeta \ge 0),
-        \end{cases} \qquad \mathcal{J}_k(0, s) = \frac{s^k}{k!} \quad (s > 0);
-        $$
+    $$
+    \mathcal{J}_k(\zeta, s) := \begin{cases}
+    (4s)^k\,i^{2k}\operatorname{erfc}\!\left(\dfrac{\zeta}{\sqrt{4ds}}\right), & s > 0, \\[8pt]
+    0, & s = 0 \quad (\forall\,\zeta \ge 0),
+    \end{cases} \qquad \mathcal{J}_k(0, s) = \frac{s^k}{k!} \quad (s > 0);
+    $$
 
     2. **时间导数梯子关系**：对任意整数 $m \ge 0$、$\zeta \ge 0$ 及 $s > 0$，
 
-        $$
-        \partial_s \mathcal{J}_{m+1}(\zeta, s) = \mathcal{J}_m(\zeta, s), \qquad \lim_{s\to 0^+}\sup_{\zeta\ge 0}\big\lvert\mathcal{J}_{m+1}(\zeta,s)\big\rvert = 0;
-        $$
+    $$
+    \partial_s \mathcal{J}_{m+1}(\zeta, s) = \mathcal{J}_m(\zeta, s), \qquad \lim_{s\to 0^+}\sup_{\zeta\ge 0}\big\lvert\mathcal{J}_{m+1}(\zeta,s)\big\rvert = 0;
+    $$
 
     3. **双壁配对核**：定义
 
-        $$
-        \widetilde{\mathcal{J}}_k^{(0)}(z, s) := \mathcal{J}_k(z, s) - \mathcal{J}_k(2 - z, s), \qquad
-        \widetilde{\mathcal{J}}_k^{(1)}(z, s) := \mathcal{J}_k(1 - z, s) - \mathcal{J}_k(1 + z, s),
-        $$
+    $$
+    \widetilde{\mathcal{J}}_k^{(0)}(z, s) := \mathcal{J}_k(z, s) - \mathcal{J}_k(2 - z, s), \qquad
+    \widetilde{\mathcal{J}}_k^{(1)}(z, s) := \mathcal{J}_k(1 - z, s) - \mathcal{J}_k(1 + z, s),
+    $$
 
-        则对侧固壁处恒有 $\widetilde{\mathcal{J}}_k^{(0)}(1, s) = \widetilde{\mathcal{J}}_k^{(1)}(0, s) \equiv 0$，更远周期镜像的截断余项不超过 $O(\frac{s^k}{k!}e^{-1/(ds)})$。
+       则对侧固壁处恒有 $\widetilde{\mathcal{J}}_k^{(0)}(1, s) = \widetilde{\mathcal{J}}_k^{(1)}(0, s) \equiv 0$，更远周期镜像的截断余项不超过 $O(\frac{s^k}{k!}e^{-1/(ds)})$。
 
 ???+ proof "证明"
 
     - **性质 (1)**：在引理 3.1(2) 的积分中令 $\zeta' = \sqrt{4ds}\,u$，对照引理 3.2 的积分定义即得；再代入 $i^{2k}\operatorname{erfc}(0) = \frac{1}{4^k k!}$ 得壁面值 $\mathcal{J}_k(0,s) = \frac{s^k}{k!}$。
     - **性质 (2)**：记自相似变量 $\xi = \zeta/\sqrt{4ds}$，有 $\partial_s\xi = -\frac{\xi}{2s}$。对 $\mathcal{J}_{m+1}(\zeta,s)$ 关于 $s$ 求导，并代入引理 3.2 的三项递推（取 $n = 2m+2$）：
 
-        $$
-        \partial_s\mathcal{J}_{m+1}(\zeta, s) = (4s)^m\Big[2\xi\,i^{2m+1}\operatorname{erfc}(\xi) + 2(2m+2)\,i^{2m+2}\operatorname{erfc}(\xi)\Big] = (4s)^m i^{2m}\operatorname{erfc}(\xi) = \mathcal{J}_m(\zeta, s).
-        $$
+    $$
+    \partial_s\mathcal{J}_{m+1}(\zeta, s) = (4s)^m\Big[2\xi\,i^{2m+1}\operatorname{erfc}(\xi) + 2(2m+2)\,i^{2m+2}\operatorname{erfc}(\xi)\Big] = (4s)^m i^{2m}\operatorname{erfc}(\xi) = \mathcal{J}_m(\zeta, s).
+    $$
 
     - **性质 (3)**：将 $z=1$ 代入 $\widetilde{\mathcal{J}}_k^{(0)}$、将 $z=0$ 代入 $\widetilde{\mathcal{J}}_k^{(1)}$，两项自变量相等故精确相消；距离 $\ge 2$ 的更高阶镜像在 $\xi \ge 1/\sqrt{ds}$ 处受 $e^{-\xi^2}$ 控制，余项不超过 $O(\frac{s^k}{k!}e^{-1/(ds)})$。
 
@@ -564,50 +575,48 @@ $$
 
     1. **有限项闭式表达**：对任意整数 $k, q \ge 0$ 及 $\zeta \ge 0,\; h > 0$，无需数值时间积分，恒有
 
-        $$
-        \mu_{k,q}(\zeta, h) = \sum_{r=0}^{q} (-1)^r \frac{q!}{(q-r)!}\,h^{q-r}(4h)^{k+1+r}\,i^{2(k+1+r)}\operatorname{erfc}\!\left(\frac{\zeta}{\sqrt{4dh}}\right);
-        $$
+    $$
+    \mu_{k,q}(\zeta, h) = \sum_{r=0}^{q} (-1)^r \frac{q!}{(q-r)!}\,h^{q-r}(4h)^{k+1+r}\,i^{2(k+1+r)}\operatorname{erfc}\!\left(\frac{\zeta}{\sqrt{4dh}}\right);
+    $$
 
     2. **本壁端点残差代数相消**：当 $d_{\text{alg}} \ge p - 1$ 时，在壁面 $\zeta = 0$ 处有 $\mathcal{D}_Q[\mathcal{J}_0(0,\cdot)] = w_{\text{right}}$，而对一切 $1 \le k + q \le d_{\text{alg}}$ 恒有 $\mathcal{D}_Q[s^q\mathcal{J}_k(0,\cdot)] = 0$。因此，本壁半空间修正项在壁面处恰好给出
 
-        $$
-        \delta u_{n,\mathrm{self}}^{\text{BL}}(x, z_w) = -w_{\text{right}}\,f(x, z_w, t_{n+1}),
-        $$
+    $$
+    \delta u_{n,\mathrm{self}}^{\text{BL}}(x, z_w) = -w_{\text{right}}\,f(x, z_w, t_{n+1}),
+    $$
 
-        与未修正解中零滞后项产生的 $+w_{\text{right}}f(x, z_w, t_{n+1})$ 精确抵消（采用双壁配对核时，壁面还会附带一项来自距离 $2$ 处镜像核的指数小量亏量）。
+       与未修正解中零滞后项产生的 $+w_{\text{right}}f(x, z_w, t_{n+1})$ 精确抵消（采用双壁配对核时，壁面还会附带一项来自距离 $2$ 处镜像核的指数小量亏量）。
 
 ???+ proof "证明"
 
     - **性质 (1)**：由命题 3.1(2) 知 $\mathcal{J}_m(\zeta,s) = \partial_s\mathcal{J}_{m+1}(\zeta,s)$ 且 $\mathcal{J}_{m+1}(\zeta, 0^+) = 0$。当 $q=0$ 时直接积分得 $\mu_{k,0}(\zeta,h) = \mathcal{J}_{k+1}(\zeta,h)$；当 $q \ge 1$ 时分部积分给出递推
 
-        $$
-        \mu_{k,q}(\zeta,h) = h^q\mathcal{J}_{k+1}(\zeta,h) - q\,\mu_{k+1,\,q-1}(\zeta,h),
-        $$
+    $$
+    \mu_{k,q}(\zeta,h) = h^q\mathcal{J}_{k+1}(\zeta,h) - q\,\mu_{k+1,\,q-1}(\zeta,h),
+    $$
 
-        展开 $q$ 步并代入 $\mathcal{J}_{k+1+r}$ 的定义式即得闭式和。
-
+      展开 $q$ 步并代入 $\mathcal{J}_{k+1+r}$ 的定义式即得闭式和。
     - **性质 (2)**：在壁面 $\zeta = 0$ 处，当 $(k,q)=(0,0)$ 时，$s>0$ 处 $\mathcal{J}_0(0,s)=1$ 而 $s=0$ 处按定义为 $0$，故
 
-        $$
-        \mathcal{D}_Q\big[\mathcal{J}_0(0,\cdot)\big] = \int_0^h 1\,ds - \sum_{s_m > 0} w_m = h - (h - w_{\text{right}}) = w_{\text{right}}.
-        $$
+    $$
+    \mathcal{D}_Q\big[\mathcal{J}_0(0,\cdot)\big] = \int_0^h 1\,ds - \sum_{s_m > 0} w_m = h - (h - w_{\text{right}}) = w_{\text{right}}.
+    $$
 
-        当 $1 \le k+q \le d_{\text{alg}}$ 时，光滑多项式 $\frac{s^{k+q}}{k!}$ 在 $s=0$ 处本就为零，因此在全部求积节点 $s_m \ge 0$ 上都与 $s_m^q\mathcal{J}_k(0,s_m)$ 完全一致；由求积公式的 $d_{\text{alg}}$ 阶多项式精确性知其亏量恒为零。只剩 $(k,q)=(0,0)$ 项给出 $-w_{\text{right}}f(x,z_w,t_{n+1})$。
+      当 $1 \le k+q \le d_{\text{alg}}$ 时，光滑多项式 $\frac{s^{k+q}}{k!}$ 在 $s=0$ 处本就为零，因此在全部求积节点 $s_m \ge 0$ 上都与 $s_m^q\mathcal{J}_k(0,s_m)$ 完全一致；由求积公式的 $d_{\text{alg}}$ 阶多项式精确性知其亏量恒为零。只剩 $(k,q)=(0,0)$ 项给出 $-w_{\text{right}}f(x,z_w,t_{n+1})$。
 
 **具体展开实例（二阶梯形与四阶 Simpson）**：为直观看出定理 3.2 与定理 3.3 中各项的分工，以下壁 $w=0$ 的本壁半空间核（记 $\xi_h := z/\sqrt{4dh}$）为例写出低阶具体形式：
 
 - **二阶梯形格式（$p=2,\; M=1$，$s_1=h, w_1=\frac{h}{2}$，$s_2=0, w_2=\frac{h}{2}$）**：指标集 $0 \le k + q \le 1$ 总共只有 $(0,0), (0,1), (1,0)$ 三项。代入定理 3.3(1) 得单侧修正项：
 
-    $$
-    \begin{aligned}
-    \delta u_{n,\text{self}}^{\text{BL,trap}}(x,z) &= -f(x,0,t_{n+1})\,h\Big[4\,i^2\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
-    &\quad - \big(d\partial_{xx}f - \partial_t f\big)(x,0,t_{n+1})\,h^2\Big[4\,i^2\operatorname{erfc}(\xi_h) - 16\,i^4\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
-    &\quad - d\,\partial_{zz}f(x,0,t_{n+1})\,h^2\Big[16\,i^4\operatorname{erfc}(\xi_h) - 2\,i^2\operatorname{erfc}(\xi_h)\Big].
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+\delta u_{n,\text{self}}^{\text{BL,trap}}(x,z) &= -f(x,0,t_{n+1})\,h\Big[4\,i^2\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
+&\quad - \big(d\partial_{xx}f - \partial_t f\big)(x,0,t_{n+1})\,h^2\Big[4\,i^2\operatorname{erfc}(\xi_h) - 16\,i^4\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
+&\quad - d\,\partial_{zz}f(x,0,t_{n+1})\,h^2\Big[16\,i^4\operatorname{erfc}(\xi_h) - 2\,i^2\operatorname{erfc}(\xi_h)\Big].
+\end{aligned}
+$$
 
-    在壁面 $\xi_h = 0$ 处，利用 $i^0\operatorname{erfc}(0)=1,\; i^2\operatorname{erfc}(0)=\frac{1}{4},\; i^4\operatorname{erfc}(0)=\frac{1}{32}$ 口算即可验证：第一项方括号等于 $1 - \frac{1}{2} = +\frac{1}{2}$，恰好给出 $-\frac{h}{2}f(x,0,t_{n+1})$ 抵消梯形法右端点壁温残差；后两项方括号在 $\xi_h=0$ 处均精确等于 $0$。若源项满足 $f\rvert_w = 0$（如 Case 2），前两项自动归零，只剩第三行 $O(h^2)$ 的法向曲率修正项——这也解释了为何未修正二阶梯形在 Case 2 上已具二阶收敛率，但加上第三项后仍能把近壁误差常数进一步压低（见表 6.2 与表 6.10）。
-
+  在壁面 $\xi_h = 0$ 处，利用 $i^0\operatorname{erfc}(0)=1,\; i^2\operatorname{erfc}(0)=\frac{1}{4},\; i^4\operatorname{erfc}(0)=\frac{1}{32}$ 口算即可验证：第一项方括号等于 $1 - \frac{1}{2} = +\frac{1}{2}$，恰好给出 $-\frac{h}{2}f(x,0,t_{n+1})$ 抵消梯形法右端点壁温残差；后两项方括号在 $\xi_h=0$ 处均精确等于 $0$。若源项满足 $f\rvert_w = 0$（如 Case 2），前两项自动归零，只剩第三行 $O(h^2)$ 的法向曲率修正项——这也解释了为何未修正二阶梯形在 Case 2 上已具二阶收敛率，但加上第三项后仍能把近壁误差常数进一步压低（见表 6.2 与表 6.10）。
 - **四阶 Simpson 格式（$p=4,\; M=3$）**：指标集 $0 \le k + q \le 3$ 共含 $10$ 项（法向阶 $k=0,1,2,3$，最高用到 $i^8\operatorname{erfc}$）。当源项壁值为零但偶次导数非零（Case 2 或齐次 Dirichlet 下的 Fisher–KPP 反应源，$c_0 \equiv 0$）时，$k=0$ 的 $4$ 项自动为零，剩余 $k=1$ 的三项 $(1,0),(1,1),(1,2)$、$k=2$ 的两项 $(2,0),(2,1)$ 与 $k=3$ 的一项 $(3,0)$ 依次消去 $O(h^2)$、$O(h^3)$ 与临界 $O(h^4)$ 边界层亏量（离散树场下依据注 3.1 截断至 $k\le 2$ 共保留 $5$ 项），将全局收敛率从二阶恢复至完整的四阶。
 
 ## 4. 自适应四叉树与半线性耦合的数值实现 {#zh-sec-4}
@@ -619,21 +628,20 @@ $$
 1. **$0 \le \xi \le 1.25$**：$n=0$ 直接调用 `erfc`；$n \ge 1$ 将积分区间拆为 $[0, 1.4], [1.4, 3.2], [3.2, 5.6], [5.6, 9.2]$ 四段，用 `real128` 预计算的复合 16 点（共 64 点）Gauss–Legendre 求积计算引理 3.2 的正被积函数积分，并用高低位拆分求 $e^{-x^2}$ 以减小乘法舍入误差。
 2. **$1.25 < \xi \le 6.8$**：取起始阶 $N_{\text{top}} = n_{\max} + \max(135, \lceil 320/\xi^2\rceil)$，执行全正系数的 Miller 逆向三项递推 [17, 18]：
 
-    $$
-    g_{m-2} = 2\xi\,g_{m-1} + 2m\,g_m \qquad (m = N_{\text{top}}, N_{\text{top}}-1, \dots, 1),
-    $$
+$$
+g_{m-2} = 2\xi\,g_{m-1} + 2m\,g_m \qquad (m = N_{\text{top}}, N_{\text{top}}-1, \dots, 1),
+$$
 
-    中途以 $2^{\pm 256}$ 重标度防止指数溢出，最后用解析值 $i^{-1}\operatorname{erfc}(\xi)$ 归一化。
-
+   中途以 $2^{\pm 256}$ 重标度防止指数溢出，最后用解析值 $i^{-1}\operatorname{erfc}(\xi)$ 归一化。
 3. **$\xi > 6.8$**：直接置零（此时 $\operatorname{erfc}(6.8)$ 已小于 $7\times 10^{-22}$）。多步 `EAM-p` 的最大滞后为 $s_{\max} = (p-1)h$，近壁修正只作用于距上下固壁不超过
 
-    $$
-    Z_{\text{BL}} := 6.8\sqrt{4d\max(h, s_{\max})}
-    $$
+$$
+Z_{\text{BL}} := 6.8\sqrt{4d\max(h, s_{\max})}
+$$
 
-    的近壁带内的叶盒，并通过 64 槽位缓存表在同一树层、同一行号（同 `level`、`irow`）的叶盒之间复用求积亏量张量。
+   的近壁带内的叶盒，并通过 64 槽位缓存表在同一树层、同一行号（同 `level`、`irow`）的叶盒之间复用求积亏量张量。
 
-**核尾与幅值截断的误差说明**：定理 3.2 假设保留完整边界层核与全部 $k\le p-1$ 壁项，而实际代码还包含两处截断：一是 $\xi > 6.8$ 的核尾截断（例如常数源、梯形法在 $z=7\sqrt{4dh}$ 处省略的单步修正量约为 $2.01\times 10^{-23}h$，远低于双精度机器精度）；二是算法 4.2 Step 3 按相邻阶幅值比删去高阶项的策略。后者存在一个需要注意的缺陷：若源项满足 $c_0 = c_2 = 0$ 而 $c_4 \neq 0$（如 $f = z^4(1-z)^4$），低阶比较基准接近零时，默认规则可能把首个非零的 $c_4$ 项误判为发散项删去（修复方向见第 7.2 节）。
+**核尾与幅值截断的误差说明**：定理 3.2 假设保留完整边界层核与全部 $k\le p-1$ 壁项，而实际代码还包含两处截断：一是 $\xi > 6.8$ 的核尾截断（例如常数源、梯形法在 $z=7\sqrt{4dh}$ 处省略的单步修正量约为 $2.01\times 10^{-23}h$，远低于双精度机器精度）；二是算法 4.2 Step 3 按相邻阶幅值比删去高阶项的策略。在零阶壁迹很小的分支中，只在低阶加权幅值超过 $10^{-12}$ 后作相邻阶增长判定，因而保留 $c_0=c_2=0$ 时首个有效的四阶系数。这个阈值基于当前无量纲变量。
 
 ### 4.2 步内壁面时间采样与时间导数插值 {#zh-sec-4-2}
 
@@ -650,7 +658,7 @@ $$
 
 其中整数步端点 $r=0$（$t_{n+1}$）与 $r=M$（$t_n$）通过壁切片缓存 $\mathcal{H}_{\text{wall}}$ 跨步复用；线性 `EAM3`、`EAM4` 进入平稳步后则直接取当前步末与前 $p-1$ 个整数步时刻（如 $t_{n+1}, t_n, t_{n-1}, t_{n-2}$）的缓存切片。
 
-**极小步长下的时间戳匹配注意事项**：`bl_compute_alpha` 用切片的实际时间戳做缩放 Newton 均差，要求各切片时间戳互异。当前缓存匹配容差写为 $|S.\tau - \tau_r| \le 10^{-13}\max(1,|\tau_r|)$，未随步长 $h$ 缩放；当步长极小（如 $t_n=0,\; h=10^{-14}$）时，步初与步末均落入同一匹配容差内，若先存入步末切片，步初就会误复用同一时间戳导致均差分母为零（修复方向见第 7.2 节）。
+**极小步长下的时间戳匹配注意事项**：`bl_compute_alpha` 用切片的实际时间戳做缩放 Newton 均差，要求各切片时间戳互异。当前缓存只复用时间戳完全相同、阶数和分辨率达标的切片。分别请求 $0$ 和 $10^{-14}$ 时会保留两份数据。步长仍须足以让所选节点在浮点表示下互异。
 
 ---
 
@@ -658,21 +666,21 @@ $$
 
 ---
 
-&emsp;**procedure** $\mathrm{BUILD\_LOBATTO\_STEP\_SLICES}(f_{\text{st}},\, t_n,\, h,\, d,\, M,\, L_{\text{hint}},\, \mathcal{H}_{\text{wall}})$  
-&emsp;&emsp;$\triangleright$ **Input**: 源函数 $f_{\text{st}}(x,z,t)$，步起点 $t_n$，步长 $h$，阶指标 $M = p - 1$，壁切片缓存 $\mathcal{H}_{\text{wall}}$  
-&emsp;&emsp;$\triangleright$ **Output**: 步内 $M+1$ 个时刻的壁面导数切片 $\{S_r\}_{r=0}^M$（二维 FGT 调用数 $= 0$）  
-&emsp;&emsp;$\triangleright$ **Step 1** 在步内 Chebyshev–Lobatto 节点上采集或复用一维壁切片  
-&emsp;&emsp;**for** $r = 0, 1, \dots, M$ **do**  
-&emsp;&emsp;&emsp;$\theta_r \leftarrow \frac{1}{2}\big(1 + \cos(\pi r / M)\big),\quad \tau_r \leftarrow t_n + \theta_r h$  
-&emsp;&emsp;&emsp;**if** $r \in \{0, M\}$ **and** $\mathcal{H}_{\text{wall}}$ 中存在切片 $S$ 满足 $|S.\tau-\tau_r|\le 10^{-13}\max(1,|\tau_r|)$ 且分辨率与阶数达标 **then**  
-&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow S$（保留原时间戳 $S.\tau$）  
-&emsp;&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow \mathrm{BL\_EXTRACT\_SLICE\_FUN}(f_{\text{st}},\, \tau_r,\, d,\, h,\, M,\, L_{\text{hint}})$  
-&emsp;&emsp;&emsp;&emsp;**if** $\mathcal{H}_{\text{wall}}$ 存在 **and** $r \in \{0, M\}$ **then** 将端点切片 $S_r$ 存入 $\mathcal{H}_{\text{wall}}$ **end if**  
-&emsp;&emsp;&emsp;**end if**  
-&emsp;&emsp;**end for**  
-&emsp;&emsp;$\triangleright$ **Step 2** 构造步末时刻的各阶时间导数  
-&emsp;&emsp;在各切片时间戳互异时，对 $\{S_0, S_1, \dots, S_M\}$ 作缩放 Newton 均差，输出步末导数 $a_{k,j}^{(w)}(x)$  
+&emsp;**procedure** $\mathrm{BUILD\_LOBATTO\_STEP\_SLICES}(f_{\text{st}},\, t_n,\, h,\, d,\, M,\, L_{\text{hint}},\, \mathcal{H}_{\text{wall}})$
+&emsp;&emsp;$\triangleright$ **Input**: 源函数 $f_{\text{st}}(x,z,t)$，步起点 $t_n$，步长 $h$，阶指标 $M = p - 1$，壁切片缓存 $\mathcal{H}_{\text{wall}}$
+&emsp;&emsp;$\triangleright$ **Output**: 步内 $M+1$ 个时刻的壁面导数切片 $\{S_r\}_{r=0}^M$（二维 FGT 调用数 $= 0$）
+&emsp;&emsp;$\triangleright$ **Step 1** 在步内 Chebyshev–Lobatto 节点上采集或复用一维壁切片
+&emsp;&emsp;**for** $r = 0, 1, \dots, M$ **do**
+&emsp;&emsp;&emsp;$\theta_r \leftarrow \frac{1}{2}\big(1 + \cos(\pi r / M)\big),\quad \tau_r \leftarrow t_n + \theta_r h$
+&emsp;&emsp;&emsp;**if** $r \in \{0, M\}$ **and** $\mathcal{H}_{\text{wall}}$ 中存在切片 $S$ 满足 $S.\tau=\tau_r$ 且分辨率与阶数达标 **then**
+&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow S$（保留原时间戳 $S.\tau$）
+&emsp;&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow \mathrm{BL\_EXTRACT\_SLICE\_FUN}(f_{\text{st}},\, \tau_r,\, d,\, h,\, M,\, L_{\text{hint}})$
+&emsp;&emsp;&emsp;&emsp;**if** $\mathcal{H}_{\text{wall}}$ 存在 **and** $r \in \{0, M\}$ **then** 将端点切片 $S_r$ 存入 $\mathcal{H}_{\text{wall}}$ **end if**
+&emsp;&emsp;&emsp;**end if**
+&emsp;&emsp;**end for**
+&emsp;&emsp;$\triangleright$ **Step 2** 构造步末时刻的各阶时间导数
+&emsp;&emsp;在各切片时间戳互异时，对 $\{S_0, S_1, \dots, S_M\}$ 作缩放 Newton 均差，输出步末导数 $a_{k,j}^{(w)}(x)$
 &emsp;**end procedure**
 
 ---
@@ -684,25 +692,24 @@ $$
 
     1. **截断误差与舍入误差的窗口平衡**：端点导数误差满足上界
 
-        $$
-        \big\lvert \hat c_{2k}(H) - f^{(2k)}(0) \big\rvert \;\le\; \left(\frac{2}{H}\right)^{2k}\left[ \sum_{m=N+1}^{\infty} \lvert a_m(H)\rvert\,\big\lvert T_m^{(2k)}(1) - (D_N^{(2k)}T_m)(1)\big\rvert \;+\; \kappa_{N,2k}\,\epsilon_{\text{eval}}\,\lVert f\rVert_{L^\infty[0,H]} \right],
-        $$
+    $$
+    \big\lvert \hat c_{2k}(H) - f^{(2k)}(0) \big\rvert \;\le\; \left(\frac{2}{H}\right)^{2k}\left[ \sum_{m=N+1}^{\infty} \lvert a_m(H)\rvert\,\big\lvert T_m^{(2k)}(1) - (D_N^{(2k)}T_m)(1)\big\rvert \;+\; \kappa_{N,2k}\,\epsilon_{\text{eval}}\,\lVert f\rVert_{L^\infty[0,H]} \right],
+    $$
 
-        其中 $T_N^{(2k)}(1) = \prod_{r=0}^{2k-1}\frac{N^2 - r^2}{2r+1}$，矩阵行绝对值和条件数在 $N=10$ 时依次为
+       其中 $T_N^{(2k)}(1) = \prod_{r=0}^{2k-1}\frac{N^2 - r^2}{2r+1}$，矩阵行绝对值和条件数在 $N=10$ 时依次为
 
-        $$
-        \kappa_{10,2}=3.30\times 10^3,\quad \kappa_{10,4}=8.24\times 10^5,\quad \kappa_{10,6}=5.24\times 10^7,\quad \kappa_{10,8}=8.77\times 10^8,\quad \kappa_{10,10}=1.86\times 10^9.
-        $$
+    $$
+    \kappa_{10,2}=3.30\times 10^3,\quad \kappa_{10,4}=8.24\times 10^5,\quad \kappa_{10,6}=5.24\times 10^7,\quad \kappa_{10,8}=8.77\times 10^8,\quad \kappa_{10,10}=1.86\times 10^9.
+    $$
 
-        若谱截断项在候选窗口尺度上按 $A(H/\ell_z)^{N+1}$（$A>0$）衰减、函数幅值近似为 $F$，平衡方括号内两项给出最优窗口尺度 $H_{\text{bal}} \asymp \ell_z(\kappa_{N,2k}\epsilon_{\text{eval}} F / A)^{1/(N+1)}$（对次数 $\le N$ 的多项式谱截断项为零，不适用该渐近式；算法 4.2 在二进候选窗口序列 $H_p = 0.25\cdot 2^{-p}$ 上按实测谱尾 $\tau_p$ 与舍入项之和逐阶选取最优窗口）。
-
+       若谱截断项在候选窗口尺度上按 $A(H/\ell_z)^{N+1}$（$A>0$）衰减、函数幅值近似为 $F$，平衡方括号内两项给出最优窗口尺度 $H_{\text{bal}} \asymp \ell_z(\kappa_{N,2k}\epsilon_{\text{eval}} F / A)^{1/(N+1)}$（对次数 $\le N$ 的多项式谱截断项为零，不适用该渐近式；算法 4.2 在二进候选窗口序列 $H_p = 0.25\cdot 2^{-p}$ 上按实测谱尾 $\tau_p$ 与舍入项之和逐阶选取最优窗口）。
     2. **粗步长下短时渐近级数的发散截断**：以中心在壁面的窄高斯源 $e^{-\eta^2/\sigma^2}$ 为例，记无量纲步长比 $a := dh/\sigma^2$。当扩散长度超过源项特征宽度（$4dh > \sigma^2$，即 $4a > 1$）时，短时展开第 $k$ 阶壁项的幅值尺度与相邻阶比值为
 
-        $$
-        \mathcal{M}_k = a^k\,\frac{(2k)!}{k!\,(k+1)!}, \qquad \frac{\mathcal{M}_{k+1}}{\mathcal{M}_k} = \frac{2a(2k+1)}{k+2},
-        $$
+    $$
+    \mathcal{M}_k = a^k\,\frac{(2k)!}{k!\,(k+1)!}, \qquad \frac{\mathcal{M}_{k+1}}{\mathcal{M}_k} = \frac{2a(2k+1)}{k+2},
+    $$
 
-        高阶项随 $k$ 最终递增发散。因此粗步长下不能保留全部高阶项，需在相邻阶幅值开始增长时截断后续项（算法 4.2 Step 3）。
+       高阶项随 $k$ 最终递增发散。因此粗步长下不能保留全部高阶项，需在相邻阶幅值开始增长时截断后续项（算法 4.2 Step 3）。
 
 ---
 
@@ -710,44 +717,44 @@ $$
 
 ---
 
-&emsp;**procedure** $\mathrm{ADAPTIVE\_WALL\_SLICE\_AND\_ALPHA}(f_{\text{st}},\, \{\tau_r\}_{r=0}^M,\, t_{n+1},\, d,\, h,\, L_{\max},\, M)$  
-&emsp;&emsp;$\triangleright$ **Input**: 显式源函数或离散树场 `pfield` $f_{\text{st}}$，采样时刻 $\{\tau_r\}_{r=0}^M$，步末 $t_{n+1}$，参数 $(d, h, L_{\max}, M)$  
-&emsp;&emsp;$\triangleright$ **Output**: 公共最细一维网格上的合成壁系数 $\alpha_{k,q}^{(w)}(x)$（$0 \le k + q \le M$）  
-&emsp;&emsp;$\triangleright$ **Step 1** 一维横向分辨率检测  
-&emsp;&emsp;**if** 输入为离散树场 `pfield` **then**  
-&emsp;&emsp;&emsp;置 $M \leftarrow \min(M, 2)$；取近壁叶盒最深层 $L_x \in [4, 10]$（含显式外源 $g$ 时与下文探测层取较大者）  
-&emsp;&emsp;**else if** 指定均匀网格 **then** 置 $L_x \leftarrow \min(14, \max(4, L_{\text{unif}}))$  
-&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;置初值 $L_x \leftarrow \max(4, L_{\text{hint}})$  
-&emsp;&emsp;&emsp;**while** $L_x < L_{\max}$ **do**  
-&emsp;&emsp;&emsp;&emsp;在四条近壁水平线上计算 8 点 Chebyshev 谱尾（$L_x \le 7$ 时另加 3 个盒内子探针）  
-&emsp;&emsp;&emsp;&emsp;**if** 谱尾 $\le 10^{-11}\times\text{采样幅值}$ **then** **break** **else** $L_x \leftarrow L_x + 1$ **end if**  
-&emsp;&emsp;&emsp;**end while**  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;$\triangleright$ **Step 2** 提取法向偶次壁导数 $c_{2k}^{(w)}(x_i)$  
-&emsp;&emsp;对每个横向节点 $x_i$ 与上下壁 $w \in \{0, 1\}$，采样零阶壁值 $c_0^{(w)}(x_i) \leftarrow f_{\text{st}}(x_i, z_w, \tau_r)$  
-&emsp;&emsp;**if** 输入为离散树场 `pfield` **then**  
-&emsp;&emsp;&emsp;直接采用第 4.5.1 节的平滑单窗口 $H_{\text{pf}}$ 与 11 点 Lobatto 微分矩阵计算 $c_{2k}^{(w)}(x_i)$（$1 \le k \le M$）  
-&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;沿二进窗口序列 $H_p = 0.25 \cdot 2^{-p}$ 采样 11 点 Lobatto 节点，记录幅值 $F_p$ 与谱尾 $\tau_p$  
-&emsp;&emsp;&emsp;当达到候选上限、$H_p \le 3\times 10^{-4}$，或同时满足 $H_p \le H_{\text{BL}}$（取 $\max(1.6\sqrt{4d\max(h,10^{-12})},\, 2\times 10^{-3})$）且 $\tau_p \le 10^{-13}F_p$ 时停止缩窗  
-&emsp;&emsp;&emsp;**for** $k = 1, \dots, M$ **do**  
-&emsp;&emsp;&emsp;&emsp;筛选满足 $F_p \ge 0.05\max_q F_q$ 且 $\tau_p \le 10^{-3}F_p$ 的候选窗口（若为空则取最细窗口）  
-&emsp;&emsp;&emsp;&emsp;$p_k^* \leftarrow \arg\min_p (2/H_p)^{2k}\big[0.05\,T_{10}^{(2k)}(1)\max(0, \tau_p - 16\epsilon_{\text{mach}}F_p) + \kappa_{10,2k}\epsilon_{\text{mach}}F_p\big]$  
-&emsp;&emsp;&emsp;&emsp;$c_{2k}^{(w)}(x_i) \leftarrow (2/H_{p_k^*})^{2k}\,D_{10}^{(2k)}(1,:)\cdot \boldsymbol{f}_{p_k^*}$  
-&emsp;&emsp;&emsp;**end for**  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;$\triangleright$ **Step 3** 横向重采样、粗步长渐近截断与合成 $\alpha_{k,q}^{(w)}(x)$  
-&emsp;&emsp;将各时刻切片统一延拓至最细层 $L_x^* = \max_r L_x(\tau_r)$，由时间均差算出 $a_{k,j}^{(w)}(x)$  
-&emsp;&emsp;记各阶经验幅值尺度 $\widehat{\mathcal{M}}_k := \frac{(dh)^k}{(k+1)!}\lVert a_{k,0}^{(w)}\rVert_\infty$；若 $\lVert a_{0,0}^{(w)}\rVert_\infty > 10^{-12}$，置 $m_0 \leftarrow \lVert a_{0,0}^{(w)}\rVert_\infty$、$k_{\text{start}} \leftarrow 1$，否则置 $m_0 \leftarrow \max(\tfrac{1}{2}dh\lVert a_{1,0}^{(w)}\rVert_\infty,\, 10^{-30})$、$k_{\text{start}} \leftarrow 2$，并赋初值 $m_{\text{prev}} \leftarrow m_0$  
-&emsp;&emsp;**for** $k = k_{\text{start}}, \dots, M$ **do**  
-&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 1.25\,m_{\text{prev}}$ **then** 置一切 $k' \ge k$ 的高阶壁项为零并 **break** **end if**  
-&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 10^{-14}m_0$ **then** $m_{\text{prev}} \leftarrow \max(\widehat{\mathcal{M}}_k,\, 0.05\,m_{\text{prev}})$ **end if**  
-&emsp;&emsp;**end for**  
-&emsp;&emsp;显式源在峰值与高阶谱尾较大单元处探测横向窗口，含离散树场切片且 $k\ge 1$ 时按扩散长度在 $[0.03, 0.18]$ 内取半宽  
-&emsp;&emsp;对每组 $(k, j)$ 置初值 $\psi_0 \leftarrow a_{k,j}^{(w)}$，在局部窗口上用 11 点 Lobatto 二阶微分矩阵按 $\psi_{r+1} \leftarrow d\,\partial_{xx}\psi_r$ 递推  
-&emsp;&emsp;若单阶增量满足 $\frac{dh}{r+1}\lVert\partial_{xx}\psi_r\rVert_\infty > 4\lVert\psi_r\rVert_\infty$，停止继续提取更高阶横向导数  
-&emsp;&emsp;按 $\alpha_{k,q}^{(w)} = \sum_{r=0}^q \frac{1}{r!}\psi_{r}\big\rvert_{j=q-r}$ 累加输出  
+&emsp;**procedure** $\mathrm{ADAPTIVE\_WALL\_SLICE\_AND\_ALPHA}(f_{\text{st}},\, \{\tau_r\}_{r=0}^M,\, t_{n+1},\, d,\, h,\, L_{\max},\, M)$
+&emsp;&emsp;$\triangleright$ **Input**: 显式源函数或离散树场 `pfield` $f_{\text{st}}$，采样时刻 $\{\tau_r\}_{r=0}^M$，步末 $t_{n+1}$，参数 $(d, h, L_{\max}, M)$
+&emsp;&emsp;$\triangleright$ **Output**: 公共最细一维网格上的合成壁系数 $\alpha_{k,q}^{(w)}(x)$（$0 \le k + q \le M$）
+&emsp;&emsp;$\triangleright$ **Step 1** 一维横向分辨率检测
+&emsp;&emsp;**if** 输入为离散树场 `pfield` **then**
+&emsp;&emsp;&emsp;置 $M \leftarrow \min(M, 2)$；取近壁叶盒最深层 $L_x \in [4, 10]$（含显式外源 $g$ 时与下文探测层取较大者）
+&emsp;&emsp;**else if** 指定均匀网格 **then** 置 $L_x \leftarrow \min(14, \max(4, L_{\text{unif}}))$
+&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;置初值 $L_x \leftarrow \max(4, L_{\text{hint}})$
+&emsp;&emsp;&emsp;**while** $L_x < L_{\max}$ **do**
+&emsp;&emsp;&emsp;&emsp;在四条近壁水平线上计算 8 点 Chebyshev 谱尾（$L_x \le 7$ 时另加 3 个盒内子探针）
+&emsp;&emsp;&emsp;&emsp;**if** 谱尾 $\le 10^{-11}\times\text{采样幅值}$ **then** **break** **else** $L_x \leftarrow L_x + 1$ **end if**
+&emsp;&emsp;&emsp;**end while**
+&emsp;&emsp;**end if**
+&emsp;&emsp;$\triangleright$ **Step 2** 提取法向偶次壁导数 $c_{2k}^{(w)}(x_i)$
+&emsp;&emsp;对每个横向节点 $x_i$ 与上下壁 $w \in \{0, 1\}$，采样零阶壁值 $c_0^{(w)}(x_i) \leftarrow f_{\text{st}}(x_i, z_w, \tau_r)$
+&emsp;&emsp;**if** 输入为离散树场 `pfield` **then**
+&emsp;&emsp;&emsp;直接采用第 4.5.1 节的平滑单窗口 $H_{\text{pf}}$ 与 11 点 Lobatto 微分矩阵计算 $c_{2k}^{(w)}(x_i)$（$1 \le k \le M$）
+&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;沿二进窗口序列 $H_p = 0.25 \cdot 2^{-p}$ 采样 11 点 Lobatto 节点，记录幅值 $F_p$ 与谱尾 $\tau_p$
+&emsp;&emsp;&emsp;当达到候选上限、$H_p \le 3\times 10^{-4}$，或同时满足 $H_p \le H_{\text{BL}}$（取 $\max(1.6\sqrt{4d\max(h,10^{-12})},\, 2\times 10^{-3})$）且 $\tau_p \le 10^{-13}F_p$ 时停止缩窗
+&emsp;&emsp;&emsp;**for** $k = 1, \dots, M$ **do**
+&emsp;&emsp;&emsp;&emsp;筛选满足 $F_p \ge 0.05\max_q F_q$ 且 $\tau_p \le 10^{-3}F_p$ 的候选窗口（若为空则取最细窗口）
+&emsp;&emsp;&emsp;&emsp;$p_k^* \leftarrow \arg\min_p (2/H_p)^{2k}\big[0.05\,T_{10}^{(2k)}(1)\max(0, \tau_p - 16\epsilon_{\text{mach}}F_p) + \kappa_{10,2k}\epsilon_{\text{mach}}F_p\big]$
+&emsp;&emsp;&emsp;&emsp;$c_{2k}^{(w)}(x_i) \leftarrow (2/H_{p_k^*})^{2k}\,D_{10}^{(2k)}(1,:)\cdot \boldsymbol{f}_{p_k^*}$
+&emsp;&emsp;&emsp;**end for**
+&emsp;&emsp;**end if**
+&emsp;&emsp;$\triangleright$ **Step 3** 横向重采样、粗步长渐近截断与合成 $\alpha_{k,q}^{(w)}(x)$
+&emsp;&emsp;将各时刻切片统一延拓至最细层 $L_x^* = \max_r L_x(\tau_r)$，由时间均差算出 $a_{k,j}^{(w)}(x)$
+&emsp;&emsp;记各阶经验幅值尺度 $\widehat{\mathcal{M}}_k := \frac{(dh)^k}{(k+1)!}\lVert a_{k,0}^{(w)}\rVert_\infty$；若 $\lVert a_{0,0}^{(w)}\rVert_\infty > 10^{-12}$，置 $m_0 \leftarrow \lVert a_{0,0}^{(w)}\rVert_\infty$、$k_{\text{start}} \leftarrow 1$，否则置 $m_0 \leftarrow \max(\tfrac{1}{2}dh\lVert a_{1,0}^{(w)}\rVert_\infty,\, 10^{-30})$、$k_{\text{start}} \leftarrow 2$，并赋初值 $m_{\text{prev}} \leftarrow m_0$
+&emsp;&emsp;**for** $k = k_{\text{start}}, \dots, M$ **do**
+&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 1.25\,m_{\text{prev}}$ **then** 置一切 $k' \ge k$ 的高阶壁项为零并 **break** **end if**
+&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 10^{-14}m_0$ **then** $m_{\text{prev}} \leftarrow \max(\widehat{\mathcal{M}}_k,\, 0.05\,m_{\text{prev}})$ **end if**
+&emsp;&emsp;**end for**
+&emsp;&emsp;显式源在峰值与高阶谱尾较大单元处探测横向窗口，含离散树场切片且 $k\ge 1$ 时按扩散长度在 $[0.03, 0.18]$ 内取半宽
+&emsp;&emsp;对每组 $(k, j)$ 置初值 $\psi_0 \leftarrow a_{k,j}^{(w)}$，在局部窗口上用 11 点 Lobatto 二阶微分矩阵按 $\psi_{r+1} \leftarrow d\,\partial_{xx}\psi_r$ 递推
+&emsp;&emsp;若单阶增量满足 $\frac{dh}{r+1}\lVert\partial_{xx}\psi_r\rVert_\infty > 4\lVert\psi_r\rVert_\infty$，停止继续提取更高阶横向导数
+&emsp;&emsp;按 $\alpha_{k,q}^{(w)} = \sum_{r=0}^q \frac{1}{r!}\psi_{r}\big\rvert_{j=q-r}$ 累加输出
 &emsp;**end procedure**
 
 ---
@@ -770,9 +777,9 @@ $$
 R = \max\!\left(\lVert u_{\text{raw}}\rVert_{2,\text{quad}},\; \Big(\sum_B \lvert B\rvert \frac{1}{64}\sum_{i=1}^{64}\lvert\delta u_{B,i}\rvert^2\Big)^{1/2},\; 10^{-14}\right).
 $$
 
-满足上式时直接保留父盒，不再作子盒细分探测，从而保留同节点上的边界层相消。
+仅当调用者不请求分辨率检查、且盒宽不超过四倍特征厚度时，才可按该式保留父盒。当前求解器始终请求检查，直接比较子盒求值和延拓值，必要时在固壁与内部增加独立探针。若无法继续细分，严格模式报告未解析状态。
 
-**容量不足自动扩容重算**：底层包装器 `apply_moi_fgt` 首次调用算子时采用保守增层 `nadd = max(0, min(cfg%extra_levels, cfg%max_lev - nlp))`，且在未达 `max_lev` 时置 `clamp_level = .false.`。若单步局部加密跨度超出 `nadd` 导致内核返回 `ADAPTIVE_CAPACITY`（`status = 2`），且当前最深层 `nlp < cfg%max_lev`，包装器会将该次失败调用计入总调用数与 FGT 耗时，随后放开增层至 `extra_levels = cfg%max_lev - nlp`（并按 `cfg%clamp_at_max_lev`，默认 `.true.`）自动重算一次。
+**容量重试**。首次调用预留不超过 extra_levels 的额外层数。若 FGT 在进入内核后返回容量错误，而当前层数尚未达到 max_lev，求解器再用剩余可用层数尝试一次。两次工作均计入统计。clamp_at_max_lev 默认为假。
 
 ---
 
@@ -780,30 +787,30 @@ $$
 
 ---
 
-&emsp;**procedure** $\mathrm{FORCED\_HEAT\_STEP\_WALL\_CORR}(T_n,\, u_n,\, f_{\text{st}},\, t_n,\, h,\, d,\, \{s_m, w_m\}_{m=1}^{N_q},\, p,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}},\, L_{\max},\, \mathcal{H}_{\text{wall}})$  
-&emsp;&emsp;$\triangleright$ **Input**: 2:1 平衡物理树场 $(T_n, u_n)$，源函数 $f_{\text{st}}$，步长 $h=\Delta t$，求积节点 $\{s_m, w_m\}$，设计阶 $p$（置 $M \leftarrow p - 1$）  
-&emsp;&emsp;$\triangleright$ **Output**: 下一时刻平衡树场 $(T_{n+1}, u_{n+1})$（Poisson/FMM 调用 $= 0$，额外二维 FGT 调用 $= 0$）  
-&emsp;&emsp;$\triangleright$ **Step 1** 左端合并与二维裁剪 MOI-FGT 求积  
-&emsp;&emsp;**if** 求积节点含左端点 $s_1 = h$ **then**  
-&emsp;&emsp;&emsp;合并调用 1 次 `apply_moi_fgt` 计算 $H(h)\big(u_n + w_{\text{left}} f_{\text{st}}(\cdot, t_n)\big)$  
-&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;单独调用 1 次 `apply_moi_fgt` 计算齐次项 $H(h)u_n$  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;**for** 其余正滞后节点 $s_m > 0$ **do**  
-&emsp;&emsp;&emsp;调用 `apply_moi_fgt`（若遇 `ADAPTIVE_CAPACITY` 自动扩容重算）求得 $w_m H(s_m)f_{\text{st}}(\cdot, t_{n+1}-s_m)$  
-&emsp;&emsp;**end for**  
-&emsp;&emsp;在公共 2:1 平衡并集树上累加全部传播项与右端点项 $w_{\text{right}} f_{\text{st}}(\cdot, t_{n+1})$，得 $(T_{\text{raw}}, u_{\text{raw}})$  
-&emsp;&emsp;$\triangleright$ **Step 2** 提取一维壁面切片并合成系数 $\alpha_{k,q}^{(w)}(x)$  
-&emsp;&emsp;**if** 单步格式或启动步 **then** 调用算法 4.1 获取步内 $p$ 个 Lobatto 时刻壁切片  
-&emsp;&emsp;**else** 从 $\mathcal{H}_{\text{wall}}$ 读取 $t_{n+1}, t_n, \dots, t_{n+2-p}$ 共 $p$ 个整数时刻壁切片 **end if**  
-&emsp;&emsp;调用算法 4.2 计算 $\alpha_{k,q}^{(w)}(x)$（$0 \le k + q \le M$）  
-&emsp;&emsp;$\triangleright$ **Step 3** 保相消近壁修正叠加与树粗化  
-&emsp;&emsp;在近壁带 $\operatorname{dist}(z,\{0,1\}) \le 6.8\,\delta_{\text{char}}$ 内的叶盒上计算修正值 $\delta u_B^{\text{BL}}$  
-&emsp;&emsp;**if** 自适应模式（`uniform_lev == 0` 且 $\varepsilon_{\text{tree}} > 0$）**then**  
-&emsp;&emsp;&emsp;对满足 $w_B \le 4\delta_{\text{char}}$ 且 $\tau_{\text{sum}}(B) \le \max(\varepsilon_{\text{tree}}R,\, 0.25\,\tau_{\delta u}(B))$ 的叶盒保留不分裂  
-&emsp;&emsp;&emsp;对其余超容差近壁叶盒做四叉细分与跨缝 2:1 平衡延拓，并在新叶盒上重算 $\delta u^{\text{BL}}$  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;同节点相加 $u \leftarrow u_{\text{raw}} + \delta u^{\text{BL}}$；若开启 `coarsen_step` 且 $\varepsilon_{\text{tree}} > 0$，调用 `field_coarsen` 输出 $(T_{n+1}, u_{n+1})$  
+&emsp;**procedure** $\mathrm{FORCED\_HEAT\_STEP\_WALL\_CORR}(T_n,\, u_n,\, f_{\text{st}},\, t_n,\, h,\, d,\, \{s_m, w_m\}_{m=1}^{N_q},\, p,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}},\, L_{\max},\, \mathcal{H}_{\text{wall}})$
+&emsp;&emsp;$\triangleright$ **Input**: 2:1 平衡物理树场 $(T_n, u_n)$，源函数 $f_{\text{st}}$，步长 $h=\Delta t$，求积节点 $\{s_m, w_m\}$，设计阶 $p$（置 $M \leftarrow p - 1$）
+&emsp;&emsp;$\triangleright$ **Output**: 下一时刻平衡树场 $(T_{n+1}, u_{n+1})$（Poisson/FMM 调用 $= 0$，额外二维 FGT 调用 $= 0$）
+&emsp;&emsp;$\triangleright$ **Step 1** 左端合并与二维裁剪 MOI-FGT 求积
+&emsp;&emsp;**if** 求积节点含左端点 $s_1 = h$ **then**
+&emsp;&emsp;&emsp;合并调用 1 次 `apply_moi_fgt` 计算 $H(h)\big(u_n + w_{\text{left}} f_{\text{st}}(\cdot, t_n)\big)$
+&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;单独调用 1 次 `apply_moi_fgt` 计算齐次项 $H(h)u_n$
+&emsp;&emsp;**end if**
+&emsp;&emsp;**for** 其余正滞后节点 $s_m > 0$ **do**
+&emsp;&emsp;&emsp;调用 `apply_moi_fgt`（若遇 `ADAPTIVE_CAPACITY` 自动扩容重算）求得 $w_m H(s_m)f_{\text{st}}(\cdot, t_{n+1}-s_m)$
+&emsp;&emsp;**end for**
+&emsp;&emsp;在公共 2:1 平衡并集树上累加全部传播项与右端点项 $w_{\text{right}} f_{\text{st}}(\cdot, t_{n+1})$，得 $(T_{\text{raw}}, u_{\text{raw}})$
+&emsp;&emsp;$\triangleright$ **Step 2** 提取一维壁面切片并合成系数 $\alpha_{k,q}^{(w)}(x)$
+&emsp;&emsp;**if** 单步格式或启动步 **then** 调用算法 4.1 获取步内 $p$ 个 Lobatto 时刻壁切片
+&emsp;&emsp;**else** 从 $\mathcal{H}_{\text{wall}}$ 读取 $t_{n+1}, t_n, \dots, t_{n+2-p}$ 共 $p$ 个整数时刻壁切片 **end if**
+&emsp;&emsp;调用算法 4.2 计算 $\alpha_{k,q}^{(w)}(x)$（$0 \le k + q \le M$）
+&emsp;&emsp;$\triangleright$ **Step 3** 保相消近壁修正叠加与树粗化
+&emsp;&emsp;在近壁带 $\operatorname{dist}(z,\{0,1\}) \le 6.8\,\delta_{\text{char}}$ 内的叶盒上计算修正值 $\delta u_B^{\text{BL}}$
+&emsp;&emsp;**if** 自适应模式（`uniform_lev == 0` 且 $\varepsilon_{\text{tree}} > 0$）**then**
+&emsp;&emsp;&emsp;对满足 $w_B \le 4\delta_{\text{char}}$ 且 $\tau_{\text{sum}}(B) \le \max(\varepsilon_{\text{tree}}R,\, 0.25\,\tau_{\delta u}(B))$ 的叶盒保留不分裂
+&emsp;&emsp;&emsp;对其余超容差近壁叶盒做四叉细分与跨缝 2:1 平衡延拓，并在新叶盒上重算 $\delta u^{\text{BL}}$
+&emsp;&emsp;**end if**
+&emsp;&emsp;同节点相加 $u \leftarrow u_{\text{raw}} + \delta u^{\text{BL}}$；若开启 `coarsen_step` 且 $\varepsilon_{\text{tree}} > 0$，调用 `field_coarsen` 输出 $(T_{n+1}, u_{n+1})$
 &emsp;**end procedure**
 
 ---
@@ -842,7 +849,7 @@ $$
 
 #### 4.5.3 三点外推预测–校正格式 `EAM4-PEC` {#zh-sec-4-5-3}
 
-对于含空间导数的非线性项（如对流项 $-\boldsymbol{u}\cdot\nabla\theta$），右端点不再能逐节点代数解耦。经典预测–校正格式 `AB4–AM4` 每步需调用 **5 次 FGT**，比线性 `EAM4` 的 3 次多出 2 次：一是显式 `EAB4` 多一项滞后 $H(4h)f_{n-3}$，二是左端点 $s_1=h$ 处 $b_1^{\text{AB}} \neq b_1^{\text{AM}}$，预测步必须把 $H(h)u_n$ 与 $H(h)f_n$ 拆成两次调用以便校正步重新赋权。
+对于含空间导数的非线性项，右端点一般无法逐节点代数求解。`AB4–AM4` 平稳时每步调用 **4 次 FGT**，比线性 `EAM4` 的 3 次多一项滞后 $H(4h)f_{n-3}$。双通道调用可分别输出 $H(h)u_n$ 与 $H(h)f_n$，供校正步重新赋权。
 
 为把平稳步调用数降回 3 次，本文构造了**同权三点外推 $\mathrm{PECE}$ 格式 `EAM4-PEC`**（`SEMI_PC_EAM`，算法 4.4；前 2 步由第 2.2 节的 Richardson–Simpson 启动器启动）。如第 1.1 与 2.2 节所述，当前代码和实验仅在 Fisher–KPP 反应源上实现并测试了该格式，梯度型对流源尚待后续扩展。在平稳步中，算法先读取前 3 层历史源 $\{f_n, f_{n-1}, f_{n-2}\}$ 与对应壁切片 $\{S_n, S_{n-1}, S_{n-2}\}$，用 **3 次 `MOI_CLIP` 调用**合成预测与校正共用的历史传播和：
 
@@ -854,12 +861,11 @@ $$
 
 - **预测步（$\mathrm{P}$）**：用三点外推构造右端源与壁切片
 
-    $$
-    f_{n+1}^{(0)} = 3f_n - 3f_{n-1} + f_{n-2}, \qquad S_{n+1}^{(0)} = 3S_n - 3S_{n-1} + S_{n-2}
-    $$
+$$
+f_{n+1}^{(0)} = 3f_n - 3f_{n-1} + f_{n-2}, \qquad S_{n+1}^{(0)} = 3S_n - 3S_{n-1} + S_{n-2}
+$$
 
-    （若有给定外源 $g$，零阶壁迹直接取 $g\rvert_w$），合成近壁修正 $\delta u^{\text{BL},(0)}$ 后得预测解 $u_{n+1}^{(0)} = S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$（外推误差 $e_f^{(0)} = O(h^3)$ 乘以 $\frac{9}{24}h$ 后对预测态的贡献为 $O(h^4)$）。
-
+  （若有给定外源 $g$，零阶壁迹直接取 $g\rvert_w$），合成近壁修正 $\delta u^{\text{BL},(0)}$ 后得预测解 $u_{n+1}^{(0)} = S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$（外推误差 $e_f^{(0)} = O(h^3)$ 乘以 $\frac{9}{24}h$ 后对预测态的贡献为 $O(h^4)$）。
 - **校正与更新步（$\mathrm{ECE}$）**：计算 $f_{n+1}^{(1)} = \mathcal{N}(u_{n+1}^{(0)}, t_{n+1})$ 并从 `pfield` 提取更新壁切片 $S_{n+1}^{(1)}$（$k\le 2$），复用同一个 $S_{\text{hist}}$ 组装校正解 $u_{n+1} = S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(1)} + \delta u^{\text{BL},(1)}$（按配置粗化；右端反应项扰动不超过 $\frac{9}{24}h L_f\lVert e_u^{(0)}\rVert$），最后求值 $f_{n+1} = \mathcal{N}(u_{n+1}, t_{n+1})$ 与 $S_{n+1}$ 推入历史队列。
 
 整步只需 **2 次非线性项求值与 3 次 MOI-FGT 调用**；无容量重试时，$N_T \ge 2$ 步全时程总调用数为 $2\times 5 + 3(N_T - 2) = 3N_T + 4$（$N_T=128$ 时共 `388` 次）。
@@ -870,56 +876,61 @@ $$
 
 ---
 
-&emsp;**procedure** $\mathrm{STEP\_SEMILINEAR\_EAM4\_PEC}(u_n,\, \{f_n, f_{n-1}, f_{n-2}\},\, \{S_n, S_{n-1}, S_{n-2}\},\, \mathcal{N},\, t_n,\, h,\, d,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}})$  
-&emsp;&emsp;$\triangleright$ **Input**: 当前树场 $u_n$，前 3 层历史源 $\{f_n, f_{n-1}, f_{n-2}\}$ 与壁切片 $\{S_n, S_{n-1}, S_{n-2}\}$（截断 $k \le 2$）  
-&emsp;&emsp;$\triangleright$ **Output**: 下一时刻四阶树场 $u_{n+1}$、新源场 $f_{n+1}$ 与新壁切片 $S_{n+1}$（无容量重试时 MOI-FGT $= 3$，Newton/FMM $= 0$）  
-&emsp;&emsp;$\triangleright$ **Step 1** 计算预测与校正共享的历史半群和（3 次裁剪 MOI-FGT）  
-&emsp;&emsp;$W_1 \leftarrow H(h)\big(u_n + \frac{19}{24}h f_n\big),\quad W_2 \leftarrow H(2h)f_{n-1},\quad W_3 \leftarrow H(3h)f_{n-2}$  
-&emsp;&emsp;在公共平衡并集树上合成 $S_{\text{hist}} \leftarrow W_1 - \frac{5}{24}h W_2 + \frac{1}{24}h W_3$  
-&emsp;&emsp;$\triangleright$ **Step 2** 三点外推预测步（$\mathrm{P}$，0 次额外 FGT）  
-&emsp;&emsp;$f_{n+1}^{(0)} \leftarrow 3f_n - 3f_{n-1} + f_{n-2},\quad S_{n+1}^{(0)} \leftarrow 3S_n - 3S_{n-1} + S_{n-2}$（若有显式外源 $g$，置零阶壁值 $c_0 \leftarrow g\rvert_w$）  
-&emsp;&emsp;由 $\{S_{n-2}, S_{n-1}, S_n, S_{n+1}^{(0)}\}$ 计算近壁修正 $\delta u^{\text{BL},(0)}$  
-&emsp;&emsp;$u_{n+1}^{(0)} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$  
-&emsp;&emsp;$\triangleright$ **Step 3** 显式校正与历史队列更新（$\mathrm{ECE}$，0 次额外 FGT）  
-&emsp;&emsp;计算预测源 $f_{n+1}^{(1)} \leftarrow \mathcal{N}(u_{n+1}^{(0)}, t_{n+1})$（自适应候选叶用 4 子盒 256 点检查二次混叠残差）  
-&emsp;&emsp;从离散树场提取更新壁切片 $S_{n+1}^{(1)}$（$k \le 2$），生成校正近壁修正 $\delta u^{\text{BL},(1)}$  
-&emsp;&emsp;$u_{n+1} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(1)} + \delta u^{\text{BL},(1)}$；若开启 `coarsen_step` 且 $\varepsilon_{\text{tree}} > 0$，执行 `field_coarsen`  
-&emsp;&emsp;求值终态源 $f_{n+1} \leftarrow \mathcal{N}(u_{n+1}, t_{n+1})$ 并提取壁切片 $S_{n+1}$，推入历史滑动窗口  
+&emsp;**procedure** $\mathrm{STEP\_SEMILINEAR\_EAM4\_PEC}(u_n,\, \{f_n, f_{n-1}, f_{n-2}\},\, \{S_n, S_{n-1}, S_{n-2}\},\, \mathcal{N},\, t_n,\, h,\, d,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}})$
+&emsp;&emsp;$\triangleright$ **Input**: 当前树场 $u_n$，前 3 层历史源 $\{f_n, f_{n-1}, f_{n-2}\}$ 与壁切片 $\{S_n, S_{n-1}, S_{n-2}\}$（截断 $k \le 2$）
+&emsp;&emsp;$\triangleright$ **Output**: 下一时刻四阶树场 $u_{n+1}$、新源场 $f_{n+1}$ 与新壁切片 $S_{n+1}$（无容量重试时 MOI-FGT $= 3$，Newton/FMM $= 0$）
+&emsp;&emsp;$\triangleright$ **Step 1** 计算预测与校正共享的历史半群和（3 次裁剪 MOI-FGT）
+&emsp;&emsp;$W_1 \leftarrow H(h)\big(u_n + \frac{19}{24}h f_n\big),\quad W_2 \leftarrow H(2h)f_{n-1},\quad W_3 \leftarrow H(3h)f_{n-2}$
+&emsp;&emsp;在公共平衡并集树上合成 $S_{\text{hist}} \leftarrow W_1 - \frac{5}{24}h W_2 + \frac{1}{24}h W_3$
+&emsp;&emsp;$\triangleright$ **Step 2** 三点外推预测步（$\mathrm{P}$，0 次额外 FGT）
+&emsp;&emsp;$f_{n+1}^{(0)} \leftarrow 3f_n - 3f_{n-1} + f_{n-2},\quad S_{n+1}^{(0)} \leftarrow 3S_n - 3S_{n-1} + S_{n-2}$（若有显式外源 $g$，置零阶壁值 $c_0 \leftarrow g\rvert_w$）
+&emsp;&emsp;由 $\{S_{n-2}, S_{n-1}, S_n, S_{n+1}^{(0)}\}$ 计算近壁修正 $\delta u^{\text{BL},(0)}$
+&emsp;&emsp;$u_{n+1}^{(0)} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$
+&emsp;&emsp;$\triangleright$ **Step 3** 显式校正与历史队列更新（$\mathrm{ECE}$，0 次额外 FGT）
+&emsp;&emsp;计算预测源 $f_{n+1}^{(1)} \leftarrow \mathcal{N}(u_{n+1}^{(0)}, t_{n+1})$（自适应候选叶用 4 子盒 256 点检查二次混叠残差）
+&emsp;&emsp;从离散树场提取更新壁切片 $S_{n+1}^{(1)}$（$k \le 2$），生成校正近壁修正 $\delta u^{\text{BL},(1)}$
+&emsp;&emsp;$u_{n+1} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(1)} + \delta u^{\text{BL},(1)}$；若开启 `coarsen_step` 且 $\varepsilon_{\text{tree}} > 0$，执行 `field_coarsen`
+&emsp;&emsp;求值终态源 $f_{n+1} \leftarrow \mathcal{N}(u_{n+1}, t_{n+1})$ 并提取壁切片 $S_{n+1}$，推入历史滑动窗口
 &emsp;**end procedure**
 
 ---
 
 ## 5. 数值实验 I：单元测试、相容源收敛、移动热斑与单胞耗时基准 {#zh-sec-5}
 
-全部实验在单线程环境（`OMP_NUM_THREADS = 1`，MSYS2 UCRT64 `gfortran 16.1.0`）下运行。编译产出的 `libmoi_forced.a`、`forced_check.exe` 与 `forced_driver.exe` 经 `nm` 符号扫描确认，含 `fmm`、`poisson` 或 `laplace_fmm` 的椭圆求解符号数均为 **`0`**。全篇时间收敛曲线统一采用标准对数坐标（左侧细步长、右侧粗步长）。
+本轮从 2026-12-15T16:24:43+08:00 开始，使用 GNU Fortran (Rev5, Built by MSYS2 project) 16.1.0。每个 Fortran 进程只用一个线程。精度任务可以并行，表 5.5 和表 6.11 的专项计时逐项串行运行。收敛表中的耗时只作运行记录。每次调用都使用严格容量模式，运行时检查见下表。
 
 ### 5.1 运行时检查、特殊函数与多项式精确性测试 {#zh-sec-5-1}
 
 开启数组越界等全量运行时检查（`-O0 -g -fcheck=all`）运行 `forced_check.exe selftest`，依次检验四倍精度 `real128` 特殊函数 `ierfc_vec(0..14, xi)` 与闭式矩 $\mu_{k,q}$ 互验、$L=18$ 深层四叉树壁导数精度（综合指标取绝对误差和相对误差的最大值）、三项针对性回归断言、多树线性组合，以及粗步长 $N_T=4$ 下多项式型 Duhamel 被积函数的代数精确性：
 
 ```text
+CHECK_FORCED_LIMITS_OK
 IERFC_QUAD128_OK max_abs= 3.331E-16 max_rel= 1.223E-15
 MOMENT_MU_QUAD128_OK max_err= 6.939E-18
-DEEP_L18_DERIV_OK rel_err= 1.402E-08
-AUDIT_TIMESLICE_OK ord_gl2= 4.749 ord_gl3= 6.288
-AUDIT_SPATIAL_OK hiwave_c4_rel= 7.687E-09 spot_lev_x=9 spot_c2_rel= 1.947E-12
-AUDIT_SEMILINEAR_OK bub_alias_err= 1.335E-10 pos_branch_u= 0.188549
-TREE_ALGEBRA_OK err= 3.747E-16 coarsened_leaves=4
+DEEP_L18_DERIV_OK rel_err= 1.084E-09
+AUDIT_TIMESLICE_OK ord_gl2= 4.749 ord_gl3= 6.750
+AUDIT_SPATIAL_OK hiwave_c4_rel= 5.568E-09 spot_lev_x=9 spot_c2_rel= 1.822E-12
+WALL_CACHE_AND_LEADING_C4_OK
+AUDIT_SEMILINEAR_OK bub_alias_err= 2.274E-12 pos_branch_u= 0.188549
+TREE_ALGEBRA_OK err= 4.163E-16 coarsened_leaves=4
 ROBUST_GUARDS_OK twin_leaves=145 spike_err= 3.242E-07
-POLY_EXACT TRAP(deg1) steady_calls=1 err_inf= 7.103E-14 wall= 6.028E-17
-POLY_EXACT GL1(deg1) steady_calls=2 err_inf= 7.105E-14 wall= 4.628E-17
-POLY_EXACT EAM3(deg2) steady_calls=2 err_inf= 6.897E-14 wall= 4.488E-17
-POLY_EXACT SIMP(deg3) steady_calls=2 err_inf= 6.853E-14 wall= 4.885E-17
-POLY_EXACT EAM4(deg3) steady_calls=3 err_inf= 6.853E-14 wall= 5.226E-17
-POLY_EXACT GL3(deg5) steady_calls=4 err_inf= 6.847E-14 wall= 4.186E-17
+POLY_EXACT TRAP(deg1) steady_calls=1 err_inf= 7.017E-14 wall= 8.853E-17
+POLY_EXACT GL1(deg1) steady_calls=2 err_inf= 7.019E-14 wall= 7.851E-17
+POLY_EXACT EAM3(deg2) steady_calls=2 err_inf= 6.789E-14 wall= 9.190E-17
+POLY_EXACT SIMP(deg3) steady_calls=2 err_inf= 6.778E-14 wall= 7.611E-17
+POLY_EXACT EAM4(deg3) steady_calls=3 err_inf= 7.030E-14 wall= 8.260E-17
+POLY_EXACT GL3(deg5) steady_calls=4 err_inf= 6.764E-14 wall= 8.289E-17
+VARSTEP_POLY_EXACT_OK err_inf= 6.747E-14 wall= 8.656E-17
+VARSTEP_COMPAT_OK ord_eam3= 2.930 ord_eam4= 4.135 ord_semi_pc4= 3.788
+ADAPT_DT_EAM4_OK acc=22 rej=1 err_1e-4= 6.748E-05 err_1e-6= 1.233E-06 dt_min= 2.727E-03 dt_max= 9.777E-03
 SELFTEST_PASS
 ```
 
-![图 5.1：重复积分互补误差函数正向递推与分段无相消算法的相对误差对比（左）及归一化近壁短时求积亏量核剖面（右）。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_special_fn.png)
+![图 5.1：重复积分互补误差函数的两种 Python 算法相对误差（a），以及 k = 0、1 的归一化求积亏量（b、c）。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_special_fn.png)
 
-图 5.1(a) 显示，在 $[0, 5.5]$ 的 111 个等距采样点上，直接正向三项递推的最大相对误差在 10 阶约为 `1.04e-3`，在 14 阶升至约 `2.00`；分段无相消算法在 $[0, 6]$ 的 121 个等距采样点、0 至 14 阶上的最大绝对误差为 `3.331e-16`，参考值大于 `1e-25` 时的最大相对误差为 `1.223e-15`。闭式矩 $\mu_{k,q}$ 与四倍精度数值积分的最大偏差为 `6.939e-18`。
+图 5.1(a) 以 50 位精度的参考值核对 Python 复现算法，在 [0, 5.5] 上等距取 111 点。正向递推在 n = 10、14 的最大相对误差为 1.040e-03、2.001e+00，分段算法在图示四个阶数上最大为 1.095e-15。另用四倍精度检验 Fortran 实现，在 [0, 6]、n = 0–14 上的最大绝对误差为 3.331E-16，参考值大于 1e-25 时最大相对误差为 1.223E-15。闭式矩的最大绝对偏差为 6.939E-18。
 
-当被积函数在时间上为严格 $m$ 次多项式且满足壁面相容条件时，上述六组格式在粗步长 $N_T = 4$ 下的采样最大误差介于 `6.847e-14` 与 `7.105e-14` 之间，与命题 2.1 一致。
+六种多项式检验的最大误差及壁面残差逐项列在运行日志中。检查构建和优化构建都必须返回 SELFTEST_PASS。
 
 ### 5.2 多模态相容源时间收敛与四档容差扫描 {#zh-sec-5-2}
 
@@ -929,52 +940,54 @@ $$
 u_{\text{ex}}(x,z,t) = \cos(15t+0.3)\big[\sin(2\pi x)+0.5\cos(4\pi x)\big]\sin(\pi z) + 0.4\sin(25t)\cos(2\pi x)\sin(3\pi z).
 $$
 
+观测阶按相邻实测网格计算，误差在给定网格上采样。表 5.1–5.4 的耗时是并发精度测试的诊断值。表 5.5 和表 6.11 使用单独串行计时。单步调用数取末步，总调用数包括启动。
+
 **表 5.1** 多模态相容振荡源（`P1_modal`，$d=0.2,\;T=0.2,\;\varepsilon_{\text{FGT}}=10^{-12}$）下七种格式的收敛阶与边界残差。
 
 |时间格式|步数 $N_T$|$\Delta t$|每步 FGT（总调用）|步末物理叶|$\lVert e\rVert_{L_\infty}$|观测阶|$\lVert e\rVert_{L_2}$|观测阶|壁温 / 周期缝残差|总耗时|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|梯形 / EAM2（2 阶）|4|`0.05`|1 (4)|1039|`1.199e-01`|—|`4.536e-02`|—|`2.32e-15` / `1.35e-14`|0.45s|
-||8|`0.025`|1 (8)|1024|`2.988e-02`|2.00|`1.139e-02`|1.99|`2.48e-15` / `3.22e-15`|0.88s|
-||16|`0.0125`|1 (16)|1024|`7.458e-03`|2.00|`2.848e-03`|2.00|`2.43e-15` / `3.00e-15`|2.51s|
-||32|`0.00625`|1 (32)|1024|`1.864e-03`|2.00|`7.120e-04`|2.00|`3.72e-15` / `2.89e-15`|5.20s|
-||64|`0.003125`|1 (64)|1024|`4.659e-04`|2.00|`1.780e-04`|2.00|`3.10e-15` / `3.11e-15`|17.86s|
-|中点 GL-1（2 阶）|4|`0.05`|2 (8)|1024|`6.015e-02`|—|`2.264e-02`|—|`2.66e-15` / `7.99e-15`|0.57s|
-||8|`0.025`|2 (16)|1024|`1.496e-02`|2.01|`5.691e-03`|1.99|`2.43e-15` / `3.11e-15`|1.80s|
-||16|`0.0125`|2 (32)|1024|`3.731e-03`|2.00|`1.424e-03`|2.00|`2.94e-15` / `2.89e-15`|4.86s|
-||32|`0.00625`|2 (64)|1024|`9.319e-04`|2.00|`3.560e-04`|2.00|`3.30e-15` / `2.89e-15`|13.11s|
-|EAM3（3 阶）|4|`0.05`|2 (10)|1216|`6.529e-02`|—|`2.649e-02`|—|`2.13e-15` / `2.60e-14`|1.02s|
-||8|`0.025`|2 (18)|1024|`1.055e-02`|2.63|`4.295e-03`|2.62|`2.61e-15` / `3.55e-15`|1.81s|
-||16|`0.0125`|2 (34)|1024|`1.481e-03`|2.83|`6.164e-04`|2.80|`2.54e-15` / `3.11e-15`|4.58s|
-||32|`0.00625`|2 (66)|1024|`1.953e-04`|2.92|`8.268e-05`|2.90|`3.38e-15` / `3.22e-15`|11.63s|
-||64|`0.003125`|2 (130)|1024|`2.503e-05`|2.96|`1.071e-05`|2.95|`3.06e-15` / `3.22e-15`|28.40s|
-|Simpson Lobatto-3（4 阶）|4|`0.05`|2 (8)|1024|`1.775e-03`|—|`7.301e-04`|—|`2.40e-15` / `1.24e-14`|0.94s|
-||8|`0.025`|2 (16)|1024|`1.177e-04`|3.91|`4.639e-05`|3.98|`2.58e-15` / `3.77e-15`|2.19s|
-||16|`0.0125`|2 (32)|1024|`7.464e-06`|3.98|`2.912e-06`|3.99|`2.82e-15` / `3.22e-15`|5.80s|
-||32|`0.00625`|2 (64)|1024|`4.682e-07`|3.99|`1.822e-07`|4.00|`3.47e-15` / `3.00e-15`|15.06s|
-||64|`0.003125`|2 (128)|1024|`2.929e-08`|4.00|`1.139e-08`|4.00|`3.06e-15` / `3.11e-15`|30.83s|
-|Gauss GL-2（4 阶）|4|`0.05`|3 (12)|1024|`1.177e-03`|—|`4.862e-04`|—|`8.75e-15` / `5.77e-15`|1.12s|
-||8|`0.025`|3 (24)|1024|`7.836e-05`|3.91|`3.092e-05`|3.98|`3.05e-15` / `2.55e-15`|2.89s|
-||16|`0.0125`|3 (48)|1024|`4.975e-06`|3.98|`1.941e-06`|3.99|`6.34e-15` / `2.11e-15`|6.87s|
-||32|`0.00625`|3 (96)|1024|`3.121e-07`|3.99|`1.215e-07`|4.00|`2.99e-15` / `2.89e-15`|19.55s|
-|EAM4（4 阶）|4|`0.05`|3 (14)|1438|`4.462e-02`|—|`1.918e-02`|—|`2.19e-15` / `8.57e-14`|1.71s|
-||8|`0.025`|3 (26)|1066|`4.184e-03`|3.41|`2.064e-03`|3.22|`2.37e-15` / `5.33e-15`|2.66s|
-||16|`0.0125`|3 (50)|1024|`3.884e-04`|3.43|`1.692e-04`|3.61|`2.50e-15` / `3.55e-15`|6.38s|
-||32|`0.00625`|3 (98)|1024|`2.947e-05`|3.72|`1.210e-05`|3.81|`3.56e-15` / `3.11e-15`|16.77s|
-||64|`0.003125`|3 (194)|1024|`2.026e-06`|3.86|`8.091e-07`|3.90|`3.20e-15` / `3.11e-15`|35.97s|
-|Gauss GL-3（6 阶）|4|`0.05`|4 (16)|1054|`8.201e-06`|—|`3.809e-06`|—|`2.55e-15` / `1.57e-14`|1.95s|
-||8|`0.025`|4 (32)|1024|`1.478e-07`|5.79|`6.563e-08`|5.86|`5.74e-15` / `4.88e-15`|4.42s|
-||16|`0.0125`|4 (64)|1024|`2.388e-09`|5.95|`1.051e-09`|5.96|`4.10e-15` / `3.00e-15`|12.09s|
-||32|`0.00625`|4 (128)|1024|`3.750e-11`|5.99|`1.653e-11`|5.99|`3.13e-15` / `2.66e-15`|28.00s|
+|梯形 / EAM2（2 阶）|4|`0.05`|1 (4)|1039|`1.199e-01`|—|`4.536e-02`|—|`2.93e-15` / `1.12e-14`|0.87s|
+||8|`0.025`|1 (8)|1024|`2.988e-02`|2.00|`1.139e-02`|1.99|`2.68e-15` / `4.22e-15`|1.74s|
+||16|`0.0125`|1 (16)|1024|`7.458e-03`|2.00|`2.848e-03`|2.00|`2.69e-15` / `4.22e-15`|4.67s|
+||32|`0.00625`|1 (32)|1024|`1.864e-03`|2.00|`7.120e-04`|2.00|`7.00e-15` / `8.99e-15`|7.85s|
+||64|`0.003125`|1 (64)|1024|`4.659e-04`|2.00|`1.780e-04`|2.00|`1.39e-14` / `3.09e-14`|23.55s|
+|中点 GL-1（2 阶）|4|`0.05`|2 (8)|1024|`6.015e-02`|—|`2.264e-02`|—|`2.61e-15` / `7.99e-15`|1.35s|
+||8|`0.025`|2 (16)|1024|`1.496e-02`|2.01|`5.691e-03`|1.99|`2.72e-15` / `4.00e-15`|3.87s|
+||16|`0.0125`|2 (32)|1024|`3.731e-03`|2.00|`1.424e-03`|2.00|`3.55e-15` / `3.33e-15`|8.12s|
+||32|`0.00625`|2 (64)|1024|`9.319e-04`|2.00|`3.560e-04`|2.00|`7.42e-15` / `9.96e-15`|17.27s|
+|EAM3（3 阶）|4|`0.05`|2 (10)|1414|`6.529e-02`|—|`2.649e-02`|—|`2.89e-15` / `2.49e-14`|1.74s|
+||8|`0.025`|2 (18)|1036|`1.055e-02`|2.63|`4.295e-03`|2.62|`3.43e-15` / `4.66e-15`|3.33s|
+||16|`0.0125`|2 (34)|1024|`1.481e-03`|2.83|`6.164e-04`|2.80|`2.67e-15` / `4.00e-15`|7.55s|
+||32|`0.00625`|2 (66)|1024|`1.953e-04`|2.92|`8.268e-05`|2.90|`7.09e-15` / `8.72e-15`|15.28s|
+||64|`0.003125`|2 (130)|1024|`2.503e-05`|2.96|`1.071e-05`|2.95|`1.38e-14` / `3.09e-14`|37.07s|
+|Simpson Lobatto-3（4 阶）|4|`0.05`|2 (8)|1024|`1.775e-03`|—|`7.301e-04`|—|`2.72e-15` / `6.00e-15`|1.81s|
+||8|`0.025`|2 (16)|1024|`1.177e-04`|3.91|`4.639e-05`|3.98|`2.54e-15` / `5.33e-15`|4.69s|
+||16|`0.0125`|2 (32)|1024|`7.464e-06`|3.98|`2.912e-06`|3.99|`3.17e-15` / `3.22e-15`|8.93s|
+||32|`0.00625`|2 (64)|1024|`4.682e-07`|3.99|`1.822e-07`|4.00|`7.29e-15` / `9.85e-15`|18.68s|
+||64|`0.003125`|2 (128)|1024|`2.929e-08`|4.00|`1.139e-08`|4.00|`1.35e-14` / `3.00e-14`|39.78s|
+|Gauss GL-2（4 阶）|4|`0.05`|3 (12)|1024|`1.177e-03`|—|`4.862e-04`|—|`1.50e-14` / `2.11e-15`|2.19s|
+||8|`0.025`|3 (24)|1024|`7.836e-05`|3.91|`3.092e-05`|3.98|`7.87e-15` / `4.82e-15`|5.52s|
+||16|`0.0125`|3 (48)|1024|`4.975e-06`|3.98|`1.941e-06`|3.99|`8.35e-15` / `3.22e-15`|10.04s|
+||32|`0.00625`|3 (96)|1024|`3.121e-07`|3.99|`1.215e-07`|4.00|`8.28e-15` / `8.49e-15`|22.84s|
+|EAM4（4 阶）|4|`0.05`|3 (14)|2482|`4.462e-02`|—|`1.918e-02`|—|`3.08e-15` / `1.53e-13`|2.75s|
+||8|`0.025`|3 (26)|1516|`4.184e-03`|3.41|`2.064e-03`|3.22|`3.55e-15` / `8.10e-14`|4.97s|
+||16|`0.0125`|3 (50)|1066|`3.884e-04`|3.43|`1.692e-04`|3.61|`3.60e-15` / `6.61e-15`|10.46s|
+||32|`0.00625`|3 (98)|1024|`2.947e-05`|3.72|`1.210e-05`|3.81|`7.32e-15` / `9.19e-15`|21.78s|
+||64|`0.003125`|3 (194)|1024|`2.026e-06`|3.86|`8.091e-07`|3.90|`1.38e-14` / `3.16e-14`|48.84s|
+|Gauss GL-3（6 阶）|4|`0.05`|4 (16)|1057|`8.201e-06`|—|`3.809e-06`|—|`1.83e-15` / `1.50e-14`|3.50s|
+||8|`0.025`|4 (32)|1024|`1.478e-07`|5.79|`6.563e-08`|5.86|`5.86e-15` / `5.05e-15`|7.36s|
+||16|`0.0125`|4 (64)|1024|`2.389e-09`|5.95|`1.051e-09`|5.96|`3.18e-15` / `4.00e-15`|16.04s|
+||32|`0.00625`|4 (128)|1024|`3.773e-11`|5.98|`1.660e-11`|5.98|`6.70e-15` / `1.08e-14`|31.90s|
 
-![图 5.2：多模态相容源时间收敛阶、Case 1 的四档 FGT 与树容差扫描与工作精度图。](../../../assets/moi-fgt-forced/figures/fig_time_convergence.png)
+![图 5.2：多模态相容源的时间收敛（a），Case 1 的 FGT 与树容差联动扫描（b），多模态误差与含启动的实际 FGT 调用总数（c）。](../../../assets/moi-fgt-forced/figures/fig_time_convergence.png)
 
-表 5.1 显示，各格式随时间加密均趋近各自设计阶：最细区间上 `EAM4` 的 $L_\infty$ 与 $L_2$ 观测阶分别为 `3.86` 和 `3.90`，`SIMPSON` 在 $N_T=64$ 达 `2.929e-08`，`GL3` 在 $N_T=32$ 达 `3.750e-11`。左端点合并使 `TRAP` 每步 FGT 调用从 `2` 次减为 **`1` 次**，终点误差差值仅 `2.22e-16`。
+表 5.1 最后两档步数的最大误差观测阶分别为 TRAP 2.00, GL1 2.00, EAM3 2.96, SIMPSON 4.00, GL2 3.99, EAM4 3.86, GL3 5.98。已接近空间误差或舍入误差的区间不能单独用于估算时间阶。
 
-图 5.2(b) 另取 Case 1（$T=0.1$），同步设置树容差 `max(1e-13, 0.1 × eps_fgt)`。在四档 FGT 容差下，`GL-3` 取 64 步的采样最大误差依次为 `4.20e-08`、`3.73e-10`、`1.66e-12`、`1.08e-14`。同一容差下误差随步数略有累积，例如 `eps_fgt = 1e-4` 时 `SIMPSON` 的误差从 16 步的 `3.04e-8` 增至 128 步的 `1.64e-7`。
+图 5.2(b) 在 Case 1 上同时改变 FGT 和树容差，采用 tol_tree = max(1e-13, 0.1 eps_fgt)。
 
 ### 5.3 跨周期接缝移动热斑自适应演化与相容半线性验证 {#zh-sec-5-3}
 
-考察两类空间局域化移动热斑算例，均开启近壁修正（`wall_bl_corr = .true.`），取 $\varepsilon_{\text{FGT}} = 10^{-12}$，$\varepsilon_{\text{tree}} = 10^{-13}$，$d=0.02,\; T=0.40$，热斑中心轨迹、宽度与周期镜像平方距离为
+两类移动热斑均取 d = 0.02、T = 0.4，启用壁面修正。eps_fgt = 1e-10，tol_tree = 1e-11。热斑沿下式给出的周期轨迹移动。
 
 $$
 \begin{aligned}
@@ -985,125 +998,120 @@ $$
 
 1. **零初值移动高斯外源驱动**（表 5.2）：从 $u_0 \equiv 0$ 出发，取外源（$\tilde r_m^2 < 42\sigma^2$ 截断）
 
-    $$
-    f(x,z,t) = 10(1+0.3\cos 10t)\sin^2(\pi z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big),
-    $$
+$$
+f(x,z,t) = 10(1+0.3\cos 10t)\sin^2(\pi z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big),
+$$
 
-    其中 $\sin^2(\pi z)$ 使固壁处函数值为零，但截断高斯覆盖固壁时二阶法向导数非零；独立参考解由 $192\times 192$ Fourier–Sine 谱配 64 段 8 点 Gauss 积分给出（谱自收敛残差 `2.82e-16`）。
+   其中 $\sin^2(\pi z)$ 使固壁处函数值为零，但截断高斯覆盖固壁时二阶法向导数非零；独立参考解由 $192\times 192$ Fourier–Sine 谱配 64 段 8 点 Gauss 积分给出（谱自收敛残差 `2.82e-16`）。
+2. **跨周期接缝制造解**（表 5.3、图 5.3）。三个镜像同样采用 $\tilde r_m^2<42\sigma^2$ 截断。
 
-2. **跨 $x=0\equiv 1$ 周期接缝的制造解算例**（表 5.3、图 5.3）：取精确解与纵向包络（`tests/forced_driver.f90:134` 注释写 $m=-2..2$，实际循环为 $m=-1..1$）
+$$
+u_{\text{ex}}(x,z,t) = (1+0.3\cos 12t)\,W(z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big), \qquad W(z) = 256z^4(1-z)^4,
+$$
 
-    $$
-    u_{\text{ex}}(x,z,t) = (1+0.3\cos 12t)\,W(z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big), \qquad W(z) = 256z^4(1-z)^4,
-    $$
-
-    包络在 $z=0,1$ 处满足 $c_0=c_2=0$ 而四阶导数非零，制造源取 $f = \partial_t u_{\text{ex}} - d\Delta u_{\text{ex}}$，在 $161\times 161$ 单元中心网格上统计误差。
+   纵向包络 $W$ 在 $z=0,1$ 处满足 $c_0=c_2=0$ 而四阶导数非零，制造源取 $f = \partial_t u_{\text{ex}} - d\Delta u_{\text{ex}}$，在 $161\times 161$ 单元中心网格上统计误差。
 
 **表 5.2** 零初值、移动高斯外源驱动的局域热斑（对比独立 Fourier–Sine 谱参考解）的动态自适应时间收敛阶。
 
 |时间格式|步数 $N_T$|$\Delta t$|每步 FGT（总调用）|步末物理叶|$\lVert e\rVert_{L_\infty}$|观测阶|$\lVert e\rVert_{L_2}$|观测阶|壁温 / 周期缝残差|总耗时|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|梯形 / EAM2（2 阶）|8|`0.05`|1 (8)|844|`3.893e-02`|—|`2.808e-03`|—|`4.74e-11` / `6.12e-12`|1.26s|
-||16|`0.025`|1 (16)|784|`1.026e-02`|1.92|`7.149e-04`|1.97|`4.38e-11` / `8.70e-12`|1.83s|
-||32|`0.0125`|1 (32)|796|`2.598e-03`|1.98|`1.792e-04`|2.00|`4.34e-11` / `8.58e-12`|5.10s|
-||64|`0.00625`|1 (64)|790|`6.514e-04`|2.00|`4.481e-05`|2.00|`4.35e-11` / `7.73e-11`|8.52s|
-|EAM3（3 阶）|8|`0.05`|2 (18)|826|`2.060e-02`|—|`1.620e-03`|—|`3.90e-11` / `6.07e-12`|2.18s|
-||16|`0.025`|2 (34)|790|`3.846e-03`|2.42|`2.845e-04`|2.51|`4.40e-11` / `8.90e-12`|4.11s|
-||32|`0.0125`|2 (66)|793|`6.005e-04`|2.68|`4.301e-05`|2.73|`4.36e-11` / `8.57e-12`|8.61s|
-||64|`0.00625`|2 (130)|796|`8.473e-05`|2.83|`5.953e-06`|2.85|`4.29e-11` / `7.73e-11`|17.25s|
-|Simpson（4 阶）|8|`0.05`|2 (16)|793|`1.034e-03`|—|`8.086e-05`|—|`4.26e-11` / `7.46e-12`|2.11s|
-||16|`0.025`|2 (32)|796|`7.996e-05`|3.69|`5.900e-06`|3.78|`4.34e-11` / `8.68e-12`|4.19s|
-||32|`0.0125`|2 (64)|796|`5.228e-06`|3.93|`3.793e-07`|3.96|`4.33e-11` / `8.57e-12`|9.51s|
-||64|`0.00625`|2 (128)|796|`3.291e-07`|3.99|`2.383e-08`|3.99|`4.29e-11` / `7.73e-11`|18.59s|
-|Gauss GL-2（4 阶）|8|`0.05`|3 (24)|787|`6.815e-04`|—|`5.355e-05`|—|`4.40e-11` / `7.88e-11`|3.24s|
-||16|`0.025`|3 (48)|781|`5.319e-05`|3.68|`3.927e-06`|3.77|`4.34e-11` / `8.69e-12`|5.22s|
-||32|`0.0125`|3 (96)|754|`3.484e-06`|3.93|`2.528e-07`|3.96|`4.33e-11` / `7.73e-11`|15.12s|
-||64|`0.00625`|3 (192)|727|`2.194e-07`|3.99|`1.589e-08`|3.99|`4.29e-11` / `7.73e-11`|22.45s|
+|梯形 / EAM2（2 阶）|8|`0.05`|1 (8)|880|`3.893e-02`|—|`2.808e-03`|—|`8.53e-12` / `5.77e-12`|2.67s|
+||16|`0.025`|1 (16)|823|`1.026e-02`|1.92|`7.149e-04`|1.97|`5.70e-12` / `8.70e-12`|4.38s|
+||32|`0.0125`|1 (32)|832|`2.598e-03`|1.98|`1.792e-04`|2.00|`5.67e-12` / `8.58e-12`|8.01s|
+||64|`0.00625`|1 (64)|829|`6.514e-04`|2.00|`4.481e-05`|2.00|`7.60e-12` / `8.81e-12`|17.10s|
+|EAM3（3 阶）|8|`0.05`|2 (18)|865|`2.060e-02`|—|`1.620e-03`|—|`4.17e-12` / `5.94e-12`|5.11s|
+||16|`0.025`|2 (34)|829|`3.846e-03`|2.42|`2.845e-04`|2.51|`4.35e-12` / `8.63e-12`|8.08s|
+||32|`0.0125`|2 (66)|826|`6.005e-04`|2.68|`4.301e-05`|2.73|`5.46e-12` / `8.57e-12`|13.87s|
+||64|`0.00625`|2 (130)|832|`8.473e-05`|2.83|`5.953e-06`|2.85|`5.95e-12` / `8.81e-12`|29.48s|
+|Simpson（4 阶）|8|`0.05`|2 (16)|835|`1.034e-03`|—|`8.086e-05`|—|`3.99e-12` / `6.07e-12`|6.20s|
+||16|`0.025`|2 (32)|832|`7.996e-05`|3.69|`5.900e-06`|3.78|`5.72e-12` / `8.68e-12`|10.16s|
+||32|`0.0125`|2 (64)|832|`5.228e-06`|3.93|`3.793e-07`|3.96|`6.54e-12` / `8.57e-12`|19.15s|
+||64|`0.00625`|2 (128)|835|`3.291e-07`|3.99|`2.383e-08`|3.99|`1.21e-11` / `8.81e-12`|39.73s|
+|Gauss GL-2（4 阶）|8|`0.05`|3 (24)|826|`6.815e-04`|—|`5.355e-05`|—|`4.74e-12` / `9.42e-12`|7.53s|
+||16|`0.025`|3 (48)|838|`5.319e-05`|3.68|`3.927e-06`|3.77|`5.69e-12` / `8.69e-12`|10.58s|
+||32|`0.0125`|3 (96)|838|`3.484e-06`|3.93|`2.528e-07`|3.96|`4.58e-12` / `8.57e-12`|21.54s|
+||64|`0.00625`|3 (192)|835|`2.194e-07`|3.99|`1.589e-08`|3.99|`2.08e-11` / `8.81e-12`|44.23s|
 
 **表 5.3** 跨 $x=0\equiv 1$ 周期接缝移动热斑（$d=0.02,\; T=0.40$）在动态自适应四叉树上的收敛表现。
 
 |时间格式|步数 $N_T$|$\Delta t$|每步 FGT（总调用）|步末物理叶|$\lVert e\rVert_{L_\infty}$|观测阶|$\lVert e\rVert_{L_2}$|观测阶|壁温 / 周期缝残差|总耗时|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|梯形 / EAM2（2 阶）|8|`0.05`|1 (8)|1225|`2.148e-01`|—|`1.520e-02`|—|`3.47e-11` / `1.38e-11`|1.94s|
-||16|`0.025`|1 (16)|898|`5.897e-02`|1.86|`4.021e-03`|1.92|`2.41e-11` / `1.58e-11`|2.60s|
-||32|`0.0125`|1 (32)|841|`1.515e-02`|1.96|`1.015e-03`|1.99|`1.27e-11` / `1.94e-11`|6.75s|
-||64|`0.00625`|1 (64)|802|`3.814e-03`|1.99|`2.541e-04`|2.00|`2.01e-11` / `1.86e-11`|10.11s|
-|EAM3（3 阶）|8|`0.05`|2 (18)|1519|`1.320e-01`|—|`1.020e-02`|—|`6.24e-12` / `1.20e-11`|3.66s|
-||16|`0.025`|2 (34)|1021|`2.648e-02`|2.32|`2.046e-03`|2.32|`1.30e-11` / `1.19e-11`|6.41s|
-||32|`0.0125`|2 (66)|922|`4.393e-03`|2.59|`3.328e-04`|2.62|`3.20e-12` / `1.16e-11`|12.36s|
-||64|`0.00625`|2 (130)|817|`6.444e-04`|2.77|`4.789e-05`|2.80|`1.92e-11` / `1.28e-11`|22.40s|
-|Simpson（4 阶）|8|`0.05`|2 (16)|1243|`1.076e-02`|—|`7.822e-04`|—|`1.19e-11` / `1.13e-11`|3.31s|
-||16|`0.025`|2 (32)|967|`9.196e-04`|3.55|`6.313e-05`|3.63|`7.12e-13` / `1.49e-11`|5.83s|
-||32|`0.0125`|2 (64)|850|`6.283e-05`|3.87|`4.165e-06`|3.92|`3.05e-12` / `1.33e-11`|12.71s|
-||64|`0.00625`|2 (128)|805|`4.004e-06`|3.97|`2.631e-07`|3.98|`2.60e-12` / `1.29e-11`|23.34s|
-|EAM4（4 阶）|8|`0.05`|3 (26)|1633|`9.680e-02`|—|`8.017e-03`|—|`6.95e-12` / `1.36e-11`|5.71s|
-||16|`0.025`|3 (50)|1210|`1.804e-02`|2.42|`1.333e-03`|2.59|`8.19e-12` / `1.14e-11`|10.33s|
-||32|`0.0125`|3 (98)|982|`2.191e-03`|3.04|`1.535e-04`|3.12|`3.07e-12` / `1.31e-11`|20.04s|
-||64|`0.00625`|3 (194)|904|`1.996e-04`|3.46|`1.362e-05`|3.49|`9.71e-12` / `1.31e-11`|33.07s|
+|梯形 / EAM2（2 阶）|8|`0.05`|1 (8)|6760|`2.148e-01`|—|`1.520e-02`|—|`2.90e-12` / `1.38e-11`|8.81s|
+||16|`0.025`|1 (16)|4261|`5.897e-02`|1.86|`4.021e-03`|1.92|`1.49e-12` / `1.58e-11`|9.15s|
+||32|`0.0125`|1 (32)|2593|`1.515e-02`|1.96|`1.015e-03`|1.99|`2.19e-12` / `1.94e-11`|15.03s|
+||64|`0.00625`|1 (64)|1810|`3.814e-03`|1.99|`2.541e-04`|2.00|`3.24e-12` / `1.86e-11`|22.80s|
+|EAM3（3 阶）|8|`0.05`|2 (18)|20797|`1.320e-01`|—|`1.020e-02`|—|`2.65e-12` / `1.20e-11`|33.02s|
+||16|`0.025`|2 (34)|12583|`2.648e-02`|2.32|`2.046e-03`|2.32|`4.01e-12` / `1.15e-11`|30.14s|
+||32|`0.0125`|2 (66)|7819|`4.393e-03`|2.59|`3.328e-04`|2.62|`3.20e-12` / `1.16e-11`|40.08s|
+||64|`0.00625`|2 (130)|4885|`6.444e-04`|2.77|`4.789e-05`|2.80|`3.89e-12` / `1.28e-11`|53.05s|
+|Simpson（4 阶）|8|`0.05`|2 (16)|16576|`1.076e-02`|—|`7.822e-04`|—|`3.78e-12` / `1.13e-11`|30.67s|
+||16|`0.025`|2 (32)|10195|`9.196e-04`|3.55|`6.313e-05`|3.63|`7.10e-13` / `1.49e-11`|28.77s|
+||32|`0.0125`|2 (64)|6541|`6.283e-05`|3.87|`4.165e-06`|3.92|`1.23e-12` / `1.33e-11`|37.19s|
+||64|`0.00625`|2 (128)|4201|`4.004e-06`|3.97|`2.631e-07`|3.98|`2.53e-12` / `1.29e-11`|59.74s|
+|EAM4（4 阶）|8|`0.05`|3 (26)|41593|`9.680e-02`|—|`8.017e-03`|—|`2.27e-12` / `1.36e-11`|108.38s|
+||16|`0.025`|3 (50)|24763|`1.804e-02`|2.42|`1.333e-03`|2.59|`2.64e-12` / `1.14e-11`|61.81s|
+||32|`0.0125`|3 (98)|16144|`2.191e-03`|3.04|`1.535e-04`|3.12|`7.21e-13` / `1.31e-11`|78.18s|
+||64|`0.00625`|3 (194)|9850|`1.996e-04`|3.46|`1.362e-05`|3.49|`2.87e-12` / `1.31e-11`|98.56s|
 
-![图 5.3：跨周期接缝移动热源在动态 2:1 平衡四叉树上的网格自动加密与尾迹粗化演化。](../../../assets/moi-fgt-forced/figures/fig_moving_spot_adaptive.png)
+![图 5.3：移动制造解，Simpson 共 32 步。上排使用统一色标，下排用颜色标出每个叶子的层级。为便于阅读，边框只画到 L7。](../../../assets/moi-fgt-forced/figures/fig_moving_spot_adaptive.png)
 
-自适应网格在 $N_T=64$ 时仅用 **`805` 片物理叶**（占均匀 L6 树 $4096$ 叶的 `19.7%`；图 5.3 右图为 $N_T=32$ 时的 `850` 叶快照）追踪热斑平稳穿越周期接缝，$x=0.80$ 处的初始加密区在热斑离开后自动粗化回 L3 叶盒。
+移动制造解用 64 步 Simpson 推进后的物理叶数为 4201，最大误差为 4.004e-06。最后两档观测阶为 TRAP 1.99, EAM3 2.77, SIMPSON 3.97, EAM4 3.46。
 
-表 5.3 中，`EAM4` 在 $N_T=64$（$\Delta t=0.00625$）处的观测阶仅为 `3.46`（$L_\infty$）/ `3.49`（$L_2$），误差 `1.996e-04` 约为同步数 `SIMPSON`（`4.004e-06`）的 `50` 倍。原因在于热斑移速 $v_x=1$、宽度 $\sigma=0.065$，多步 `EAM4` 的历史插值窗口跨越 $3\Delta t = 0.01875 \approx 0.29\sigma$（$N_T=8$ 时达 $3\Delta t \approx 2.3\sigma$），对快速平移窄源的时间多项式逼近明显粗于单步 $[0,\Delta t]$ 内部求积；同时包络 $W(z)=256z^4(1-z)^4$ 满足 $c_0=c_2=0,\;c_4\neq 0$，还可能触发第 4.1 节所述的按相邻幅值比截断。归档未包含更细步数以确认其渐近四阶表现。
-
-表 5.4 进一步检验相容制造源下半线性 `AM2`/`AM4`（平稳每步 $s-1 = 1, 3$ 次 FGT）与 `AB2–AM2`/`AB4–AM4`（预测步 $s+1 = 3, 5$ 次、校正步 0 次额外 FGT）的自启动收敛阶：
+表 5.4 进一步检验相容制造源下半线性 `AM2`/`AM4`（平稳每步 $s-1 = 1, 3$ 次 FGT）与 `AB2–AM2`/`AB4–AM4`（预测步 $s = 2, 4$ 次、校正步 0 次额外 FGT）的自启动收敛阶：
 
 **表 5.4** 相容制造源下半线性反应扩散四种耦合策略的收敛阶与每步 FGT 调用验证。
 
-|半线性推进策略|步数 $N_T$|$\Delta t$|平稳步 FGT（总调用）|步末物理叶|$\lVert e\rVert_{L_\infty}$|观测阶|壁温残差|单步耗时 (ms)|
+|半线性推进策略|步数 $N_T$|$\Delta t$|平稳步 FGT（总调用）|步末物理叶|$\lVert e\rVert_{L_\infty}$|观测阶|壁温残差|末步耗时 (ms)|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-|半线性 AM2（逐点隐式求根）|8|`0.025`|1 (8)|1024|`3.243e-02`|—|`2.70e-15`|174.2|
-||16|`0.0125`|1 (16)|1024|`8.113e-03`|2.00|`2.40e-15`|221.2|
-||32|`0.00625`|1 (32)|1024|`2.029e-03`|2.00|`3.34e-15`|206.7|
-||64|`0.003125`|1 (64)|1024|`5.072e-04`|2.00|`2.95e-15`|267.9|
-||128|`0.001563`|1 (128)|1024|`1.268e-04`|2.00|`2.10e-15`|196.9|
-|半线性 AB2–AM2（预测–校正）|8|`0.025`|3 (22)|1024|`2.621e-02`|—|`4.73e-15`|258.3|
-||16|`0.0125`|3 (46)|1024|`7.148e-03`|1.87|`2.75e-15`|418.7|
-||32|`0.00625`|3 (94)|1024|`1.892e-03`|1.92|`3.44e-15`|407.0|
-||64|`0.003125`|3 (190)|1024|`4.888e-04`|1.95|`3.40e-15`|704.1|
-||128|`0.001563`|3 (382)|1024|`1.244e-04`|1.97|`2.13e-15`|600.1|
-|半线性 AM4（逐点隐式求根）|8|`0.025`|3 (28)|15574|`4.432e-03`|—|`1.43e-14`|3382.5|
-||16|`0.0125`|3 (52)|11452|`4.173e-04`|3.41|`8.30e-15`|4300.9|
-||32|`0.00625`|3 (100)|1024|`3.197e-05`|3.71|`3.32e-15`|626.7|
-||64|`0.003125`|3 (196)|1024|`2.210e-06`|3.85|`2.95e-15`|565.0|
-||128|`0.001563`|3 (388)|1024|`1.452e-07`|3.93|`2.12e-15`|592.5|
-|半线性 AB4–AM4（预测–校正）|8|`0.025`|5 (40)|16384|`3.997e-03`|—|`1.43e-14`|4210.7|
-||16|`0.0125`|5 (80)|12697|`3.288e-04`|3.60|`8.02e-15`|7062.8|
-||32|`0.00625`|5 (160)|1024|`2.763e-05`|3.57|`3.43e-15`|850.8|
-||64|`0.003125`|5 (320)|1024|`2.041e-06`|3.76|`3.41e-15`|1066.5|
-||128|`0.001563`|5 (640)|1024|`1.393e-07`|3.87|`2.06e-15`|1061.0|
+|半线性 AM2（逐点隐式求根）|8|`0.025`|1 (8)|1024|`3.243e-02`|—|`2.64e-15`|380.4|
+||16|`0.0125`|1 (16)|1024|`8.113e-03`|2.00|`2.53e-15`|456.6|
+||32|`0.00625`|1 (32)|1024|`2.029e-03`|2.00|`7.08e-15`|593.6|
+||64|`0.003125`|1 (64)|1024|`5.072e-04`|2.00|`1.41e-14`|540.0|
+||128|`0.001563`|1 (128)|1024|`1.268e-04`|2.00|`7.05e-15`|355.9|
+|半线性 AB2–AM2（预测–校正）|8|`0.025`|2 (15)|1024|`3.222e-02`|—|`2.36e-15`|681.6|
+||16|`0.0125`|2 (31)|1024|`8.095e-03`|1.99|`2.45e-15`|784.6|
+||32|`0.00625`|2 (63)|1024|`2.027e-03`|2.00|`6.99e-15`|883.2|
+||64|`0.003125`|2 (127)|1024|`5.071e-04`|2.00|`1.38e-14`|917.1|
+||128|`0.001563`|2 (255)|1024|`1.268e-04`|2.00|`7.04e-15`|889.1|
+|半线性 AM4（逐点隐式求根）|8|`0.025`|3 (28)|12397|`4.432e-03`|—|`1.30e-14`|3019.1|
+||16|`0.0125`|3 (52)|4345|`4.173e-04`|3.41|`6.67e-15`|1723.8|
+||32|`0.00625`|3 (100)|1063|`3.197e-05`|3.71|`5.15e-14`|951.3|
+||64|`0.003125`|3 (196)|1024|`2.210e-06`|3.85|`1.41e-14`|917.8|
+||128|`0.001563`|3 (388)|1024|`1.452e-07`|3.93|`6.76e-15`|1063.1|
+|半线性 AB4–AM4（预测–校正）|8|`0.025`|4 (35)|11971|`4.505e-03`|—|`1.29e-14`|4161.0|
+||16|`0.0125`|4 (67)|1789|`4.156e-04`|3.44|`7.02e-15`|1974.2|
+||32|`0.00625`|4 (131)|1171|`3.189e-05`|3.70|`5.19e-14`|1589.2|
+||64|`0.003125`|4 (259)|1024|`2.207e-06`|3.85|`1.41e-14`|1532.8|
+||128|`0.001563`|4 (515)|1024|`1.451e-07`|3.93|`6.95e-15`|1389.8|
 
 注 1（逐点隐式求根）：表 5.4 中 `AM2` 与 `AM4` 进入第 4.5.2 节的二次分支后，先用 Citardauq 公式选取物理分支作为初值并检查残差；若未达容差，最多执行 12 次阻尼 Newton 修正（归档未记录逐节点迭代次数）。
 
-注 2（粗步长耗时来源）：两种四阶格式在 $N_T=8,16$ 时单步耗时达 `3.38–7.06 s`，到 $N_T=32$ 降至 `626.7 / 850.8 ms`。这一跃变并非源于根盒 Fourier 与平面波分支切换：本例 $d=T=0.2$，$N_T=8$（$\Delta t=0.025$）与 $N_T=16$（$\Delta t=0.0125$）下全部正滞后 $s=i\Delta t$ 对应的核宽 $\delta = 4ds \ge 0.010$ 均高于切换阈值 $\delta_c \approx 0.00905$，全部调用均走根盒 Fourier 分支，且同步长的 `AM2` 单步仅耗 `174.2–221.2 ms`。`data/current.json` 显示，直接原因是粗步长下自适应网格大幅膨胀：`AM4` 在 $N_T=8,16$ 步末叶数达 `15574` 与 `11452`（FGT 耗时 `2760.4 / 3701.4 ms`），`AB4–AM4` 达 `16384`（L7 满树）与 `12697`（FGT 耗时 `3879.2 / 6626.4 ms`）；加密至 $N_T\ge 32$ 后叶数回落至 `1024`（FGT 耗时 `384.1–889.4 ms`）。粗步长下究竟由 Richardson–Simpson 启动子步、预测外推过冲还是二次抗混叠探测触发了网格膨胀，归档未记录子步统计，需后续分项计时确认。
+半线性各方法在最细两档的最大误差观测阶为 AM2_IMPLICIT 2.00, PC2_AB_AM 2.00, AM4_IMPLICIT 3.93, PC4_AB_AM 3.93。
 
 ### 5.4 完整受迫时间步相对单胞双周期 FGT 的墙钟倍数基准 {#zh-sec-5-4}
 
-以同网格 $1\times 1$ 单胞双周期 `UNIT_PERIODIC` 为 `1.00×` 基准（L5 多级平面波区中位数 `86.72 ms`，L4 纯近场区 `8.99 ms`），轮换配对计时结果列于表 5.5 与图 5.4：
+以同网格 $1\times 1$ 单胞双周期 `UNIT_PERIODIC` 为 `1.00×` 基准（L5 多级平面波区中位数 `180.83 ms`，L4 纯近场区 `63.44 ms`），配对计时结果列于表 5.5 与图 5.4。
 
 **表 5.5** 完整受迫时间步相对 $1\times 1$ 单胞双周期 FGT 的墙钟时间倍数与非 FGT 开销占比。
 
 |完整时间步格式与配置|时间阶|每步 FGT calls|L5 平面波区：单步 ms（单胞倍数）|L4 近场加密区：单步 ms（单胞倍数）|二维移动斑自适应树：单步 ms（非 FGT 占比）|
 |---|:---:|---:|---:|---:|---:|
-|无源单步对照 `H(dt)u_n`（`MOI_CLIP`）|—|1|222.66（**2.58×**）|19.51（**2.20×**）|210.06（非 FGT `0.0%`）|
-|**梯形 / EAM2（左端合并，`MOI_CLIP`）**|$O(\Delta t^2)$|1|222.27（**2.76×**）|21.70（**2.43×**）|245.07（非 FGT `16.5%`）|
-|梯形 / EAM2（未合并分离调用，`MOI_CLIP`）|$O(\Delta t^2)$|2|426.83（**5.14×**）|40.44（**4.59×**）|372.29（非 FGT `11.2%`）|
-|梯形 / EAM2（左端合并，未裁剪 `MOI_FULL`）|$O(\Delta t^2)$|1|327.06（**3.97×**）|30.19（**3.41×**）|301.65（非 FGT `12.6%`）|
-|中点 GL-1（开区间，`MOI_CLIP`）|$O(\Delta t^2)$|2|351.18（**4.30×**）|40.59（**4.57×**）|309.73（非 FGT `12.5%`）|
-|**EAM3（左端合并，`MOI_CLIP`）**|$O(\Delta t^3)$|2|357.93（**4.41×**）|48.41（**5.40×**）|392.98（非 FGT `13.1%`）|
-|**Simpson Lobatto-3（左端合并，`MOI_CLIP`）**|$O(\Delta t^4)$|2|351.23（**4.44×**）|45.09（**5.12×**）|401.01（非 FGT `21.5%`）|
-|Simpson Lobatto-3（未裁剪 `MOI_FULL`）|$O(\Delta t^4)$|2|541.31（**6.20×**）|60.18（**6.76×**）|510.15（非 FGT `15.7%`）|
-|Gauss GL-2（开区间，`MOI_CLIP`）|$O(\Delta t^4)$|3|682.84（**8.39×**）|62.59（**7.19×**）|458.24（非 FGT `17.4%`）|
-|**EAM4（左端合并，`MOI_CLIP`）**|$O(\Delta t^4)$|3|607.51（**7.14×**）|74.31（**8.43×**）|519.93（非 FGT `11.8%`）|
+|无源单步对照 `H(dt)u_n`（`MOI_CLIP`）|—|1|215.34（**1.22×**）|80.12（**1.27×**）|70.03（非 FGT `0.0%`）|
+|**梯形 / EAM2（左端合并，`MOI_CLIP`）**|$O(\Delta t^2)$|1|206.74（**1.18×**）|88.62（**1.40×**）|502.23（非 FGT `84.3%`）|
+|梯形 / EAM2（未合并分离调用，`MOI_CLIP`）|$O(\Delta t^2)$|2|436.45（**2.47×**）|179.15（**2.84×**）|600.89（非 FGT `70.3%`）|
+|梯形 / EAM2（左端合并，未裁剪 `MOI_FULL`）|$O(\Delta t^2)$|1|645.49（**3.66×**）|141.80（**2.25×**）|666.73（非 FGT `63.4%`）|
+|中点 GL-1（开区间，`MOI_CLIP`）|$O(\Delta t^2)$|2|367.12（**2.05×**）|191.01（**3.03×**）|606.99（非 FGT `70.2%`）|
+|**EAM3（左端合并，`MOI_CLIP`）**|$O(\Delta t^3)$|2|369.64（**2.06×**）|191.91（**3.04×**）|986.14（非 FGT `83.8%`）|
+|**Simpson Lobatto-3（左端合并，`MOI_CLIP`）**|$O(\Delta t^4)$|2|377.03（**2.08×**）|199.29（**3.16×**）|1221.58（非 FGT `84.0%`）|
+|Simpson Lobatto-3（未裁剪 `MOI_FULL`）|$O(\Delta t^4)$|2|1088.18（**6.19×**）|337.91（**5.32×**）|1420.83（非 FGT `66.6%`）|
+|Gauss GL-2（开区间，`MOI_CLIP`）|$O(\Delta t^4)$|3|740.78（**4.20×**）|351.35（**5.54×**）|1173.71（非 FGT `78.7%`）|
+|**EAM4（左端合并，`MOI_CLIP`）**|$O(\Delta t^4)$|3|627.82（**3.56×**）|307.01（**4.78×**）|1559.17（非 FGT `87.0%`）|
 
-注 1（配对比值与中位数）：表 5.5 中“单胞倍数”取同批次内与各自交替运行计时的 $1\times 1$ 单胞双周期 FGT 耗时配对比值之中位数，单步毫秒数则单独取中位数。由于轮换计时期间单胞基准自身存在批内漂移，若直接用单步中位数除以全局单胞基准中位数（L5 为 `86.72 ms`），会与表中配对倍数相差最高约 8%：例如 L5 合并梯形步 `222.27 ms` 直接折算为 `2.56×`，表面低于无源对照 `222.66 ms`，而同批配对倍数为 `2.76×`（高于无源对照的 `2.58×`）。归档未单独保存各变体对应的单胞基准中位数及极值区间。
+L5、L4、移动斑的输入叶数依次为 1024, 256, 679，无源输出叶数为 3004, 3016, 1078，受迫输出范围为 3004–3568, 3016–6988, 1222–7480。三组的 (d, dt, eps_fgt) 依次为 (0.2, 2.5e-4, 1e-12)、(0.2, 2.5e-5, 1e-12)、(0.02, 2.5e-3, 1e-10)。预热后按固定顺序测量 5、6、5 轮，单胞倍数和非 FGT 占比均先在各轮内计算，再取中位数。
 
-注 2（表 5.5 与表 6.11 的参数差异）：两表虽同为 1024 叶均匀 L5 网格，但测试参数不同。表 5.5（`bench_step`）取 $d=0.2,\; \Delta t=2.5\times 10^{-4}$（$\delta=2.0\times 10^{-4}$）、$\varepsilon_{\text{FGT}}=10^{-12}$；表 6.11（`bench_wall_corr`）取 $d=0.15,\; \Delta t=2.5\times 10^{-3}$（$\delta=1.5\times 10^{-3}$）、$\varepsilon_{\text{FGT}}=10^{-10}$。更宽的热核与更宽松的容差所需平面波阶数和活跃层数更少，因此表 6.11 中梯形步 FGT 耗时为 `123.17 ms` 而非 `222.27 ms`。
+![图 5.4：均匀输入树的单步相对耗时（a），移动斑上完整时间步和单独 FGT 的耗时中位数（b）。两图各行对应相同方法。](../../../assets/moi-fgt-forced/figures/fig_step_cost_multiples.png)
 
-![图 5.4：完整受迫时间步相对单胞 FGT 的墙钟倍数（左）与移动斑自适应树单步分项耗时分解（右）。](../../../assets/moi-fgt-forced/figures/fig_step_cost_multiples.png)
-
-单步总耗时取决于 FGT 调用次数、核宽与树操作开销：1 次调用的二阶梯形完整步为 **`2.43×–2.76×`** 单胞时间（左端合并省去 `47.9%`，`MOI_CLIP` 较 `MOI_FULL` 再省 `32.0%`）；2 次调用的四阶 `SIMPSON` 为 **`4.44×–5.12×`** 单胞时间；3 次调用的四阶 `EAM4` 在 L5 上为 **`7.14×`** 单胞时间。
+L5 上合并左端的梯形法每步中位耗时 206.74 ms，分开调用时为 436.45 ms。
 
 ## 6. 数值实验 II：非相容源阶数恢复、分项检验与 Fisher–KPP 演化 {#zh-sec-6}
 
@@ -1115,100 +1123,124 @@ $$
 
 |时间格式|步数 $N_T$|每步(总) FGT|未修正 $\lVert e\rVert_{L_\infty}$ (阶)|开启修正 $\lVert e\rVert_{L_\infty}$ (阶)|前后绝对差值|壁温残差|
 |---|---:|---:|---:|---:|---:|---:|
-|TRAP (2 阶)|16|1 (16)|`8.643e-05` (2.00)|`8.643e-05` (2.00)|`4.34e-18`|`3.19e-16`|
-||64|1 (64)|`5.401e-06` (2.00)|`5.401e-06` (2.00)|`4.34e-18`|`3.21e-16`|
-||128|1 (128)|`1.350e-06` (2.00)|`1.350e-06` (2.00)|`6.07e-18`|`3.22e-16`|
-|EAM3 (3 阶)|16|2 (34)|`2.397e-06` (2.98)|`2.397e-06` (2.98)|`3.47e-18`|`3.13e-16`|
-||32|2 (66)|`3.006e-07` (3.00)|`3.006e-07` (3.00)|`0.00e+00`|`3.06e-16`|
-||64|2 (130)|`3.758e-08` (3.00)|`3.758e-08` (3.00)|`0.00e+00`|`3.21e-16`|
-|SIMPSON (4 阶)|8|2 (16)|`8.255e-08` (—)|`8.255e-08` (—)|`8.67e-19`|`3.14e-16`|
-||16|2 (32)|`5.175e-09` (4.00)|`5.175e-09` (4.00)|`2.60e-18`|`3.07e-16`|
-||32|2 (64)|`3.237e-10` (4.00)|`3.237e-10` (4.00)|`7.81e-18`|`3.11e-16`|
-||64|2 (128)|`2.024e-11` (4.00)|`2.024e-11` (4.00)|`7.81e-18`|`3.22e-16`|
-|GL-2 (4 阶)|8|3 (24)|`5.502e-08` (—)|`5.502e-08` (—)|`8.67e-19`|`2.80e-16`|
-||16|3 (48)|`3.449e-09` (4.00)|`3.449e-09` (4.00)|`8.67e-19`|`3.12e-16`|
-||32|3 (96)|`2.158e-10` (4.00)|`2.158e-10` (4.00)|`2.60e-18`|`3.53e-16`|
-||64|3 (192)|`1.348e-11` (4.00)|`1.348e-11` (4.00)|`2.60e-18`|`3.19e-16`|
-|GL-3 (6 阶)|4|4 (16)|`1.016e-09` (—)|`1.016e-09` (—)|`2.60e-18`|`9.11e-17`|
-||8|4 (32)|`1.567e-11` (6.02)|`1.567e-11` (6.02)|`0.00e+00`|`3.26e-16`|
-||16|4 (64)|`2.440e-13` (6.01)|`2.440e-13` (6.01)|`0.00e+00`|`2.65e-16`|
+|TRAP (2 阶)|8|1 (8)|`3.460e-04` (—)|`3.460e-04` (—)|`1.73e-18`|`3.44e-16`|
+||16|1 (16)|`8.643e-05` (2.00)|`8.643e-05` (2.00)|`1.73e-18`|`3.12e-16`|
+||32|1 (32)|`2.160e-05` (2.00)|`2.160e-05` (2.00)|`8.67e-19`|`2.65e-16`|
+||64|1 (64)|`5.401e-06` (2.00)|`5.401e-06` (2.00)|`1.73e-18`|`3.25e-16`|
+||128|1 (128)|`1.350e-06` (2.00)|`1.350e-06` (2.00)|`0.00e+00`|`3.19e-16`|
+|GL-1 (2 阶)|8|2 (16)|`1.731e-04` (—)|`1.731e-04` (—)|`8.67e-18`|`3.23e-16`|
+||16|2 (32)|`4.323e-05` (2.00)|`4.323e-05` (2.00)|`8.67e-19`|`2.42e-16`|
+||32|2 (64)|`1.080e-05` (2.00)|`1.080e-05` (2.00)|`3.47e-18`|`2.88e-16`|
+||64|2 (128)|`2.701e-06` (2.00)|`2.701e-06` (2.00)|`8.67e-19`|`3.33e-16`|
+||128|2 (256)|`6.751e-07` (2.00)|`6.751e-07` (2.00)|`8.67e-19`|`3.32e-16`|
+|EAM3 (3 阶)|8|2 (18)|`1.885e-05` (—)|`1.885e-05` (—)|`4.94e-16`|`3.18e-16`|
+||16|2 (34)|`2.397e-06` (2.98)|`2.397e-06` (2.98)|`3.92e-16`|`2.05e-16`|
+||32|2 (66)|`3.006e-07` (3.00)|`3.006e-07` (3.00)|`1.28e-16`|`2.57e-16`|
+||64|2 (130)|`3.758e-08` (3.00)|`3.758e-08` (3.00)|`9.54e-18`|`3.26e-16`|
+||128|2 (258)|`4.696e-09` (3.00)|`4.696e-09` (3.00)|`1.73e-18`|`3.19e-16`|
+|SIMPSON (4 阶)|8|2 (16)|`8.255e-08` (—)|`8.255e-08` (—)|`2.38e-15`|`3.25e-16`|
+||16|2 (32)|`5.175e-09` (4.00)|`5.175e-09` (4.00)|`3.10e-16`|`2.39e-16`|
+||32|2 (64)|`3.236e-10` (4.00)|`3.236e-10` (4.00)|`3.47e-18`|`2.78e-16`|
+||64|2 (128)|`2.022e-11` (4.00)|`2.022e-11` (4.00)|`2.60e-18`|`3.24e-16`|
+||128|2 (256)|`1.364e-12` (3.89)|`1.364e-12` (3.89)|`1.39e-17`|`3.34e-16`|
+|GL-2 (4 阶)|8|3 (24)|`5.502e-08` (—)|`5.502e-08` (—)|`1.37e-16`|`2.91e-16`|
+||16|3 (48)|`3.450e-09` (4.00)|`3.450e-09` (4.00)|`3.30e-17`|`2.93e-16`|
+||32|3 (96)|`2.158e-10` (4.00)|`2.158e-10` (4.00)|`7.81e-18`|`3.29e-16`|
+||64|3 (192)|`1.350e-11` (4.00)|`1.350e-11` (4.00)|`8.67e-19`|`3.28e-16`|
+||128|3 (384)|`7.435e-13` (4.18)|`7.435e-13` (4.18)|`2.60e-18`|`3.39e-16`|
+|EAM4 (4 阶)|8|3 (26)|`4.523e-06` (—)|`4.523e-06` (—)|`2.52e-15`|`2.64e-16`|
+||16|3 (50)|`3.344e-07` (3.76)|`3.344e-07` (3.76)|`3.07e-15`|`6.95e-17`|
+||32|3 (98)|`2.269e-08` (3.88)|`2.269e-08` (3.88)|`1.01e-15`|`2.59e-16`|
+||64|3 (194)|`1.477e-09` (3.94)|`1.477e-09` (3.94)|`4.25e-17`|`3.30e-16`|
+||128|3 (386)|`9.429e-11` (3.97)|`9.429e-11` (3.97)|`1.65e-17`|`3.19e-16`|
+|GL-3 (6 阶)|4|4 (16)|`1.016e-09` (—)|`1.016e-09` (—)|`6.29e-16`|`2.61e-16`|
+||8|4 (32)|`1.570e-11` (6.02)|`1.570e-11` (6.02)|`9.54e-18`|`3.37e-16`|
+||16|4 (64)|`2.500e-13` (5.97)|`2.499e-13` (5.97)|`2.17e-17`|`2.39e-16`|
+||32|4 (128)|`2.300e-14` (3.44)|`2.296e-14` (3.44)|`3.86e-17`|`2.76e-16`|
 
 **表 6.2** Case 2 抛物剖面源（$f_2 = \cos(20t+0.4)z(1-z)$，$f_2\rvert_w=0,\; \partial_{zz}f_2\rvert_w \neq 0$）开启近壁修正前后的收敛阶对比。
 
 |时间格式|步数 $N_T$|每步(总) FGT|修正前 $\lVert e\rVert_{L_\infty}$ (阶)|**修正后 $\lVert e\rVert_{L_\infty}$ (阶)**|修正前 $\lVert e\rVert_{L_2}$ (阶)|**修正后 $\lVert e\rVert_{L_2}$ (阶)**|修正后壁温残差|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|TRAP (2 阶)|16|1 (16)|`7.80e-06` (2.00)|`7.82e-06` (**2.00**)|`6.02e-06` (2.00)|`6.02e-06` (**2.00**)|`1.70e-16`|
-||64|1 (64)|`4.87e-07` (2.00)|`4.89e-07` (**2.00**)|`3.76e-07` (2.00)|`3.77e-07` (**2.00**)|`1.01e-15`|
-||128|1 (128)|`1.22e-07` (2.00)|`1.22e-07` (**2.00**)|`9.40e-08` (2.00)|`9.42e-08` (**2.00**)|`2.03e-15`|
-|GL-1 (2 阶)|8|2 (16)|`1.56e-05` (—)|`1.57e-05` (—)|`1.21e-05` (—)|`1.20e-05` (—)|`3.40e-16`|
-||32|2 (64)|`9.74e-07` (2.00)|`9.77e-07` (**2.00**)|`7.52e-07` (2.00)|`7.53e-07` (**2.00**)|`1.90e-15`|
-||64|2 (128)|`2.44e-07` (2.00)|`2.44e-07` (**2.00**)|`1.88e-07` (2.00)|`1.88e-07` (**2.00**)|`1.19e-14`|
-|EAM3 (3 阶)|32|2 (66)|`1.83e-07` (2.97)|`1.83e-07` (**2.97**)|`1.30e-07` (2.96)|`1.33e-07` (**2.97**)|`3.22e-17`|
-||64|2 (130)|`2.31e-08` (2.98)|`2.31e-08` (**2.99**)|`1.68e-08` (2.95)|`1.67e-08` (**2.99**)|`4.14e-17`|
-||128|2 (258)|`5.83e-09` (1.99)|`2.90e-09` (**2.99**)|`2.23e-09` (2.91)|`2.10e-09` (**2.99**)|`1.16e-13`|
-||256|2 (514)|`1.46e-09` (2.00)|`3.64e-10` (**3.00**)|`3.19e-10` (2.81)|`2.63e-10` (**3.00**)|`5.68e-17`|
-||512|2 (1026)|`3.56e-10` (2.04)|`4.55e-11` (**3.00**)|`5.13e-11` (2.64)|`3.29e-11` (**3.00**)|`3.44e-17`|
-|SIMPSON (4 阶)|8|2 (16)|`1.99e-07` (—)|`1.26e-08` (—)|`4.60e-08` (—)|`9.89e-09` (—)|`4.24e-17`|
-||16|2 (32)|`4.89e-08` (2.02)|`7.89e-10` (**4.00**)|`9.23e-09` (2.32)|`6.22e-10` (**3.99**)|`3.81e-17`|
-||32|2 (64)|`1.21e-08` (2.02)|`4.93e-11` (**4.00**)|`1.91e-09` (2.27)|`3.90e-11` (**3.99**)|`4.10e-17`|
-||64|2 (128)|`2.98e-09` (2.02)|`3.09e-12` (**4.00**)|`3.99e-10` (2.26)|`2.45e-12` (**4.00**)|`4.80e-17`|
-||128|2 (256)|`7.30e-10` (2.03)|`1.94e-13` (3.99†)|`8.37e-11` (2.25)|`1.52e-13` (4.01†)|`3.77e-17`|
-|GL-2 (4 阶)|8|3 (24)|`1.01e-07` (—)|`8.43e-09` (—)|`2.52e-08` (—)|`6.60e-09` (—)|`7.08e-18`|
-||16|3 (48)|`2.46e-08` (2.03)|`5.26e-10` (**4.00**)|`4.99e-09` (2.34)|`4.15e-10` (**3.99**)|`3.37e-17`|
-||32|3 (96)|`6.09e-09` (2.02)|`3.29e-11` (**4.00**)|`1.03e-09` (2.28)|`2.60e-11` (**3.99**)|`6.32e-15`|
-||64|3 (192)|`1.49e-09` (2.03)|`2.05e-12` (**4.00**)|`2.14e-10` (2.26)|`1.63e-12` (**4.00**)|`2.75e-14`|
-|EAM4 (4 阶)|16|3 (50)|`2.72e-07` (1.98)|`5.26e-08` (**3.76**)|`7.79e-08` (3.07)|`4.13e-08` (**3.74**)|`4.09e-17`|
-||32|3 (98)|`6.73e-08` (2.02)|`3.53e-09` (**3.90**)|`1.37e-08` (2.50)|`2.78e-09` (**3.89**)|`4.77e-17`|
-||64|3 (194)|`1.66e-08` (2.02)|`2.27e-10` (**3.95**)|`2.78e-09` (2.30)|`1.80e-10` (**3.95**)|`4.73e-17`|
-||128|3 (386)|`4.11e-09` (2.02)|`1.44e-11` (**3.98**)|`5.78e-10` (2.27)|`1.14e-11` (**3.98**)|`3.75e-17`|
-|GL-3 (6 阶)|4|4 (16)|`9.56e-08` (—)|`9.81e-11` (—)|`2.32e-08` (—)|`7.52e-11` (—)|`6.99e-16`|
-||8|4 (32)|`2.34e-08` (2.03)|`1.53e-12` (**6.01**)|`4.76e-09` (2.29)|`1.20e-12` (**5.97**)|`4.60e-17`|
-||16|4 (64)|`5.77e-09` (2.02)|`3.94e-14` (5.27†)|`9.86e-10` (2.27)|`2.05e-14` (5.87†)|`5.96e-15`|
-||32|4 (128)|`1.42e-09` (2.02)|`4.76e-15` (3.05†)|`2.06e-10` (2.26)|`1.61e-15` (3.67†)|`3.90e-17`|
+|TRAP (2 阶)|8|1 (8)|`3.12e-05` (—)|`3.13e-05` (—)|`2.41e-05` (—)|`2.41e-05` (—)|`6.77e-17`|
+||16|1 (16)|`7.80e-06` (2.00)|`7.82e-06` (**2.00**)|`6.02e-06` (2.00)|`6.02e-06` (**2.00**)|`1.86e-16`|
+||32|1 (32)|`1.95e-06` (2.00)|`1.95e-06` (**2.00**)|`1.50e-06` (2.00)|`1.51e-06` (**2.00**)|`4.40e-16`|
+||64|1 (64)|`4.87e-07` (2.00)|`4.89e-07` (**2.00**)|`3.76e-07` (2.00)|`3.77e-07` (**2.00**)|`1.02e-15`|
+||128|1 (128)|`1.22e-07` (2.00)|`1.22e-07` (**2.00**)|`9.40e-08` (2.00)|`9.42e-08` (**2.00**)|`2.08e-15`|
+|GL-1 (2 阶)|8|2 (16)|`1.56e-05` (—)|`1.57e-05` (—)|`1.21e-05` (—)|`1.20e-05` (—)|`3.35e-16`|
+||16|2 (32)|`3.90e-06` (2.00)|`3.91e-06` (**2.00**)|`3.01e-06` (2.00)|`3.01e-06` (**2.00**)|`8.47e-16`|
+||32|2 (64)|`9.74e-07` (2.00)|`9.77e-07` (**2.00**)|`7.52e-07` (2.00)|`7.53e-07` (**2.00**)|`1.91e-15`|
+||64|2 (128)|`2.44e-07` (2.00)|`2.44e-07` (**2.00**)|`1.88e-07` (2.00)|`1.88e-07` (**2.00**)|`3.54e-15`|
+|EAM3 (3 阶)|8|2 (18)|`1.10e-05` (—)|`1.10e-05` (—)|`7.75e-06` (—)|`7.97e-06` (—)|`1.19e-17`|
+||16|2 (34)|`1.43e-06` (2.94)|`1.44e-06` (**2.94**)|`1.01e-06` (2.93)|`1.04e-06` (**2.94**)|`3.16e-17`|
+||32|2 (66)|`1.83e-07` (2.97)|`1.83e-07` (**2.97**)|`1.30e-07` (2.96)|`1.33e-07` (**2.97**)|`3.78e-17`|
+||64|2 (130)|`2.31e-08` (2.98)|`2.31e-08` (**2.99**)|`1.68e-08` (2.95)|`1.67e-08` (**2.99**)|`4.87e-17`|
+||128|2 (258)|`5.83e-09` (1.99)|`2.90e-09` (**2.99**)|`2.23e-09` (2.91)|`2.10e-09` (**2.99**)|`9.63e-17`|
+||256|2 (514)|`1.46e-09` (2.00)|`3.64e-10` (**3.00**)|`3.19e-10` (2.81)|`2.63e-10` (**3.00**)|`5.11e-17`|
+||512|2 (1026)|`3.56e-10` (2.04)|`4.55e-11` (**3.00**)|`5.15e-11` (2.63)|`3.29e-11` (**3.00**)|`2.82e-17`|
+|SIMPSON (4 阶)|8|2 (16)|`1.99e-07` (—)|`1.26e-08` (—)|`4.60e-08` (—)|`9.89e-09` (—)|`3.95e-17`|
+||16|2 (32)|`4.89e-08` (2.02)|`7.89e-10` (**4.00**)|`9.23e-09` (2.32)|`6.22e-10` (**3.99**)|`5.26e-17`|
+||32|2 (64)|`1.21e-08` (2.02)|`4.93e-11` (**4.00**)|`1.91e-09` (2.27)|`3.90e-11` (**3.99**)|`5.51e-17`|
+||64|2 (128)|`2.98e-09` (2.02)|`3.07e-12` (**4.00**)|`3.99e-10` (2.26)|`2.44e-12` (**4.00**)|`5.55e-17`|
+||128|2 (256)|`7.30e-10` (2.03)|`2.51e-13` (**3.61**)|`8.37e-11` (2.25)|`1.93e-13` (**3.66**)|`9.45e-17`|
+|GL-2 (4 阶)|8|3 (24)|`1.01e-07` (—)|`8.43e-09` (—)|`2.52e-08` (—)|`6.60e-09` (—)|`1.29e-17`|
+||16|3 (48)|`2.46e-08` (2.03)|`5.26e-10` (**4.00**)|`4.99e-09` (2.34)|`4.15e-10` (**3.99**)|`5.43e-17`|
+||32|3 (96)|`6.09e-09` (2.02)|`3.29e-11` (**4.00**)|`1.03e-09` (2.28)|`2.60e-11` (**4.00**)|`4.37e-17`|
+||64|3 (192)|`1.49e-09` (2.03)|`2.06e-12` (**3.99**)|`2.14e-10` (2.26)|`1.64e-12` (**3.99**)|`5.24e-17`|
+|EAM4 (4 阶)|8|3 (26)|`1.07e-06` (—)|`7.14e-07` (—)|`6.53e-07` (—)|`5.52e-07` (—)|`4.38e-17`|
+||16|3 (50)|`2.72e-07` (1.98)|`5.26e-08` (**3.76**)|`7.79e-08` (3.07)|`4.12e-08` (**3.74**)|`5.54e-17`|
+||32|3 (98)|`6.73e-08` (2.02)|`3.53e-09` (**3.90**)|`1.37e-08` (2.50)|`2.78e-09` (**3.89**)|`5.24e-17`|
+||64|3 (194)|`1.66e-08` (2.02)|`2.27e-10` (**3.95**)|`2.78e-09` (2.30)|`1.80e-10` (**3.95**)|`5.45e-17`|
+||128|3 (386)|`4.11e-09` (2.02)|`1.45e-11` (**3.97**)|`5.78e-10` (2.27)|`1.15e-11` (**3.97**)|`9.30e-17`|
+|GL-3 (6 阶)|4|4 (16)|`9.56e-08` (—)|`9.81e-11` (—)|`2.32e-08` (—)|`7.52e-11` (—)|`7.01e-16`|
+||8|4 (32)|`2.34e-08` (2.03)|`1.52e-12` (**6.01**)|`4.76e-09` (2.29)|`1.19e-12` (**5.98**)|`5.56e-17`|
+||16|4 (64)|`5.77e-09` (2.02)|`2.21e-14` (6.11†)|`9.86e-10` (2.27)|`1.71e-14` (6.13†)|`6.06e-17`|
+||32|4 (128)|`1.42e-09` (2.02)|`8.81e-15` (1.33†)|`2.06e-10` (2.26)|`5.32e-15` (1.69†)|`5.59e-17`|
 
 **表 6.3** Case 3 非零固壁源（$f_3 = \cos(20t+0.4)$，$f_3\rvert_w \neq 0$）开启近壁修正前后的收敛阶与固壁温度残差对比。
 
 |时间格式|步数 $N_T$|每步(总) FGT|修正前 $\lVert e\rVert_{L_\infty}$ (阶)|**修正后 $\lVert e\rVert_{L_\infty}$ (阶)**|**修正后 $\lVert e\rVert_{L_2}$ (阶)**|修正前壁温残差|**修正后壁温残差**|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|TRAP (2 阶)|8|1 (8)|`4.47e-03` (—)|`7.27e-05` (—)|`5.00e-05` (—)|`4.61e-03`|`8.82e-16`|
-||32|1 (32)|`1.08e-03` (1.03)|`4.54e-06` (**2.00**)|`3.12e-06` (**2.00**)|`1.15e-03`|`9.94e-15`|
-||64|1 (64)|`5.26e-04` (1.04)|`1.13e-06` (**2.00**)|`7.79e-07` (**2.00**)|`5.76e-04`|`2.62e-14`|
-||128|1 (128)|`2.53e-04` (1.06)|`2.84e-07` (**2.00**)|`1.95e-07` (**2.00**)|`2.88e-04`|`1.50e-16`|
-|GL-1 (2 阶)|8|2 (16)|`7.14e-04` (—)|`3.64e-05` (—)|`2.50e-05` (—)|`2.90e-12`|`2.18e-14`|
-||32|2 (64)|`1.71e-04` (1.02)|`2.27e-06` (**2.00**)|`1.56e-06` (**2.00**)|`1.72e-15`|`3.65e-16`|
-||64|2 (128)|`8.47e-05` (1.01)|`5.67e-07` (**2.00**)|`3.90e-07` (**2.00**)|`1.93e-14`|`1.16e-13`|
-|EAM3 (3 阶)|16|2 (34)|`1.82e-03` (1.02)|`6.46e-06` (**2.93**)|`5.45e-06` (**2.94**)|`1.92e-03`|`4.21e-16`|
-||32|2 (66)|`8.92e-04` (1.03)|`8.25e-07` (**2.97**)|`6.93e-07` (**2.97**)|`9.60e-04`|`6.00e-14`|
-||64|2 (130)|`4.33e-04` (1.04)|`1.04e-07` (**2.99**)|`8.74e-08` (**2.99**)|`4.80e-04`|`8.18e-16`|
-||128|2 (258)|`2.07e-04` (1.06)|`1.31e-08` (**2.99**)|`1.10e-08` (**2.99**)|`2.40e-04`|`1.20e-15`|
-|SIMPSON (4 阶)|8|2 (16)|`1.45e-03` (—)|`1.90e-08` (—)|`1.30e-08` (—)|`1.54e-03`|`1.92e-12`|
-||16|2 (32)|`7.06e-04` (1.04)|`1.18e-09` (**4.00**)|`8.12e-10` (**4.00**)|`7.68e-04`|`2.45e-15`|
-||32|2 (64)|`3.41e-04` (1.05)|`7.39e-11` (**4.00**)|`5.07e-11` (**4.00**)|`3.84e-04`|`2.38e-15`|
-||64|2 (128)|`1.62e-04` (1.07)|`4.70e-12` (**3.98**)|`3.19e-12` (**3.99**)|`1.92e-04`|`2.69e-17`|
-|GL-2 (4 阶)|8|3 (24)|`2.24e-04` (—)|`1.26e-08` (—)|`8.68e-09` (—)|`9.66e-16`|`2.83e-14`|
-||16|3 (48)|`1.11e-04` (1.01)|`7.89e-10` (**4.00**)|`5.41e-10` (**4.00**)|`8.36e-15`|`2.45e-15`|
-||32|3 (96)|`5.54e-05` (1.00)|`4.93e-11` (**4.00**)|`3.38e-11` (**4.00**)|`4.06e-14`|`2.41e-15`|
-||64|3 (192)|`2.77e-05` (1.00)|`3.10e-12` (**3.99**)|`2.09e-12` (**4.01**)|`4.25e-13`|`1.16e-13`|
-|EAM4 (4 阶)|16|3 (50)|`1.64e-03` (1.02)|`7.01e-08` (**3.55**)|`4.94e-08` (**3.59**)|`1.73e-03`|`2.68e-15`|
-||32|3 (98)|`7.99e-04` (1.03)|`5.00e-09` (**3.81**)|`3.48e-09` (**3.83**)|`8.64e-04`|`1.50e-13`|
-||64|3 (194)|`3.86e-04` (1.05)|`3.32e-10` (**3.91**)|`2.29e-10` (**3.92**)|`4.32e-04`|`2.38e-15`|
-||128|3 (386)|`1.84e-04` (1.07)|`2.14e-11` (**3.95**)|`1.47e-11` (**3.96**)|`2.16e-04`|`2.40e-15`|
-|GL-3 (6 阶)|4|4 (16)|`2.27e-04` (—)|`1.09e-10` (—)|`7.52e-11` (—)|`4.49e-15`|`2.14e-15`|
-||8|4 (32)|`1.12e-04` (1.01)|`1.74e-12` (**5.97**)|`1.20e-12` (**5.97**)|`1.28e-12`|`1.28e-12`|
-||16|4 (64)|`5.61e-05` (1.00)|`1.24e-13` (3.81†)|`3.43e-14` (5.13†)|`6.78e-14`|`7.91e-17`|
-||32|4 (128)|`2.80e-05` (1.00)|`4.92e-13` (-1.99†)|`6.08e-14` (-0.83†)|`3.56e-13`|`2.32e-15`|
+|TRAP (2 阶)|8|1 (8)|`4.47e-03` (—)|`7.27e-05` (—)|`5.00e-05` (—)|`4.61e-03`|`8.58e-16`|
+||16|1 (16)|`2.20e-03` (1.02)|`1.82e-05` (**2.00**)|`1.25e-05` (**2.00**)|`2.30e-03`|`3.25e-15`|
+||32|1 (32)|`1.08e-03` (1.03)|`4.54e-06` (**2.00**)|`3.12e-06` (**2.00**)|`1.15e-03`|`9.93e-15`|
+||64|1 (64)|`5.26e-04` (1.04)|`1.13e-06` (**2.00**)|`7.79e-07` (**2.00**)|`5.76e-04`|`2.63e-14`|
+||128|1 (128)|`2.53e-04` (1.06)|`2.84e-07` (**2.00**)|`1.95e-07` (**2.00**)|`2.88e-04`|`3.71e-16`|
+|GL-1 (2 阶)|8|2 (16)|`7.14e-04` (—)|`3.64e-05` (—)|`2.50e-05` (—)|`6.36e-15`|`2.18e-14`|
+||16|2 (32)|`3.47e-04` (1.04)|`9.08e-06` (**2.00**)|`6.24e-06` (**2.00**)|`1.15e-15`|`6.32e-16`|
+||32|2 (64)|`1.71e-04` (1.02)|`2.27e-06` (**2.00**)|`1.56e-06` (**2.00**)|`1.45e-15`|`7.48e-17`|
+||64|2 (128)|`8.47e-05` (1.01)|`5.67e-07` (**2.00**)|`3.90e-07` (**2.00**)|`1.90e-14`|`6.11e-16`|
+|EAM3 (3 阶)|8|2 (18)|`3.71e-03` (—)|`4.91e-05` (—)|`4.00e-05` (—)|`3.84e-03`|`4.37e-16`|
+||16|2 (34)|`1.82e-03` (1.02)|`6.45e-06` (**2.93**)|`5.32e-06` (**2.91**)|`1.92e-03`|`6.78e-16`|
+||32|2 (66)|`8.92e-04` (1.03)|`8.24e-07` (**2.97**)|`6.85e-07` (**2.96**)|`9.60e-04`|`8.86e-16`|
+||64|2 (130)|`4.33e-04` (1.04)|`1.04e-07` (**2.99**)|`8.69e-08` (**2.98**)|`4.80e-04`|`1.18e-15`|
+||128|2 (258)|`2.07e-04` (1.06)|`1.31e-08` (**2.99**)|`1.09e-08` (**2.99**)|`2.40e-04`|`1.32e-15`|
+|SIMPSON (4 阶)|8|2 (16)|`1.45e-03` (—)|`1.90e-08` (—)|`1.30e-08` (—)|`1.54e-03`|`2.58e-15`|
+||16|2 (32)|`7.06e-04` (1.04)|`1.18e-09` (**4.00**)|`8.12e-10` (**4.00**)|`7.68e-04`|`2.48e-15`|
+||32|2 (64)|`3.41e-04` (1.05)|`7.39e-11` (**4.00**)|`5.07e-11` (**4.00**)|`3.84e-04`|`2.34e-15`|
+||64|2 (128)|`1.62e-04` (1.07)|`4.58e-12` (**4.01**)|`3.14e-12` (**4.01**)|`1.92e-04`|`2.31e-15`|
+||128|2 (256)|`7.52e-05` (1.11)|`8.29e-13` (**2.47**)|`5.94e-13` (**2.40**)|`9.60e-05`|`2.06e-15`|
+|GL-2 (4 阶)|8|3 (24)|`2.24e-04` (—)|`1.26e-08` (—)|`8.68e-09` (—)|`9.30e-16`|`2.71e-15`|
+||16|3 (48)|`1.11e-04` (1.01)|`7.89e-10` (**4.00**)|`5.41e-10` (**4.00**)|`4.15e-15`|`2.44e-15`|
+||32|3 (96)|`5.54e-05` (1.00)|`4.93e-11` (**4.00**)|`3.38e-11` (**4.00**)|`4.03e-14`|`2.38e-15`|
+||64|3 (192)|`2.77e-05` (1.00)|`3.12e-12` (**3.98**)|`2.15e-12` (**3.98**)|`6.26e-16`|`2.31e-15`|
+|EAM4 (4 阶)|8|3 (26)|`3.33e-03` (—)|`7.77e-07` (—)|`5.52e-07` (—)|`3.46e-03`|`2.52e-15`|
+||16|3 (50)|`1.64e-03` (1.02)|`6.81e-08` (**3.51**)|`4.64e-08` (**3.57**)|`1.73e-03`|`2.47e-15`|
+||32|3 (98)|`7.99e-04` (1.03)|`4.92e-09` (**3.79**)|`3.34e-09` (**3.80**)|`8.64e-04`|`2.35e-15`|
+||64|3 (194)|`3.86e-04` (1.05)|`3.29e-10` (**3.90**)|`2.24e-10` (**3.90**)|`4.32e-04`|`2.29e-15`|
+||128|3 (386)|`1.84e-04` (1.07)|`2.18e-11` (**3.92**)|`1.49e-11` (**3.91**)|`2.16e-04`|`2.06e-15`|
+|GL-3 (6 阶)|4|4 (16)|`2.27e-04` (—)|`1.09e-10` (—)|`7.52e-11` (—)|`2.91e-16`|`2.12e-15`|
+||8|4 (32)|`1.12e-04` (1.01)|`1.68e-12` (**6.02**)|`1.15e-12` (**6.03**)|`3.21e-15`|`2.35e-15`|
+||16|4 (64)|`5.61e-05` (1.00)|`2.25e-14` (6.22†)|`1.47e-14` (6.29†)|`3.42e-14`|`2.35e-15`|
+||32|4 (128)|`2.80e-05` (1.00)|`2.28e-14` (-0.02†)|`1.77e-14` (-0.27†)|`1.29e-15`|`2.30e-15`|
 
-注：表 6.2 与表 6.3 中标 `†` 的观测阶对应采样最大误差已进入 $\le 2\times 10^{-13}$ 的 FGT 容差（$\varepsilon_{\text{FGT}}=10^{-12}$）与双精度舍入平台区，不再反映时间截断误差的渐近收敛率。
+表 6.2 和表 6.3 的 `†` 标出两端至少有一档修正后最大误差不超过 2e-13 的区间。此处的阶数可能受空间误差、FGT 精度或舍入误差影响。
 
-![图 6.1：Case 2 与 Case 3 的收敛曲线（Case 2 的 TRAP 和 GL-1 仅绘修正后结果，修正前数据见表 6.2），含各格式的 $L_\infty(D)$ 收敛阶及固壁温度残差对比。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_compat_conv.png)
+![图 6.1：Case 2 和 Case 3 各七种格式的修正前后收敛曲线。数值相同的曲线会重合。右图给出 Case 3 两壁的最大残差。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_compat_conv.png)
 
 ![图 6.2：终态时刻 $T=0.1$ 近壁区域 $z\in[0,0.15]$ 逐点绝对误差空间分布对比（左：Case 2；右：Case 3）。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_bl_profiles.png)
 
-三组算例的主要结果如下：
-
-- **Case 1（表 6.1）**：解析源在上下固壁处的偶次法向导数恒为零。按相同格式与步数配对，开启修正前后的终态采样最大误差绝对差在表 6.1 所列 17 组中为 `0–7.81e-18`，在全部 34 组归档配对中为 `0–3.99e-17`（最大值出现在 `EAM3` 的 8 步算例），验证修正项对相容源不引入额外偏差。
-- **Case 2（表 6.2）**：未修正 `EAM3` 从粗步长的 `2.98` 阶退化至 $N_T=512$ 的 `2.04` 阶（$L_\infty$），开启修正后 512 步观测阶恢复为 `3.00`（误差 `4.55e-11`）；三种四阶格式在最细区间的观测阶为 `3.98–4.00`；六阶 `GL-3` 在 $4\to 8$ 步测得 `6.01` 阶（`1.53e-12`），在 $N_T=16,32$ 处误差降至 `3.94e-14` 与 `4.76e-15`，进入容差/舍入平台区（表观阶 `5.27†`、`3.05†`）。
-- **Case 3（表 6.3、图 6.2(b)）**：$p\le 4$ 格式在最细区间恢复至 `2.00`、`2.99`、`3.95–4.00` 阶，闭型格式的固壁温度残差由 $10^{-3}\text{–}10^{-4}$ 降至 $10^{-17}\text{–}10^{-12}$；`GL-3` 在 $4\to 8$ 步为 `5.97` 阶（`1.74e-12`），在 $N_T=16,32$ 处进入 $10^{-13}$ 平台区（误差 `1.24e-13` 与 `4.92e-13`，表观阶 `3.81†`、`−1.99†`）。
+Case 2 的 EAM3 在 256 至 512 步间，关闭和开启壁面修正时的观测阶分别为 2.04 和 3.00。Case 3 开启修正后，各方法在各自最后两档的观测阶为 TRAP 2.00, GL1 2.00, SIMPSON 2.47, GL2 3.98, GL3 -0.02, EAM3 2.99, EAM4 3.92。
 
 ### 6.2 二维上下壁非对称行波源动态自适应测试 {#zh-sec-6-2}
 
@@ -1218,41 +1250,44 @@ $$
 f_{\text{asym}}(x,z,t) = \cos(15t+0.3)\big[1 + 0.6\cos 2\pi(x-t)\big]z(1-z)e^{0.8z}.
 $$
 
-独立参考解由 $64\times 80$ Fourier–Chebyshev 谱配 160 段 8 点 Gauss 积分给出（固定 64 个水平节点、加密纵向与时间后的中线最大差为 `1.21e-15`）。该剖面的上壁与下壁四阶法向导数幅值比约为 $3.84:1$，同时激发水平扩散耦合项 $d\partial_{xx}c_{2k}^{(w)}$（表 6.4，图 6.3）：
+独立参考解由 $64\times 81$ Fourier–Chebyshev 谱配 160 段 8 点 Gauss 积分给出（固定 64 个水平节点、加密纵向与时间后的中线最大差为 `1.21e-15`）。该剖面的上壁与下壁四阶法向导数幅值比约为 $3.84:1$，同时激发水平扩散耦合项 $d\partial_{xx}c_{2k}^{(w)}$（表 6.4，图 6.3）：
 
 **表 6.4** 二维上下壁非对称行波源在动态自适应四叉树上的误差与收敛阶对比（$d=0.15,\; T=0.24$）。
 
 |时间格式|步数 $N_T$|每步(总) FGT|步末叶数|修正前 $\lVert e\rVert_{L_\infty}$ (阶)|**修正后 $\lVert e\rVert_{L_\infty}$ (阶)**|**修正后 $\lVert e\rVert_{L_2}$ (阶)**|修正后壁温残差|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|TRAP (2 阶)|8|1 (8)|343|`4.35e-04` (—)|`4.36e-04` (—)|`2.48e-04` (—)|`2.70e-14`|
-||32|1 (32)|412|`2.71e-05` (2.00)|`2.71e-05` (**2.00**)|`1.54e-05` (**2.00**)|`1.30e-13`|
-||64|1 (64)|418|`6.78e-06` (2.00)|`6.77e-06` (**2.00**)|`3.85e-06` (**2.00**)|`2.61e-13`|
-|GL-1 (2 阶)|8|2 (16)|496|`2.18e-04` (—)|`2.18e-04` (—)|`1.24e-04` (—)|`1.14e-13`|
-||32|2 (64)|436|`1.36e-05` (2.00)|`1.35e-05` (**2.00**)|`7.70e-06` (**2.00**)|`8.69e-14`|
-||64|2 (128)|406|`3.39e-06` (2.00)|`3.38e-06` (**2.00**)|`1.92e-06` (**2.00**)|`2.72e-13`|
-|EAM3 (3 阶)|16|2 (34)|382|`2.91e-05` (3.00)|`2.99e-05` (**3.00**)|`1.52e-05` (**2.99**)|`6.30e-14`|
-||32|2 (66)|388|`3.63e-06` (3.00)|`3.72e-06` (**3.00**)|`1.90e-06` (**3.00**)|`2.82e-13`|
-||64|2 (130)|388|`5.78e-07` (2.65)|`4.64e-07` (**3.00**)|`2.38e-07` (**3.00**)|`9.90e-13`|
-|SIMPSON (4 阶)|8|2 (16)|442|`4.78e-06` (—)|`5.58e-07` (—)|`2.38e-07` (—)|`7.98e-14`|
-||16|2 (32)|418|`1.26e-06` (1.93)|`3.42e-08` (**4.03**)|`1.47e-08` (**4.01**)|`1.96e-13`|
-||32|2 (64)|406|`3.20e-07` (1.97)|`2.12e-09` (**4.01**)|`9.19e-10` (**4.00**)|`1.59e-13`|
-||64|2 (128)|394|`7.94e-08` (2.01)|`1.32e-10` (**4.00**)|`5.74e-11` (**4.00**)|`4.15e-12`|
-|GL-2 (4 阶)|8|3 (24)|430|`2.26e-06` (—)|`3.72e-07` (—)|`1.59e-07` (—)|`7.50e-13`|
-||16|3 (48)|412|`6.13e-07` (1.88)|`2.28e-08` (**4.03**)|`9.83e-09` (**4.01**)|`6.07e-14`|
-||32|3 (96)|427|`1.59e-07` (1.95)|`1.42e-09` (**4.01**)|`6.13e-10` (**4.00**)|`2.44e-13`|
-||64|3 (192)|415|`4.01e-08` (1.98)|`8.82e-11` (**4.00**)|`3.83e-11` (**4.00**)|`4.55e-13`|
-|EAM4 (4 阶)|16|3 (50)|373|`6.17e-06` (2.87)|`2.82e-06` (**4.08**)|`1.19e-06` (**4.06**)|`6.96e-14`|
-||32|3 (98)|409|`1.66e-06` (1.89)|`1.68e-07` (**4.06**)|`7.19e-08` (**4.04**)|`3.14e-13`|
-||64|3 (194)|403|`4.27e-07` (1.96)|`1.03e-08` (**4.03**)|`4.42e-09` (**4.02**)|`1.09e-12`|
-|GL-3 (6 阶)|4|4 (16)|2764|`2.23e-06` (—)|`1.97e-08` (—)|`8.47e-09` (—)|`5.10e-13`|
-||8|4 (32)|433|`5.92e-07` (1.91)|`2.92e-10` (**6.08**)|`1.32e-10` (**6.00**)|`5.43e-14`|
-||16|4 (64)|433|`1.52e-07` (1.96)|`4.09e-11` (**2.83**)|`2.20e-12` (**5.91**)|`1.30e-13`|
+|TRAP (2 阶)|8|1 (8)|334|`4.35e-04` (—)|`4.36e-04` (—)|`2.48e-04` (—)|`2.69e-14`|
+||16|1 (16)|379|`1.09e-04` (2.00)|`1.09e-04` (**2.01**)|`6.17e-05` (**2.01**)|`6.10e-15`|
+||32|1 (32)|379|`2.71e-05` (2.00)|`2.71e-05` (**2.00**)|`1.54e-05` (**2.00**)|`2.12e-14`|
+||64|1 (64)|397|`6.78e-06` (2.00)|`6.77e-06` (**2.00**)|`3.85e-06` (**2.00**)|`3.25e-14`|
+|GL-1 (2 阶)|8|2 (16)|382|`2.18e-04` (—)|`2.18e-04` (—)|`1.24e-04` (—)|`1.63e-14`|
+||16|2 (32)|376|`5.43e-05` (2.01)|`5.43e-05` (**2.01**)|`3.08e-05` (**2.01**)|`3.10e-14`|
+||32|2 (64)|424|`1.36e-05` (2.00)|`1.35e-05` (**2.00**)|`7.70e-06` (**2.00**)|`3.25e-14`|
+||64|2 (128)|388|`3.39e-06` (2.00)|`3.38e-06` (**2.00**)|`1.92e-06` (**2.00**)|`3.38e-14`|
+|EAM3 (3 阶)|8|2 (18)|355|`2.33e-04` (—)|`2.38e-04` (—)|`1.21e-04` (—)|`2.14e-14`|
+||16|2 (34)|349|`2.91e-05` (3.00)|`2.99e-05` (**3.00**)|`1.52e-05` (**2.99**)|`2.26e-14`|
+||32|2 (66)|352|`3.63e-06` (3.00)|`3.72e-06` (**3.00**)|`1.90e-06` (**3.00**)|`2.51e-14`|
+||64|2 (130)|361|`5.78e-07` (2.65)|`4.64e-07` (**3.00**)|`2.38e-07` (**3.00**)|`2.98e-14`|
+|SIMPSON (4 阶)|8|2 (16)|349|`4.78e-06` (—)|`5.58e-07` (—)|`2.38e-07` (—)|`2.78e-14`|
+||16|2 (32)|352|`1.26e-06` (1.93)|`3.42e-08` (**4.03**)|`1.47e-08` (**4.01**)|`2.81e-14`|
+||32|2 (64)|355|`3.20e-07` (1.97)|`2.12e-09` (**4.01**)|`9.19e-10` (**4.00**)|`2.75e-14`|
+||64|2 (128)|361|`7.94e-08` (2.01)|`1.32e-10` (**4.00**)|`5.74e-11` (**4.00**)|`1.48e-14`|
+|GL-2 (4 阶)|8|3 (24)|352|`2.26e-06` (—)|`3.72e-07` (—)|`1.59e-07` (—)|`2.77e-14`|
+||16|3 (48)|349|`6.13e-07` (1.88)|`2.28e-08` (**4.03**)|`9.83e-09` (**4.01**)|`2.80e-14`|
+||32|3 (96)|355|`1.59e-07` (1.95)|`1.42e-09` (**4.01**)|`6.13e-10` (**4.00**)|`2.74e-14`|
+||64|3 (192)|361|`4.01e-08` (1.98)|`8.82e-11` (**4.00**)|`3.83e-11` (**4.00**)|`1.48e-14`|
+|EAM4 (4 阶)|8|3 (26)|376|`4.52e-05` (—)|`4.72e-05` (—)|`1.95e-05` (—)|`2.76e-14`|
+||16|3 (50)|349|`6.17e-06` (2.87)|`2.81e-06` (**4.07**)|`1.18e-06` (**4.04**)|`2.81e-14`|
+||32|3 (98)|355|`1.66e-06` (1.89)|`1.68e-07` (**4.06**)|`7.19e-08` (**4.04**)|`2.74e-14`|
+||64|3 (194)|358|`4.27e-07` (1.96)|`1.03e-08` (**4.03**)|`4.42e-09` (**4.02**)|`2.80e-14`|
+|GL-3 (6 阶)|4|4 (16)|3196|`2.23e-06` (—)|`1.97e-08` (—)|`8.47e-09` (—)|`2.67e-15`|
+||8|4 (32)|385|`5.92e-07` (1.91)|`2.92e-10` (**6.08**)|`1.32e-10` (**6.00**)|`2.39e-14`|
+||16|4 (64)|355|`1.52e-07` (1.96)|`4.09e-11` (**2.83**)|`2.20e-12` (**5.91**)|`2.80e-14`|
+||32|4 (128)|355|`3.84e-08` (1.99)|`4.10e-11` (**0.00**)|`7.09e-13` (**1.63**)|`2.75e-14`|
 
-![图 6.3：二维非对称行波源在动态自适应四叉树上的收敛阶、终态网格与全通道纵向逐点误差剖面。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_asym2d_adapt.png)
+![图 6.3：非对称源全部实测收敛点、修正后 Simpson 推进 32 步的终态场和网格，以及 x = 0.375 处的纵向误差。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_asym2d_adapt.png)
 
-表 6.4 中，$p\le 4$ 格式随步数加密均收敛至各自设计阶，`SIMPSON`、`GL-2`、`EAM4` 在最细区间均为 `4.00–4.03` 阶。
-
-六阶 `GL-3` 的采样最大误差在 $4\to 8$ 步呈 `6.08` 阶（`2.92e-10`），随后在 $8\to 16$ 步放缓至 `2.83` 阶（误差 `4.09e-11`，继续加密至 $N_T=32$ 仍停留在 `4.10e-11`），而同区间离散 $L_2$ 误差仍保持 `5.91` 阶（`2.20e-12`，$N_T=32$ 进一步降至 `7.09e-13`）。由于 `4.09e-11` 高出 FGT/树容差平台（$10^{-13}$）两个以上数量级且呈空间局域分布，这里存在尚未定位的局部误差源，待排查因素包括高阶壁导数 $c_8, c_{10}$ 的病态放大（注 3.2）、横向 $\partial_{xx}$ 分片窗口微分误差，以及近壁合成树容差 `tol_tree`。
+非对称源开启壁面修正后的最后区间观测阶为 TRAP 2.00, GL1 2.00, SIMPSON 4.00, GL2 4.00, GL3 -0.0009, EAM3 3.00, EAM4 4.03。GL-3 的最大误差从 4.0941e-11 变为 4.0967e-11，已进入平台。表 6.4 与表 6.10 在 64 × 81 网格上统计最大误差，L2 误差沿 z 用 257 点梯形公式估算。本例谱参考解在中线的加密差为 1.21e-15。
 
 ### 6.3 步内时间采样、窗口自适应、二次项抗混叠与合成谱尾判据检验 {#zh-sec-6-3}
 
@@ -1260,89 +1295,87 @@ $$
 
 取小扩散率 $d = 0.01,\; T = 0.16$（基模衰减因子 $e^{-d\pi^2 T} = 0.984$）与非零壁源 $f = \cos(20t + 0.4)$，对比仅用主 FGT 节点时刻与采用算法 4.1 步内 $p$ 点 Chebyshev–Lobatto 采样时的单步及多步收敛阶（表 6.5，图 6.4）：
 
-**表 6.5** 弱热阻尼（$d=0.01,\; T=0.16$）非零壁源下步内 Chebyshev–Lobatto 时间采样补齐前后的局部与全局收敛阶对比。
+**表 6.5** 弱热阻尼（$d=0.01,\; T=0.16$）非零壁源下步内 Chebyshev–Lobatto 时间采样补齐前后的局部与全局收敛阶对比。单步阶使用 dt = 0.04 和 0.02，全局阶统一使用 16 和 32 步。
 
 |求积格式|未补齐采样单步误差 ($\Delta t{=}0.02$, 阶)|**Lobatto 采样单步误差 ($\Delta t{=}0.02$, 阶)**|无历史串联旧全局误差 (阶)|**Lobatto 采样全局误差 (阶)**|四步终态误差（旧 / 新采样策略，$h=0.04$，$T=0.16$）|
 |---|---:|---:|---:|---:|---:|
 |`SIMPSON` ($p=4$)|`6.42e-07` (4.41)|`1.46e-07` (**4.75**)|`1.84e-09` (3.65)|`1.61e-09` (**4.00**)|`7.47e-06` → `6.65e-06`|
 |`GL2` ($p=4$)|`8.23e-07` (4.35)|`9.77e-08` (**4.75**)|`2.33e-09` (3.74)|`1.07e-09` (**4.00**)|`6.89e-06` → `4.45e-06`|
-|`GL3` ($p=6$)|`1.62e-08` (4.74)|`3.43e-11` (**6.72**)|`5.97e-10` (5.02)|`1.71e-12` (**5.78**)|`2.70e-08` → `6.11e-09`|
+|`GL3` ($p=6$)|`1.62e-08` (4.74)|`3.35e-11` (**6.75**)|`1.70e-11` (5.13)|`2.49e-13` (**2.76**)|`2.70e-08` → `6.11e-09`|
 
-![图 6.4：弱阻尼下的局部和全局收敛。子图 (a) 展示前三档单步步长；归档中 GL-3 从 0.02 到 0.01 的误差由 3.43e-11 降至 6.77e-13，该区间观测阶为 5.66。](../../../assets/moi-fgt-forced/figures/fig_audit_timeslice.png)
+![图 6.4：弱阻尼下的局部和全局收敛。子图 (a) 展示全部四档单步步长。步长为 0.01 时，GL-3 的单步最大误差是 3.36e-13。](../../../assets/moi-fgt-forced/figures/fig_audit_timeslice.png)
 
-补齐步内 Lobatto 采样后，独立单步 `GL-3` 在 $\Delta t=0.02$ 处的误差由 `1.62e-08` 降至 `3.43e-11`。在无历史缓存串联实验中，步长从 `0.02` 减至 `0.01` 时 `GL-3` 的观测阶由 `5.02` 升至 **5.78**（再从 `0.01` 减至 `0.005` 时接近平台，观测阶为 `2.74`）；`SIMPSON` 与 `GL-2` 的全局阶由 `3.65 / 3.74` 恢复至 **4.00 / 4.00**。
+单步 GL-3 在 dt = 0.02 下的最大误差从 1.62e-08 变为 3.35e-11。除明确标注的历史数据外，时间采样和窗口的旧策略均由本轮驱动切换后重测。
 
 #### 6.3.2 高波数源与近壁窄斑的窗口自适应检验（命题 4.2） {#zh-sec-6-3-2}
 
-先在一维导数直接互验中检验算法 4.2：对高波数源 $f = \cos(15t+0.3)\cos(8\pi x)\cos(6\pi z)$（$d=0.15,\; \Delta t=0.04$），新版横向层数为 `lev_x = 8`，逐阶最优窗口将纯空间导数 $c_2$ 的相对误差由 `1.08e-04` 降至 **`3.73e-12`**、$c_4$ 的相对误差由 `1.09e-02` 降至 **`8.86e-09`**（含时间插值误差的时空耦合系数 $\alpha_{0,1}$ 相对误差由 `3.57e-04` 降至 `1.75e-04`）。对近壁窄高斯斑探针（$\sigma = 0.008,\; d = 0.05,\; \Delta t = 0.02$）
+先在一维导数直接互验中检验算法 4.2：对高波数源 $f = \cos(15t+0.3)\cos(8\pi x)\cos(6\pi z)$（$d=0.15,\; \Delta t=0.04$），横向层数由 6 变为 8，自适应设置将纯空间导数 $c_2$ 的相对误差由 `1.08e-04` 降至 **`1.94e-12`**、$c_4$ 的相对误差由 `1.09e-02` 降至 **`7.01e-09`**（含时间插值误差的时空耦合系数 $\alpha_{0,1}$ 相对误差由 `3.57e-04` 降至 `1.75e-04`）。对近壁窄高斯斑探针（$\sigma = 0.008,\; d = 0.05,\; \Delta t = 0.02$）
 
 $$
-f(x,z,t) = \cos(12t+0.2)\exp\!\left(-\frac{(x-0.37)^2+z^2}{\sigma^2}\right),
+f(x,z,t) = \cos(12t+0.2)\exp\!\left(-\frac{\min_{j\in\mathbb{Z}}(x-0.37-j)^2+z^2}{\sigma^2}\right),
 $$
 
-一维横向网格自动加密至 `lev_x = 9`，$c_0$ 插值相对误差由 `9.53e-05` 降至 **`1.59e-11`**，法向曲率 $c_2$ 相对误差由欠采样时的 `0.171` 降至 **`4.58e-11`**。
+一维横向网格由 L6 加密至 L9，$c_0$ 插值相对误差由 `9.53e-05` 降至 **`1.59e-11`**，法向曲率 $c_2$ 相对误差由欠采样时的 `0.171` 降至 **`2.44e-11`**。
 
-再考察二维全时程 PDE 演化：高波数源（$d=0.15,\; T=0.16$，表 6.6）测得近 4 阶与近 6 阶收敛。对于紧贴下壁的二维窄高斯斑（$\sigma = 0.009,\; d = 0.05,\; T = 0.08$，对比 $384\times 176$ Fourier–Chebyshev 谱参考解，中线参考解加密差 `5.77e-15`，四阶 `SIMPSON` 推进，表 6.7），进入渐近区 $4d\Delta t < \sigma^2$ 需步数 $N_T > 4dT/\sigma^2 \approx 198$；表中所测 $N_T = 4\text{–}32$（$\sqrt{4d\Delta t} \in [2.5\sigma, 7.0\sigma]$）全部处于前渐近区（$4d\Delta t > \sigma^2$），因此该组数据只检验粗步长截断对过冲误差的抑制，尚不能验证渐近四阶收敛率（需补充 $N_T = 256, 512$ 测试）。新版（自适应窗口+粗步长截断）相对旧版（固定窗口、无截断）同时改进了横向网格、采样探针、法向窗口与高阶项截断，合计将粗步长误差降低 `2.5–44.1` 倍，$16\to 32$ 步的表观阶升至 `2.18`，固壁残差从 4 步的 `1.43e-12` 降至 32 步的 `1.81e-13`（图 6.5）：
+图 6.5(a) 将最大绝对偏差除以解析振幅，窗口策略与横向分辨率同时变化。高波数源的最细区间观测阶为 SIMPSON 3.96, GL3 3.16。GL-3 最细区间的最大误差未保持六阶。下壁窄斑的独立谱参考加密差为 5.77e-15。
 
 **表 6.6** 高波数非相容源 $f = \cos(15t+0.3)\cos(8\pi x)\cos(6\pi z)$（$d=0.15,\; T=0.16$）在动态自适应网格上的收敛阶检验。
 
 |时间格式 (高波数源)|步数 $N_T$|$\Delta t$|总 FGT 调用|步末物理叶|$\lVert e\rVert_{L_\infty}$|$L_\infty$ 阶|$\lVert e\rVert_{L_2}$|$L_2$ 阶|壁温残差|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|SIMPSON ($p=4$)|4|`0.04`|8|16327|`2.638e-03`|—|`1.034e-03`|—|`2.94e-15`|
-||8|`0.02`|16|11710|`1.697e-04`|**3.96**|`7.540e-05`|**3.78**|`3.12e-15`|
-||16|`0.01`|32|8518|`1.112e-05`|**3.93**|`5.063e-06`|**3.90**|`1.13e-14`|
-||32|`0.005`|64|8230|`7.141e-07`|**3.96**|`3.253e-07`|**3.96**|`3.44e-16`|
-|GL-3 ($p=6$)|4|`0.04`|16|16384|`1.314e-04`|—|`5.098e-05`|—|`3.10e-14`|
-||8|`0.02`|32|13396|`2.176e-06`|**5.92**|`9.553e-07`|**5.74**|`1.18e-15`|
-||16|`0.01`|64|9385|`3.552e-08`|**5.94**|`1.614e-08`|**5.89**|`7.71e-15`|
-||32|`0.005`|128|9352|`6.600e-10`|**5.75**|`2.716e-10`|**5.89**|`4.17e-15`|
-
-注：表 6.6 中 $N_T=4$ 时 `GL-3` 步末物理叶数为 `16384 = 128^2`（恰好为 L7 均匀满树），`SIMPSON` 为 `16327`（接近 L7 满树），表明粗步长下很可能触及最大树层上限 `max_lev = 7` 并触发顶层钳制（`clamp_at_max_lev = .true.`）；钳制模式下细化被截停且不返回告警码，空间误差不再受容差控制。归档（`data/audit_verification.json`）未记录每步的 `status`、钳制触发次数或容量重试次数，粗步长数据是否受空间层上限影响需复核。
+|SIMPSON ($p=4$)|4|`0.04`|8|63139|`2.638e-03`|—|`1.034e-03`|—|`2.68e-15`|
+||8|`0.02`|16|40069|`1.697e-04`|**3.96**|`7.540e-05`|**3.78**|`1.39e-15`|
+||16|`0.01`|32|24031|`1.112e-05`|**3.93**|`5.063e-06`|**3.90**|`6.81e-16`|
+||32|`0.005`|64|26692|`7.141e-07`|**3.96**|`3.253e-07`|**3.96**|`9.96e-16`|
+|GL-3 ($p=6$)|4|`0.04`|16|65536|`1.314e-04`|—|`5.098e-05`|—|`1.80e-16`|
+||8|`0.02`|32|52402|`2.176e-06`|**5.92**|`9.553e-07`|**5.74**|`1.21e-15`|
+||16|`0.01`|64|29074|`3.552e-08`|**5.94**|`1.614e-08`|**5.89**|`2.10e-16`|
+||32|`0.005`|128|114802|`3.973e-09`|**3.16**|`4.257e-10`|**5.24**|`7.20e-16`|
 
 **表 6.7** 紧贴下壁二维窄高斯斑（$\sigma = 0.009,\; d=0.05,\; T=0.08$，四阶 `SIMPSON`）在旧版（固定窗口）与新版（自适应窗口+粗步长截断）下的前渐近区对比。
 
 |推进格式|步数 $N_T$|$\Delta t$|总 FGT 调用|旧版：固定窗口 $\lVert e\rVert_{L_\infty}$ (阶)|**新版：自适应窗口+截断 $\lVert e\rVert_{L_\infty}$ (阶)**|旧版壁残差|**新版壁残差**|步末物理叶 (旧 → 新)|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-|SIMPSON ($p=4$)|4|`0.02`|8|`7.110e-03` (—)|`1.612e-04` (—)|`5.61e-08`|`1.43e-12`|1609 → 1612|
-||8|`0.01`|16|`2.476e-03` (1.52)|`8.797e-05` (**0.87**)|`2.80e-08`|`7.17e-13`|1435 → 1288|
-||16|`0.005`|32|`1.317e-04` (4.23)|`5.173e-05` (**0.77**)|`1.40e-08`|`3.58e-13`|1585 → 1117|
-||32|`0.0025`|64|`1.033e-04` (0.35)|`1.145e-05` (**2.18**)|`7.01e-09`|`1.81e-13`|1246 → 1051|
+|SIMPSON ($p=4$)|4|`0.02`|8|`7.110e-03` (—)|`1.612e-04` (—)|`5.57e-08`|`6.88e-15`|1885 → 2683|
+||8|`0.01`|16|`2.476e-03` (1.52)|`8.797e-05` (**0.87**)|`2.79e-08`|`3.44e-15`|1762 → 2113|
+||16|`0.005`|32|`1.317e-04` (4.23)|`5.173e-05` (**0.77**)|`1.55e-08`|`1.72e-15`|2065 → 1741|
+||32|`0.0025`|64|`1.033e-04` (0.35)|`1.145e-05` (**2.18**)|`6.97e-09`|`9.48e-16`|1669 → 1729|
 
 ![图 6.5：高波数导数提取相对误差、高波数非相容源收敛曲线与近壁窄高斯斑固壁残差对比。](../../../assets/moi-fgt-forced/figures/fig_audit_spatial_scale.png)
 
 #### 6.3.3 半线性非零壁源收敛、二次项抗混叠与物理分支检验 {#zh-sec-6-3-3}
 
-在含固壁非零外源（$g\rvert_w \neq 0,\; d=0.05,\; T=0.16$）的半线性推进中，`AM4` 与 `AB4–AM4` 均收敛至近四阶（表 6.8；因初始 `extra_levels = 1` 偏紧触发第 4.4 节 `ADAPTIVE_CAPACITY` 自动扩容重算，$N_T=64$ 时 `AM4` 总调用数为 `225 = 196 + 29`，`AB4–AM4` 为 `321 = 320 + 1`；后续若按 $\sqrt{4ds}$ 与当前最细叶宽 $2^{-L_{\text{in}}}$ 预估所需 `extra_levels`，可省去首轮容量不足的重算开销）。
+半线性非零壁面源的最细区间观测阶为 SEMI_AM4 3.98, SEMI_PC4 3.97。表中调用总数包括启动及因容量不足而重新调用的次数。
 
-图 6.6(a) 的一维子盒探针可检出父盒 8 点零点上漏检的二次混叠模态；图 6.6(b) 比较同一反应泡算例在初始最低树层取 2 和 5 时的单步演化（推进至 $t=0.02$，在 $65\times 65$ 采样网点上取两终态的最大绝对差），旧版差值为 `7.22e-03`，启用四子盒抗混叠后降至 `1.34e-10`。图 6.6(c) 的标量二次方程 $1.2u^2 - 0.2u = 0.0025$ 有两根（约 `-0.01168` 与 `+0.17835`）；对应的二维 PDE 单步实验在 $t=0.10$ 处测得中心值 $u(0.5,0.5)$，旧版误入非物理分支得 `-0.02207`，新版选取 $\Phi'(u_+)>0$ 分支后恢复为 `+0.18855`。
+独立反应泡测试中，归档基线 audit_prefix_baseline.json 为 487 叶、最大误差 7.223e-03，本轮为 781 叶、最大误差 2.274e-12。为单独检验 AM2 隐式方程的物理解分支，根分支测试关闭迭代壁面反馈。中点右端包括新时刻源项和旧时刻源项扩散后的贡献。正根解析值为 0.18854925880687，数值解的中点偏差为 8.30e-15。
 
 **表 6.8** 含固壁非零外源（$g\rvert_w \neq 0,\; d=0.05,\; T=0.16$）的半线性反应扩散四阶推进验证。
 
 |半线性非相容推进格式|步数 $N_T$|$\Delta t$|总 FGT 调用|$\lVert e\rVert_{L_\infty}$|观测阶|$\lVert e\rVert_{L_2}$|壁温残差|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|半线性 AM4 ($g\rvert_w\neq 0$)|8|`0.02`|28|`3.303e-04`|—|`1.696e-04`|`1.84e-15`|
-||16|`0.01`|52|`2.292e-05`|**3.85**|`1.182e-05`|`1.37e-13`|
-||32|`0.005`|100|`1.490e-06`|**3.94**|`7.690e-07`|`3.83e-15`|
-||64|`0.0025`|225|`9.470e-08`|**3.98**|`4.891e-08`|`1.74e-11`|
-|半线性 AB4–AM4 ($g\rvert_w\neq 0$)|8|`0.02`|40|`2.153e-04`|—|`1.141e-04`|`2.13e-12`|
-||16|`0.01`|80|`1.975e-05`|**3.45**|`1.026e-05`|`9.60e-12`|
-||32|`0.005`|160|`1.401e-06`|**3.82**|`7.247e-07`|`8.05e-13`|
-||64|`0.0025`|321|`9.210e-08`|**3.93**|`4.761e-08`|`7.80e-12`|
+|半线性 AM4 ($g\rvert_w\neq 0$)|8|`0.02`|28|`3.303e-04`|—|`1.696e-04`|`4.10e-13`|
+||16|`0.01`|52|`2.292e-05`|**3.85**|`1.182e-05`|`9.54e-14`|
+||32|`0.005`|100|`1.490e-06`|**3.94**|`7.690e-07`|`7.82e-15`|
+||64|`0.0025`|196|`9.470e-08`|**3.98**|`4.891e-08`|`1.27e-14`|
+|半线性 AB4–AM4 ($g\rvert_w\neq 0$)|8|`0.02`|35|`2.986e-04`|—|`1.502e-04`|`3.13e-13`|
+||16|`0.01`|67|`2.248e-05`|**3.73**|`1.146e-05`|`6.86e-14`|
+||32|`0.005`|131|`1.485e-06`|**3.92**|`7.622e-07`|`3.12e-15`|
+||64|`0.0025`|259|`9.468e-08`|**3.97**|`4.877e-08`|`1.19e-14`|
 
-![图 6.6：$T_8$ 零点二次混叠盲区、非零壁源半线性收敛与反应泡终态网格差，以及标量隐式方程的两个根。](../../../assets/moi-fgt-forced/figures/fig_audit_semilinear_alias.png)
+![图 6.6：八个节点上 Chebyshev 多项式平方的解析混叠示例，非零壁源半线性实测收敛曲线，以及 AM2 标量残差的两个根和实测中点。](../../../assets/moi-fgt-forced/figures/fig_audit_semilinear_alias.png)
 
-#### 6.3.4 同叶盒合成谱尾判据检验（命题 4.3） {#zh-sec-6-3-4}
+#### 6.3.4 严格壁面细化与容量检验 {#zh-sec-6-3-4}
 
-在 $d=0.01,\; f=\cos(20t+0.4)$ 的 `GL-3` 单步测试中（表 6.9），当最大层上限 `max_lev = 7, 8` 高于 FGT 自然收敛层（`max_lev = 6`）时，若仅看单侧修正项谱尾做细分，$\Delta t=0.02$ 的误差反升至 `1.164e-08` 与 `1.140e-08`；改用第 4.4 节的同叶盒合成谱尾判据后，在 `max_lev = 7` 下误差保持为 `3.368e-11`（单步观测阶 `+6.74`，物理叶数 `3136`）：
+取 d = 0.01，在同一 GL-3 单步中比较 L10、L11 两个容量上限。两个旧版 L7、L8 数据点来自历史基线，未在本轮降低严格度复现。不同网格上限和判据同时变化，不能用这组对比单独归因于某一种细化规则。
 
-**表 6.9** 六阶 `GL-3` 在不同最大树层上限下采用单侧细分与同叶盒合成谱尾判据时的误差及叶盒数对比。
+**表 6.9** 不同容量设置下的单步 GL-3 误差。
 
-|最大层深上限配置|`GL-3` $\Delta t = 0.04$ 误差|`GL-3` $\Delta t = 0.02$ 误差|单步观测阶|步末物理叶数 ($\Delta t{=}0.02$)|每步 FGT 数|
-|---|---:|---:|---:|---:|---:|
-|`max_lev = 6`（FGT 自然收敛层）|`3.607e-09`|`4.157e-11`|+6.44|1216|4|
-|`max_lev = 7`（单侧细分，未判合成谱尾）|`4.821e-09`|`1.164e-08`|-1.27|3136|4|
-|`max_lev = 8`（单侧细分，未判合成谱尾）|`4.819e-09`|`1.140e-08`|-1.24|6976|4|
-|`max_lev = 7`（采用合成谱尾判据）|`3.607e-09`|`3.368e-11`|**+6.74**|3136|4|
+|最大层深上限配置|`GL-3` $\Delta t = 0.04$ 误差|`GL-3` $\Delta t = 0.02$ 误差|单步观测阶|步末物理叶数 ($\Delta t{=}0.02$)|
+|---|---:|---:|---:|---:|
+|历史基线, L7|4.821e-09|1.164e-08|-1.27|3136|
+|历史基线, L8|4.819e-09|1.140e-08|-1.24|6976|
+|严格模式, L10|3.606e-09|3.351e-11|6.75|3520|
+|严格模式, L11|3.606e-09|3.351e-11|6.75|3520|
 
 ### 6.4 无外源二维半线性 Fisher–KPP 自由演化与近壁修正耗时分解 {#zh-sec-6-4}
 
@@ -1352,87 +1385,145 @@ $$
 \partial_t u = d\Delta u + \gamma u(1-u), \qquad u_0(x,z) = \sin(\pi z)\big[0.8 + 0.4\cos(2\pi x)\big].
 $$
 
-独立参考解由 $4096$ 步精确线性因子 RK4 谱方法给出（中线参考解加密差 `1.87e-13`）。测试涵盖逐点隐式 `AM2`/`AM4`、经典预测–校正 `AB4–AM4`（平稳每步 5 次 FGT）以及第 4.5.3 节的三点外推格式 `EAM4-PEC`（平稳每步 3 次 FGT，0 次 Newton 求逆；在本算例的代数反应源上调用数与逐点隐式 `AM4` 相同），均直接从离散树场 `pfield` 提取近壁导数（表 6.10，表 6.11，图 6.7）：
+独立参考解由 $4096$ 步精确线性因子 RK4 谱方法给出（中线参考解加密差 `1.87e-13`）。测试涵盖逐点隐式 `AM2`/`AM4`、经典预测–校正 `AB4–AM4`（平稳每步 4 次 FGT）以及第 4.5.3 节的三点外推格式 `EAM4-PEC`（平稳每步 3 次 FGT，0 次 Newton 求逆；在本算例的代数反应源上调用数与逐点隐式 `AM4` 相同），均直接从离散树场 `pfield` 提取近壁导数（表 6.10、图 6.7a）。
 
 **表 6.10** 无外源二维半线性 Fisher–KPP 方程（$g\equiv 0$，离散树场提取壁导数）在四类推进格式下的收敛阶与 FGT 调用数对比。
 
 |推进格式|步数 $N_T$|平稳步(总) FGT|步末叶数|修正前 $\lVert e\rVert_{L_\infty}$ (阶)|**修正后 $\lVert e\rVert_{L_\infty}$ (阶)**|修正前 $\lVert e\rVert_{L_2}$ (阶)|**修正后 $\lVert e\rVert_{L_2}$ (阶)**|壁温残差|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-|AM2 点隐式 (2 阶)|8|1 (8)|292|`1.89e-04` (—)|`1.06e-04` (—)|`7.92e-05` (—)|`6.21e-05` (—)|`7.07e-13`|
-||32|1 (32)|352|`1.26e-05` (1.97)|`6.65e-06` (**2.00**)|`5.08e-06` (1.98)|`3.88e-06` (**2.00**)|`1.73e-14`|
-||64|1 (64)|388|`3.17e-06` (1.99)|`1.66e-06` (**2.00**)|`1.28e-06` (1.99)|`9.71e-07` (**2.00**)|`3.84e-14`|
-||128|1 (128)|352|`7.96e-07` (1.99)|`4.16e-07` (**2.00**)|`3.22e-07` (1.99)|`2.43e-07` (**2.00**)|`7.85e-14`|
-|AM4 点隐式 (4 阶)|8|3 (28)|9352|`5.79e-05` (—)|`2.01e-06` (—)|`1.23e-05` (—)|`1.14e-06` (—)|`1.59e-14`|
-||16|3 (52)|3445|`1.39e-05` (2.06)|`1.17e-07` (**4.11**)|`2.45e-06` (2.33)|`6.92e-08` (**4.04**)|`6.00e-14`|
-||32|3 (100)|916|`3.37e-06` (2.04)|`1.09e-08` (**3.42**)|`4.99e-07` (2.29)|`5.73e-09` (**3.59**)|`5.88e-14`|
-||64|3 (196)|292|`8.33e-07` (2.02)|`7.34e-10` (**3.89**)|`1.03e-07` (2.27)|`3.86e-10` (**3.89**)|`1.62e-12`|
-||128|3 (388)|544|`2.08e-07` (2.00)|`4.66e-11` (**3.98**)|`2.15e-08` (2.27)|`2.48e-11` (**3.96**)|`6.63e-12`|
-|EAM4-PEC 外推 (4 阶)|8|3 (28)|1126|`5.80e-05` (—)|`1.83e-06` (—)|`1.23e-05` (—)|`9.62e-07` (—)|`9.38e-14`|
-||16|3 (52)|256|`1.39e-05` (2.06)|`1.10e-07` (**4.05**)|`2.45e-06` (2.33)|`5.37e-08` (**4.16**)|`2.02e-14`|
-||32|3 (100)|880|`3.37e-06` (2.04)|`8.43e-09` (**3.71**)|`4.99e-07` (2.29)|`4.10e-09` (**3.71**)|`5.88e-14`|
-||64|3 (196)|292|`8.33e-07` (2.02)|`5.72e-10` (**3.88**)|`1.03e-07` (2.27)|`2.74e-10` (**3.90**)|`1.62e-12`|
-||128|3 (388)|544|`2.08e-07` (2.00)|`3.65e-11` (**3.97**)|`2.15e-08` (2.27)|`1.76e-11` (**3.96**)|`6.63e-12`|
-|AB4–AM4 PC (4 阶)|8|5 (40)|10819|`5.53e-05` (—)|`2.85e-06` (—)|`1.17e-05` (—)|`1.26e-06` (—)|`5.72e-15`|
-||16|5 (80)|7309|`1.35e-05` (2.03)|`7.02e-08` (**5.34**)|`2.38e-06` (2.29)|`4.00e-08` (**4.97**)|`2.79e-14`|
-||32|5 (160)|3859|`3.33e-06` (2.02)|`9.17e-09` (**2.94**)|`4.92e-07` (2.28)|`4.78e-09` (**3.07**)|`9.29e-14`|
-||64|5 (320)|280|`8.28e-07` (2.01)|`6.62e-10` (**3.79**)|`1.03e-07` (2.26)|`3.45e-10` (**3.79**)|`2.39e-13`|
-||128|5 (640)|340|`2.07e-07` (2.00)|`4.34e-11` (**3.93**)|`2.14e-08` (2.26)|`2.28e-11` (**3.92**)|`2.18e-12`|
+|AM2 点隐式 (2 阶)|8|1 (8)|292|`1.89e-04` (—)|`1.06e-04` (—)|`7.92e-05` (—)|`6.21e-05` (—)|`7.08e-13`|
+||16|1 (16)|352|`4.92e-05` (1.94)|`2.66e-05` (**2.00**)|`2.01e-05` (1.98)|`1.55e-05` (**2.00**)|`1.02e-14`|
+||32|1 (32)|352|`1.26e-05` (1.97)|`6.65e-06` (**2.00**)|`5.08e-06` (1.98)|`3.88e-06` (**2.00**)|`1.93e-14`|
+||64|1 (64)|352|`3.17e-06` (1.99)|`1.66e-06` (**2.00**)|`1.28e-06` (1.99)|`9.71e-07` (**2.00**)|`4.10e-14`|
+||128|1 (128)|352|`7.96e-07` (1.99)|`4.16e-07` (**2.00**)|`3.22e-07` (1.99)|`2.43e-07` (**2.00**)|`9.71e-14`|
+|AM4 点隐式 (4 阶)|8|3 (28)|304|`5.79e-05` (—)|`2.01e-06` (—)|`1.23e-05` (—)|`1.14e-06` (—)|`1.22e-13`|
+||16|3 (52)|256|`1.39e-05` (2.06)|`1.17e-07` (**4.11**)|`2.45e-06` (2.33)|`6.92e-08` (**4.04**)|`2.44e-14`|
+||32|3 (100)|256|`3.37e-06` (2.04)|`1.09e-08` (**3.42**)|`4.99e-07` (2.29)|`5.73e-09` (**3.59**)|`1.28e-13`|
+||64|3 (196)|256|`8.33e-07` (2.02)|`7.35e-10` (**3.89**)|`1.03e-07` (2.27)|`3.87e-10` (**3.89**)|`2.40e-13`|
+||128|3 (388)|256|`2.08e-07` (2.00)|`3.81e-11` (**4.27**)|`2.15e-08` (2.27)|`1.54e-11` (**4.65**)|`3.15e-13`|
+|EAM4-PEC 外推 (4 阶)|8|3 (28)|280|`5.80e-05` (—)|`1.83e-06` (—)|`1.23e-05` (—)|`9.62e-07` (—)|`1.21e-13`|
+||16|3 (52)|256|`1.39e-05` (2.06)|`1.10e-07` (**4.05**)|`2.45e-06` (2.33)|`5.37e-08` (**4.16**)|`2.45e-14`|
+||32|3 (100)|256|`3.37e-06` (2.04)|`8.44e-09` (**3.71**)|`4.99e-07` (2.29)|`4.10e-09` (**3.71**)|`1.28e-13`|
+||64|3 (196)|256|`8.33e-07` (2.02)|`5.73e-10` (**3.88**)|`1.03e-07` (2.27)|`2.74e-10` (**3.90**)|`2.40e-13`|
+||128|3 (388)|256|`2.08e-07` (2.00)|`4.10e-11` (**3.80**)|`2.15e-08` (2.27)|`1.55e-11` (**4.15**)|`3.15e-13`|
+|AB4–AM4 PC (4 阶)|8|4 (35)|256|`5.79e-05` (—)|`2.84e-06` (—)|`1.23e-05` (—)|`1.24e-06` (—)|`1.21e-13`|
+||16|4 (67)|256|`1.39e-05` (2.06)|`7.30e-08` (**5.28**)|`2.45e-06` (2.33)|`3.99e-08` (**4.96**)|`2.44e-14`|
+||32|4 (131)|256|`3.37e-06` (2.04)|`9.25e-09` (**2.98**)|`4.99e-07` (2.29)|`4.79e-09` (**3.06**)|`1.28e-13`|
+||64|4 (259)|256|`8.33e-07` (2.02)|`6.65e-10` (**3.80**)|`1.03e-07` (2.27)|`3.47e-10` (**3.79**)|`2.40e-13`|
+||128|4 (515)|256|`2.08e-07` (2.00)|`3.47e-11` (**4.26**)|`2.15e-08` (2.27)|`1.36e-11` (**4.67**)|`3.15e-13`|
 
-**表 6.11** 七种线性格式与两类四阶半线性格式的单步二维 FGT 调用数及近壁修正计算耗时占比。
+**表 6.11** 独立的非对称线性源基准，d = 0.15、dt = 0.0025、eps_fgt = 1e-10。每组输入预热后串行测量五轮。两种输入的调用数相同。各项耗时均为开启修正后的中位数（ms），百分比为近壁修正与 FGT 耗时中位数的比值。
 
-|求解格式|设计阶|修正前 / 后每步 FGT|额外 FGT|L5 单步 FGT (ms)|L5 树操作 (ms)|L5 近壁修正 (ms)|L5 BL/FGT|2D 自适应 BL/FGT|1D Case 3 BL/FGT|
+|格式|调用 关/开|L5 FGT|L5 树|L5 BL|L5 BL/FGT|自适应 FGT|自适应 树|自适应 BL|自适应 BL/FGT|
 |---|:---:|:---:|:---:|---:|---:|---:|---:|---:|---:|
-|`METH_TRAP`|2|1 / 1|0|123.17|3.60|1.31|1.06%|9.58%|2.38%|
-|`METH_GL1`|2|2 / 2|0|304.39|1.66|1.51|0.50%|3.56%|2.70%|
-|`METH_EAM3`|3|2 / 2|0|305.74|5.02|2.32|0.76%|10.32%|3.40%|
-|`METH_SIMPSON`|4|2 / 2|0|298.21|5.15|3.40|1.14%|8.88%|4.52%|
-|`METH_GL2`|4|3 / 3|0|408.45|3.38|3.83|0.94%|6.97%|5.80%|
-|`METH_EAM4`|4|3 / 3|0|461.03|4.46|3.66|0.79%|11.84%|5.12%|
-|`METH_GL3`|6|4 / 4|0|545.85|5.03|9.42|1.73%|12.48%|11.29%|
-|`SEMI_AM4` (点隐式)|4|3 / 3 (388)|0|— (动态树)|—|—|—|3.86% (544 叶)|—|
-|`SEMI_PC_EAM` (三点外推)|4|3 / 3 (388)|0|— (动态树)|—|—|—|4.00% (544 叶)|—|
+|TRAP|1 / 1|57.62|3.91|4.69|8.14%|20.95|1.78|5.50|26.27%|
+|GL1|2 / 2|146.18|2.51|5.52|3.77%|56.49|1.67|6.12|10.84%|
+|EAM3|2 / 2|132.17|4.18|7.68|5.81%|45.24|2.02|10.20|22.56%|
+|SIMPSON|2 / 2|144.25|6.14|8.74|6.06%|54.84|2.67|13.20|24.06%|
+|GL2|3 / 3|193.57|4.37|9.51|4.91%|84.12|2.73|25.91|30.80%|
+|EAM4|3 / 3|195.18|5.05|11.13|5.70%|63.62|2.21|18.31|28.78%|
+|GL3|4 / 4|270.47|6.58|18.53|6.85%|119.66|4.18|51.12|42.72%|
 
-![图 6.7：无外源二维半线性 Fisher-KPP 方程收敛阶对比（左）与均匀 L5 网格单步计算耗时分解（右，柱顶百分数为近壁修正耗时除以 FGT 耗时）。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_fisher_overhead.png)
+![图 6.7：Fisher–KPP 修正前后收敛曲线（a），独立线性 L5 基准的分项耗时中位数及 BL/FGT 占比（b）。](../../../assets/moi-fgt-forced/figures/fig_wall_corr_fisher_overhead.png)
 
-表 6.10 显示，在 $g \equiv 0$ 自由演化下，未开启近壁修正时 `AM4`、`EAM4-PEC`、`AB4–AM4` 在 $64\to 128$ 步的 $L_\infty$ 观测阶均为 `2.00`，$L_2$ 观测阶依次为 `2.27`、`2.27`、`2.26`（验证反应项 $\gamma u(1-u)$ 在壁面诱发 $\partial_{zz}f\rvert_w = -2\gamma(\partial_z u\rvert_w)^2 \neq 0$ 引起的二阶饱和）。启用离散树场近壁修正（$k\le 2$）后，最细区间（$64\to 128$ 步）的 $L_\infty$ 观测阶依次恢复至 `3.98`、`3.97`、`3.93`，128 步最大误差分别由 `2.08e-07` 降至 `4.66e-11`、由 `2.08e-07` 降至 `3.65e-11`、由 `2.07e-07` 降至 `4.34e-11`。
+Fisher–KPP 开启修正后的最后区间观测阶为 AM2 2.00, AM4 4.27, EAM4_PEC 3.80, AB4_AM4 4.26。在 128 步上，AM4、EAM4-PEC、AB4–AM4 的最大误差依次为 3.81e-11、4.10e-11、3.47e-11。独立线性基准中，L5 的近壁修正耗时相对于 FGT 耗时的比值为 3.8% 至 8.1%。
 
-需要注意，中等步数区间的观测阶并不单调：`AB4–AM4` 在四段加密区间上依次为 `5.34`、`2.94`、`3.79`、`3.93`，`AM4` 依次为 `4.11`、`3.42`、`3.89`、`3.98`，`EAM4-PEC` 依次为 `4.05`、`3.71`、`3.88`、`3.97`。同时，同一终态解在不同时间步数下的步末物理叶数变化近 39 倍（例如 `AB4–AM4` 从 $N_T=8,16,32$ 的 `10819`、`7309`、`3859` 叶降至 $N_T=64,128$ 的 `280`、`340` 叶，`AM4` 从 `9352` 叶降至 `292–544` 叶）；$16\to 32$ 步的阶数凹陷可能与命题 2.3(4) 所述启动器的三阶局部壁误差及网格剧烈变化有关，归档未记录各子阶段的叶数变化来源。
+### 6.5 变步长多步指数 Adams 推进与零额外 FGT 时间自适应验证 {#zh-sec-6-5}
 
-调用开销方面，128 步时 `EAM4-PEC` 与逐点隐式 `AM4` 同为 `388` 次 FGT，较 `AB4–AM4` 的 `640` 次少 `39.4%`。表 6.11 的均匀 L5 基准中，一维近壁修正单步耗时为 `1.31–9.42 ms`，占二维裁剪 FGT 耗时的 **`0.50%–1.73%`**；动态树各列同样以对应 FGT 耗时为分母，半线性离散树场修正约占 `4.0%`，七种线性格式在 Case 3 上占 `2.38%–11.29%`，在二维行波源上占 `3.56%–12.48%`。
+为验证命题 2.4 的任意非等距变步长多步推进及内嵌变步长控制器，设计两组非均匀时间步实验（数据归档于 `data/varstep_adapt_results.json`）：
+
+1. 强振荡非等距时间网格收敛测试（表 6.12，图 6.8(a)–(b)）：在 $[0, T]$（$T = 0.16,\; d = 0.05$）上按光滑周期密度生成振荡时间步序列。8、16、32、64 步时最大与最小步长之比依次为 2.844, 3.362, 3.516, 3.555。第一部分在固壁非零迹 Case 3（$f = \cos(20t+0.4),\; k_0 = 0$）上测试线性变步长 `METH_EAM3`（平稳步 2 次 FGT）与 `METH_EAM4`（平稳步 3 次 FGT）；第二部分在含固壁非零外源（$g\rvert_w \neq 0$）的半线性反应扩散问题上测试三种四阶变步长多步策略 `SEMI_IMPLICIT_PT`（3 次 FGT/步）、`SEMI_PC_AB_AM`（通过 `adaptive_heat_vec` `nd=2` 批量传播 $(u_n, f_n)$，平稳步降至 4 次 FGT/步）与 `SEMI_PC_EAM`（3 次 FGT/步）。
+2. 跨时间尺度脉冲非相容源零额外 FGT 自适应步长测试（表 6.13，图 6.8(c)）：取 $d = 0.05,\; T = 0.20$，构造在 $t_p = 0.075$ 处含窄高斯时间脉冲（脉宽 $w_p = 0.018$）且制造源满足 $f\rvert_{z=0,1} \neq 0$（$k_0 = 0$）的二维精确解 $u_{\text{ex}}(x,z,t) = [1 + 4e^{-(t-t_p)^2/w_p^2}](0.6 + 0.4\cos 2\pi x)\cdot 4z(1-z)$。从粗试探步长 $\Delta t_0 = 0.020$ 出发，扫描四档控制器容差 $\mathrm{atol}=\mathrm{rtol}\in\{10^{-3}, 2\times 10^{-4}, 4\times 10^{-5}, 8\times 10^{-6}\}$，对比单步 `METH_SIMPSON` 与变步长多步 `METH_EAM3`、`METH_EAM4` 的步长缩放行为与全局精度。
+
+**表 6.12** 非等距振荡时间网格（$T=0.16,\; d=0.05$）下变步长线性 `EAM3/4` 与三种四阶半线性格式的收敛阶验证。
+
+|变步长多步格式|步数 $N_T$|步长范围 $[\Delta t_{\min}, \Delta t_{\max}]$|平稳步(总) FGT|$\lVert e\rVert_{L_\infty}$|$L_\infty$ 阶|$\lVert e\rVert_{L_2}$|$L_2$ 阶|壁温残差|总耗时|
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+|线性变步长 `EAM3` ($k_0=0$, 3 阶)|8|`[9.14e-03, 2.60e-02]`|2 (18)|`4.294e-04`|—|`3.703e-04`|—|`4.46e-14`|7.78s|
+||16|`[3.92e-03, 1.32e-02]`|2 (34)|`5.913e-05`|2.86|`5.138e-05`|2.85|`2.07e-14`|18.42s|
+||32|`[1.88e-03, 6.60e-03]`|2 (66)|`7.619e-06`|2.96|`6.649e-06`|2.95|`2.13e-14`|46.08s|
+||64|`[9.29e-04, 3.30e-03]`|2 (130)|`9.627e-07`|2.98|`8.420e-07`|2.98|`7.38e-14`|103.95s|
+|线性变步长 `EAM4` ($k_0=0$, 4 阶)|8|`[9.14e-03, 2.60e-02]`|3 (26)|`1.409e-05`|—|`1.193e-05`|—|`1.14e-13`|12.83s|
+||16|`[3.92e-03, 1.32e-02]`|3 (50)|`6.983e-07`|4.33|`5.737e-07`|4.38|`1.18e-15`|45.21s|
+||32|`[1.88e-03, 6.60e-03]`|3 (98)|`4.431e-08`|3.98|`2.647e-08`|4.44|`2.06e-15`|127.21s|
+||64|`[9.29e-04, 3.30e-03]`|3 (194)|`3.062e-09`|3.86|`1.592e-09`|4.06|`6.25e-16`|237.30s|
+|半线性变步长 `AM4` 点隐式 ($g\rvert_w\neq 0$)|8|`[9.14e-03, 2.60e-02]`|3 (28)|`4.584e-04`|—|`2.488e-04`|—|`1.31e-14`|16.80s|
+||16|`[3.92e-03, 1.32e-02]`|3 (52)|`3.786e-05`|3.60|`2.074e-05`|3.58|`7.24e-15`|27.94s|
+||32|`[1.88e-03, 6.60e-03]`|3 (100)|`2.611e-06`|3.86|`1.436e-06`|3.85|`1.56e-14`|66.59s|
+||64|`[9.29e-04, 3.30e-03]`|3 (196)|`1.693e-07`|3.95|`9.327e-08`|3.94|`1.32e-14`|193.18s|
+|半线性变步长 `EAB4–EAM4` (`nd=2` 批量, $g\rvert_w\neq 0$)|8|`[9.14e-03, 2.60e-02]`|4 (35)|`3.198e-04`|—|`1.672e-04`|—|`2.20e-14`|42.72s|
+||16|`[3.92e-03, 1.32e-02]`|4 (67)|`3.573e-05`|3.16|`1.910e-05`|3.13|`6.91e-15`|68.34s|
+||32|`[1.88e-03, 6.60e-03]`|4 (131)|`2.586e-06`|3.79|`1.405e-06`|3.76|`1.55e-14`|122.98s|
+||64|`[9.29e-04, 3.30e-03]`|4 (259)|`1.692e-07`|3.93|`9.272e-08`|3.92|`1.31e-14`|183.39s|
+|半线性变步长 `EAM4-PEC` 外推 ($g\rvert_w\neq 0$)|8|`[9.14e-03, 2.60e-02]`|3 (28)|`5.929e-04`|—|`3.227e-04`|—|`1.87e-07`|5.46s|
+||16|`[3.92e-03, 1.32e-02]`|3 (52)|`4.277e-05`|3.79|`2.743e-05`|3.56|`1.47e-08`|11.05s|
+||32|`[1.88e-03, 6.60e-03]`|3 (100)|`2.368e-06`|4.17|`1.570e-06`|4.13|`7.14e-10`|24.96s|
+||64|`[9.29e-04, 3.30e-03]`|3 (196)|`1.432e-07`|4.05|`9.395e-08`|4.06|`2.54e-11`|54.68s|
+
+**表 6.13** 跨时间尺度脉冲非零壁源算例（$f\rvert_w\neq 0,\; T=0.20$）下零额外 FGT 自适应步长控制器运行统计。平均调用数为总调用数除以接受和拒绝次数之和，包括启动。
+
+|自适应步长推进器|控制器容差|接受 / 拒绝步|平均每尝试步(总) FGT|步长范围 $[\Delta t_{\min}, \Delta t_{\max}]$|$\lVert e\rVert_{L_\infty}$|$\lVert e\rVert_{L_2}$|壁温残差|总耗时|
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+|单步 `METH_SIMPSON` (`SIMPSON/TRAP`)|`1.0e-03`|39 / 6|2.000 (90)|`[2.42e-03, 2.35e-02]`|`6.726e-05`|`3.475e-05`|`1.01e-14`|88.13s|
+||`2.0e-04`|62 / 7|2.000 (138)|`[1.40e-03, 3.71e-02]`|`4.044e-06`|`2.117e-06`|`8.26e-15`|149.97s|
+||`4.0e-05`|103 / 6|2.000 (218)|`[8.17e-04, 1.99e-02]`|`9.004e-07`|`4.739e-07`|`1.57e-15`|253.07s|
+||`8.0e-06`|172 / 7|2.000 (358)|`[4.77e-04, 2.43e-02]`|`2.910e-08`|`1.750e-08`|`4.41e-15`|406.53s|
+|变步长多步 `METH_EAM3` (`EAM3/EAM2`)|`1.0e-03`|39 / 7|2.000 (92)|`[2.40e-03, 2.13e-02]`|`2.542e-03`|`1.287e-03`|`6.41e-16`|42.17s|
+||`2.0e-04`|63 / 10|2.000 (146)|`[1.40e-03, 1.63e-02]`|`5.916e-04`|`3.000e-04`|`9.56e-15`|82.02s|
+||`4.0e-05`|103 / 9|2.000 (224)|`[8.16e-04, 2.63e-02]`|`2.461e-04`|`1.250e-04`|`9.95e-15`|175.75s|
+||`8.0e-06`|173 / 10|2.000 (366)|`[4.77e-04, 1.51e-02]`|`6.100e-05`|`3.094e-05`|`1.03e-15`|331.03s|
+|变步长多步 `METH_EAM4` (`EAM4/EAM3`)|`1.0e-03`|31 / 6|2.919 (108)|`[3.47e-03, 2.00e-02]`|`1.413e-03`|`7.249e-04`|`1.53e-15`|40.08s|
+||`2.0e-04`|44 / 8|2.923 (152)|`[2.30e-03, 1.54e-02]`|`2.379e-04`|`1.210e-04`|`1.03e-14`|58.27s|
+||`4.0e-05`|63 / 10|2.959 (216)|`[1.55e-03, 1.43e-02]`|`1.178e-04`|`6.084e-05`|`7.21e-15`|90.87s|
+||`8.0e-06`|91 / 9|2.970 (297)|`[1.05e-03, 1.86e-02]`|`2.534e-05`|`1.304e-05`|`1.11e-14`|149.80s|
+
+![图 6.8：非等距振荡时间网格下变步长线性 EAM3/4 收敛曲线（左）、四阶半线性变步长多步收敛曲线（中）与脉冲非相容壁问题零额外 FGT 时间自适应误差随容差变化（右）。](../../../assets/moi-fgt-forced/figures/fig_varstep_adapt_dt.png)
+
+最细变步长网格上，EAM3、EAM4 的最大误差观测阶为 EAM3 2.98, EAM4 3.86。脉冲源最紧容差下 EAM4 接受 91 步，拒绝 9 步，最大误差为 2.534e-05。
+
+**近壁修正前后总览与完整时间步耗时拆解。** 图 6.9 与图 6.10 将近壁修正开启前后的收敛阶恢复、边界层剖面及单步各子阶段耗时占比汇总如下：
+
+![图 6.9：收敛和近壁误差。虚线为关闭近壁修正，实线为开启。](../../../assets/moi-fgt-forced/figures/fig_forced_wall_corr_compare_cn.png)
+
+![图 6.10：表 6.11 对应的分项中位数与开启、关闭修正后的完整时间步中位数。](../../../assets/moi-fgt-forced/figures/fig_forced_step_time_breakdown_cn.png)
 
 ## 7. 结论、适用边界、改进方向与参考文献 {#zh-sec-7}
 
 ### 7.1 主要结论与复现说明 {#zh-sec-7-1}
 
-1. **裁剪镜像热势与左端合并推进**：基于单次自适应目标裁剪算子 `moi_adaptive:adaptive_heat(..., MOI_CLIP)` 与左端点线性合并恒等式，构造了无需解椭圆方程的单步 Gauss/Lobatto 格式与多步 Lawson 型 Adams 格式。二阶梯形、四阶 Simpson 与四阶三点外推 `EAM4-PEC`（目前仅实现并测试了 Fisher–KPP 代数反应源，在该算例上与逐点隐式 `AM4` 调用数及精度相当）在平稳步每步分别调用 **1、2、3 次** 二维 FGT。
-2. **固壁降阶分析与一维闭式短时修正**：证明了纵向奇延拓下固壁偶次法向导数跳变引起的 $O(\Delta t^{k_0+1})$（$L_\infty$）/ $O(\Delta t^{k_0+5/4})$（$L_2$）时间误差上界，并给出临界阶 $k_0 = p - 1$ 主项 $(p-1,0)$ 无对数损失的空间尺度分离估计（其余 $k+q=p-1$ 临界项的可积性验证待补）。利用横纵分离与求导递推关系 $\partial_s\mathcal{J}_{m+1} = \mathcal{J}_m$ 导出有限项闭式时间矩 $\mu_{k,q}(\zeta,h)$，在 Sobolev–Bochner 空间 $W^{p,\infty}((0,S); L_\infty(D))$ 上由 Peano 核余项给出完整修正的时间半离散误差界，同时证明本壁半空间修正精确抵消右端点固壁残差。
+1. 左端合并可减少同一扩散时长下的重复传播。表 5.5 分开记录单步总耗时和 FGT 调用数。
+2. 表 6.1 至表 6.13 逐项比较壁面修正、变步长和非线性处理。近壁探针只检验有限位置，实验阶数适用于相应的误差与网格区间。
 3. **适用条件**：近壁修正要求源项在近壁薄层内分段光滑（不含紧贴固壁的未解析 Dirac 点源），所用时间切片须满足算法 4.1 的时间戳互异条件。极细时间步下建议空间最细网格满足 $2^{-L_{\max}} \lesssim 0.5\sqrt{4ds_{\min}}$；$K=8$ Chebyshev 叶盒上的离散 `pfield` 法向导数提取固定取 $k \le 2$，面向 $p \le 4$ 格式，更高阶格式需另配稳定的高阶壁导数重构。
 
-**复现流程与归档说明**：本报告由 `write_reports.py` 读取 `data/*.json` 归档生成；仅更新正文和导出 PDF 时不改写归档，依次运行 `python write_reports.py` 与 `python export_pdf.py reports/REPORT.md`。需注意：`run_report.py --render-only` 虽不重跑收敛与计时基准，但会覆写 `data/current.json` 中的源码哈希、构建产物清单、启动时间及重新运行的自测输出，因此归档中的源码哈希仅反映最近一次渲染时的代码状态，不能单独证明基准数据出自该源码版本；第 6.3.3 节修复前的二次混叠及非物理求根对照值，以及第 6.3.4 节表 6.9 中两条单侧细分未修复行（`max_lev = 7, 8`），源自历史基线归档 `data/audit_prefix_baseline.json`（由 `run_audit_supp_exp.py` 并入 `data/audit_verification.json`）。完整从头复现命令如下：
+下列命令将收敛实验和串行计时分开。run_campaign.py 按可执行文件哈希和全部数值参数缓存成功的原始测量，重新运行时复用相同测量。要完全重测，可将 build/campaign 目录移出。render 根据测量重建谱参考、图、中文和英文报告。
 
-```powershell
-python build.py ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$env:OMP_NUM_THREADS = "1"
-.\build\forced_check.exe selftest ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python run_report.py --fresh ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python run_wall_corr_exp.py --fresh ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python run_audit_supp_exp.py --fresh ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python plot_wall_corr_supp.py ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python write_reports.py ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python export_pdf.py reports/REPORT.md ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-```
+收敛矩阵 461 组全部通过，另完成 62 个独立审计任务、5 批串行计时、两类自测和一组变步长扫描。`data/campaign.json` 逐项记录测量驱动、SHA-256、参数及起止时间。
+
+移动热斑 EAM4 的 8 步算例首次运行超出树容量。补测从第 4 层起步，层深上限为 12，物理树和扩展树容量分别为 131072 盒和 524288 盒。FGT 和树容差仍为 1e-10 和 1e-11。补充审计中的部分 GL 算例也扩大了树容量。
+
+~~~powershell
+python -B build.py
+.\build\forced_ops_guards.exe
+python -B run_campaign.py checked
+python -B run_campaign.py selftest
+python -B run_campaign.py accuracy --workers 3
+python -B run_campaign.py audit
+python -B run_campaign.py varstep
+python -B run_campaign.py timing
+python -B run_campaign.py render
+~~~
 
 ### 7.2 已知局限与改进方向 {#zh-sec-7-2}
 
-1. **两项待修的近壁修正实现细节**：(a) 算法 4.2 Step 3 按相邻阶幅值比截断高阶项，当 $c_0 = c_2 = 0$ 而 $c_4 \neq 0$（如 $f = z^4(1-z)^4$）时可能误删首个非零的 $c_4$ 项（第 4.1 节），应改为相对全局源幅值 $\lVert f\rVert$ 与边界层尺度的绝对阈值；(b) 算法 4.1 的壁切片缓存匹配容差 $10^{-13}\max(1,\lvert\tau\rvert)$ 与步长 $h$ 无关，当 $h \lesssim 10^{-13}\max(1,\lvert t_n\rvert)$ 时步初与步末时间戳碰撞会导致缩放 Newton 均差分母为零（第 4.2 节），应改为与 $h$ 成比例的容差或按 `(step_idx, node_idx)` 索引并补充互异时间戳断言。
-2. **启动器阶数、高阶截断与实验补全**：(a) 半线性自启动器 `step_semi_rich_simpson` 在一般非齐次源下仅具三阶局部壁精度（命题 2.3(4)），显式外源可改用 `GL-3` 单步启动，纯半线性问题可加密启动子步以消除 $O(h^3)$ 局部项；(b) 显式源近壁修正统一改为 $k \le p - 2$（注 3.2）可避免 `GL-3` 提取 $c_{10}$ 时的病态放大，并据此排查表 6.4 中 `GL-3` 在 `4.09e-11` 处的局部误差停滞；(c) 后续需补齐梯度型对流项 $-\boldsymbol{u}\cdot\nabla\theta$ 的实现与测试以验证 `EAM4-PEC` 的目标应用场景，按 $\sqrt{4ds}$ 与输入最细叶宽预估 `extra_levels` 消除表 6.8 的容量重算，并在归档中分开记录测量时源码哈希、每步 `status`/钳制计数以及表 6.7 在渐近区 $N_T = 256, 512$ 的收敛数据。
-3. **多步历史项的半群分解与单次多密度 FGT 合并（尚未实现）**：多步 `EAM` 与 `AB–AM` 的历史传播项均形如 $H(ih)f_{n+1-i}$。利用半群复合律 $H((k+1)h) = H(h)H(kh)$ 引入递推辅助场 $g_1^{(n)} := H(h)f_{n-1}$、$g_2^{(n)} := H(2h)f_{n-2} = H(h)g_1^{(n-1)}$，可将四阶历史和与下一步辅助场更新统一改写为同一核宽 $\delta = 4dh$ 下的三路热传播：
+1. **极短步长和高阶首项的回归**。自测分别插入并取回相距 $10^{-14}$ 的壁切片，对两壁给定四阶导数 24、零阶和二阶导数为零，检查最终修正系数保留 24。
+2. **启动器阶数、高阶截断与实验补全**：(a) 半线性自启动器 `step_semi_rich_simpson` 在一般非齐次源下仅具三阶局部壁精度（命题 2.3(4)），显式外源可改用 `GL-3` 单步启动，纯半线性问题可加密启动子步以消除 $O(h^3)$ 局部项；(b) 显式源近壁修正统一改为 $k \le p - 2$（注 3.2）可避免 `GL-3` 提取 $c_{10}$ 时的病态放大，并据此评估 GL-3 的局部截断误差；(c) 后续需补齐梯度型对流项 $-\boldsymbol{u}\cdot\nabla\theta$ 的实现与测试以验证 `EAM4-PEC` 的目标应用场景，按 $\sqrt{4ds}$ 与输入最细叶宽预估 `extra_levels` 消除表 6.8 的容量重算，并在归档中补充每步 `status`/钳制计数以及表 6.7 在渐近区 $N_T = 256, 512$ 的收敛数据。
+3. 多步历史项的半群递推分解（定步长可选扩展）：本轮升级已通过上游源端四象限奇偶平面波合成、持久化工作区缓冲池及 `adaptive_heat_vec`（`nd=2` 同滞后批量传播）测得 L5 平面波区 `EAM4` 的单步耗时倍数为 `3.56×`，且定步长和变步长 `AB4–AM4` 平稳时均为每步 4 次调用。在严格定步长场景下，若进一步利用半群复合律 $H((k+1)h) = H(h)H(kh)$ 引入递推辅助场 $g_1^{(n)} := H(h)f_{n-1}$、$g_2^{(n)} := H(2h)f_{n-2} = H(h)g_1^{(n-1)}$：
 
-    $$
-    S_{\text{hist}} = H(h)\!\left(u_n + \frac{19}{24}h f_n - \frac{5}{24}h g_1^{(n)} + \frac{1}{24}h g_2^{(n)}\right), \qquad g_1^{(n+1)} = H(h)f_n, \qquad g_2^{(n+1)} = H(h)g_1^{(n)}.
-    $$
+$$
+S_{\text{hist}} = H(h)\!\left(u_n + \frac{19}{24}h f_n - \frac{5}{24}h g_1^{(n)} + \frac{1}{24}h g_2^{(n)}\right), \qquad g_1^{(n+1)} = H(h)f_n, \qquad g_2^{(n+1)} = H(h)g_1^{(n)},
+$$
 
-    底层 BoxFGT 原生支持多密度向量输入 `nd`，可将上述三路场在公共 2:1 平衡并集树上合并为 **1 次 `nd = 3` 的 `MOI_CLIP` 调用**，共享四叉树遍历、近邻表与平面波平移算子，有望大幅降低 `EAM4` 当前 `7.14×` 的单胞耗时倍数。该方案尚需定量评估三场并集树叶数增长的额外开销，以及两步递推中 FGT 与粗化扰动的累积（因 $\lVert H(h)\rVert \le 1$ 收缩，递推扰动有界稳定）。
+   则可将定步长四阶历史和转化为同一核宽 $\delta = 4dh$ 下的 1 次 `nd = 3` 批量 `adaptive_heat_vec` 调用；后续可定量评估三场并集树叶数变化与多步递推粗化扰动的权衡。
 
 ### 7.3 参考文献 {#zh-sec-7-3}
 
@@ -1550,16 +1641,16 @@ where the right endpoint $s = 0$ ($\tau = t_{n+1}$) uses the interior limit $f(\
 1. **Self-starting intra-step rules**: Gauss–Legendre or Gauss–Lobatto nodes on $s\in[0,h]$, comprising 2nd-order trapezoidal (`METH_TRAP`), 2nd-order midpoint (`METH_GL1`), 4th-order Simpson (`METH_SIMPSON`), 4th-order 2-point Gauss (`METH_GL2`), and 6th-order 3-point Gauss (`METH_GL3`).
 2. **Multistep Lawson-type Adams rules (`EAM`)**: Lagrange interpolation of $W_n(s)=H(s)f(\cdot,t_{n+1}-s)$ at equispaced history lags $s_i = ih$ ($\tau = t_{n+1-i}$) integrated over $[0,h]$ (interpolating the semigroup integrand rather than $f$ as in [12]), with implicit and explicit predictor weights
 
-    $$
-    \begin{aligned}
-    b^{\text{AM3}} &= \left(\frac{5}{12},\; \frac{8}{12},\; -\frac{1}{12}\right), &
-    b^{\text{AM4}} &= \left(\frac{9}{24},\; \frac{19}{24},\; -\frac{5}{24},\; \frac{1}{24}\right), \\[4pt]
-    b^{\text{AB2}} &= \left(\frac{3}{2},\; -\frac{1}{2}\right), &
-    b^{\text{AB4}} &= \left(\frac{55}{24},\; -\frac{59}{24},\; \frac{37}{24},\; -\frac{9}{24}\right).
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+b^{\text{AM3}} &= \left(\frac{5}{12},\; \frac{8}{12},\; -\frac{1}{12}\right), &
+b^{\text{AM4}} &= \left(\frac{9}{24},\; \frac{19}{24},\; -\frac{5}{24},\; \frac{1}{24}\right), \\[4pt]
+b^{\text{AB2}} &= \left(\frac{3}{2},\; -\frac{1}{2}\right), &
+b^{\text{AB4}} &= \left(\frac{55}{24},\; -\frac{59}{24},\; \frac{37}{24},\; -\frac{9}{24}\right).
+\end{aligned}
+$$
 
-    In linear mode, `EAM3` and `EAM4` bootstrap their first $1\sim 2$ steps using 6th-order `GL-3`.
+   In linear mode, `EAM3` and `EAM4` bootstrap their first $1\sim 2$ steps using 6th-order `GL-3`.
 
 Whenever a rule includes the left endpoint $s_1 = h$ (weight $w_{\text{left}}$), $w_{\text{left}}H(h)f(\cdot, t_n)$ shares the exact kernel variance $\delta = 4dh$ with the homogeneous propagation $H(h)u_n$. By linearity of $H(h)$, the two inputs are summed on their common refinement tree and evaluated in **a single FGT call**:
 
@@ -1636,15 +1727,28 @@ This identity holds pointwise on $D$ even when $f(\cdot, t_n)\big\rvert_{z=0,1} 
     For $\partial_t u = d\Delta u + \mathcal{N}(u, x, z, t)$ with $\mathcal{N}$ locally Lipschitz in $u$ (constant $L_f$), call counts below assume no capacity retries, while formal convergence rates assume sufficient temporal regularity for extrapolation, Peano bounds on the corrected quadrature remainder, and matching accuracy in startup, spatial discretization, and wall-trace extraction:
 
     1. **Pointwise-implicit `AM-s` (`SEMI_IMPLICIT_PT`, for algebraic reactions $\gamma u(1-u)+g$)**: At $s_0=0$ each Chebyshev node decouples into a scalar quadratic equation, while $s_1=h$ merges $H(h)(u_n + h b_1^{\text{AM}}f_n)$, requiring **$s - 1$ FGT calls** per steady step (`1` for `AM2`, `3` for `AM4`).
-    2. **Classical predictor–corrector `AB-s–AM-s` (`SEMI_PC_AB_AM`)**: The predictor computes $W_0 = H(h)u_n$ (`1` call) and $W_i = H(ih)f_{n+1-i}$ ($i=1,\dots,s$, `s` calls) for **$s + 1$ FGT calls** (`3` for `AB2–AM2`, `5` for `AB4–AM4`); the corrector recombines $W_0, W_1,\dots,W_{s-1}$ on the tree with **zero extra FGT calls**.
+    2. **Classical predictor–corrector `AB-s–AM-s` (`SEMI_PC_AB_AM`)**. A two-channel call returns $W_0=H(h)u_n$ and $W_1=H(h)f_n$. The remaining $s-1$ lags supply $W_i=H(ih)f_{n+1-i}$ for $i=2,\dots,s$. The predictor thus uses **$s$ FGT calls** per steady step (2 for `AB2–AM2` and 4 for `AB4–AM4`). The corrector recombines the saved fields without another FGT call.
     3. **Shared-weight extrapolated predictor–corrector `EAM-s-PEC` (`SEMI_PC_EAM`)**: Each steady step forms the shared history sum using **$s - 1$ MOI-FGT calls** (`3` for `EAM4-PEC`), extrapolates the right endpoint from history ($3f_n-3f_{n-1}+f_{n-2}$ at 4th order; $2f_n-f_{n-1}$ or $f_n$ at 2nd order), and performs one explicit $\mathrm{PECE}$ pass (`2` nonlinear evaluations, `0` extra FGT calls, `0` inversions), achieving $O(h^{s+1})$ local and $O(h^s)$ global accuracy under the assumptions above. Although motivated by nonlinearities where $s_0=0$ cannot be inverted pointwise, only algebraic Fisher–KPP reaction has been implemented and tested so far, where its call count and accuracy match point-implicit `AM4` (Table 6.10).
     4. **Semilinear self-starter (`step_semi_rich_simpson`)**: Over $[t_k, t_k+h]$, running `AM2` ($M=2$) with one $h/2$ step and two $h/4$ substeps extrapolates the midpoint via symmetric Richardson extrapolation,
 
-        $$
-        u_{k+1/2}^{\text{Rich}} = \frac{4u^{(h/4)} - u^{(h/2)}}{3},
-        $$
+    $$
+    u_{k+1/2}^{\text{Rich}} = \frac{4u^{(h/4)} - u^{(h/2)}}{3},
+    $$
 
-        before completing a Simpson pass (`5` FGT calls, `0` elliptic solves). Note that 4th-order midpoint accuracy requires leading errors of the $h/2$ and $h/4$ substeps to cancel uniformly up to the wall, which need not hold for general forcing: e.g., for $u_0=0$, $\gamma=0$, $g(t)=t^2$, a self-wall-corrected trapezoidal substep of size $a$ retains a $a^3/6$ temporal error at the wall, leaving a leading midpoint wall error of $-h^3/288 \neq 0$. Propagated under $\lVert H\rVert_{L_\infty\to L_\infty}\le 1$, an $O(h^3)$ startup error can cap global $L_\infty$ convergence at 3rd order (potentially explaining the dip to `3.42` and `2.94` from $16\to 32$ steps for `AM4` and `AB4–AM4` in Table 6.10; isolated startup errors were not archived). Single-step `GL-3` startup or finer Richardson substeps can remove this bottleneck.
+       before completing a Simpson pass (`5` FGT calls, `0` elliptic solves). Note that 4th-order midpoint accuracy requires leading errors of the $h/2$ and $h/4$ substeps to cancel uniformly up to the wall, which need not hold for general forcing: e.g., for $u_0=0$, $\gamma=0$, $g(t)=t^2$, a self-wall-corrected trapezoidal substep of size $a$ retains a $a^3/6$ temporal error at the wall, leaving a leading midpoint wall error of $-h^3/288 \neq 0$. Propagated under $\lVert H\rVert_{L_\infty\to L_\infty}\le 1$, an $O(h^3)$ startup error can cap global $L_\infty$ convergence at 3rd order (Table 6.10 shows a dip from 16 to 32 steps, although startup errors were not isolated). Single-step `GL-3` startup or finer Richardson substeps can remove this bottleneck.
+
+!!! theorem "Proposition 2.4 (Arbitrary variable-step exponential Adams weights and zero-extra-FGT batch temporal adaptivity)"
+    Let $t_{n+1-s} < \dots < t_{n-1} < t_n < t_{n+1}$ be a non-uniform temporal grid with current step size $h_n := t_{n+1} - t_n > 0$, normalized lag $\xi := (t_{n+1} - \tau)/h_n \in [0,1]$, and historical lag ratios $\xi_i := (t_{n+1} - t_{n+1-i})/h_n$ ($0 = \xi_0 < 1 = \xi_1 < \xi_2 < \dots < \xi_s$).
+
+    1. **Variable-step moment quadrature weights**: Denoting the Lagrange basis on $\{\xi_i\}_{i\in\mathcal{I}}$ by $\ell_i(\xi) = \prod_{j\in\mathcal{I},\, j\neq i}\frac{\xi - \xi_j}{\xi_i - \xi_j}$, the exact step-$n$ weights of implicit `EAM-s` ($\mathcal{I}=\{0,\dots,s-1\}$) and explicit `EAB-s` ($\mathcal{I}=\{1,\dots,s\}$) are uniquely given by polynomial moments over $[0,1]$:
+
+    $$
+    b_i^{\text{AM}}(h_n) = \int_0^1 \prod_{\substack{j=0 \\ j\neq i}}^{s-1}\frac{\xi - \xi_j}{\xi_i - \xi_j}\,d\xi \quad (0 \le i \le s-1), \qquad
+    b_i^{\text{AB}}(h_n) = \int_0^1 \prod_{\substack{j=1 \\ j\neq i}}^{s}\frac{\xi - \xi_j}{\xi_i - \xi_j}\,d\xi \quad (1 \le i \le s).
+    $$
+
+       Because historical trees already propagate at exact physical lags $s_i = t_{n+1} - t_{n+1-i}$ via `adaptive_heat`, non-uniform step sequences add zero extra history storage or semigroup complexity, and temporal truncation error vanishes identically on compatible polynomial integrands of degree $\le s-1$.
+    2. **`nd = 2` same-kernel batch propagation and zero-extra-FGT error control**: In fixed- and variable-step `SEMI_PC_AB_AM` and embedded error estimation, $H(h_n)u_n$ and $H(h_n)f_n$ share the Gaussian kernel width $\delta_n = 4dh_n$ while needing separate outputs for predictor/corrector or high/low-order recombination. Calling the upstream multi-channel vectorized operator `adaptive_heat_vec` (`nd = 2`, with power-of-two 0-ULP channel equilibration) evaluates $(H(h_n)u_n,\, H(h_n)f_n)$ simultaneously on a shared 2:1 balanced union tree, cutting steady-step `SEMI_PC_AB_AM` calls from $s+1$ to $s$ (`4` calls at $s=4$) and furnishing embedded near-wall-corrected error estimators for single-step `METH_SIMPSON` (`SIMPSON(4)/TRAP(2)`, 2 FGT calls/attempt) and variable-step `METH_EAM3` (`EAM3/EAM2`, 2 FGT calls) and `METH_EAM4` (`EAM4/EAM3`, 3 FGT calls) with **0 extra 2D FGT calls**.
 
 ## 3. Order-Reduction Mechanism from Incompatible Even Wall Derivatives and Near-Wall Short-Time Correction Theory {#en-sec-3}
 
@@ -1664,23 +1768,23 @@ $$
 
 which exclude $z=0,1$ (closest points sit at $1/(2n_z)$ from the walls); errors directly on $z=0,1$ are reported separately as the **wall residual** (maximum magnitude of wall-adjacent leaf polynomials evaluated at $z=0,1$). Cell-centered max error can therefore be slightly smaller than the wall residual—for example `5.26e-04` vs. `5.76e-04` for 64-step trapezoidal on Case 3 in Table 3.1. Sections 1–3 use continuous spatial norms in proofs.
 
-Table 3.1 and Figure 3.1 summarize uncorrected convergence: on Case 1 all seven schemes hit their design orders (2, 3, 4, 6); on parabolic Case 2 every 4th- and 6th-order scheme collapses to `~2.02` in $L_\infty$ and `~2.26` in $L_2$ (3rd-order `EAM3` still shows `2.98` at $N_T=64$ because interior $(\omega\Delta t)^3$ error at $\omega=20$ masks the wall layer, before dropping to `2.04` in $L_\infty$ and `2.64` in $L_2$ by $N_T=512$ in Table 6.2). On Case 3 ($f\rvert_w\neq 0$), every scheme drops further to `1.00–1.07` in $L_\infty$, and closed rules ($w_{\text{right}}\neq 0$) leave an $O(\Delta t)$ wall residual $\lvert w_{\text{right}}\rvert\lvert f(T)\rvert_w$.
+Table 3.1 and Figure 3.1 compare the uncorrected quadrature on sources of different wall compatibility. Orders use successive measured errors.
 
 **Table 3.1** Uncorrected errors, observed convergence orders, and wall residuals across Cases 1–3 ($d=0.2,\; T=0.1$).
 
 |Time-stepping scheme|Steps $N_T$|Case 1 ($\sin 2\pi z$) $\lVert e\rVert_{L_\infty}$ (ord)|Case 2 ($z(1-z)$) $\lVert e\rVert_{L_\infty}$ (ord)|Case 2 ($z(1-z)$) $\lVert e\rVert_{L_2}$ (ord)|Case 3 ($f\rvert_w\neq 0$) $\lVert e\rVert_{L_\infty}$ (ord)|Case 3 wall res.|
 |---|---:|---:|---:|---:|---:|---:|
 |Trapezoidal / EAM2 (2nd)|64|`5.40e-06` (2.00)|`4.87e-07` (2.00)|`3.76e-07` (2.00)|`5.26e-04` (1.04)|`5.76e-04`|
-|Midpoint GL-1 (2nd)|64|`2.70e-06` (2.00)|`2.44e-07` (2.00)|`1.88e-07` (2.00)|`8.47e-05` (1.01)|`1.93e-14`|
+|Midpoint GL-1 (2nd)|64|`2.70e-06` (2.00)|`2.44e-07` (2.00)|`1.88e-07` (2.00)|`8.47e-05` (1.01)|`1.90e-14`|
 |Multistep EAM3 (3rd)|64|`3.76e-08` (3.00)|`2.31e-08` (2.98)|`1.68e-08` (2.95)|`4.33e-04` (1.04)|`4.80e-04`|
 |Simpson (4th)|64|`2.02e-11` (4.00)|`2.98e-09` (2.02)|`3.99e-10` (2.26)|`1.62e-04` (1.07)|`1.92e-04`|
-|Gauss GL-2 (4th)|64|`1.35e-11` (4.00)|`1.49e-09` (2.03)|`2.14e-10` (2.26)|`2.77e-05` (1.00)|`4.25e-13`|
+|Gauss GL-2 (4th)|64|`1.35e-11` (4.00)|`1.49e-09` (2.03)|`2.14e-10` (2.26)|`2.77e-05` (1.00)|`6.26e-16`|
 |Multistep EAM4 (4th)|64|`1.48e-09` (3.94)|`1.66e-08` (2.02)|`2.78e-09` (2.30)|`3.86e-04` (1.05)|`4.32e-04`|
-|Gauss GL-3 (6th)|8|`1.57e-11` (6.02)|`2.34e-08` (2.03)|`4.76e-09` (2.29)|`1.12e-04` (1.01)|`1.28e-12`|
+|Gauss GL-3 (6th)|8|`1.57e-11` (6.02)|`2.34e-08` (2.03)|`4.76e-09` (2.29)|`1.12e-04` (1.01)|`3.21e-15`|
 
 ![Figure 3.1: Uncorrected MOI-FGT convergence across Cases 1–3, near-wall pointwise error profiles, and self-similar boundary-layer collapse.](../../../assets/moi-fgt-forced/figures/fig_wall_corr_discovery.png)
 
-Figure 3.1(b) plots Case 2 errors along $x=0.25$ for $z\in[0, 0.20]$: away from the wall ($0.16\le z\le 0.20$), uncorrected `GL-3` at $N_T = 8, 16, 32, 64$ plunges to `1.29e-10`, `1.68e-12`, `1.96e-14`, `4.95e-15`, confirming that order reduction is confined to an $O(\sqrt{d\Delta t})$ boundary layer. Rescaling uncorrected Simpson profiles by $\Delta t^{-2}$ against $z/\sqrt{4d\Delta t}$ in Figure 3.1(c) collapses all four step sizes onto a single curve.
+Figure 3.1(b) shows the near-wall error profiles at x = 0.25 as the step size changes.
 
 Zero wall value paired with nonzero even normal derivatives arises generically in nonlinear problems: whenever $u$ (and $\theta$, $\boldsymbol{u}$) vanishes at the wall together with its second derivative, quadratic reaction and no-slip Rayleigh–Bénard advection satisfy
 
@@ -1698,33 +1802,31 @@ Before stating the general expansion, convolving the first three monomials $p_0(
 
 - **Zeroth-degree term $p_0(\eta) = 1$ (Case 3, nonzero wall value)**: Odd reflection $\tilde p_0(\eta) = \operatorname{sgn}(\eta) = 1 - 2\,\mathbf{1}_{(-\infty,0)}(\eta)$ has a jump of amplitude $2$ across $\eta = 0$. Direct integration gives
 
-    $$
-    \big(H_z^D(s)p_0\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\operatorname{sgn}(\eta)\,d\eta = 1 - \operatorname{erfc}\!\left(\frac{z}{\sqrt{4ds}}\right) = \operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
-    $$
+$$
+\big(H_z^D(s)p_0\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\operatorname{sgn}(\eta)\,d\eta = 1 - \operatorname{erfc}\!\left(\frac{z}{\sqrt{4ds}}\right) = \operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
+$$
 
-    At any fixed interior point $z > 0$, this approaches $1$ exponentially fast as $s \to 0^+$; inside the boundary layer $z \sim \sqrt{4ds}$, however, its first derivative with respect to lag $s$ blows up:
+  At any fixed interior point $z > 0$, this approaches $1$ exponentially fast as $s \to 0^+$; inside the boundary layer $z \sim \sqrt{4ds}$, however, its first derivative with respect to lag $s$ blows up:
 
-    $$
-    \partial_s\big(H_z^D(s)p_0\big)(z) = -\frac{1}{\sqrt{\pi}\,s}\,\frac{z}{\sqrt{4ds}}\,\exp\!\left(-\frac{z^2}{4ds}\right) = \Theta(s^{-1}) \qquad \big(z \sim \sqrt{4ds}\big),
-    $$
+$$
+\partial_s\big(H_z^D(s)p_0\big)(z) = -\frac{1}{\sqrt{\pi}\,s}\,\frac{z}{\sqrt{4ds}}\,\exp\!\left(-\frac{z^2}{4ds}\right) = \Theta(s^{-1}) \qquad \big(z \sim \sqrt{4ds}\big),
+$$
 
-    leaving an $\Theta(h)$ quadrature deficit across $z \lesssim \sqrt{4dh}$ for any fixed-node quadrature rule on $[0,h]$.
-
+  leaving an $\Theta(h)$ quadrature deficit across $z \lesssim \sqrt{4dh}$ for any fixed-node quadrature rule on $[0,h]$.
 - **First-degree term $p_1(\eta) = \eta$ (Case 1, odd modes)**: Because $-\lvert\eta\rvert = \eta$ for $\eta < 0$, the odd extension pieces together into the globally smooth linear function $\tilde p_1(\eta) \equiv \eta \in C^\infty(\mathbb{R})$ with no derivative jumps across $\eta=0$. Its Gaussian convolution is simply
 
-    $$
-    \big(H_z^D(s)p_1\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\eta\,d\eta = z,
-    $$
+$$
+\big(H_z^D(s)p_1\big)(z) = \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\eta\,d\eta = z,
+$$
 
-    a constant in $s$ integrated with zero error by every consistent quadrature rule.
-
+  a constant in $s$ integrated with zero error by every consistent quadrature rule.
 - **Second-degree term $p_2(\eta) = \frac{1}{2}\eta^2$ (Case 2, zero wall value with nonzero curvature)**: Its odd reflection $\tilde p_2(\eta) = \frac{1}{2}\eta\lvert\eta\rvert = \frac{1}{2}\eta^2 - \mathbf{1}_{(-\infty,0)}(\eta)\eta^2$ has continuous value and first derivative at $\eta=0$, while $\tilde p_2''(\eta) = \operatorname{sgn}(\eta)$ jumps. Integration by parts gives
 
-    $$
-    \big(H_z^D(s)p_2\big)(z) = \Big(\frac{1}{2}z^2 + ds\Big)\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right) + z\sqrt{\frac{ds}{\pi}}\,\exp\!\left(-\frac{z^2}{4ds}\right), \qquad \partial_s\big(H_z^D(s)p_2\big)(z) = d\,\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
-    $$
+$$
+\big(H_z^D(s)p_2\big)(z) = \Big(\frac{1}{2}z^2 + ds\Big)\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right) + z\sqrt{\frac{ds}{\pi}}\,\exp\!\left(-\frac{z^2}{4ds}\right), \qquad \partial_s\big(H_z^D(s)p_2\big)(z) = d\,\operatorname{erf}\!\left(\frac{z}{\sqrt{4ds}}\right).
+$$
 
-    Now the first $s$-derivative is bounded up to $s=0$, whereas differentiating once more returns to the $p_0$ singularity with $\partial_s^2(H_z^D(s)p_2) = \Theta(s^{-1})$ for $z \sim \sqrt{4ds}$. Single-step quadrature error is therefore capped at $O(h^2)$, collapsing every 4th- and 6th-order rule to second order on Case 2.
+  Now the first $s$-derivative is bounded up to $s=0$, whereas differentiating once more returns to the $p_0$ singularity with $\partial_s^2(H_z^D(s)p_2) = \Theta(s^{-1})$ for $z \sim \sqrt{4ds}$. Single-step quadrature error is therefore capped at $O(h^2)$, collapsing every 4th- and 6th-order rule to second order on Case 2.
 
 Extending this pattern to general odd powers $j = 2k+1$ and even powers $j = 2k$ gives Lemma 3.1.
 
@@ -1735,9 +1837,9 @@ Extending this pattern to general odd powers $j = 2k+1$ and even powers $j = 2k$
 
     1. **Odd powers ($j = 2k+1,\; k \ge 0$)**: Globally $\tilde p_{2k+1}(\eta) \equiv \frac{\eta^{2k+1}}{(2k+1)!} \in C^\infty(\mathbb{R})$, and its Gaussian convolution is an exact degree-$k$ polynomial in $s$:
 
-        $$
-        \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\tilde p_{2k+1}(\eta)\,d\eta = \sum_{r=0}^{k} \frac{(ds)^r}{r!}\,\frac{z^{2k+1-2r}}{(2k+1-2r)!};
-        $$
+    $$
+    \int_{-\infty}^\infty G_{4ds}(z-\eta)\,\tilde p_{2k+1}(\eta)\,d\eta = \sum_{r=0}^{k} \frac{(ds)^r}{r!}\,\frac{z^{2k+1-2r}}{(2k+1-2r)!};
+    $$
 
     2. **Even powers ($j = 2k,\; k \ge 0$)**: Writing $\tilde p_{2k}(\eta) = \frac{\eta^{2k}}{(2k)!} - 2\,\mathbf{1}_{(-\infty,0)}(\eta)\frac{\eta^{2k}}{(2k)!}$ exposes a jump in the $2k$-th derivative across $\eta = 0$, splitting the convolution into a degree-$k$ polynomial in $s$ minus a non-analytic near-wall boundary-layer integral:
 
@@ -1753,10 +1855,9 @@ Extending this pattern to general odd powers $j = 2k+1$ and even powers $j = 2k$
 Before stating Theorem 3.1, two features of the passage from a single step to $N_T = T/h$ steps are worth clarifying:
 
 - **Why does an $O(h^{k_0+1})$ single-step deficit stay $O(h^{k_0+1})$ globally after $N_T = T/h$ steps instead of losing one order to $O(h^{k_0})$?**
-    Write $u(\cdot,T) = \int_0^T H(s)f(\cdot,T-s)\,ds = \sum_{m=0}^{N_T-1}\int_{mh}^{(m+1)h} W(s)\,ds$. Only the final few steps near $T$ ($m=0,1,2,\dots$, small lag $s\sim mh$) see a sharp boundary layer; earlier history intervals ($m \ge 1$) have already been smoothed by diffusion over $s \asymp mh$, damping $\partial_s^p W$ like $(mh)^{k_0-p}$ and shrinking the $m$-th step quadrature error to $O(h^{p+1}(mh)^{k_0-p}) = O(h^{k_0+1}m^{-(p-k_0)})$. Whenever $p \ge k_0 + 2$, $\sum_{m=1}^{N_T-1} m^{-(p-k_0)} < \infty$ uniformly in $N_T$, preventing $T/h$ error growth.
-
+  Write $u(\cdot,T) = \int_0^T H(s)f(\cdot,T-s)\,ds = \sum_{m=0}^{N_T-1}\int_{mh}^{(m+1)h} W(s)\,ds$. Only the final few steps near $T$ ($m=0,1,2,\dots$, small lag $s\sim mh$) see a sharp boundary layer; earlier history intervals ($m \ge 1$) have already been smoothed by diffusion over $s \asymp mh$, damping $\partial_s^p W$ like $(mh)^{k_0-p}$ and shrinking the $m$-th step quadrature error to $O(h^{p+1}(mh)^{k_0-p}) = O(h^{k_0+1}m^{-(p-k_0)})$. Whenever $p \ge k_0 + 2$, $\sum_{m=1}^{N_T-1} m^{-(p-k_0)} < \infty$ uniformly in $N_T$, preventing $T/h$ error growth.
 - **Why is the $L_2(D)$ rate $1/4$ order higher than $L_\infty(D)$ (e.g., `2.26` vs. `2.02` on Case 2 in Table 3.1)?**
-    An $O(h^{k_0+1})$ error localized to a wall layer of thickness $\delta_{\text{BL}} = \sqrt{4dh} = O(h^{1/2})$ picks up $\sqrt{\delta_{\text{BL}}} = O(h^{1/4})$ under the $L_2(D)$ integral, yielding $O(h^{k_0+5/4})$.
+  An $O(h^{k_0+1})$ error localized to a wall layer of thickness $\delta_{\text{BL}} = \sqrt{4dh} = O(h^{1/2})$ picks up $\sqrt{\delta_{\text{BL}}} = O(h^{1/4})$ under the $L_2(D)$ integral, yielding $O(h^{k_0+5/4})$.
 
 !!! theorem "Theorem 3.1 (Error-order upper bounds for uncorrected quadrature)"
     Let $f \in C^\infty(\bar D \times [0,T])$ be $1$-periodic in $x$, and denote $L_- := \partial_\tau - d\Delta$. Let $k_0 \in \{0, 1, \dots, p-2\}$ be the first wall-incompatibility index, so $(L_-^j f)\big\rvert_{z=0,1} \equiv 0$ on $[0,1)\times[0,T]$ for $0 \le j < k_0$ while $(L_-^{k_0} f)(\cdot, z_w, T) \not\equiv 0$ on at least one wall $z_w \in \{0,1\}$. For a fixed-scaling quadrature rule $s_m=h\sigma_m\ge 0$, $w_m=h b_m$ ($\sigma_m, b_m$ independent of $h$) of design order $p \ge k_0 + 2$ ($d_{\text{alg}} \ge p - 1$) without near-wall correction, assuming exact spatial propagation and matching startup accuracy, the final-time error satisfies
@@ -1869,46 +1970,46 @@ Making $\delta u_n^{\text{BL}}$ purely algebraic requires expressing Lemma 3.1(2
 
     $$
     i^{2k}\operatorname{erfc}(0) = \frac{1}{4^k k!}, \qquad
-    i^{n-2}\operatorname{erfc}(\xi) = 2\xi\,i^{n-1}\operatorname{erfc}(\xi) + 2n\,i^n\operatorname{erfc}(\xi) \quad (n \ge 1).\ \blacksquare
+    i^{n-2}\operatorname{erfc}(\xi) = 2\xi\,i^{n-1}\operatorname{erfc}(\xi) + 2n\,i^n\operatorname{erfc}(\xi) \quad (n \ge 1).
     $$
 
-    Even-order $i^{2k}\operatorname{erfc}$ functions turn Lemma 3.1(2)'s layer integral into an exact temporal antiderivative ladder:
+Even-order $i^{2k}\operatorname{erfc}$ functions turn Lemma 3.1(2)'s layer integral into an exact temporal antiderivative ladder:
 
 !!! theorem "Proposition 3.1 (Half-space kernel $\mathcal{J}_k(\zeta,s)$ and temporal derivative ladder)"
     For wall distance $\zeta \ge 0$ and lag $s \ge 0$:
 
     1. **Kernel representation**: The boundary-layer integral in Lemma 3.1(2) equals $d^k \mathcal{J}_k(\zeta, s)$, where
 
-        $$
-        \mathcal{J}_k(\zeta, s) := \begin{cases}
-        (4s)^k\,i^{2k}\operatorname{erfc}\!\left(\dfrac{\zeta}{\sqrt{4ds}}\right), & s > 0, \\[8pt]
-        0, & s = 0 \quad (\forall\,\zeta \ge 0),
-        \end{cases} \qquad \mathcal{J}_k(0, s) = \frac{s^k}{k!} \quad (s > 0);
-        $$
+    $$
+    \mathcal{J}_k(\zeta, s) := \begin{cases}
+    (4s)^k\,i^{2k}\operatorname{erfc}\!\left(\dfrac{\zeta}{\sqrt{4ds}}\right), & s > 0, \\[8pt]
+    0, & s = 0 \quad (\forall\,\zeta \ge 0),
+    \end{cases} \qquad \mathcal{J}_k(0, s) = \frac{s^k}{k!} \quad (s > 0);
+    $$
 
     2. **Temporal ladder identity**: For every integer $m \ge 0$, $\zeta \ge 0$, and $s > 0$,
 
-        $$
-        \partial_s \mathcal{J}_{m+1}(\zeta, s) = \mathcal{J}_m(\zeta, s), \qquad \lim_{s\to 0^+}\sup_{\zeta\ge 0}\big\lvert\mathcal{J}_{m+1}(\zeta,s)\big\rvert = 0;
-        $$
+    $$
+    \partial_s \mathcal{J}_{m+1}(\zeta, s) = \mathcal{J}_m(\zeta, s), \qquad \lim_{s\to 0^+}\sup_{\zeta\ge 0}\big\lvert\mathcal{J}_{m+1}(\zeta,s)\big\rvert = 0;
+    $$
 
     3. **Two-wall paired kernels**: Defining
 
-        $$
-        \widetilde{\mathcal{J}}_k^{(0)}(z, s) := \mathcal{J}_k(z, s) - \mathcal{J}_k(2 - z, s), \qquad
-        \widetilde{\mathcal{J}}_k^{(1)}(z, s) := \mathcal{J}_k(1 - z, s) - \mathcal{J}_k(1 + z, s),
-        $$
+    $$
+    \widetilde{\mathcal{J}}_k^{(0)}(z, s) := \mathcal{J}_k(z, s) - \mathcal{J}_k(2 - z, s), \qquad
+    \widetilde{\mathcal{J}}_k^{(1)}(z, s) := \mathcal{J}_k(1 - z, s) - \mathcal{J}_k(1 + z, s),
+    $$
 
-        enforces $\widetilde{\mathcal{J}}_k^{(0)}(1, s) = \widetilde{\mathcal{J}}_k^{(1)}(0, s) \equiv 0$ at the opposite wall, while higher periodic images at distance $\ge 2$ contribute at most $O(\frac{s^k}{k!}e^{-1/(ds)})$.
+       enforces $\widetilde{\mathcal{J}}_k^{(0)}(1, s) = \widetilde{\mathcal{J}}_k^{(1)}(0, s) \equiv 0$ at the opposite wall, while higher periodic images at distance $\ge 2$ contribute at most $O(\frac{s^k}{k!}e^{-1/(ds)})$.
 
 ???+ proof "Proof"
 
     - **Property (1)**: Substituting $\zeta' = \sqrt{4ds}\,u$ into Lemma 3.1(2) and matching Lemma 3.2 gives the formula, with $i^{2k}\operatorname{erfc}(0) = \frac{1}{4^k k!}$ yielding $\mathcal{J}_k(0,s) = \frac{s^k}{k!}$.
     - **Property (2)**: Setting $\xi = \zeta/\sqrt{4ds}$ ($\partial_s\xi = -\frac{\xi}{2s}$), differentiating $\mathcal{J}_{m+1}(\zeta,s)$ in $s$, and applying Lemma 3.2's recurrence with $n = 2m+2$ gives
 
-        $$
-        \partial_s\mathcal{J}_{m+1}(\zeta, s) = (4s)^m\Big[2\xi\,i^{2m+1}\operatorname{erfc}(\xi) + 2(2m+2)\,i^{2m+2}\operatorname{erfc}(\xi)\Big] = (4s)^m i^{2m}\operatorname{erfc}(\xi) = \mathcal{J}_m(\zeta, s).
-        $$
+    $$
+    \partial_s\mathcal{J}_{m+1}(\zeta, s) = (4s)^m\Big[2\xi\,i^{2m+1}\operatorname{erfc}(\xi) + 2(2m+2)\,i^{2m+2}\operatorname{erfc}(\xi)\Big] = (4s)^m i^{2m}\operatorname{erfc}(\xi) = \mathcal{J}_m(\zeta, s).
+    $$
 
     - **Property (3)**: Evaluating $\widetilde{\mathcal{J}}_k^{(0)}$ at $z=1$ and $\widetilde{\mathcal{J}}_k^{(1)}$ at $z=0$ cancels identically, while images at distance $\ge 2$ have $\xi \ge 1/\sqrt{ds}$ bounded by $O(\frac{s^k}{k!}e^{-1/(ds)})$.
 
@@ -1993,50 +2094,48 @@ Using $\mathcal{J}_m = \partial_s\mathcal{J}_{m+1}$ (Proposition 3.1(2)), every 
 
     1. **Finite closed-form expression**: For all integers $k, q \ge 0$ and $\zeta \ge 0,\; h > 0$, without numerical time integration,
 
-        $$
-        \mu_{k,q}(\zeta, h) = \sum_{r=0}^{q} (-1)^r \frac{q!}{(q-r)!}\,h^{q-r}(4h)^{k+1+r}\,i^{2(k+1+r)}\operatorname{erfc}\!\left(\frac{\zeta}{\sqrt{4dh}}\right);
-        $$
+    $$
+    \mu_{k,q}(\zeta, h) = \sum_{r=0}^{q} (-1)^r \frac{q!}{(q-r)!}\,h^{q-r}(4h)^{k+1+r}\,i^{2(k+1+r)}\operatorname{erfc}\!\left(\frac{\zeta}{\sqrt{4dh}}\right);
+    $$
 
     2. **Algebraic cancellation of self-wall endpoint residuals**: Whenever $d_{\text{alg}} \ge p - 1$, at $\zeta = 0$ one has $\mathcal{D}_Q[\mathcal{J}_0(0,\cdot)] = w_{\text{right}}$ while $\mathcal{D}_Q[s^q\mathcal{J}_k(0,\cdot)] = 0$ for all $1 \le k + q \le d_{\text{alg}}$. Consequently, the self-wall half-space correction evaluates on the wall to
 
-        $$
-        \delta u_{n,\mathrm{self}}^{\text{BL}}(x, z_w) = -w_{\text{right}}\,f(x, z_w, t_{n+1}),
-        $$
+    $$
+    \delta u_{n,\mathrm{self}}^{\text{BL}}(x, z_w) = -w_{\text{right}}\,f(x, z_w, t_{n+1}),
+    $$
 
-        canceling $+w_{\text{right}}f(x, z_w, t_{n+1})$ from $s=0$ in $u_{n+1}^{\text{raw}}$ identically (up to an exponentially small image deficit at distance $2$ when using paired two-wall kernels).
+       canceling $+w_{\text{right}}f(x, z_w, t_{n+1})$ from $s=0$ in $u_{n+1}^{\text{raw}}$ identically (up to an exponentially small image deficit at distance $2$ when using paired two-wall kernels).
 
 ???+ proof "Proof"
 
     - **Property (1)**: Since $\mathcal{J}_m(\zeta,s) = \partial_s\mathcal{J}_{m+1}(\zeta,s)$ with $\mathcal{J}_{m+1}(\zeta, 0^+) = 0$, $q=0$ gives $\mu_{k,0}(\zeta,h) = \mathcal{J}_{k+1}(\zeta,h)$, and $q \ge 1$ integrates by parts recursively:
 
-        $$
-        \mu_{k,q}(\zeta,h) = h^q\mathcal{J}_{k+1}(\zeta,h) - q\,\mu_{k+1,\,q-1}(\zeta,h),
-        $$
+    $$
+    \mu_{k,q}(\zeta,h) = h^q\mathcal{J}_{k+1}(\zeta,h) - q\,\mu_{k+1,\,q-1}(\zeta,h),
+    $$
 
-        which unrolls in $q$ steps to the closed-form sum.
-
+      which unrolls in $q$ steps to the closed-form sum.
     - **Property (2)**: At $\zeta = 0$, for $(k,q)=(0,0)$, $\mathcal{J}_0(0,s)=1$ on $s>0$ and $0$ at $s=0$, giving
 
-        $$
-        \mathcal{D}_Q\big[\mathcal{J}_0(0,\cdot)\big] = \int_0^h 1\,ds - \sum_{s_m > 0} w_m = h - (h - w_{\text{right}}) = w_{\text{right}}.
-        $$
+    $$
+    \mathcal{D}_Q\big[\mathcal{J}_0(0,\cdot)\big] = \int_0^h 1\,ds - \sum_{s_m > 0} w_m = h - (h - w_{\text{right}}) = w_{\text{right}}.
+    $$
 
-        For $1 \le k+q \le d_{\text{alg}}$, $\frac{s^{k+q}}{k!}$ already vanishes at $s=0$ and thus agrees with $s_m^q\mathcal{J}_k(0,s_m)$ at every node $s_m \ge 0$, so polynomial exactness gives zero deficit, leaving $-w_{\text{right}}f(x,z_w,t_{n+1})$.
+      For $1 \le k+q \le d_{\text{alg}}$, $\frac{s^{k+q}}{k!}$ already vanishes at $s=0$ and thus agrees with $s_m^q\mathcal{J}_k(0,s_m)$ at every node $s_m \ge 0$, so polynomial exactness gives zero deficit, leaving $-w_{\text{right}}f(x,z_w,t_{n+1})$.
 
 **Explicit low-order formulas (2nd-order trapezoidal and 4th-order Simpson)**: Writing $\xi_h := z/\sqrt{4dh}$ at the lower wall $w=0$ illustrates how individual $(k,q)$ terms act:
 
 - **2nd-order trapezoidal rule ($p=2,\; M=1$, $s_1=h, w_1=\frac{h}{2}$, $s_2=0, w_2=\frac{h}{2}$)**: The triangle $0 \le k + q \le 1$ has just three terms $(0,0), (0,1), (1,0)$:
 
-    $$
-    \begin{aligned}
-    \delta u_{n,\text{self}}^{\text{BL,trap}}(x,z) &= -f(x,0,t_{n+1})\,h\Big[4\,i^2\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
-    &\quad - \big(d\partial_{xx}f - \partial_t f\big)(x,0,t_{n+1})\,h^2\Big[4\,i^2\operatorname{erfc}(\xi_h) - 16\,i^4\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
-    &\quad - d\,\partial_{zz}f(x,0,t_{n+1})\,h^2\Big[16\,i^4\operatorname{erfc}(\xi_h) - 2\,i^2\operatorname{erfc}(\xi_h)\Big].
-    \end{aligned}
-    $$
+$$
+\begin{aligned}
+\delta u_{n,\text{self}}^{\text{BL,trap}}(x,z) &= -f(x,0,t_{n+1})\,h\Big[4\,i^2\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
+&\quad - \big(d\partial_{xx}f - \partial_t f\big)(x,0,t_{n+1})\,h^2\Big[4\,i^2\operatorname{erfc}(\xi_h) - 16\,i^4\operatorname{erfc}(\xi_h) - \tfrac{1}{2}\operatorname{erfc}(\xi_h)\Big] \\
+&\quad - d\,\partial_{zz}f(x,0,t_{n+1})\,h^2\Big[16\,i^4\operatorname{erfc}(\xi_h) - 2\,i^2\operatorname{erfc}(\xi_h)\Big].
+\end{aligned}
+$$
 
-    At $\xi_h = 0$, substituting $i^0\operatorname{erfc}(0)=1,\; i^2\operatorname{erfc}(0)=\frac{1}{4},\; i^4\operatorname{erfc}(0)=\frac{1}{32}$ shows that the first bracket equals $1 - \frac{1}{2} = +\frac{1}{2}$—producing $-\frac{h}{2}f(x,0,t_{n+1})$ to cancel the endpoint wall residual—while the second and third brackets vanish identically. When $f\rvert_w = 0$ (Case 2), the first two lines vanish and the third line supplies an $O(h^2)$ curvature correction that reduces the near-wall error constant even though trapezoidal is already 2nd-order (Tables 6.2 and 6.10).
-
+  At $\xi_h = 0$, substituting $i^0\operatorname{erfc}(0)=1,\; i^2\operatorname{erfc}(0)=\frac{1}{4},\; i^4\operatorname{erfc}(0)=\frac{1}{32}$ shows that the first bracket equals $1 - \frac{1}{2} = +\frac{1}{2}$—producing $-\frac{h}{2}f(x,0,t_{n+1})$ to cancel the endpoint wall residual—while the second and third brackets vanish identically. When $f\rvert_w = 0$ (Case 2), the first two lines vanish and the third line supplies an $O(h^2)$ curvature correction that reduces the near-wall error constant even though trapezoidal is already 2nd-order (Tables 6.2 and 6.10).
 - **4th-order Simpson rule ($p=4,\; M=3$)**: The triangle $0 \le k + q \le 3$ has $10$ terms ($k=0,1,2,3$, up to $i^8\operatorname{erfc}$). When $f\rvert_w = 0$ ($c_0 \equiv 0$, as in Case 2 or homogeneous-Dirichlet Fisher–KPP), the four $k=0$ terms drop out, while $(1,0),(1,1),(1,2)$, $(2,0),(2,1)$, and $(3,0)$ successively eliminate the $O(h^2)$, $O(h^3)$, and critical $O(h^4)$ boundary-layer deficits (`5` terms retained under $k\le 2$ for discrete `pfield` per Remark 3.1), restoring full 4th-order accuracy.
 
 ## 4. Numerical Implementation on Adaptive Quadtrees and Semilinear Coupling {#en-sec-4}
@@ -2048,19 +2147,18 @@ Sixth-order `METH_GL3` ($M=5$) requires $i^n\operatorname{erfc}(\xi)$ up to $n_{
 1. **$0 \le \xi \le 1.25$**: Direct `erfc` for $n=0$; for $n \ge 1$, composite 16-point Gauss–Legendre quadrature (`real128`-precomputed nodes/weights, 64 points total across $[0, 1.4], [1.4, 3.2], [3.2, 5.6], [5.6, 9.2]$) applied to Lemma 3.2's positive integrand, with high/low-word split evaluation of $e^{-x^2}$.
 2. **$1.25 < \xi \le 6.8$**: Miller's backward three-term recurrence [17, 18] with positive coefficients starting from $N_{\text{top}} = n_{\max} + \max(135, \lceil 320/\xi^2\rceil)$,
 
-    $$
-    g_{m-2} = 2\xi\,g_{m-1} + 2m\,g_m \qquad (m = N_{\text{top}}, N_{\text{top}}-1, \dots, 1),
-    $$
+$$
+g_{m-2} = 2\xi\,g_{m-1} + 2m\,g_m \qquad (m = N_{\text{top}}, N_{\text{top}}-1, \dots, 1),
+$$
 
-    rescaled by $2^{\pm 256}$ mid-loop to prevent overflow and normalized by $i^{-1}\operatorname{erfc}(\xi)$.
-
+   rescaled by $2^{\pm 256}$ mid-loop to prevent overflow and normalized by $i^{-1}\operatorname{erfc}(\xi)$.
 3. **$\xi > 6.8$**: Set to zero ($\operatorname{erfc}(6.8) < 7\times 10^{-22}$). With maximum lag $s_{\max} = (p-1)h$ for `EAM-p`, corrections are restricted to leaves within
 
-    $$
-    Z_{\text{BL}} := 6.8\sqrt{4d\max(h, s_{\max})}
-    $$
+$$
+Z_{\text{BL}} := 6.8\sqrt{4d\max(h, s_{\max})}
+$$
 
-    of $z=0,1$, reusing quadrature-deficit tensors across leaves sharing `(level, irow)` via a 64-slot cache.
+   of $z=0,1$, reusing quadrature-deficit tensors across leaves sharing `(level, irow)` via a 64-slot cache.
 
 **Note on tail and asymptotic-ratio truncations**: Practical code introduces two truncations absent from Theorem 3.2: (i) cutting off $\xi > 6.8$ (omitting $\approx 2.01\times 10^{-23}h$ at $z=7\sqrt{4dh}$ for constant forcing under trapezoidal, well below binary64 unit roundoff), and (ii) Algorithm 4.2 Step 3's ratio test dropping higher $k$ terms when magnitudes grow. Note a caveat in the latter: if $c_0 = c_2 = 0$ while $c_4 \neq 0$ (e.g. $f = z^4(1-z)^4$), a near-zero baseline $m_0$ can falsely zero out the first nonzero $c_4$ term (see Section 7.2 for the planned fix).
 
@@ -2087,21 +2185,21 @@ caching endpoints $r=0$ ($t_{n+1}$) and $r=M$ ($t_n$) in $\mathcal{H}_{\text{wal
 
 ---
 
-&emsp;**procedure** $\mathrm{BUILD\_LOBATTO\_STEP\_SLICES}(f_{\text{st}},\, t_n,\, h,\, d,\, M,\, L_{\text{hint}},\, \mathcal{H}_{\text{wall}})$  
-&emsp;&emsp;$\triangleright$ **Input**: Forcing $f_{\text{st}}(x,z,t)$, step start $t_n$, step $h$, degree $M = p - 1$, slice cache $\mathcal{H}_{\text{wall}}$  
-&emsp;&emsp;$\triangleright$ **Output**: Wall derivative slices $\{S_r\}_{r=0}^M$ at $M+1$ instants (2D FGT calls $= 0$)  
-&emsp;&emsp;$\triangleright$ **Step 1** Sample or reuse 1D wall slices at Chebyshev–Lobatto nodes  
-&emsp;&emsp;**for** $r = 0, 1, \dots, M$ **do**  
-&emsp;&emsp;&emsp;$\theta_r \leftarrow \frac{1}{2}\big(1 + \cos(\pi r / M)\big),\quad \tau_r \leftarrow t_n + \theta_r h$  
-&emsp;&emsp;&emsp;**if** $r \in \{0, M\}$ **and** $\mathcal{H}_{\text{wall}}$ holds $S$ with $|S.\tau-\tau_r|\le 10^{-13}\max(1,|\tau_r|)$ and sufficient resolution/order **then**  
-&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow S$ (preserving cached timestamp $S.\tau$)  
-&emsp;&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow \mathrm{BL\_EXTRACT\_SLICE\_FUN}(f_{\text{st}},\, \tau_r,\, d,\, h,\, M,\, L_{\text{hint}})$  
-&emsp;&emsp;&emsp;&emsp;**if** $\mathcal{H}_{\text{wall}}$ is active **and** $r \in \{0, M\}$ **then** store endpoint slice $S_r$ in $\mathcal{H}_{\text{wall}}$ **end if**  
-&emsp;&emsp;&emsp;**end if**  
-&emsp;&emsp;**end for**  
-&emsp;&emsp;$\triangleright$ **Step 2** Compute step-end temporal derivatives  
-&emsp;&emsp;Given distinct slice timestamps, apply scaled Newton divided differences to $\{S_0, \dots, S_M\}$ to obtain $a_{k,j}^{(w)}(x)$  
+&emsp;**procedure** $\mathrm{BUILD\_LOBATTO\_STEP\_SLICES}(f_{\text{st}},\, t_n,\, h,\, d,\, M,\, L_{\text{hint}},\, \mathcal{H}_{\text{wall}})$
+&emsp;&emsp;$\triangleright$ **Input**: Forcing $f_{\text{st}}(x,z,t)$, step start $t_n$, step $h$, degree $M = p - 1$, slice cache $\mathcal{H}_{\text{wall}}$
+&emsp;&emsp;$\triangleright$ **Output**: Wall derivative slices $\{S_r\}_{r=0}^M$ at $M+1$ instants (2D FGT calls $= 0$)
+&emsp;&emsp;$\triangleright$ **Step 1** Sample or reuse 1D wall slices at Chebyshev–Lobatto nodes
+&emsp;&emsp;**for** $r = 0, 1, \dots, M$ **do**
+&emsp;&emsp;&emsp;$\theta_r \leftarrow \frac{1}{2}\big(1 + \cos(\pi r / M)\big),\quad \tau_r \leftarrow t_n + \theta_r h$
+&emsp;&emsp;&emsp;**if** $r \in \{0, M\}$ **and** $\mathcal{H}_{\text{wall}}$ holds $S$ with $|S.\tau-\tau_r|\le 10^{-13}\max(1,|\tau_r|)$ and sufficient resolution/order **then**
+&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow S$ (preserving cached timestamp $S.\tau$)
+&emsp;&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;&emsp;$S_r \leftarrow \mathrm{BL\_EXTRACT\_SLICE\_FUN}(f_{\text{st}},\, \tau_r,\, d,\, h,\, M,\, L_{\text{hint}})$
+&emsp;&emsp;&emsp;&emsp;**if** $\mathcal{H}_{\text{wall}}$ is active **and** $r \in \{0, M\}$ **then** store endpoint slice $S_r$ in $\mathcal{H}_{\text{wall}}$ **end if**
+&emsp;&emsp;&emsp;**end if**
+&emsp;&emsp;**end for**
+&emsp;&emsp;$\triangleright$ **Step 2** Compute step-end temporal derivatives
+&emsp;&emsp;Given distinct slice timestamps, apply scaled Newton divided differences to $\{S_0, \dots, S_M\}$ to obtain $a_{k,j}^{(w)}(x)$
 &emsp;**end procedure**
 
 ---
@@ -2113,25 +2211,24 @@ caching endpoints $r=0$ ($t_{n+1}$) and $r=M$ ($t_n$) in $\mathcal{H}_{\text{wal
 
     1. **Truncation vs. roundoff balance**:
 
-        $$
-        \big\lvert \hat c_{2k}(H) - f^{(2k)}(0) \big\rvert \;\le\; \left(\frac{2}{H}\right)^{2k}\left[ \sum_{m=N+1}^{\infty} \lvert a_m(H)\rvert\,\big\lvert T_m^{(2k)}(1) - (D_N^{(2k)}T_m)(1)\big\rvert \;+\; \kappa_{N,2k}\,\epsilon_{\text{eval}}\,\lVert f\rVert_{L^\infty[0,H]} \right],
-        $$
+    $$
+    \big\lvert \hat c_{2k}(H) - f^{(2k)}(0) \big\rvert \;\le\; \left(\frac{2}{H}\right)^{2k}\left[ \sum_{m=N+1}^{\infty} \lvert a_m(H)\rvert\,\big\lvert T_m^{(2k)}(1) - (D_N^{(2k)}T_m)(1)\big\rvert \;+\; \kappa_{N,2k}\,\epsilon_{\text{eval}}\,\lVert f\rVert_{L^\infty[0,H]} \right],
+    $$
 
-        where $T_N^{(2k)}(1) = \prod_{r=0}^{2k-1}\frac{N^2 - r^2}{2r+1}$ and the row-sum condition numbers at $N=10$ are
+       where $T_N^{(2k)}(1) = \prod_{r=0}^{2k-1}\frac{N^2 - r^2}{2r+1}$ and the row-sum condition numbers at $N=10$ are
 
-        $$
-        \kappa_{10,2}=3.30\times 10^3,\quad \kappa_{10,4}=8.24\times 10^5,\quad \kappa_{10,6}=5.24\times 10^7,\quad \kappa_{10,8}=8.77\times 10^8,\quad \kappa_{10,10}=1.86\times 10^9.
-        $$
+    $$
+    \kappa_{10,2}=3.30\times 10^3,\quad \kappa_{10,4}=8.24\times 10^5,\quad \kappa_{10,6}=5.24\times 10^7,\quad \kappa_{10,8}=8.77\times 10^8,\quad \kappa_{10,10}=1.86\times 10^9.
+    $$
 
-        When spectral tails decay as $A(H/\ell_z)^{N+1}$ ($A>0$) with amplitude $F$, balancing the two bracketed terms gives $H_{\text{bal}} \asymp \ell_z(\kappa_{N,2k}\epsilon_{\text{eval}} F / A)^{1/(N+1)}$ (for polynomials of degree $\le N$ the spectral tail vanishes; Algorithm 4.2 minimizes the sum of measured tail $\tau_p$ and roundoff across dyadic windows $H_p = 0.25\cdot 2^{-p}$ per order $k$).
-
+       When spectral tails decay as $A(H/\ell_z)^{N+1}$ ($A>0$) with amplitude $F$, balancing the two bracketed terms gives $H_{\text{bal}} \asymp \ell_z(\kappa_{N,2k}\epsilon_{\text{eval}} F / A)^{1/(N+1)}$ (for polynomials of degree $\le N$ the spectral tail vanishes; Algorithm 4.2 minimizes the sum of measured tail $\tau_p$ and roundoff across dyadic windows $H_p = 0.25\cdot 2^{-p}$ per order $k$).
     2. **Coarse-step divergence of the short-time series**: For a narrow Gaussian $e^{-\eta^2/\sigma^2}$ at the wall with $a := dh/\sigma^2$, whenever $4dh > \sigma^2$ ($4a > 1$), the $k$-th term scale and successive ratio satisfy
 
-        $$
-        \mathcal{M}_k = a^k\,\frac{(2k)!}{k!\,(k+1)!}, \qquad \frac{\mathcal{M}_{k+1}}{\mathcal{M}_k} = \frac{2a(2k+1)}{k+2},
-        $$
+    $$
+    \mathcal{M}_k = a^k\,\frac{(2k)!}{k!\,(k+1)!}, \qquad \frac{\mathcal{M}_{k+1}}{\mathcal{M}_k} = \frac{2a(2k+1)}{k+2},
+    $$
 
-        which eventually diverge with $k$, requiring truncation once successive magnitudes grow (Algorithm 4.2 Step 3).
+       which eventually diverge with $k$, requiring truncation once successive magnitudes grow (Algorithm 4.2 Step 3).
 
 ---
 
@@ -2139,44 +2236,44 @@ caching endpoints $r=0$ ($t_{n+1}$) and $r=M$ ($t_n$) in $\mathcal{H}_{\text{wal
 
 ---
 
-&emsp;**procedure** $\mathrm{ADAPTIVE\_WALL\_SLICE\_AND\_ALPHA}(f_{\text{st}},\, \{\tau_r\}_{r=0}^M,\, t_{n+1},\, d,\, h,\, L_{\max},\, M)$  
-&emsp;&emsp;$\triangleright$ **Input**: Explicit forcing or discrete `pfield` $f_{\text{st}}$, instants $\{\tau_r\}_{r=0}^M$, step end $t_{n+1}$, $(d, h, L_{\max}, M)$  
-&emsp;&emsp;$\triangleright$ **Output**: Combined wall coefficients $\alpha_{k,q}^{(w)}(x)$ ($0 \le k + q \le M$) on the finest 1D grid  
-&emsp;&emsp;$\triangleright$ **Step 1** Detect 1D horizontal resolution  
-&emsp;&emsp;**if** input is discrete `pfield` **then**  
-&emsp;&emsp;&emsp;Set $M \leftarrow \min(M, 2)$ and $L_x \in [4, 10]$ from finest near-wall leaves (taking max with probe level if $g$ is present)  
-&emsp;&emsp;**else if** uniform mesh is requested **then** set $L_x \leftarrow \min(14, \max(4, L_{\text{unif}}))$  
-&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;Initialize $L_x \leftarrow \max(4, L_{\text{hint}})$  
-&emsp;&emsp;&emsp;**while** $L_x < L_{\max}$ **do**  
-&emsp;&emsp;&emsp;&emsp;Evaluate 8-pt Chebyshev tails along 4 near-wall lines (plus 3 sub-box probes when $L_x \le 7$)  
-&emsp;&emsp;&emsp;&emsp;**if** tail $\le 10^{-11}\times\text{sample scale}$ **then** **break** **else** $L_x \leftarrow L_x + 1$ **end if**  
-&emsp;&emsp;&emsp;**end while**  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;$\triangleright$ **Step 2** Extract even wall-normal derivatives $c_{2k}^{(w)}(x_i)$  
-&emsp;&emsp;Sample $c_0^{(w)}(x_i) \leftarrow f_{\text{st}}(x_i, z_w, \tau_r)$ at each horizontal node $x_i$ and wall $w \in \{0, 1\}$  
-&emsp;&emsp;**if** input is discrete `pfield` **then**  
-&emsp;&emsp;&emsp;Use the smooth window $H_{\text{pf}}$ of Section 4.5.1 with the 11-pt Lobatto matrix for $c_{2k}^{(w)}(x_i)$ ($1 \le k \le M$)  
-&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;Sample 11-pt Lobatto nodes across dyadic windows $H_p = 0.25 \cdot 2^{-p}$, recording amplitude $F_p$ and tail $\tau_p$  
-&emsp;&emsp;&emsp;Stop shrinking at cap, $H_p \le 3\times 10^{-4}$, or when $H_p \le H_{\text{BL}} = \max(1.6\sqrt{4d\max(h,10^{-12})},\, 2\times 10^{-3})$ and $\tau_p \le 10^{-13}F_p$  
-&emsp;&emsp;&emsp;**for** $k = 1, \dots, M$ **do**  
-&emsp;&emsp;&emsp;&emsp;Filter candidates with $F_p \ge 0.05\max_q F_q$ and $\tau_p \le 10^{-3}F_p$ (falling back to finest $H_p$ if empty)  
-&emsp;&emsp;&emsp;&emsp;$p_k^* \leftarrow \arg\min_p (2/H_p)^{2k}\big[0.05\,T_{10}^{(2k)}(1)\max(0, \tau_p - 16\epsilon_{\text{mach}}F_p) + \kappa_{10,2k}\epsilon_{\text{mach}}F_p\big]$  
-&emsp;&emsp;&emsp;&emsp;$c_{2k}^{(w)}(x_i) \leftarrow (2/H_{p_k^*})^{2k}\,D_{10}^{(2k)}(1,:)\cdot \boldsymbol{f}_{p_k^*}$  
-&emsp;&emsp;&emsp;**end for**  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;$\triangleright$ **Step 3** Horizontal prolongation, coarse-step truncation, and $\alpha_{k,q}^{(w)}(x)$ assembly  
-&emsp;&emsp;Prolong slices to $L_x^* = \max_r L_x(\tau_r)$ and form $a_{k,j}^{(w)}(x)$ via temporal divided differences  
-&emsp;&emsp;Set $\widehat{\mathcal{M}}_k := \frac{(dh)^k}{(k+1)!}\lVert a_{k,0}^{(w)}\rVert_\infty$; if $\lVert a_{0,0}^{(w)}\rVert_\infty > 10^{-12}$ set $m_0 \leftarrow \lVert a_{0,0}^{(w)}\rVert_\infty, k_{\text{start}}\leftarrow 1$, else $m_0 \leftarrow \max(\tfrac{1}{2}dh\lVert a_{1,0}^{(w)}\rVert_\infty, 10^{-30}), k_{\text{start}}\leftarrow 2$; $m_{\text{prev}} \leftarrow m_0$  
-&emsp;&emsp;**for** $k = k_{\text{start}}, \dots, M$ **do**  
-&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 1.25\,m_{\text{prev}}$ **then** zero out all terms $k' \ge k$ and **break** **end if**  
-&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 10^{-14}m_0$ **then** $m_{\text{prev}} \leftarrow \max(\widehat{\mathcal{M}}_k,\, 0.05\,m_{\text{prev}})$ **end if**  
-&emsp;&emsp;**end for**  
-&emsp;&emsp;Select horizontal stencil half-width (probed at peak/tail cells for explicit sources; in $[0.03, 0.18]$ by diffusion scale for `pfield` $k\ge 1$)  
-&emsp;&emsp;For each $(k, j)$ initialize $\psi_0 \leftarrow a_{k,j}^{(w)}$ and iterate $\psi_{r+1} \leftarrow d\,\partial_{xx}\psi_r$ via 11-pt Lobatto second-derivative matrices  
-&emsp;&emsp;Stop higher $x$-derivatives if $\frac{dh}{r+1}\lVert\partial_{xx}\psi_r\rVert_\infty > 4\lVert\psi_r\rVert_\infty$  
-&emsp;&emsp;Accumulate $\alpha_{k,q}^{(w)} = \sum_{r=0}^q \frac{1}{r!}\psi_{r}\big\rvert_{j=q-r}$  
+&emsp;**procedure** $\mathrm{ADAPTIVE\_WALL\_SLICE\_AND\_ALPHA}(f_{\text{st}},\, \{\tau_r\}_{r=0}^M,\, t_{n+1},\, d,\, h,\, L_{\max},\, M)$
+&emsp;&emsp;$\triangleright$ **Input**: Explicit forcing or discrete `pfield` $f_{\text{st}}$, instants $\{\tau_r\}_{r=0}^M$, step end $t_{n+1}$, $(d, h, L_{\max}, M)$
+&emsp;&emsp;$\triangleright$ **Output**: Combined wall coefficients $\alpha_{k,q}^{(w)}(x)$ ($0 \le k + q \le M$) on the finest 1D grid
+&emsp;&emsp;$\triangleright$ **Step 1** Detect 1D horizontal resolution
+&emsp;&emsp;**if** input is discrete `pfield` **then**
+&emsp;&emsp;&emsp;Set $M \leftarrow \min(M, 2)$ and $L_x \in [4, 10]$ from finest near-wall leaves (taking max with probe level if $g$ is present)
+&emsp;&emsp;**else if** uniform mesh is requested **then** set $L_x \leftarrow \min(14, \max(4, L_{\text{unif}}))$
+&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;Initialize $L_x \leftarrow \max(4, L_{\text{hint}})$
+&emsp;&emsp;&emsp;**while** $L_x < L_{\max}$ **do**
+&emsp;&emsp;&emsp;&emsp;Evaluate 8-pt Chebyshev tails along 4 near-wall lines (plus 3 sub-box probes when $L_x \le 7$)
+&emsp;&emsp;&emsp;&emsp;**if** tail $\le 10^{-11}\times\text{sample scale}$ **then** **break** **else** $L_x \leftarrow L_x + 1$ **end if**
+&emsp;&emsp;&emsp;**end while**
+&emsp;&emsp;**end if**
+&emsp;&emsp;$\triangleright$ **Step 2** Extract even wall-normal derivatives $c_{2k}^{(w)}(x_i)$
+&emsp;&emsp;Sample $c_0^{(w)}(x_i) \leftarrow f_{\text{st}}(x_i, z_w, \tau_r)$ at each horizontal node $x_i$ and wall $w \in \{0, 1\}$
+&emsp;&emsp;**if** input is discrete `pfield` **then**
+&emsp;&emsp;&emsp;Use the smooth window $H_{\text{pf}}$ of Section 4.5.1 with the 11-pt Lobatto matrix for $c_{2k}^{(w)}(x_i)$ ($1 \le k \le M$)
+&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;Sample 11-pt Lobatto nodes across dyadic windows $H_p = 0.25 \cdot 2^{-p}$, recording amplitude $F_p$ and tail $\tau_p$
+&emsp;&emsp;&emsp;Stop shrinking at cap, $H_p \le 3\times 10^{-4}$, or when $H_p \le H_{\text{BL}} = \max(1.6\sqrt{4d\max(h,10^{-12})},\, 2\times 10^{-3})$ and $\tau_p \le 10^{-13}F_p$
+&emsp;&emsp;&emsp;**for** $k = 1, \dots, M$ **do**
+&emsp;&emsp;&emsp;&emsp;Filter candidates with $F_p \ge 0.05\max_q F_q$ and $\tau_p \le 10^{-3}F_p$ (falling back to finest $H_p$ if empty)
+&emsp;&emsp;&emsp;&emsp;$p_k^* \leftarrow \arg\min_p (2/H_p)^{2k}\big[0.05\,T_{10}^{(2k)}(1)\max(0, \tau_p - 16\epsilon_{\text{mach}}F_p) + \kappa_{10,2k}\epsilon_{\text{mach}}F_p\big]$
+&emsp;&emsp;&emsp;&emsp;$c_{2k}^{(w)}(x_i) \leftarrow (2/H_{p_k^*})^{2k}\,D_{10}^{(2k)}(1,:)\cdot \boldsymbol{f}_{p_k^*}$
+&emsp;&emsp;&emsp;**end for**
+&emsp;&emsp;**end if**
+&emsp;&emsp;$\triangleright$ **Step 3** Horizontal prolongation, coarse-step truncation, and $\alpha_{k,q}^{(w)}(x)$ assembly
+&emsp;&emsp;Prolong slices to $L_x^* = \max_r L_x(\tau_r)$ and form $a_{k,j}^{(w)}(x)$ via temporal divided differences
+&emsp;&emsp;Set $\widehat{\mathcal{M}}_k := \frac{(dh)^k}{(k+1)!}\lVert a_{k,0}^{(w)}\rVert_\infty$; if $\lVert a_{0,0}^{(w)}\rVert_\infty > 10^{-12}$ set $m_0 \leftarrow \lVert a_{0,0}^{(w)}\rVert_\infty, k_{\text{start}}\leftarrow 1$, else $m_0 \leftarrow \max(\tfrac{1}{2}dh\lVert a_{1,0}^{(w)}\rVert_\infty, 10^{-30}), k_{\text{start}}\leftarrow 2$; $m_{\text{prev}} \leftarrow m_0$
+&emsp;&emsp;**for** $k = k_{\text{start}}, \dots, M$ **do**
+&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 1.25\,m_{\text{prev}}$ **then** zero out all terms $k' \ge k$ and **break** **end if**
+&emsp;&emsp;&emsp;**if** $\widehat{\mathcal{M}}_k > 10^{-14}m_0$ **then** $m_{\text{prev}} \leftarrow \max(\widehat{\mathcal{M}}_k,\, 0.05\,m_{\text{prev}})$ **end if**
+&emsp;&emsp;**end for**
+&emsp;&emsp;Select horizontal stencil half-width (probed at peak/tail cells for explicit sources; in $[0.03, 0.18]$ by diffusion scale for `pfield` $k\ge 1$)
+&emsp;&emsp;For each $(k, j)$ initialize $\psi_0 \leftarrow a_{k,j}^{(w)}$ and iterate $\psi_{r+1} \leftarrow d\,\partial_{xx}\psi_r$ via 11-pt Lobatto second-derivative matrices
+&emsp;&emsp;Stop higher $x$-derivatives if $\frac{dh}{r+1}\lVert\partial_{xx}\psi_r\rVert_\infty > 4\lVert\psi_r\rVert_\infty$
+&emsp;&emsp;Accumulate $\alpha_{k,q}^{(w)} = \sum_{r=0}^q \frac{1}{r!}\psi_{r}\big\rvert_{j=q-r}$
 &emsp;**end procedure**
 
 ---
@@ -2199,9 +2296,9 @@ $$
 R = \max\!\left(\lVert u_{\text{raw}}\rVert_{2,\text{quad}},\; \Big(\sum_B \lvert B\rvert \frac{1}{64}\sum_{i=1}^{64}\lvert\delta u_{B,i}\rvert^2\Big)^{1/2},\; 10^{-14}\right).
 $$
 
-Leaves satisfying this combined-tail guard are kept unsplit, preserving same-node cancellation.
+Only callers that omit resolution checks may use this shortcut, and only on boxes up to four characteristic widths across. The current solver always requests checks, compares actual child values with prolongation, and adds wall and interior probes when needed. Strict mode returns failure if refinement cannot proceed.
 
-**Automatic capacity-overflow retry**: `apply_moi_fgt` first calls the kernel with `nadd = max(0, min(cfg%extra_levels, cfg%max_lev - nlp))` and `clamp_level = .false.` (when `nlp < cfg%max_lev`). If multi-wave refinement exceeds `nadd` and returns `ADAPTIVE_CAPACITY` (`status = 2`) with `nlp < cfg%max_lev`, the failed call is counted in total calls and FGT time, and the wrapper retries once with `extra_levels = cfg%max_lev - nlp` (using `cfg%clamp_at_max_lev`, default `.true.`).
+**Capacity handling**. The first call reserves at most extra_levels additional levels. If the kernel reports a capacity failure while more levels remain, the solver retries once with all remaining levels. Both attempts are counted. The default clamp_at_max_lev is false.
 
 ---
 
@@ -2209,30 +2306,30 @@ Leaves satisfying this combined-tail guard are kept unsplit, preserving same-nod
 
 ---
 
-&emsp;**procedure** $\mathrm{FORCED\_HEAT\_STEP\_WALL\_CORR}(T_n,\, u_n,\, f_{\text{st}},\, t_n,\, h,\, d,\, \{s_m, w_m\}_{m=1}^{N_q},\, p,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}},\, L_{\max},\, \mathcal{H}_{\text{wall}})$  
-&emsp;&emsp;$\triangleright$ **Input**: 2:1 balanced physical field $(T_n, u_n)$, forcing $f_{\text{st}}$, step $h=\Delta t$, rule $\{s_m, w_m\}$, order $p$ ($M \leftarrow p - 1$)  
-&emsp;&emsp;$\triangleright$ **Output**: Next-step balanced field $(T_{n+1}, u_{n+1})$ (Poisson/FMM calls $= 0$, extra 2D FGT calls $= 0$)  
-&emsp;&emsp;$\triangleright$ **Step 1** Left-endpoint merging and 2D target-clipped MOI-FGT quadrature  
-&emsp;&emsp;**if** rule includes left endpoint $s_1 = h$ **then**  
-&emsp;&emsp;&emsp;Evaluate $H(h)\big(u_n + w_{\text{left}} f_{\text{st}}(\cdot, t_n)\big)$ in 1 merged `apply_moi_fgt` call  
-&emsp;&emsp;**else**  
-&emsp;&emsp;&emsp;Evaluate $H(h)u_n$ in 1 `apply_moi_fgt` call  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;**for** remaining positive lags $s_m > 0$ **do**  
-&emsp;&emsp;&emsp;Call `apply_moi_fgt` (with automatic retry on `ADAPTIVE_CAPACITY`) for $w_m H(s_m)f_{\text{st}}(\cdot, t_{n+1}-s_m)$  
-&emsp;&emsp;**end for**  
-&emsp;&emsp;Sum all propagated fields plus $w_{\text{right}} f_{\text{st}}(\cdot, t_{n+1})$ on the 2:1 balanced union tree to form $(T_{\text{raw}}, u_{\text{raw}})$  
-&emsp;&emsp;$\triangleright$ **Step 2** Extract 1D wall slices and assemble $\alpha_{k,q}^{(w)}(x)$  
-&emsp;&emsp;**if** single-step rule or startup step **then** call Algorithm 4.1 for $p$ intra-step Lobatto wall slices  
-&emsp;&emsp;**else** read $p$ integer-step slices $t_{n+1}, t_n, \dots, t_{n+2-p}$ from $\mathcal{H}_{\text{wall}}$ **end if**  
-&emsp;&emsp;Call Algorithm 4.2 to compute $\alpha_{k,q}^{(w)}(x)$ ($0 \le k + q \le M$)  
-&emsp;&emsp;$\triangleright$ **Step 3** Cancellation-preserving near-wall superposition and coarsening  
-&emsp;&emsp;Evaluate $\delta u_B^{\text{BL}}$ on leaves within $\operatorname{dist}(z,\{0,1\}) \le 6.8\,\delta_{\text{char}}$  
-&emsp;&emsp;**if** adaptive mode (`uniform_lev == 0` and $\varepsilon_{\text{tree}} > 0$) **then**  
-&emsp;&emsp;&emsp;Keep unsplit any leaf with $w_B \le 4\delta_{\text{char}}$ and $\tau_{\text{sum}}(B) \le \max(\varepsilon_{\text{tree}}R,\, 0.25\,\tau_{\delta u}(B))$  
-&emsp;&emsp;&emsp;Subdivide remaining over-tolerance near-wall leaves with periodic 2:1 balancing and recompute $\delta u^{\text{BL}}$  
-&emsp;&emsp;**end if**  
-&emsp;&emsp;Add nodally $u \leftarrow u_{\text{raw}} + \delta u^{\text{BL}}$; if `coarsen_step` and $\varepsilon_{\text{tree}} > 0$, run `field_coarsen` to output $(T_{n+1}, u_{n+1})$  
+&emsp;**procedure** $\mathrm{FORCED\_HEAT\_STEP\_WALL\_CORR}(T_n,\, u_n,\, f_{\text{st}},\, t_n,\, h,\, d,\, \{s_m, w_m\}_{m=1}^{N_q},\, p,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}},\, L_{\max},\, \mathcal{H}_{\text{wall}})$
+&emsp;&emsp;$\triangleright$ **Input**: 2:1 balanced physical field $(T_n, u_n)$, forcing $f_{\text{st}}$, step $h=\Delta t$, rule $\{s_m, w_m\}$, order $p$ ($M \leftarrow p - 1$)
+&emsp;&emsp;$\triangleright$ **Output**: Next-step balanced field $(T_{n+1}, u_{n+1})$ (Poisson/FMM calls $= 0$, extra 2D FGT calls $= 0$)
+&emsp;&emsp;$\triangleright$ **Step 1** Left-endpoint merging and 2D target-clipped MOI-FGT quadrature
+&emsp;&emsp;**if** rule includes left endpoint $s_1 = h$ **then**
+&emsp;&emsp;&emsp;Evaluate $H(h)\big(u_n + w_{\text{left}} f_{\text{st}}(\cdot, t_n)\big)$ in 1 merged `apply_moi_fgt` call
+&emsp;&emsp;**else**
+&emsp;&emsp;&emsp;Evaluate $H(h)u_n$ in 1 `apply_moi_fgt` call
+&emsp;&emsp;**end if**
+&emsp;&emsp;**for** remaining positive lags $s_m > 0$ **do**
+&emsp;&emsp;&emsp;Call `apply_moi_fgt` (with automatic retry on `ADAPTIVE_CAPACITY`) for $w_m H(s_m)f_{\text{st}}(\cdot, t_{n+1}-s_m)$
+&emsp;&emsp;**end for**
+&emsp;&emsp;Sum all propagated fields plus $w_{\text{right}} f_{\text{st}}(\cdot, t_{n+1})$ on the 2:1 balanced union tree to form $(T_{\text{raw}}, u_{\text{raw}})$
+&emsp;&emsp;$\triangleright$ **Step 2** Extract 1D wall slices and assemble $\alpha_{k,q}^{(w)}(x)$
+&emsp;&emsp;**if** single-step rule or startup step **then** call Algorithm 4.1 for $p$ intra-step Lobatto wall slices
+&emsp;&emsp;**else** read $p$ integer-step slices $t_{n+1}, t_n, \dots, t_{n+2-p}$ from $\mathcal{H}_{\text{wall}}$ **end if**
+&emsp;&emsp;Call Algorithm 4.2 to compute $\alpha_{k,q}^{(w)}(x)$ ($0 \le k + q \le M$)
+&emsp;&emsp;$\triangleright$ **Step 3** Cancellation-preserving near-wall superposition and coarsening
+&emsp;&emsp;Evaluate $\delta u_B^{\text{BL}}$ on leaves within $\operatorname{dist}(z,\{0,1\}) \le 6.8\,\delta_{\text{char}}$
+&emsp;&emsp;**if** adaptive mode (`uniform_lev == 0` and $\varepsilon_{\text{tree}} > 0$) **then**
+&emsp;&emsp;&emsp;Keep unsplit any leaf with $w_B \le 4\delta_{\text{char}}$ and $\tau_{\text{sum}}(B) \le \max(\varepsilon_{\text{tree}}R,\, 0.25\,\tau_{\delta u}(B))$
+&emsp;&emsp;&emsp;Subdivide remaining over-tolerance near-wall leaves with periodic 2:1 balancing and recompute $\delta u^{\text{BL}}$
+&emsp;&emsp;**end if**
+&emsp;&emsp;Add nodally $u \leftarrow u_{\text{raw}} + \delta u^{\text{BL}}$; if `coarsen_step` and $\varepsilon_{\text{tree}} > 0$, run `field_coarsen` to output $(T_{n+1}, u_{n+1})$
 &emsp;**end procedure**
 
 ---
@@ -2271,7 +2368,7 @@ solved as $u = c_{\text{rhs}}$ when $\lvert\alpha\gamma\rvert \le 10^{-30}$, and
 
 #### 4.5.3 Three-Point Extrapolated Predictor–Corrector `EAM4-PEC` {#en-sec-4-5-3}
 
-For nonlinearities involving spatial derivatives (e.g. $-\boldsymbol{u}\cdot\nabla\theta$), $s_0=0$ no longer decouples pointwise. Classical `AB4–AM4` costs **5 FGT calls** per step versus 3 for linear `EAM4`: one extra lag $H(4h)f_{n-3}$ in `EAB4`, plus splitting $H(h)u_n$ from $H(h)f_n$ because $b_1^{\text{AB}} \neq b_1^{\text{AM}}$.
+For nonlinearities involving spatial derivatives, a pointwise implicit solve at $s_0=0$ is generally unavailable. `AB4–AM4` uses **4 FGT calls** per steady step, versus 3 for linear `EAM4`. The extra lag is $H(4h)f_{n-3}$. A single two-channel call supplies $H(h)u_n$ and $H(h)f_n$ separately for reweighting.
 
 To restore 3 calls per steady step, we formulate the **shared-weight three-point extrapolated $\mathrm{PECE}$ scheme `EAM4-PEC`** (`SEMI_PC_EAM`, Algorithm 4.4; bootstrapped over the first 2 steps by Section 2.2's Richardson–Simpson starter; currently implemented and benchmarked on algebraic Fisher–KPP reaction). Each steady step reads $\{f_n, f_{n-1}, f_{n-2}\}$ and $\{S_n, S_{n-1}, S_{n-2}\}$ and forms the shared history sum in **3 `MOI_CLIP` calls**:
 
@@ -2283,12 +2380,11 @@ followed by two FGT-free stages:
 
 - **Predictor ($\mathrm{P}$)**: Extrapolate
 
-    $$
-    f_{n+1}^{(0)} = 3f_n - 3f_{n-1} + f_{n-2}, \qquad S_{n+1}^{(0)} = 3S_n - 3S_{n-1} + S_{n-2}
-    $$
+$$
+f_{n+1}^{(0)} = 3f_n - 3f_{n-1} + f_{n-2}, \qquad S_{n+1}^{(0)} = 3S_n - 3S_{n-1} + S_{n-2}
+$$
 
-    (setting $c_0 \leftarrow g\rvert_w$ if explicit forcing $g$ is present) and form $u_{n+1}^{(0)} = S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$ (where $e_f^{(0)} = O(h^3)$ multiplied by $\frac{9}{24}h$ contributes $O(h^4)$).
-
+  (setting $c_0 \leftarrow g\rvert_w$ if explicit forcing $g$ is present) and form $u_{n+1}^{(0)} = S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$ (where $e_f^{(0)} = O(h^3)$ multiplied by $\frac{9}{24}h$ contributes $O(h^4)$).
 - **Corrector & evaluation ($\mathrm{ECE}$)**: Evaluate $f_{n+1}^{(1)} = \mathcal{N}(u_{n+1}^{(0)}, t_{n+1})$, extract $S_{n+1}^{(1)}$ ($k\le 2$), assemble $u_{n+1} = S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(1)} + \delta u^{\text{BL},(1)}$ reusing $S_{\text{hist}}$ (coarsening if configured), and evaluate $f_{n+1} = \mathcal{N}(u_{n+1}, t_{n+1})$ and $S_{n+1}$ for the history window.
 
 Each steady step uses **2 nonlinear evaluations and 3 MOI-FGT calls**, totaling $2\times 5 + 3(N_T - 2) = 3N_T + 4$ calls over $N_T \ge 2$ steps without retries (`388` calls at $N_T=128$).
@@ -2299,56 +2395,61 @@ Each steady step uses **2 nonlinear evaluations and 3 MOI-FGT calls**, totaling 
 
 ---
 
-&emsp;**procedure** $\mathrm{STEP\_SEMILINEAR\_EAM4\_PEC}(u_n,\, \{f_n, f_{n-1}, f_{n-2}\},\, \{S_n, S_{n-1}, S_{n-2}\},\, \mathcal{N},\, t_n,\, h,\, d,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}})$  
-&emsp;&emsp;$\triangleright$ **Input**: Current field $u_n$, 3 history sources $\{f_n, f_{n-1}, f_{n-2}\}$ and wall slices $\{S_n, S_{n-1}, S_{n-2}\}$ ($k \le 2$)  
-&emsp;&emsp;$\triangleright$ **Output**: Next-step field $u_{n+1}$, source $f_{n+1}$, wall slice $S_{n+1}$ (MOI-FGT $= 3$ without retry, Newton/FMM $= 0$)  
-&emsp;&emsp;$\triangleright$ **Step 1** Compute shared history semigroup sum (3 target-clipped MOI-FGT calls)  
-&emsp;&emsp;$W_1 \leftarrow H(h)\big(u_n + \frac{19}{24}h f_n\big),\quad W_2 \leftarrow H(2h)f_{n-1},\quad W_3 \leftarrow H(3h)f_{n-2}$  
-&emsp;&emsp;Accumulate $S_{\text{hist}} \leftarrow W_1 - \frac{5}{24}h W_2 + \frac{1}{24}h W_3$ on the balanced union tree  
-&emsp;&emsp;$\triangleright$ **Step 2** Three-point extrapolated predictor ($\mathrm{P}$, 0 extra FGT calls)  
-&emsp;&emsp;$f_{n+1}^{(0)} \leftarrow 3f_n - 3f_{n-1} + f_{n-2},\quad S_{n+1}^{(0)} \leftarrow 3S_n - 3S_{n-1} + S_{n-2}$ (setting $c_0 \leftarrow g\rvert_w$ if explicit $g$ is present)  
-&emsp;&emsp;Compute $\delta u^{\text{BL},(0)}$ from $\{S_{n-2}, S_{n-1}, S_n, S_{n+1}^{(0)}\}$  
-&emsp;&emsp;$u_{n+1}^{(0)} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$  
-&emsp;&emsp;$\triangleright$ **Step 3** Explicit corrector and history update ($\mathrm{ECE}$, 0 extra FGT calls)  
-&emsp;&emsp;Evaluate $f_{n+1}^{(1)} \leftarrow \mathcal{N}(u_{n+1}^{(0)}, t_{n+1})$ (checking 4-child 256-pt quadratic aliasing on adaptive leaves)  
-&emsp;&emsp;Extract updated wall slice $S_{n+1}^{(1)}$ ($k \le 2$) and form $\delta u^{\text{BL},(1)}$  
-&emsp;&emsp;$u_{n+1} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(1)} + \delta u^{\text{BL},(1)}$; run `field_coarsen` if `coarsen_step` and $\varepsilon_{\text{tree}} > 0$  
-&emsp;&emsp;Evaluate $f_{n+1} \leftarrow \mathcal{N}(u_{n+1}, t_{n+1})$ and $S_{n+1}$, and push into the sliding history window  
+&emsp;**procedure** $\mathrm{STEP\_SEMILINEAR\_EAM4\_PEC}(u_n,\, \{f_n, f_{n-1}, f_{n-2}\},\, \{S_n, S_{n-1}, S_{n-2}\},\, \mathcal{N},\, t_n,\, h,\, d,\, \varepsilon_{\text{FGT}},\, \varepsilon_{\text{tree}})$
+&emsp;&emsp;$\triangleright$ **Input**: Current field $u_n$, 3 history sources $\{f_n, f_{n-1}, f_{n-2}\}$ and wall slices $\{S_n, S_{n-1}, S_{n-2}\}$ ($k \le 2$)
+&emsp;&emsp;$\triangleright$ **Output**: Next-step field $u_{n+1}$, source $f_{n+1}$, wall slice $S_{n+1}$ (MOI-FGT $= 3$ without retry, Newton/FMM $= 0$)
+&emsp;&emsp;$\triangleright$ **Step 1** Compute shared history semigroup sum (3 target-clipped MOI-FGT calls)
+&emsp;&emsp;$W_1 \leftarrow H(h)\big(u_n + \frac{19}{24}h f_n\big),\quad W_2 \leftarrow H(2h)f_{n-1},\quad W_3 \leftarrow H(3h)f_{n-2}$
+&emsp;&emsp;Accumulate $S_{\text{hist}} \leftarrow W_1 - \frac{5}{24}h W_2 + \frac{1}{24}h W_3$ on the balanced union tree
+&emsp;&emsp;$\triangleright$ **Step 2** Three-point extrapolated predictor ($\mathrm{P}$, 0 extra FGT calls)
+&emsp;&emsp;$f_{n+1}^{(0)} \leftarrow 3f_n - 3f_{n-1} + f_{n-2},\quad S_{n+1}^{(0)} \leftarrow 3S_n - 3S_{n-1} + S_{n-2}$ (setting $c_0 \leftarrow g\rvert_w$ if explicit $g$ is present)
+&emsp;&emsp;Compute $\delta u^{\text{BL},(0)}$ from $\{S_{n-2}, S_{n-1}, S_n, S_{n+1}^{(0)}\}$
+&emsp;&emsp;$u_{n+1}^{(0)} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(0)} + \delta u^{\text{BL},(0)}$
+&emsp;&emsp;$\triangleright$ **Step 3** Explicit corrector and history update ($\mathrm{ECE}$, 0 extra FGT calls)
+&emsp;&emsp;Evaluate $f_{n+1}^{(1)} \leftarrow \mathcal{N}(u_{n+1}^{(0)}, t_{n+1})$ (checking 4-child 256-pt quadratic aliasing on adaptive leaves)
+&emsp;&emsp;Extract updated wall slice $S_{n+1}^{(1)}$ ($k \le 2$) and form $\delta u^{\text{BL},(1)}$
+&emsp;&emsp;$u_{n+1} \leftarrow S_{\text{hist}} + \frac{9}{24}h f_{n+1}^{(1)} + \delta u^{\text{BL},(1)}$; run `field_coarsen` if `coarsen_step` and $\varepsilon_{\text{tree}} > 0$
+&emsp;&emsp;Evaluate $f_{n+1} \leftarrow \mathcal{N}(u_{n+1}, t_{n+1})$ and $S_{n+1}$, and push into the sliding history window
 &emsp;**end procedure**
 
 ---
 
 ## 5. Numerical Experiments I: Unit Self-Tests, Compatible Convergence, Moving Spots, and Unit-Cell Cost Multiples {#en-sec-5}
 
-All benchmarks run single-threaded (`OMP_NUM_THREADS = 1`, MSYS2 UCRT64 `gfortran 16.1.0`). Symbol scans (`nm`) across `libmoi_forced.a`, `forced_check.exe`, and `forced_driver.exe` confirm **`0`** elliptic solver symbols matching `fmm`, `poisson`, or `laplace_fmm`. All temporal convergence plots place smaller $\Delta t$ to the left on standard log–log axes.
+Measurements started at 2026-12-15T16:24:43+08:00 with GNU Fortran (Rev5, Built by MSYS2 project) 16.1.0. Each Fortran process is single-threaded. Accuracy runs can overlap. The dedicated cost tests in Tables 5.5 and 6.11 run serially. Times in convergence tables are diagnostics only. All production solves use strict resolution checks.
 
 ### 5.1 Runtime Checks, Special Functions, and Polynomial Exactness Self-Test {#en-sec-5-1}
 
 Running `forced_check.exe selftest` under full runtime checks (`-O0 -g -fcheck=all`) verifies `real128` accuracy of `ierfc_vec(0..14, xi)` and closed-form moments $\mu_{k,q}$, $L=18$ deep-tree wall derivatives (taking $\max(\text{abs}, \text{rel})$), regression assertions, multi-tree linear algebra, and coarse-step ($N_T=4$) polynomial exactness:
 
 ```text
+CHECK_FORCED_LIMITS_OK
 IERFC_QUAD128_OK max_abs= 3.331E-16 max_rel= 1.223E-15
 MOMENT_MU_QUAD128_OK max_err= 6.939E-18
-DEEP_L18_DERIV_OK rel_err= 1.402E-08
-AUDIT_TIMESLICE_OK ord_gl2= 4.749 ord_gl3= 6.288
-AUDIT_SPATIAL_OK hiwave_c4_rel= 7.687E-09 spot_lev_x=9 spot_c2_rel= 1.947E-12
-AUDIT_SEMILINEAR_OK bub_alias_err= 1.335E-10 pos_branch_u= 0.188549
-TREE_ALGEBRA_OK err= 3.747E-16 coarsened_leaves=4
+DEEP_L18_DERIV_OK rel_err= 1.084E-09
+AUDIT_TIMESLICE_OK ord_gl2= 4.749 ord_gl3= 6.750
+AUDIT_SPATIAL_OK hiwave_c4_rel= 5.568E-09 spot_lev_x=9 spot_c2_rel= 1.822E-12
+WALL_CACHE_AND_LEADING_C4_OK
+AUDIT_SEMILINEAR_OK bub_alias_err= 2.274E-12 pos_branch_u= 0.188549
+TREE_ALGEBRA_OK err= 4.163E-16 coarsened_leaves=4
 ROBUST_GUARDS_OK twin_leaves=145 spike_err= 3.242E-07
-POLY_EXACT TRAP(deg1) steady_calls=1 err_inf= 7.103E-14 wall= 6.028E-17
-POLY_EXACT GL1(deg1) steady_calls=2 err_inf= 7.105E-14 wall= 4.628E-17
-POLY_EXACT EAM3(deg2) steady_calls=2 err_inf= 6.897E-14 wall= 4.488E-17
-POLY_EXACT SIMP(deg3) steady_calls=2 err_inf= 6.853E-14 wall= 4.885E-17
-POLY_EXACT EAM4(deg3) steady_calls=3 err_inf= 6.853E-14 wall= 5.226E-17
-POLY_EXACT GL3(deg5) steady_calls=4 err_inf= 6.847E-14 wall= 4.186E-17
+POLY_EXACT TRAP(deg1) steady_calls=1 err_inf= 7.017E-14 wall= 8.853E-17
+POLY_EXACT GL1(deg1) steady_calls=2 err_inf= 7.019E-14 wall= 7.851E-17
+POLY_EXACT EAM3(deg2) steady_calls=2 err_inf= 6.789E-14 wall= 9.190E-17
+POLY_EXACT SIMP(deg3) steady_calls=2 err_inf= 6.778E-14 wall= 7.611E-17
+POLY_EXACT EAM4(deg3) steady_calls=3 err_inf= 7.030E-14 wall= 8.260E-17
+POLY_EXACT GL3(deg5) steady_calls=4 err_inf= 6.764E-14 wall= 8.289E-17
+VARSTEP_POLY_EXACT_OK err_inf= 6.747E-14 wall= 8.656E-17
+VARSTEP_COMPAT_OK ord_eam3= 2.930 ord_eam4= 4.135 ord_semi_pc4= 3.788
+ADAPT_DT_EAM4_OK acc=22 rej=1 err_1e-4= 6.748E-05 err_1e-6= 1.233E-06 dt_min= 2.727E-03 dt_max= 9.777E-03
 SELFTEST_PASS
 ```
 
-![Figure 5.1: Relative error of forward recurrence vs. piecewise cancellation-free `ierfc_vec` (left) and normalized near-wall short-time quadrature-deficit kernels (right).](../../../assets/moi-fgt-forced/figures/fig_wall_corr_special_fn.png)
+![Figure 5.1: Relative error of two Python evaluations of repeated erfc integrals (a). Normalized quadrature deficits for k = 0 and 1 (b, c).](../../../assets/moi-fgt-forced/figures/fig_wall_corr_special_fn.png)
 
-In Figure 5.1(a), forward recurrence reaches relative error `1.04e-3` at $n=10$ and `~2.00` at $n=14$ across 111 equispaced points on $[0, 5.5]$; the piecewise cancellation-free algorithm achieves max absolute error `3.331e-16` and max relative error `1.223e-15` (where reference $> 10^{-25}$) across $0\le n\le 14$ on $[0, 6]$, while $\mu_{k,q}$ matches quad-precision numerical integration to `6.939e-18`.
+Panel (a) compares Python implementations against a 50-digit reference at 111 points on [0, 5.5]. Forward recurrence reaches maximum relative errors of 1.040e-03 and 2.001e+00 at n = 10 and 14. The piecewise routine peaks at 1.095e-15 over the four orders plotted. The separate Fortran test against quad precision on [0, 6], n = 0–14 gives maximum absolute and relative errors of 3.331E-16 and 1.223E-15 (relative error for reference values above 1e-25). The maximum absolute moment discrepancy is 6.939E-18.
 
-On exact degree-$m$ polynomial Duhamel integrands satisfying wall compatibility, all six rules achieve `6.847e-14` to `7.105e-14` max error at $N_T = 4$, confirming Proposition 2.1.
+The log lists each polynomial exactness error and wall residual. Both checked and optimized builds must return SELFTEST_PASS.
 
 ### 5.2 Multi-Modal Compatible Convergence and Tolerance Sweep {#en-sec-5-2}
 
@@ -2358,52 +2459,54 @@ $$
 u_{\text{ex}}(x,z,t) = \cos(15t+0.3)\big[\sin(2\pi x)+0.5\cos(4\pi x)\big]\sin(\pi z) + 0.4\sin(25t)\cos(2\pi x)\sin(3\pi z).
 $$
 
+Orders use adjacent measured grids. All errors are sampled on the indicated grids. Times in Tables 5.1–5.4 are diagnostics from the parallel accuracy queue. Only Tables 5.5 and 6.11 use serial timing batches. Per-step counts refer to the final step, while totals include startup.
+
 **Table 5.1** Convergence orders and boundary residuals on the multi-modal compatible benchmark (`P1_modal`, $d=0.2,\;T=0.2,\;\varepsilon_{\text{FGT}}=10^{-12}$).
 
 |Scheme|Steps $N_T$|$\Delta t$|FGT/step (total)|Final leaves|$\lVert e\rVert_{L_\infty}$|Order|$\lVert e\rVert_{L_2}$|Order|Wall / seam res.|Runtime|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|Trapezoidal / EAM2 (2nd)|4|`0.05`|1 (4)|1039|`1.199e-01`|—|`4.536e-02`|—|`2.32e-15` / `1.35e-14`|0.45s|
-||8|`0.025`|1 (8)|1024|`2.988e-02`|2.00|`1.139e-02`|1.99|`2.48e-15` / `3.22e-15`|0.88s|
-||16|`0.0125`|1 (16)|1024|`7.458e-03`|2.00|`2.848e-03`|2.00|`2.43e-15` / `3.00e-15`|2.51s|
-||32|`0.00625`|1 (32)|1024|`1.864e-03`|2.00|`7.120e-04`|2.00|`3.72e-15` / `2.89e-15`|5.20s|
-||64|`0.003125`|1 (64)|1024|`4.659e-04`|2.00|`1.780e-04`|2.00|`3.10e-15` / `3.11e-15`|17.86s|
-|Midpoint GL-1 (2nd)|4|`0.05`|2 (8)|1024|`6.015e-02`|—|`2.264e-02`|—|`2.66e-15` / `7.99e-15`|0.57s|
-||8|`0.025`|2 (16)|1024|`1.496e-02`|2.01|`5.691e-03`|1.99|`2.43e-15` / `3.11e-15`|1.80s|
-||16|`0.0125`|2 (32)|1024|`3.731e-03`|2.00|`1.424e-03`|2.00|`2.94e-15` / `2.89e-15`|4.86s|
-||32|`0.00625`|2 (64)|1024|`9.319e-04`|2.00|`3.560e-04`|2.00|`3.30e-15` / `2.89e-15`|13.11s|
-|EAM3 (3rd)|4|`0.05`|2 (10)|1216|`6.529e-02`|—|`2.649e-02`|—|`2.13e-15` / `2.60e-14`|1.02s|
-||8|`0.025`|2 (18)|1024|`1.055e-02`|2.63|`4.295e-03`|2.62|`2.61e-15` / `3.55e-15`|1.81s|
-||16|`0.0125`|2 (34)|1024|`1.481e-03`|2.83|`6.164e-04`|2.80|`2.54e-15` / `3.11e-15`|4.58s|
-||32|`0.00625`|2 (66)|1024|`1.953e-04`|2.92|`8.268e-05`|2.90|`3.38e-15` / `3.22e-15`|11.63s|
-||64|`0.003125`|2 (130)|1024|`2.503e-05`|2.96|`1.071e-05`|2.95|`3.06e-15` / `3.22e-15`|28.40s|
-|Simpson Lobatto-3 (4th)|4|`0.05`|2 (8)|1024|`1.775e-03`|—|`7.301e-04`|—|`2.40e-15` / `1.24e-14`|0.94s|
-||8|`0.025`|2 (16)|1024|`1.177e-04`|3.91|`4.639e-05`|3.98|`2.58e-15` / `3.77e-15`|2.19s|
-||16|`0.0125`|2 (32)|1024|`7.464e-06`|3.98|`2.912e-06`|3.99|`2.82e-15` / `3.22e-15`|5.80s|
-||32|`0.00625`|2 (64)|1024|`4.682e-07`|3.99|`1.822e-07`|4.00|`3.47e-15` / `3.00e-15`|15.06s|
-||64|`0.003125`|2 (128)|1024|`2.929e-08`|4.00|`1.139e-08`|4.00|`3.06e-15` / `3.11e-15`|30.83s|
-|Gauss GL-2 (4th)|4|`0.05`|3 (12)|1024|`1.177e-03`|—|`4.862e-04`|—|`8.75e-15` / `5.77e-15`|1.12s|
-||8|`0.025`|3 (24)|1024|`7.836e-05`|3.91|`3.092e-05`|3.98|`3.05e-15` / `2.55e-15`|2.89s|
-||16|`0.0125`|3 (48)|1024|`4.975e-06`|3.98|`1.941e-06`|3.99|`6.34e-15` / `2.11e-15`|6.87s|
-||32|`0.00625`|3 (96)|1024|`3.121e-07`|3.99|`1.215e-07`|4.00|`2.99e-15` / `2.89e-15`|19.55s|
-|EAM4 (4th)|4|`0.05`|3 (14)|1438|`4.462e-02`|—|`1.918e-02`|—|`2.19e-15` / `8.57e-14`|1.71s|
-||8|`0.025`|3 (26)|1066|`4.184e-03`|3.41|`2.064e-03`|3.22|`2.37e-15` / `5.33e-15`|2.66s|
-||16|`0.0125`|3 (50)|1024|`3.884e-04`|3.43|`1.692e-04`|3.61|`2.50e-15` / `3.55e-15`|6.38s|
-||32|`0.00625`|3 (98)|1024|`2.947e-05`|3.72|`1.210e-05`|3.81|`3.56e-15` / `3.11e-15`|16.77s|
-||64|`0.003125`|3 (194)|1024|`2.026e-06`|3.86|`8.091e-07`|3.90|`3.20e-15` / `3.11e-15`|35.97s|
-|Gauss GL-3 (6th)|4|`0.05`|4 (16)|1054|`8.201e-06`|—|`3.809e-06`|—|`2.55e-15` / `1.57e-14`|1.95s|
-||8|`0.025`|4 (32)|1024|`1.478e-07`|5.79|`6.563e-08`|5.86|`5.74e-15` / `4.88e-15`|4.42s|
-||16|`0.0125`|4 (64)|1024|`2.388e-09`|5.95|`1.051e-09`|5.96|`4.10e-15` / `3.00e-15`|12.09s|
-||32|`0.00625`|4 (128)|1024|`3.750e-11`|5.99|`1.653e-11`|5.99|`3.13e-15` / `2.66e-15`|28.00s|
+|Trapezoidal / EAM2 (2nd)|4|`0.05`|1 (4)|1039|`1.199e-01`|—|`4.536e-02`|—|`2.93e-15` / `1.12e-14`|0.87s|
+||8|`0.025`|1 (8)|1024|`2.988e-02`|2.00|`1.139e-02`|1.99|`2.68e-15` / `4.22e-15`|1.74s|
+||16|`0.0125`|1 (16)|1024|`7.458e-03`|2.00|`2.848e-03`|2.00|`2.69e-15` / `4.22e-15`|4.67s|
+||32|`0.00625`|1 (32)|1024|`1.864e-03`|2.00|`7.120e-04`|2.00|`7.00e-15` / `8.99e-15`|7.85s|
+||64|`0.003125`|1 (64)|1024|`4.659e-04`|2.00|`1.780e-04`|2.00|`1.39e-14` / `3.09e-14`|23.55s|
+|Midpoint GL-1 (2nd)|4|`0.05`|2 (8)|1024|`6.015e-02`|—|`2.264e-02`|—|`2.61e-15` / `7.99e-15`|1.35s|
+||8|`0.025`|2 (16)|1024|`1.496e-02`|2.01|`5.691e-03`|1.99|`2.72e-15` / `4.00e-15`|3.87s|
+||16|`0.0125`|2 (32)|1024|`3.731e-03`|2.00|`1.424e-03`|2.00|`3.55e-15` / `3.33e-15`|8.12s|
+||32|`0.00625`|2 (64)|1024|`9.319e-04`|2.00|`3.560e-04`|2.00|`7.42e-15` / `9.96e-15`|17.27s|
+|EAM3 (3rd)|4|`0.05`|2 (10)|1414|`6.529e-02`|—|`2.649e-02`|—|`2.89e-15` / `2.49e-14`|1.74s|
+||8|`0.025`|2 (18)|1036|`1.055e-02`|2.63|`4.295e-03`|2.62|`3.43e-15` / `4.66e-15`|3.33s|
+||16|`0.0125`|2 (34)|1024|`1.481e-03`|2.83|`6.164e-04`|2.80|`2.67e-15` / `4.00e-15`|7.55s|
+||32|`0.00625`|2 (66)|1024|`1.953e-04`|2.92|`8.268e-05`|2.90|`7.09e-15` / `8.72e-15`|15.28s|
+||64|`0.003125`|2 (130)|1024|`2.503e-05`|2.96|`1.071e-05`|2.95|`1.38e-14` / `3.09e-14`|37.07s|
+|Simpson Lobatto-3 (4th)|4|`0.05`|2 (8)|1024|`1.775e-03`|—|`7.301e-04`|—|`2.72e-15` / `6.00e-15`|1.81s|
+||8|`0.025`|2 (16)|1024|`1.177e-04`|3.91|`4.639e-05`|3.98|`2.54e-15` / `5.33e-15`|4.69s|
+||16|`0.0125`|2 (32)|1024|`7.464e-06`|3.98|`2.912e-06`|3.99|`3.17e-15` / `3.22e-15`|8.93s|
+||32|`0.00625`|2 (64)|1024|`4.682e-07`|3.99|`1.822e-07`|4.00|`7.29e-15` / `9.85e-15`|18.68s|
+||64|`0.003125`|2 (128)|1024|`2.929e-08`|4.00|`1.139e-08`|4.00|`1.35e-14` / `3.00e-14`|39.78s|
+|Gauss GL-2 (4th)|4|`0.05`|3 (12)|1024|`1.177e-03`|—|`4.862e-04`|—|`1.50e-14` / `2.11e-15`|2.19s|
+||8|`0.025`|3 (24)|1024|`7.836e-05`|3.91|`3.092e-05`|3.98|`7.87e-15` / `4.82e-15`|5.52s|
+||16|`0.0125`|3 (48)|1024|`4.975e-06`|3.98|`1.941e-06`|3.99|`8.35e-15` / `3.22e-15`|10.04s|
+||32|`0.00625`|3 (96)|1024|`3.121e-07`|3.99|`1.215e-07`|4.00|`8.28e-15` / `8.49e-15`|22.84s|
+|EAM4 (4th)|4|`0.05`|3 (14)|2482|`4.462e-02`|—|`1.918e-02`|—|`3.08e-15` / `1.53e-13`|2.75s|
+||8|`0.025`|3 (26)|1516|`4.184e-03`|3.41|`2.064e-03`|3.22|`3.55e-15` / `8.10e-14`|4.97s|
+||16|`0.0125`|3 (50)|1066|`3.884e-04`|3.43|`1.692e-04`|3.61|`3.60e-15` / `6.61e-15`|10.46s|
+||32|`0.00625`|3 (98)|1024|`2.947e-05`|3.72|`1.210e-05`|3.81|`7.32e-15` / `9.19e-15`|21.78s|
+||64|`0.003125`|3 (194)|1024|`2.026e-06`|3.86|`8.091e-07`|3.90|`1.38e-14` / `3.16e-14`|48.84s|
+|Gauss GL-3 (6th)|4|`0.05`|4 (16)|1057|`8.201e-06`|—|`3.809e-06`|—|`1.83e-15` / `1.50e-14`|3.50s|
+||8|`0.025`|4 (32)|1024|`1.478e-07`|5.79|`6.563e-08`|5.86|`5.86e-15` / `5.05e-15`|7.36s|
+||16|`0.0125`|4 (64)|1024|`2.389e-09`|5.95|`1.051e-09`|5.96|`3.18e-15` / `4.00e-15`|16.04s|
+||32|`0.00625`|4 (128)|1024|`3.773e-11`|5.98|`1.660e-11`|5.98|`6.70e-15` / `1.08e-14`|31.90s|
 
-![Figure 5.2: Multi-modal compatible convergence, four-level FGT/tree tolerance sweep on Case 1, and work–precision diagram.](../../../assets/moi-fgt-forced/figures/fig_time_convergence.png)
+![Figure 5.2: Modal convergence (a), coupled FGT and tree tolerances in Case 1 (b), modal error versus measured FGT calls including startup (c).](../../../assets/moi-fgt-forced/figures/fig_time_convergence.png)
 
-In Table 5.1, every scheme approaches its design order: on the finest step interval `EAM4` reaches `3.86` ($L_\infty$) and `3.90` ($L_2$), `SIMPSON` hits `2.929e-08` at $N_T=64$, and `GL3` hits `3.750e-11` at $N_T=32$. Left-endpoint merging cuts `TRAP` from `2` to **`1` FGT call/step** with an endpoint discrepancy of `2.22e-16`.
+Observed maximum-error orders on the final two grids in Table 5.1 are TRAP 2.00, GL1 2.00, EAM3 2.96, SIMPSON 4.00, GL2 3.99, EAM4 3.86, GL3 5.98. Values near the spatial or roundoff floor do not isolate temporal convergence.
 
-Figure 5.2(b) sweeps four FGT tolerances on Case 1 ($T=0.1$) with tree tolerance `max(1e-13, 0.1 × eps_fgt)`: 64-step `GL-3` errors step down through `4.20e-08`, `3.73e-10`, `1.66e-12`, and `1.08e-14` (at fixed tolerance, errors drift mildly with step count—e.g. `SIMPSON` at `eps_fgt = 1e-4` grows from `3.04e-8` at 16 steps to `1.64e-7` at 128 steps).
+Figure 5.2(b) varies the FGT tolerance on Case 1 with tol_tree = max(1e-13, 0.1 eps_fgt).
 
 ### 5.3 Cross-Seam Adaptive Moving Thermal Spots and Compatible Semilinear Verification {#en-sec-5-3}
 
-Two localized moving-spot benchmarks run with `wall_bl_corr = .true.`, $\varepsilon_{\text{FGT}} = 10^{-12}$, $\varepsilon_{\text{tree}} = 10^{-13}$, $d=0.02,\; T=0.40$, and periodic image distance
+Both moving-spot tests use d = 0.02, T = 0.4, eps_fgt = 1e-10 and tol_tree = 1e-11, with wall correction enabled. The common periodic trajectory is
 
 $$
 \begin{aligned}
@@ -2414,125 +2517,120 @@ $$
 
 1. **Zero-initial-data moving Gaussian source** (Table 5.2): Starting from $u_0 \equiv 0$ with forcing (truncated at $\tilde r_m^2 < 42\sigma^2$)
 
-    $$
-    f(x,z,t) = 10(1+0.3\cos 10t)\sin^2(\pi z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big),
-    $$
+$$
+f(x,z,t) = 10(1+0.3\cos 10t)\sin^2(\pi z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big),
+$$
 
-    where $\sin^2(\pi z)$ vanishes at $z=0,1$ with nonzero $\partial_{zz}f\rvert_w$, checked against an independent $192\times 192$ Fourier–Sine spectral reference with 64-panel 8-pt Gauss time integration (self-convergence residual `2.82e-16`).
+   where $\sin^2(\pi z)$ vanishes at $z=0,1$ with nonzero $\partial_{zz}f\rvert_w$ where the truncated Gaussian reaches a wall, checked against an independent $192\times 192$ Fourier–Sine spectral reference with 64-panel 8-pt Gauss time integration (self-convergence residual `2.82e-16`).
+2. **Manufactured solution crossing the periodic seam** (Table 5.3, Figure 5.3). The same cutoff $\tilde r_m^2<42\sigma^2$ applies to the three images.
 
-2. **Manufactured solution crossing the periodic seam $x=0\equiv 1$** (Table 5.3, Figure 5.3): Using (`tests/forced_driver.f90:134` comment says $m=-2..2$, actual loop is $m=-1..1$)
+$$
+u_{\text{ex}}(x,z,t) = (1+0.3\cos 12t)\,W(z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big), \qquad W(z) = 256z^4(1-z)^4,
+$$
 
-    $$
-    u_{\text{ex}}(x,z,t) = (1+0.3\cos 12t)\,W(z)\sum_{m=-1}^1 \exp\!\big(-\tilde r_m^2/\sigma^2\big), \qquad W(z) = 256z^4(1-z)^4,
-    $$
-
-    where $c_0=c_2=0$ and $c_4\neq 0$ at $z=0,1$, with $f = \partial_t u_{\text{ex}} - d\Delta u_{\text{ex}}$ evaluated on a $161\times 161$ cell-centered grid.
+   The envelope $W$ and its second derivative vanish at both walls, while the fourth derivative is nonzero. The source is $f = \partial_t u_{\text{ex}} - d\Delta u_{\text{ex}}$. Errors are sampled on a $161\times 161$ cell-centered grid.
 
 **Table 5.2** Dynamic adaptive convergence for the zero-initial-data moving Gaussian source against the Fourier–Sine reference.
 
 |Scheme|Steps $N_T$|$\Delta t$|FGT/step (total)|Final leaves|$\lVert e\rVert_{L_\infty}$|Order|$\lVert e\rVert_{L_2}$|Order|Wall / seam res.|Runtime|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|Trapezoidal / EAM2 (2nd)|8|`0.05`|1 (8)|844|`3.893e-02`|—|`2.808e-03`|—|`4.74e-11` / `6.12e-12`|1.26s|
-||16|`0.025`|1 (16)|784|`1.026e-02`|1.92|`7.149e-04`|1.97|`4.38e-11` / `8.70e-12`|1.83s|
-||32|`0.0125`|1 (32)|796|`2.598e-03`|1.98|`1.792e-04`|2.00|`4.34e-11` / `8.58e-12`|5.10s|
-||64|`0.00625`|1 (64)|790|`6.514e-04`|2.00|`4.481e-05`|2.00|`4.35e-11` / `7.73e-11`|8.52s|
-|EAM3 (3rd)|8|`0.05`|2 (18)|826|`2.060e-02`|—|`1.620e-03`|—|`3.90e-11` / `6.07e-12`|2.18s|
-||16|`0.025`|2 (34)|790|`3.846e-03`|2.42|`2.845e-04`|2.51|`4.40e-11` / `8.90e-12`|4.11s|
-||32|`0.0125`|2 (66)|793|`6.005e-04`|2.68|`4.301e-05`|2.73|`4.36e-11` / `8.57e-12`|8.61s|
-||64|`0.00625`|2 (130)|796|`8.473e-05`|2.83|`5.953e-06`|2.85|`4.29e-11` / `7.73e-11`|17.25s|
-|Simpson (4th)|8|`0.05`|2 (16)|793|`1.034e-03`|—|`8.086e-05`|—|`4.26e-11` / `7.46e-12`|2.11s|
-||16|`0.025`|2 (32)|796|`7.996e-05`|3.69|`5.900e-06`|3.78|`4.34e-11` / `8.68e-12`|4.19s|
-||32|`0.0125`|2 (64)|796|`5.228e-06`|3.93|`3.793e-07`|3.96|`4.33e-11` / `8.57e-12`|9.51s|
-||64|`0.00625`|2 (128)|796|`3.291e-07`|3.99|`2.383e-08`|3.99|`4.29e-11` / `7.73e-11`|18.59s|
-|Gauss GL-2 (4th)|8|`0.05`|3 (24)|787|`6.815e-04`|—|`5.355e-05`|—|`4.40e-11` / `7.88e-11`|3.24s|
-||16|`0.025`|3 (48)|781|`5.319e-05`|3.68|`3.927e-06`|3.77|`4.34e-11` / `8.69e-12`|5.22s|
-||32|`0.0125`|3 (96)|754|`3.484e-06`|3.93|`2.528e-07`|3.96|`4.33e-11` / `7.73e-11`|15.12s|
-||64|`0.00625`|3 (192)|727|`2.194e-07`|3.99|`1.589e-08`|3.99|`4.29e-11` / `7.73e-11`|22.45s|
+|Trapezoidal / EAM2 (2nd)|8|`0.05`|1 (8)|880|`3.893e-02`|—|`2.808e-03`|—|`8.53e-12` / `5.77e-12`|2.67s|
+||16|`0.025`|1 (16)|823|`1.026e-02`|1.92|`7.149e-04`|1.97|`5.70e-12` / `8.70e-12`|4.38s|
+||32|`0.0125`|1 (32)|832|`2.598e-03`|1.98|`1.792e-04`|2.00|`5.67e-12` / `8.58e-12`|8.01s|
+||64|`0.00625`|1 (64)|829|`6.514e-04`|2.00|`4.481e-05`|2.00|`7.60e-12` / `8.81e-12`|17.10s|
+|EAM3 (3rd)|8|`0.05`|2 (18)|865|`2.060e-02`|—|`1.620e-03`|—|`4.17e-12` / `5.94e-12`|5.11s|
+||16|`0.025`|2 (34)|829|`3.846e-03`|2.42|`2.845e-04`|2.51|`4.35e-12` / `8.63e-12`|8.08s|
+||32|`0.0125`|2 (66)|826|`6.005e-04`|2.68|`4.301e-05`|2.73|`5.46e-12` / `8.57e-12`|13.87s|
+||64|`0.00625`|2 (130)|832|`8.473e-05`|2.83|`5.953e-06`|2.85|`5.95e-12` / `8.81e-12`|29.48s|
+|Simpson (4th)|8|`0.05`|2 (16)|835|`1.034e-03`|—|`8.086e-05`|—|`3.99e-12` / `6.07e-12`|6.20s|
+||16|`0.025`|2 (32)|832|`7.996e-05`|3.69|`5.900e-06`|3.78|`5.72e-12` / `8.68e-12`|10.16s|
+||32|`0.0125`|2 (64)|832|`5.228e-06`|3.93|`3.793e-07`|3.96|`6.54e-12` / `8.57e-12`|19.15s|
+||64|`0.00625`|2 (128)|835|`3.291e-07`|3.99|`2.383e-08`|3.99|`1.21e-11` / `8.81e-12`|39.73s|
+|Gauss GL-2 (4th)|8|`0.05`|3 (24)|826|`6.815e-04`|—|`5.355e-05`|—|`4.74e-12` / `9.42e-12`|7.53s|
+||16|`0.025`|3 (48)|838|`5.319e-05`|3.68|`3.927e-06`|3.77|`5.69e-12` / `8.69e-12`|10.58s|
+||32|`0.0125`|3 (96)|838|`3.484e-06`|3.93|`2.528e-07`|3.96|`4.58e-12` / `8.57e-12`|21.54s|
+||64|`0.00625`|3 (192)|835|`2.194e-07`|3.99|`1.589e-08`|3.99|`2.08e-11` / `8.81e-12`|44.23s|
 
 **Table 5.3** Dynamic adaptive convergence for the cross-seam manufactured moving spot ($d=0.02,\; T=0.40$).
 
 |Scheme|Steps $N_T$|$\Delta t$|FGT/step (total)|Final leaves|$\lVert e\rVert_{L_\infty}$|Order|$\lVert e\rVert_{L_2}$|Order|Wall / seam res.|Runtime|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|Trapezoidal / EAM2 (2nd)|8|`0.05`|1 (8)|1225|`2.148e-01`|—|`1.520e-02`|—|`3.47e-11` / `1.38e-11`|1.94s|
-||16|`0.025`|1 (16)|898|`5.897e-02`|1.86|`4.021e-03`|1.92|`2.41e-11` / `1.58e-11`|2.60s|
-||32|`0.0125`|1 (32)|841|`1.515e-02`|1.96|`1.015e-03`|1.99|`1.27e-11` / `1.94e-11`|6.75s|
-||64|`0.00625`|1 (64)|802|`3.814e-03`|1.99|`2.541e-04`|2.00|`2.01e-11` / `1.86e-11`|10.11s|
-|EAM3 (3rd)|8|`0.05`|2 (18)|1519|`1.320e-01`|—|`1.020e-02`|—|`6.24e-12` / `1.20e-11`|3.66s|
-||16|`0.025`|2 (34)|1021|`2.648e-02`|2.32|`2.046e-03`|2.32|`1.30e-11` / `1.19e-11`|6.41s|
-||32|`0.0125`|2 (66)|922|`4.393e-03`|2.59|`3.328e-04`|2.62|`3.20e-12` / `1.16e-11`|12.36s|
-||64|`0.00625`|2 (130)|817|`6.444e-04`|2.77|`4.789e-05`|2.80|`1.92e-11` / `1.28e-11`|22.40s|
-|Simpson (4th)|8|`0.05`|2 (16)|1243|`1.076e-02`|—|`7.822e-04`|—|`1.19e-11` / `1.13e-11`|3.31s|
-||16|`0.025`|2 (32)|967|`9.196e-04`|3.55|`6.313e-05`|3.63|`7.12e-13` / `1.49e-11`|5.83s|
-||32|`0.0125`|2 (64)|850|`6.283e-05`|3.87|`4.165e-06`|3.92|`3.05e-12` / `1.33e-11`|12.71s|
-||64|`0.00625`|2 (128)|805|`4.004e-06`|3.97|`2.631e-07`|3.98|`2.60e-12` / `1.29e-11`|23.34s|
-|EAM4 (4th)|8|`0.05`|3 (26)|1633|`9.680e-02`|—|`8.017e-03`|—|`6.95e-12` / `1.36e-11`|5.71s|
-||16|`0.025`|3 (50)|1210|`1.804e-02`|2.42|`1.333e-03`|2.59|`8.19e-12` / `1.14e-11`|10.33s|
-||32|`0.0125`|3 (98)|982|`2.191e-03`|3.04|`1.535e-04`|3.12|`3.07e-12` / `1.31e-11`|20.04s|
-||64|`0.00625`|3 (194)|904|`1.996e-04`|3.46|`1.362e-05`|3.49|`9.71e-12` / `1.31e-11`|33.07s|
+|Trapezoidal / EAM2 (2nd)|8|`0.05`|1 (8)|6760|`2.148e-01`|—|`1.520e-02`|—|`2.90e-12` / `1.38e-11`|8.81s|
+||16|`0.025`|1 (16)|4261|`5.897e-02`|1.86|`4.021e-03`|1.92|`1.49e-12` / `1.58e-11`|9.15s|
+||32|`0.0125`|1 (32)|2593|`1.515e-02`|1.96|`1.015e-03`|1.99|`2.19e-12` / `1.94e-11`|15.03s|
+||64|`0.00625`|1 (64)|1810|`3.814e-03`|1.99|`2.541e-04`|2.00|`3.24e-12` / `1.86e-11`|22.80s|
+|EAM3 (3rd)|8|`0.05`|2 (18)|20797|`1.320e-01`|—|`1.020e-02`|—|`2.65e-12` / `1.20e-11`|33.02s|
+||16|`0.025`|2 (34)|12583|`2.648e-02`|2.32|`2.046e-03`|2.32|`4.01e-12` / `1.15e-11`|30.14s|
+||32|`0.0125`|2 (66)|7819|`4.393e-03`|2.59|`3.328e-04`|2.62|`3.20e-12` / `1.16e-11`|40.08s|
+||64|`0.00625`|2 (130)|4885|`6.444e-04`|2.77|`4.789e-05`|2.80|`3.89e-12` / `1.28e-11`|53.05s|
+|Simpson (4th)|8|`0.05`|2 (16)|16576|`1.076e-02`|—|`7.822e-04`|—|`3.78e-12` / `1.13e-11`|30.67s|
+||16|`0.025`|2 (32)|10195|`9.196e-04`|3.55|`6.313e-05`|3.63|`7.10e-13` / `1.49e-11`|28.77s|
+||32|`0.0125`|2 (64)|6541|`6.283e-05`|3.87|`4.165e-06`|3.92|`1.23e-12` / `1.33e-11`|37.19s|
+||64|`0.00625`|2 (128)|4201|`4.004e-06`|3.97|`2.631e-07`|3.98|`2.53e-12` / `1.29e-11`|59.74s|
+|EAM4 (4th)|8|`0.05`|3 (26)|41593|`9.680e-02`|—|`8.017e-03`|—|`2.27e-12` / `1.36e-11`|108.38s|
+||16|`0.025`|3 (50)|24763|`1.804e-02`|2.42|`1.333e-03`|2.59|`2.64e-12` / `1.14e-11`|61.81s|
+||32|`0.0125`|3 (98)|16144|`2.191e-03`|3.04|`1.535e-04`|3.12|`7.21e-13` / `1.31e-11`|78.18s|
+||64|`0.00625`|3 (194)|9850|`1.996e-04`|3.46|`1.362e-05`|3.49|`2.87e-12` / `1.31e-11`|98.56s|
 
-![Figure 5.3: Automatic refinement and wake coarsening on a dynamic 2:1 balanced quadtree as a localized thermal spot crosses the periodic seam.](../../../assets/moi-fgt-forced/figures/fig_moving_spot_adaptive.png)
+![Figure 5.3: Manufactured moving spot, 32 Simpson steps. The upper row shares one field scale. Below, color gives the level of every leaf. Outlines stop at L7 for legibility.](../../../assets/moi-fgt-forced/figures/fig_moving_spot_adaptive.png)
 
-At $N_T=64$, the adaptive quadtree tracks the spot across $x=0\equiv 1$ using **`805` physical leaves** (`19.7%` of a uniform 4096-leaf L6 mesh; Figure 5.3 right shows `850` leaves at $N_T=32$), while coarsening the wake around $x=0.80$ back to L3 leaves.
+With 64 Simpson steps the manufactured moving spot ends on 4201 physical leaves with maximum error 4.004e-06. Orders from the last two grids are TRAP 1.99, EAM3 2.77, SIMPSON 3.97, EAM4 3.46.
 
-In Table 5.3, `EAM4` reaches observed order `3.46` ($L_\infty$) / `3.49` ($L_2$) at $N_T=64$ ($\Delta t=0.00625$), with error `1.996e-04` (~$50\times$ `SIMPSON`'s `4.004e-06`). Because the spot translates at speed $v_x=1$ with width $\sigma=0.065$, `EAM4`'s 3-step history stencil spans $3\Delta t = 0.01875 \approx 0.29\sigma$ ($2.3\sigma$ at $N_T=8$), making multi-step polynomial interpolation much coarser than intra-step $[0,\Delta t]$ quadrature; additionally, $W(z)=256z^4(1-z)^4$ ($c_0=c_2=0,\;c_4\neq 0$) may trigger the ratio truncation noted in Section 4.1. Finer $N_T$ runs were not archived.
-
-Table 5.4 verifies self-starting convergence of semilinear `AM2`/`AM4` ($s-1 = 1, 3$ FGT calls/steady step) and `AB2–AM2`/`AB4–AM4` ($s+1 = 3, 5$ predictor calls, 0 extra corrector calls) under a compatible manufactured source:
+Table 5.4 verifies self-starting convergence of semilinear `AM2`/`AM4` ($s-1 = 1, 3$ FGT calls/steady step) and `AB2–AM2`/`AB4–AM4` ($s = 2, 4$ predictor calls, 0 extra corrector calls) under a compatible manufactured source:
 
 **Table 5.4** Convergence orders and per-step FGT call counts of four semilinear coupling strategies on a compatible manufactured reaction–diffusion test.
 
-|Semilinear strategy|Steps $N_T$|$\Delta t$|Steady FGT (total)|Final leaves|$\lVert e\rVert_{L_\infty}$|Order|Wall res.|Step time (ms)|
+|Semilinear strategy|Steps $N_T$|$\Delta t$|Steady FGT (total)|Final leaves|$\lVert e\rVert_{L_\infty}$|Order|Wall res.|Last step (ms)|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-|Semilinear AM2 (point-implicit root)|8|`0.025`|1 (8)|1024|`3.243e-02`|—|`2.70e-15`|174.2|
-||16|`0.0125`|1 (16)|1024|`8.113e-03`|2.00|`2.40e-15`|221.2|
-||32|`0.00625`|1 (32)|1024|`2.029e-03`|2.00|`3.34e-15`|206.7|
-||64|`0.003125`|1 (64)|1024|`5.072e-04`|2.00|`2.95e-15`|267.9|
-||128|`0.001563`|1 (128)|1024|`1.268e-04`|2.00|`2.10e-15`|196.9|
-|Semilinear AB2–AM2 (predictor–corrector)|8|`0.025`|3 (22)|1024|`2.621e-02`|—|`4.73e-15`|258.3|
-||16|`0.0125`|3 (46)|1024|`7.148e-03`|1.87|`2.75e-15`|418.7|
-||32|`0.00625`|3 (94)|1024|`1.892e-03`|1.92|`3.44e-15`|407.0|
-||64|`0.003125`|3 (190)|1024|`4.888e-04`|1.95|`3.40e-15`|704.1|
-||128|`0.001563`|3 (382)|1024|`1.244e-04`|1.97|`2.13e-15`|600.1|
-|Semilinear AM4 (point-implicit root)|8|`0.025`|3 (28)|15574|`4.432e-03`|—|`1.43e-14`|3382.5|
-||16|`0.0125`|3 (52)|11452|`4.173e-04`|3.41|`8.30e-15`|4300.9|
-||32|`0.00625`|3 (100)|1024|`3.197e-05`|3.71|`3.32e-15`|626.7|
-||64|`0.003125`|3 (196)|1024|`2.210e-06`|3.85|`2.95e-15`|565.0|
-||128|`0.001563`|3 (388)|1024|`1.452e-07`|3.93|`2.12e-15`|592.5|
-|Semilinear AB4–AM4 (predictor–corrector)|8|`0.025`|5 (40)|16384|`3.997e-03`|—|`1.43e-14`|4210.7|
-||16|`0.0125`|5 (80)|12697|`3.288e-04`|3.60|`8.02e-15`|7062.8|
-||32|`0.00625`|5 (160)|1024|`2.763e-05`|3.57|`3.43e-15`|850.8|
-||64|`0.003125`|5 (320)|1024|`2.041e-06`|3.76|`3.41e-15`|1066.5|
-||128|`0.001563`|5 (640)|1024|`1.393e-07`|3.87|`2.06e-15`|1061.0|
+|Semilinear AM2 (point-implicit root)|8|`0.025`|1 (8)|1024|`3.243e-02`|—|`2.64e-15`|380.4|
+||16|`0.0125`|1 (16)|1024|`8.113e-03`|2.00|`2.53e-15`|456.6|
+||32|`0.00625`|1 (32)|1024|`2.029e-03`|2.00|`7.08e-15`|593.6|
+||64|`0.003125`|1 (64)|1024|`5.072e-04`|2.00|`1.41e-14`|540.0|
+||128|`0.001563`|1 (128)|1024|`1.268e-04`|2.00|`7.05e-15`|355.9|
+|Semilinear AB2–AM2 (predictor–corrector)|8|`0.025`|2 (15)|1024|`3.222e-02`|—|`2.36e-15`|681.6|
+||16|`0.0125`|2 (31)|1024|`8.095e-03`|1.99|`2.45e-15`|784.6|
+||32|`0.00625`|2 (63)|1024|`2.027e-03`|2.00|`6.99e-15`|883.2|
+||64|`0.003125`|2 (127)|1024|`5.071e-04`|2.00|`1.38e-14`|917.1|
+||128|`0.001563`|2 (255)|1024|`1.268e-04`|2.00|`7.04e-15`|889.1|
+|Semilinear AM4 (point-implicit root)|8|`0.025`|3 (28)|12397|`4.432e-03`|—|`1.30e-14`|3019.1|
+||16|`0.0125`|3 (52)|4345|`4.173e-04`|3.41|`6.67e-15`|1723.8|
+||32|`0.00625`|3 (100)|1063|`3.197e-05`|3.71|`5.15e-14`|951.3|
+||64|`0.003125`|3 (196)|1024|`2.210e-06`|3.85|`1.41e-14`|917.8|
+||128|`0.001563`|3 (388)|1024|`1.452e-07`|3.93|`6.76e-15`|1063.1|
+|Semilinear AB4–AM4 (predictor–corrector)|8|`0.025`|4 (35)|11971|`4.505e-03`|—|`1.29e-14`|4161.0|
+||16|`0.0125`|4 (67)|1789|`4.156e-04`|3.44|`7.02e-15`|1974.2|
+||32|`0.00625`|4 (131)|1171|`3.189e-05`|3.70|`5.19e-14`|1589.2|
+||64|`0.003125`|4 (259)|1024|`2.207e-06`|3.85|`1.41e-14`|1532.8|
+||128|`0.001563`|4 (515)|1024|`1.451e-07`|3.93|`6.95e-15`|1389.8|
 
 Note 1 (pointwise root finding): In Table 5.4, `AM2` and `AM4` initialize from the physical Citardauq root (Section 4.5.2) and apply at most 12 damped Newton polish iterations if needed (per-node iteration counts were not archived).
 
-Note 2 (coarse-step runtime jump): Both 4th-order methods take `3.38–7.06 s/step` at $N_T=8,16$ before dropping to `626.7 / 850.8 ms` at $N_T=32$. This jump is not caused by switching between root-Fourier and plane-wave FGT branches: at $d=T=0.2$, all positive lags $s=i\Delta t$ for $N_T=8,16$ have $\delta = 4ds \ge 0.010 > \delta_c \approx 0.00905$ (all in root-Fourier, where `AM2` takes `174.2–221.2 ms`). Instead, `data/current.json` shows transient adaptive mesh inflation at coarse steps: `AM4` inflates to `15574` and `11452` leaves (`2760.4 / 3701.4 ms` FGT time) and `AB4–AM4` to `16384` (full L7) and `12697` leaves (`3879.2 / 6626.4 ms`), before settling back to `1024` leaves (`384.1–889.4 ms` FGT time) for $N_T\ge 32$. Sub-stage leaf counts are needed to isolate whether Richardson–Simpson startup, predictor overshoot, or quadratic de-aliasing drives this coarse-step inflation.
+Observed maximum-error orders for the semilinear methods on the last two grids are AM2_IMPLICIT 2.00, PC2_AB_AM 2.00, AM4_IMPLICIT 3.93, PC4_AB_AM 3.93.
 
 ### 5.4 Full Forced Time-Step Wall-Clock Multiples Over $1\times 1$ Unit-Cell Periodic FGT {#en-sec-5-4}
 
-Benchmarking against an identical-mesh $1\times 1$ doubly periodic `UNIT_PERIODIC` call (`1.00×` baseline: `86.72 ms` in L5 plane-wave regime, `8.99 ms` in L4 direct regime) under interleaved rotation batches gives Table 5.5 and Figure 5.4:
+Benchmarking against an identical-mesh $1\times 1$ doubly periodic `UNIT_PERIODIC` call (`1.00×` baseline: `180.83 ms` in L5 plane-wave regime, `63.44 ms` in L4 direct regime) gives the paired measurements in Table 5.5 and Figure 5.4.
 
 **Table 5.5** Full forced time-step wall-clock multiples relative to $1\times 1$ unit-cell periodic FGT and non-FGT overhead shares.
 
 |Full time-step variant|Order|FGT calls/step|L5 plane-wave: ms (unit mult.)|L4 near-field: ms (unit mult.)|2D moving spot: ms (non-FGT %)|
 |---|:---:|---:|---:|---:|---:|
-|Homogeneous step baseline `H(dt)u_n` (`MOI_CLIP`)|—|1|222.66 (**2.58×**)|19.51 (**2.20×**)|210.06 (non-FGT `0.0%`)|
-|**Trapezoidal / EAM2 (left-merged, `MOI_CLIP`)**|$O(\Delta t^2)$|1|222.27 (**2.76×**)|21.70 (**2.43×**)|245.07 (non-FGT `16.5%`)|
-|Trapezoidal / EAM2 (unmerged split calls, `MOI_CLIP`)|$O(\Delta t^2)$|2|426.83 (**5.14×**)|40.44 (**4.59×**)|372.29 (non-FGT `11.2%`)|
-|Trapezoidal / EAM2 (left-merged, unclipped `MOI_FULL`)|$O(\Delta t^2)$|1|327.06 (**3.97×**)|30.19 (**3.41×**)|301.65 (non-FGT `12.6%`)|
-|Midpoint GL-1 (open rule, `MOI_CLIP`)|$O(\Delta t^2)$|2|351.18 (**4.30×**)|40.59 (**4.57×**)|309.73 (non-FGT `12.5%`)|
-|**EAM3 (left-merged, `MOI_CLIP`)**|$O(\Delta t^3)$|2|357.93 (**4.41×**)|48.41 (**5.40×**)|392.98 (non-FGT `13.1%`)|
-|**Simpson Lobatto-3 (left-merged, `MOI_CLIP`)**|$O(\Delta t^4)$|2|351.23 (**4.44×**)|45.09 (**5.12×**)|401.01 (non-FGT `21.5%`)|
-|Simpson Lobatto-3 (unclipped `MOI_FULL`)|$O(\Delta t^4)$|2|541.31 (**6.20×**)|60.18 (**6.76×**)|510.15 (non-FGT `15.7%`)|
-|Gauss GL-2 (open rule, `MOI_CLIP`)|$O(\Delta t^4)$|3|682.84 (**8.39×**)|62.59 (**7.19×**)|458.24 (non-FGT `17.4%`)|
-|**EAM4 (left-merged, `MOI_CLIP`)**|$O(\Delta t^4)$|3|607.51 (**7.14×**)|74.31 (**8.43×**)|519.93 (non-FGT `11.8%`)|
+|Homogeneous step baseline `H(dt)u_n` (`MOI_CLIP`)|—|1|215.34 (**1.22×**)|80.12 (**1.27×**)|70.03 (non-FGT `0.0%`)|
+|**Trapezoidal / EAM2 (left-merged, `MOI_CLIP`)**|$O(\Delta t^2)$|1|206.74 (**1.18×**)|88.62 (**1.40×**)|502.23 (non-FGT `84.3%`)|
+|Trapezoidal / EAM2 (unmerged split calls, `MOI_CLIP`)|$O(\Delta t^2)$|2|436.45 (**2.47×**)|179.15 (**2.84×**)|600.89 (non-FGT `70.3%`)|
+|Trapezoidal / EAM2 (left-merged, unclipped `MOI_FULL`)|$O(\Delta t^2)$|1|645.49 (**3.66×**)|141.80 (**2.25×**)|666.73 (non-FGT `63.4%`)|
+|Midpoint GL-1 (open rule, `MOI_CLIP`)|$O(\Delta t^2)$|2|367.12 (**2.05×**)|191.01 (**3.03×**)|606.99 (non-FGT `70.2%`)|
+|**EAM3 (left-merged, `MOI_CLIP`)**|$O(\Delta t^3)$|2|369.64 (**2.06×**)|191.91 (**3.04×**)|986.14 (non-FGT `83.8%`)|
+|**Simpson Lobatto-3 (left-merged, `MOI_CLIP`)**|$O(\Delta t^4)$|2|377.03 (**2.08×**)|199.29 (**3.16×**)|1221.58 (non-FGT `84.0%`)|
+|Simpson Lobatto-3 (unclipped `MOI_FULL`)|$O(\Delta t^4)$|2|1088.18 (**6.19×**)|337.91 (**5.32×**)|1420.83 (non-FGT `66.6%`)|
+|Gauss GL-2 (open rule, `MOI_CLIP`)|$O(\Delta t^4)$|3|740.78 (**4.20×**)|351.35 (**5.54×**)|1173.71 (non-FGT `78.7%`)|
+|**EAM4 (left-merged, `MOI_CLIP`)**|$O(\Delta t^4)$|3|627.82 (**3.56×**)|307.01 (**4.78×**)|1559.17 (non-FGT `87.0%`)|
 
-Note 1 (paired ratios vs. column medians): Unit-cell multiples in Table 5.5 are medians of within-batch paired ratios against interleaved `UNIT_PERIODIC` calls, whereas millisecond columns are standalone medians. Because the unit baseline drifts slightly across batches, dividing a step-median ms directly by the global baseline (`86.72 ms` at L5) differs by up to ~8% (e.g., merged `TRAP` `222.27 ms` gives `2.56×` naively vs. `2.76×` paired, above `HOM_CLIP`'s `2.58×`).
+The L5, L4 and moving-spot input trees have 1024, 256, 679 leaves, respectively. The homogeneous outputs have 3004, 3016, 1078 leaves. Forced outputs span 3004–3568, 3016–6988, 1222–7480 leaves. The three runs use (d, dt, eps_fgt) = (0.2, 2.5e-4, 1e-12), (0.2, 2.5e-5, 1e-12) and (0.02, 2.5e-3, 1e-10). After warmup, 5, 6 and 5 rounds run in fixed order. Multiples and non-FGT percentages are medians of within-round ratios.
 
-Note 2 (parameter difference between Tables 5.5 and 6.11): Although both run on 1024-leaf uniform L5 meshes, Table 5.5 (`bench_step`) uses $d=0.2,\; \Delta t=2.5\times 10^{-4}$ ($\delta=2.0\times 10^{-4}$), $\varepsilon_{\text{FGT}}=10^{-12}$, whereas Table 6.11 (`bench_wall_corr`) uses $d=0.15,\; \Delta t=2.5\times 10^{-3}$ ($\delta=1.5\times 10^{-3}$), $\varepsilon_{\text{FGT}}=10^{-10}$, whose wider kernel and looser tolerance require fewer plane waves and active levels (`123.17 ms` vs. `222.27 ms` for `TRAP`).
+![Figure 5.4: Paired step-to-unit ratios for uniform inputs (a) and separate medians for full-step and FGT-only time on the moving spot (b). Both panels use the same row order.](../../../assets/moi-fgt-forced/figures/fig_step_cost_multiples.png)
 
-![Figure 5.4: Full forced time-step wall-clock multiples over unit-cell FGT (left) and per-step runtime breakdown on the adaptive moving spot (right).](../../../assets/moi-fgt-forced/figures/fig_step_cost_multiples.png)
-
-Full-step cost tracks FGT call count, kernel width, and tree algebra: 1-call merged `TRAP` runs in **`2.43×–2.76×`** unit-cell FGT time (left-merging saves `47.9%`, and `MOI_CLIP` saves `32.0%` over `MOI_FULL`), 2-call 4th-order `SIMPSON` runs in **`4.44×–5.12×`**, and 3-call `EAM4` runs in **`7.14×`** at L5.
+On L5 the trapezoidal method takes a median of 206.74 ms with the merged left endpoint and 436.45 ms with separate calls.
 
 ## 6. Numerical Experiments II: Order Recovery on Incompatible Sources, Component Verifications, and Semilinear Fisher–KPP {#en-sec-6}
 
@@ -2544,100 +2642,124 @@ Using Section 3.1's setup ($d = 0.2,\; T = 0.1,\; u_0 \equiv 0,\; \omega = 20,\;
 
 |Scheme|Steps $N_T$|FGT/step (tot)|Uncorrected $\lVert e\rVert_{L_\infty}$ (ord)|Corrected $\lVert e\rVert_{L_\infty}$ (ord)|Abs. diff|Wall res.|
 |---|---:|---:|---:|---:|---:|---:|
-|TRAP (2nd)|16|1 (16)|`8.643e-05` (2.00)|`8.643e-05` (2.00)|`4.34e-18`|`3.19e-16`|
-||64|1 (64)|`5.401e-06` (2.00)|`5.401e-06` (2.00)|`4.34e-18`|`3.21e-16`|
-||128|1 (128)|`1.350e-06` (2.00)|`1.350e-06` (2.00)|`6.07e-18`|`3.22e-16`|
-|EAM3 (3rd)|16|2 (34)|`2.397e-06` (2.98)|`2.397e-06` (2.98)|`3.47e-18`|`3.13e-16`|
-||32|2 (66)|`3.006e-07` (3.00)|`3.006e-07` (3.00)|`0.00e+00`|`3.06e-16`|
-||64|2 (130)|`3.758e-08` (3.00)|`3.758e-08` (3.00)|`0.00e+00`|`3.21e-16`|
-|SIMPSON (4th)|8|2 (16)|`8.255e-08` (—)|`8.255e-08` (—)|`8.67e-19`|`3.14e-16`|
-||16|2 (32)|`5.175e-09` (4.00)|`5.175e-09` (4.00)|`2.60e-18`|`3.07e-16`|
-||32|2 (64)|`3.237e-10` (4.00)|`3.237e-10` (4.00)|`7.81e-18`|`3.11e-16`|
-||64|2 (128)|`2.024e-11` (4.00)|`2.024e-11` (4.00)|`7.81e-18`|`3.22e-16`|
-|GL-2 (4th)|8|3 (24)|`5.502e-08` (—)|`5.502e-08` (—)|`8.67e-19`|`2.80e-16`|
-||16|3 (48)|`3.449e-09` (4.00)|`3.449e-09` (4.00)|`8.67e-19`|`3.12e-16`|
-||32|3 (96)|`2.158e-10` (4.00)|`2.158e-10` (4.00)|`2.60e-18`|`3.53e-16`|
-||64|3 (192)|`1.348e-11` (4.00)|`1.348e-11` (4.00)|`2.60e-18`|`3.19e-16`|
-|GL-3 (6th)|4|4 (16)|`1.016e-09` (—)|`1.016e-09` (—)|`2.60e-18`|`9.11e-17`|
-||8|4 (32)|`1.567e-11` (6.02)|`1.567e-11` (6.02)|`0.00e+00`|`3.26e-16`|
-||16|4 (64)|`2.440e-13` (6.01)|`2.440e-13` (6.01)|`0.00e+00`|`2.65e-16`|
+|TRAP (2nd)|8|1 (8)|`3.460e-04` (—)|`3.460e-04` (—)|`1.73e-18`|`3.44e-16`|
+||16|1 (16)|`8.643e-05` (2.00)|`8.643e-05` (2.00)|`1.73e-18`|`3.12e-16`|
+||32|1 (32)|`2.160e-05` (2.00)|`2.160e-05` (2.00)|`8.67e-19`|`2.65e-16`|
+||64|1 (64)|`5.401e-06` (2.00)|`5.401e-06` (2.00)|`1.73e-18`|`3.25e-16`|
+||128|1 (128)|`1.350e-06` (2.00)|`1.350e-06` (2.00)|`0.00e+00`|`3.19e-16`|
+|GL-1 (2nd)|8|2 (16)|`1.731e-04` (—)|`1.731e-04` (—)|`8.67e-18`|`3.23e-16`|
+||16|2 (32)|`4.323e-05` (2.00)|`4.323e-05` (2.00)|`8.67e-19`|`2.42e-16`|
+||32|2 (64)|`1.080e-05` (2.00)|`1.080e-05` (2.00)|`3.47e-18`|`2.88e-16`|
+||64|2 (128)|`2.701e-06` (2.00)|`2.701e-06` (2.00)|`8.67e-19`|`3.33e-16`|
+||128|2 (256)|`6.751e-07` (2.00)|`6.751e-07` (2.00)|`8.67e-19`|`3.32e-16`|
+|EAM3 (3rd)|8|2 (18)|`1.885e-05` (—)|`1.885e-05` (—)|`4.94e-16`|`3.18e-16`|
+||16|2 (34)|`2.397e-06` (2.98)|`2.397e-06` (2.98)|`3.92e-16`|`2.05e-16`|
+||32|2 (66)|`3.006e-07` (3.00)|`3.006e-07` (3.00)|`1.28e-16`|`2.57e-16`|
+||64|2 (130)|`3.758e-08` (3.00)|`3.758e-08` (3.00)|`9.54e-18`|`3.26e-16`|
+||128|2 (258)|`4.696e-09` (3.00)|`4.696e-09` (3.00)|`1.73e-18`|`3.19e-16`|
+|SIMPSON (4th)|8|2 (16)|`8.255e-08` (—)|`8.255e-08` (—)|`2.38e-15`|`3.25e-16`|
+||16|2 (32)|`5.175e-09` (4.00)|`5.175e-09` (4.00)|`3.10e-16`|`2.39e-16`|
+||32|2 (64)|`3.236e-10` (4.00)|`3.236e-10` (4.00)|`3.47e-18`|`2.78e-16`|
+||64|2 (128)|`2.022e-11` (4.00)|`2.022e-11` (4.00)|`2.60e-18`|`3.24e-16`|
+||128|2 (256)|`1.364e-12` (3.89)|`1.364e-12` (3.89)|`1.39e-17`|`3.34e-16`|
+|GL-2 (4th)|8|3 (24)|`5.502e-08` (—)|`5.502e-08` (—)|`1.37e-16`|`2.91e-16`|
+||16|3 (48)|`3.450e-09` (4.00)|`3.450e-09` (4.00)|`3.30e-17`|`2.93e-16`|
+||32|3 (96)|`2.158e-10` (4.00)|`2.158e-10` (4.00)|`7.81e-18`|`3.29e-16`|
+||64|3 (192)|`1.350e-11` (4.00)|`1.350e-11` (4.00)|`8.67e-19`|`3.28e-16`|
+||128|3 (384)|`7.435e-13` (4.18)|`7.435e-13` (4.18)|`2.60e-18`|`3.39e-16`|
+|EAM4 (4th)|8|3 (26)|`4.523e-06` (—)|`4.523e-06` (—)|`2.52e-15`|`2.64e-16`|
+||16|3 (50)|`3.344e-07` (3.76)|`3.344e-07` (3.76)|`3.07e-15`|`6.95e-17`|
+||32|3 (98)|`2.269e-08` (3.88)|`2.269e-08` (3.88)|`1.01e-15`|`2.59e-16`|
+||64|3 (194)|`1.477e-09` (3.94)|`1.477e-09` (3.94)|`4.25e-17`|`3.30e-16`|
+||128|3 (386)|`9.429e-11` (3.97)|`9.429e-11` (3.97)|`1.65e-17`|`3.19e-16`|
+|GL-3 (6th)|4|4 (16)|`1.016e-09` (—)|`1.016e-09` (—)|`6.29e-16`|`2.61e-16`|
+||8|4 (32)|`1.570e-11` (6.02)|`1.570e-11` (6.02)|`9.54e-18`|`3.37e-16`|
+||16|4 (64)|`2.500e-13` (5.97)|`2.499e-13` (5.97)|`2.17e-17`|`2.39e-16`|
+||32|4 (128)|`2.300e-14` (3.44)|`2.296e-14` (3.44)|`3.86e-17`|`2.76e-16`|
 
 **Table 6.2** Order recovery on parabolic Case 2 ($f_2 = \cos(20t+0.4)z(1-z)$, $f_2\rvert_w=0,\; \partial_{zz}f_2\rvert_w \neq 0$).
 
 |Scheme|Steps $N_T$|FGT/step (tot)|Off $\lVert e\rVert_{L_\infty}$ (ord)|**On $\lVert e\rVert_{L_\infty}$ (ord)**|Off $\lVert e\rVert_{L_2}$ (ord)|**On $\lVert e\rVert_{L_2}$ (ord)**|On wall res.|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|TRAP (2nd)|16|1 (16)|`7.80e-06` (2.00)|`7.82e-06` (**2.00**)|`6.02e-06` (2.00)|`6.02e-06` (**2.00**)|`1.70e-16`|
-||64|1 (64)|`4.87e-07` (2.00)|`4.89e-07` (**2.00**)|`3.76e-07` (2.00)|`3.77e-07` (**2.00**)|`1.01e-15`|
-||128|1 (128)|`1.22e-07` (2.00)|`1.22e-07` (**2.00**)|`9.40e-08` (2.00)|`9.42e-08` (**2.00**)|`2.03e-15`|
-|GL-1 (2nd)|8|2 (16)|`1.56e-05` (—)|`1.57e-05` (—)|`1.21e-05` (—)|`1.20e-05` (—)|`3.40e-16`|
-||32|2 (64)|`9.74e-07` (2.00)|`9.77e-07` (**2.00**)|`7.52e-07` (2.00)|`7.53e-07` (**2.00**)|`1.90e-15`|
-||64|2 (128)|`2.44e-07` (2.00)|`2.44e-07` (**2.00**)|`1.88e-07` (2.00)|`1.88e-07` (**2.00**)|`1.19e-14`|
-|EAM3 (3rd)|32|2 (66)|`1.83e-07` (2.97)|`1.83e-07` (**2.97**)|`1.30e-07` (2.96)|`1.33e-07` (**2.97**)|`3.22e-17`|
-||64|2 (130)|`2.31e-08` (2.98)|`2.31e-08` (**2.99**)|`1.68e-08` (2.95)|`1.67e-08` (**2.99**)|`4.14e-17`|
-||128|2 (258)|`5.83e-09` (1.99)|`2.90e-09` (**2.99**)|`2.23e-09` (2.91)|`2.10e-09` (**2.99**)|`1.16e-13`|
-||256|2 (514)|`1.46e-09` (2.00)|`3.64e-10` (**3.00**)|`3.19e-10` (2.81)|`2.63e-10` (**3.00**)|`5.68e-17`|
-||512|2 (1026)|`3.56e-10` (2.04)|`4.55e-11` (**3.00**)|`5.13e-11` (2.64)|`3.29e-11` (**3.00**)|`3.44e-17`|
-|SIMPSON (4th)|8|2 (16)|`1.99e-07` (—)|`1.26e-08` (—)|`4.60e-08` (—)|`9.89e-09` (—)|`4.24e-17`|
-||16|2 (32)|`4.89e-08` (2.02)|`7.89e-10` (**4.00**)|`9.23e-09` (2.32)|`6.22e-10` (**3.99**)|`3.81e-17`|
-||32|2 (64)|`1.21e-08` (2.02)|`4.93e-11` (**4.00**)|`1.91e-09` (2.27)|`3.90e-11` (**3.99**)|`4.10e-17`|
-||64|2 (128)|`2.98e-09` (2.02)|`3.09e-12` (**4.00**)|`3.99e-10` (2.26)|`2.45e-12` (**4.00**)|`4.80e-17`|
-||128|2 (256)|`7.30e-10` (2.03)|`1.94e-13` (3.99†)|`8.37e-11` (2.25)|`1.52e-13` (4.01†)|`3.77e-17`|
-|GL-2 (4th)|8|3 (24)|`1.01e-07` (—)|`8.43e-09` (—)|`2.52e-08` (—)|`6.60e-09` (—)|`7.08e-18`|
-||16|3 (48)|`2.46e-08` (2.03)|`5.26e-10` (**4.00**)|`4.99e-09` (2.34)|`4.15e-10` (**3.99**)|`3.37e-17`|
-||32|3 (96)|`6.09e-09` (2.02)|`3.29e-11` (**4.00**)|`1.03e-09` (2.28)|`2.60e-11` (**3.99**)|`6.32e-15`|
-||64|3 (192)|`1.49e-09` (2.03)|`2.05e-12` (**4.00**)|`2.14e-10` (2.26)|`1.63e-12` (**4.00**)|`2.75e-14`|
-|EAM4 (4th)|16|3 (50)|`2.72e-07` (1.98)|`5.26e-08` (**3.76**)|`7.79e-08` (3.07)|`4.13e-08` (**3.74**)|`4.09e-17`|
-||32|3 (98)|`6.73e-08` (2.02)|`3.53e-09` (**3.90**)|`1.37e-08` (2.50)|`2.78e-09` (**3.89**)|`4.77e-17`|
-||64|3 (194)|`1.66e-08` (2.02)|`2.27e-10` (**3.95**)|`2.78e-09` (2.30)|`1.80e-10` (**3.95**)|`4.73e-17`|
-||128|3 (386)|`4.11e-09` (2.02)|`1.44e-11` (**3.98**)|`5.78e-10` (2.27)|`1.14e-11` (**3.98**)|`3.75e-17`|
-|GL-3 (6th)|4|4 (16)|`9.56e-08` (—)|`9.81e-11` (—)|`2.32e-08` (—)|`7.52e-11` (—)|`6.99e-16`|
-||8|4 (32)|`2.34e-08` (2.03)|`1.53e-12` (**6.01**)|`4.76e-09` (2.29)|`1.20e-12` (**5.97**)|`4.60e-17`|
-||16|4 (64)|`5.77e-09` (2.02)|`3.94e-14` (5.27†)|`9.86e-10` (2.27)|`2.05e-14` (5.87†)|`5.96e-15`|
-||32|4 (128)|`1.42e-09` (2.02)|`4.76e-15` (3.05†)|`2.06e-10` (2.26)|`1.61e-15` (3.67†)|`3.90e-17`|
+|TRAP (2nd)|8|1 (8)|`3.12e-05` (—)|`3.13e-05` (—)|`2.41e-05` (—)|`2.41e-05` (—)|`6.77e-17`|
+||16|1 (16)|`7.80e-06` (2.00)|`7.82e-06` (**2.00**)|`6.02e-06` (2.00)|`6.02e-06` (**2.00**)|`1.86e-16`|
+||32|1 (32)|`1.95e-06` (2.00)|`1.95e-06` (**2.00**)|`1.50e-06` (2.00)|`1.51e-06` (**2.00**)|`4.40e-16`|
+||64|1 (64)|`4.87e-07` (2.00)|`4.89e-07` (**2.00**)|`3.76e-07` (2.00)|`3.77e-07` (**2.00**)|`1.02e-15`|
+||128|1 (128)|`1.22e-07` (2.00)|`1.22e-07` (**2.00**)|`9.40e-08` (2.00)|`9.42e-08` (**2.00**)|`2.08e-15`|
+|GL-1 (2nd)|8|2 (16)|`1.56e-05` (—)|`1.57e-05` (—)|`1.21e-05` (—)|`1.20e-05` (—)|`3.35e-16`|
+||16|2 (32)|`3.90e-06` (2.00)|`3.91e-06` (**2.00**)|`3.01e-06` (2.00)|`3.01e-06` (**2.00**)|`8.47e-16`|
+||32|2 (64)|`9.74e-07` (2.00)|`9.77e-07` (**2.00**)|`7.52e-07` (2.00)|`7.53e-07` (**2.00**)|`1.91e-15`|
+||64|2 (128)|`2.44e-07` (2.00)|`2.44e-07` (**2.00**)|`1.88e-07` (2.00)|`1.88e-07` (**2.00**)|`3.54e-15`|
+|EAM3 (3rd)|8|2 (18)|`1.10e-05` (—)|`1.10e-05` (—)|`7.75e-06` (—)|`7.97e-06` (—)|`1.19e-17`|
+||16|2 (34)|`1.43e-06` (2.94)|`1.44e-06` (**2.94**)|`1.01e-06` (2.93)|`1.04e-06` (**2.94**)|`3.16e-17`|
+||32|2 (66)|`1.83e-07` (2.97)|`1.83e-07` (**2.97**)|`1.30e-07` (2.96)|`1.33e-07` (**2.97**)|`3.78e-17`|
+||64|2 (130)|`2.31e-08` (2.98)|`2.31e-08` (**2.99**)|`1.68e-08` (2.95)|`1.67e-08` (**2.99**)|`4.87e-17`|
+||128|2 (258)|`5.83e-09` (1.99)|`2.90e-09` (**2.99**)|`2.23e-09` (2.91)|`2.10e-09` (**2.99**)|`9.63e-17`|
+||256|2 (514)|`1.46e-09` (2.00)|`3.64e-10` (**3.00**)|`3.19e-10` (2.81)|`2.63e-10` (**3.00**)|`5.11e-17`|
+||512|2 (1026)|`3.56e-10` (2.04)|`4.55e-11` (**3.00**)|`5.15e-11` (2.63)|`3.29e-11` (**3.00**)|`2.82e-17`|
+|SIMPSON (4th)|8|2 (16)|`1.99e-07` (—)|`1.26e-08` (—)|`4.60e-08` (—)|`9.89e-09` (—)|`3.95e-17`|
+||16|2 (32)|`4.89e-08` (2.02)|`7.89e-10` (**4.00**)|`9.23e-09` (2.32)|`6.22e-10` (**3.99**)|`5.26e-17`|
+||32|2 (64)|`1.21e-08` (2.02)|`4.93e-11` (**4.00**)|`1.91e-09` (2.27)|`3.90e-11` (**3.99**)|`5.51e-17`|
+||64|2 (128)|`2.98e-09` (2.02)|`3.07e-12` (**4.00**)|`3.99e-10` (2.26)|`2.44e-12` (**4.00**)|`5.55e-17`|
+||128|2 (256)|`7.30e-10` (2.03)|`2.51e-13` (**3.61**)|`8.37e-11` (2.25)|`1.93e-13` (**3.66**)|`9.45e-17`|
+|GL-2 (4th)|8|3 (24)|`1.01e-07` (—)|`8.43e-09` (—)|`2.52e-08` (—)|`6.60e-09` (—)|`1.29e-17`|
+||16|3 (48)|`2.46e-08` (2.03)|`5.26e-10` (**4.00**)|`4.99e-09` (2.34)|`4.15e-10` (**3.99**)|`5.43e-17`|
+||32|3 (96)|`6.09e-09` (2.02)|`3.29e-11` (**4.00**)|`1.03e-09` (2.28)|`2.60e-11` (**4.00**)|`4.37e-17`|
+||64|3 (192)|`1.49e-09` (2.03)|`2.06e-12` (**3.99**)|`2.14e-10` (2.26)|`1.64e-12` (**3.99**)|`5.24e-17`|
+|EAM4 (4th)|8|3 (26)|`1.07e-06` (—)|`7.14e-07` (—)|`6.53e-07` (—)|`5.52e-07` (—)|`4.38e-17`|
+||16|3 (50)|`2.72e-07` (1.98)|`5.26e-08` (**3.76**)|`7.79e-08` (3.07)|`4.12e-08` (**3.74**)|`5.54e-17`|
+||32|3 (98)|`6.73e-08` (2.02)|`3.53e-09` (**3.90**)|`1.37e-08` (2.50)|`2.78e-09` (**3.89**)|`5.24e-17`|
+||64|3 (194)|`1.66e-08` (2.02)|`2.27e-10` (**3.95**)|`2.78e-09` (2.30)|`1.80e-10` (**3.95**)|`5.45e-17`|
+||128|3 (386)|`4.11e-09` (2.02)|`1.45e-11` (**3.97**)|`5.78e-10` (2.27)|`1.15e-11` (**3.97**)|`9.30e-17`|
+|GL-3 (6th)|4|4 (16)|`9.56e-08` (—)|`9.81e-11` (—)|`2.32e-08` (—)|`7.52e-11` (—)|`7.01e-16`|
+||8|4 (32)|`2.34e-08` (2.03)|`1.52e-12` (**6.01**)|`4.76e-09` (2.29)|`1.19e-12` (**5.98**)|`5.56e-17`|
+||16|4 (64)|`5.77e-09` (2.02)|`2.21e-14` (6.11†)|`9.86e-10` (2.27)|`1.71e-14` (6.13†)|`6.06e-17`|
+||32|4 (128)|`1.42e-09` (2.02)|`8.81e-15` (1.33†)|`2.06e-10` (2.26)|`5.32e-15` (1.69†)|`5.59e-17`|
 
 **Table 6.3** Order recovery and wall-residual elimination on nonzero-wall Case 3 ($f_3 = \cos(20t+0.4)$, $f_3\rvert_w \neq 0$).
 
 |Scheme|Steps $N_T$|FGT/step (tot)|Off $\lVert e\rVert_{L_\infty}$ (ord)|**On $\lVert e\rVert_{L_\infty}$ (ord)**|**On $\lVert e\rVert_{L_2}$ (ord)**|Off wall res.|**On wall res.**|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|TRAP (2nd)|8|1 (8)|`4.47e-03` (—)|`7.27e-05` (—)|`5.00e-05` (—)|`4.61e-03`|`8.82e-16`|
-||32|1 (32)|`1.08e-03` (1.03)|`4.54e-06` (**2.00**)|`3.12e-06` (**2.00**)|`1.15e-03`|`9.94e-15`|
-||64|1 (64)|`5.26e-04` (1.04)|`1.13e-06` (**2.00**)|`7.79e-07` (**2.00**)|`5.76e-04`|`2.62e-14`|
-||128|1 (128)|`2.53e-04` (1.06)|`2.84e-07` (**2.00**)|`1.95e-07` (**2.00**)|`2.88e-04`|`1.50e-16`|
-|GL-1 (2nd)|8|2 (16)|`7.14e-04` (—)|`3.64e-05` (—)|`2.50e-05` (—)|`2.90e-12`|`2.18e-14`|
-||32|2 (64)|`1.71e-04` (1.02)|`2.27e-06` (**2.00**)|`1.56e-06` (**2.00**)|`1.72e-15`|`3.65e-16`|
-||64|2 (128)|`8.47e-05` (1.01)|`5.67e-07` (**2.00**)|`3.90e-07` (**2.00**)|`1.93e-14`|`1.16e-13`|
-|EAM3 (3rd)|16|2 (34)|`1.82e-03` (1.02)|`6.46e-06` (**2.93**)|`5.45e-06` (**2.94**)|`1.92e-03`|`4.21e-16`|
-||32|2 (66)|`8.92e-04` (1.03)|`8.25e-07` (**2.97**)|`6.93e-07` (**2.97**)|`9.60e-04`|`6.00e-14`|
-||64|2 (130)|`4.33e-04` (1.04)|`1.04e-07` (**2.99**)|`8.74e-08` (**2.99**)|`4.80e-04`|`8.18e-16`|
-||128|2 (258)|`2.07e-04` (1.06)|`1.31e-08` (**2.99**)|`1.10e-08` (**2.99**)|`2.40e-04`|`1.20e-15`|
-|SIMPSON (4th)|8|2 (16)|`1.45e-03` (—)|`1.90e-08` (—)|`1.30e-08` (—)|`1.54e-03`|`1.92e-12`|
-||16|2 (32)|`7.06e-04` (1.04)|`1.18e-09` (**4.00**)|`8.12e-10` (**4.00**)|`7.68e-04`|`2.45e-15`|
-||32|2 (64)|`3.41e-04` (1.05)|`7.39e-11` (**4.00**)|`5.07e-11` (**4.00**)|`3.84e-04`|`2.38e-15`|
-||64|2 (128)|`1.62e-04` (1.07)|`4.70e-12` (**3.98**)|`3.19e-12` (**3.99**)|`1.92e-04`|`2.69e-17`|
-|GL-2 (4th)|8|3 (24)|`2.24e-04` (—)|`1.26e-08` (—)|`8.68e-09` (—)|`9.66e-16`|`2.83e-14`|
-||16|3 (48)|`1.11e-04` (1.01)|`7.89e-10` (**4.00**)|`5.41e-10` (**4.00**)|`8.36e-15`|`2.45e-15`|
-||32|3 (96)|`5.54e-05` (1.00)|`4.93e-11` (**4.00**)|`3.38e-11` (**4.00**)|`4.06e-14`|`2.41e-15`|
-||64|3 (192)|`2.77e-05` (1.00)|`3.10e-12` (**3.99**)|`2.09e-12` (**4.01**)|`4.25e-13`|`1.16e-13`|
-|EAM4 (4th)|16|3 (50)|`1.64e-03` (1.02)|`7.01e-08` (**3.55**)|`4.94e-08` (**3.59**)|`1.73e-03`|`2.68e-15`|
-||32|3 (98)|`7.99e-04` (1.03)|`5.00e-09` (**3.81**)|`3.48e-09` (**3.83**)|`8.64e-04`|`1.50e-13`|
-||64|3 (194)|`3.86e-04` (1.05)|`3.32e-10` (**3.91**)|`2.29e-10` (**3.92**)|`4.32e-04`|`2.38e-15`|
-||128|3 (386)|`1.84e-04` (1.07)|`2.14e-11` (**3.95**)|`1.47e-11` (**3.96**)|`2.16e-04`|`2.40e-15`|
-|GL-3 (6th)|4|4 (16)|`2.27e-04` (—)|`1.09e-10` (—)|`7.52e-11` (—)|`4.49e-15`|`2.14e-15`|
-||8|4 (32)|`1.12e-04` (1.01)|`1.74e-12` (**5.97**)|`1.20e-12` (**5.97**)|`1.28e-12`|`1.28e-12`|
-||16|4 (64)|`5.61e-05` (1.00)|`1.24e-13` (3.81†)|`3.43e-14` (5.13†)|`6.78e-14`|`7.91e-17`|
-||32|4 (128)|`2.80e-05` (1.00)|`4.92e-13` (-1.99†)|`6.08e-14` (-0.83†)|`3.56e-13`|`2.32e-15`|
+|TRAP (2nd)|8|1 (8)|`4.47e-03` (—)|`7.27e-05` (—)|`5.00e-05` (—)|`4.61e-03`|`8.58e-16`|
+||16|1 (16)|`2.20e-03` (1.02)|`1.82e-05` (**2.00**)|`1.25e-05` (**2.00**)|`2.30e-03`|`3.25e-15`|
+||32|1 (32)|`1.08e-03` (1.03)|`4.54e-06` (**2.00**)|`3.12e-06` (**2.00**)|`1.15e-03`|`9.93e-15`|
+||64|1 (64)|`5.26e-04` (1.04)|`1.13e-06` (**2.00**)|`7.79e-07` (**2.00**)|`5.76e-04`|`2.63e-14`|
+||128|1 (128)|`2.53e-04` (1.06)|`2.84e-07` (**2.00**)|`1.95e-07` (**2.00**)|`2.88e-04`|`3.71e-16`|
+|GL-1 (2nd)|8|2 (16)|`7.14e-04` (—)|`3.64e-05` (—)|`2.50e-05` (—)|`6.36e-15`|`2.18e-14`|
+||16|2 (32)|`3.47e-04` (1.04)|`9.08e-06` (**2.00**)|`6.24e-06` (**2.00**)|`1.15e-15`|`6.32e-16`|
+||32|2 (64)|`1.71e-04` (1.02)|`2.27e-06` (**2.00**)|`1.56e-06` (**2.00**)|`1.45e-15`|`7.48e-17`|
+||64|2 (128)|`8.47e-05` (1.01)|`5.67e-07` (**2.00**)|`3.90e-07` (**2.00**)|`1.90e-14`|`6.11e-16`|
+|EAM3 (3rd)|8|2 (18)|`3.71e-03` (—)|`4.91e-05` (—)|`4.00e-05` (—)|`3.84e-03`|`4.37e-16`|
+||16|2 (34)|`1.82e-03` (1.02)|`6.45e-06` (**2.93**)|`5.32e-06` (**2.91**)|`1.92e-03`|`6.78e-16`|
+||32|2 (66)|`8.92e-04` (1.03)|`8.24e-07` (**2.97**)|`6.85e-07` (**2.96**)|`9.60e-04`|`8.86e-16`|
+||64|2 (130)|`4.33e-04` (1.04)|`1.04e-07` (**2.99**)|`8.69e-08` (**2.98**)|`4.80e-04`|`1.18e-15`|
+||128|2 (258)|`2.07e-04` (1.06)|`1.31e-08` (**2.99**)|`1.09e-08` (**2.99**)|`2.40e-04`|`1.32e-15`|
+|SIMPSON (4th)|8|2 (16)|`1.45e-03` (—)|`1.90e-08` (—)|`1.30e-08` (—)|`1.54e-03`|`2.58e-15`|
+||16|2 (32)|`7.06e-04` (1.04)|`1.18e-09` (**4.00**)|`8.12e-10` (**4.00**)|`7.68e-04`|`2.48e-15`|
+||32|2 (64)|`3.41e-04` (1.05)|`7.39e-11` (**4.00**)|`5.07e-11` (**4.00**)|`3.84e-04`|`2.34e-15`|
+||64|2 (128)|`1.62e-04` (1.07)|`4.58e-12` (**4.01**)|`3.14e-12` (**4.01**)|`1.92e-04`|`2.31e-15`|
+||128|2 (256)|`7.52e-05` (1.11)|`8.29e-13` (**2.47**)|`5.94e-13` (**2.40**)|`9.60e-05`|`2.06e-15`|
+|GL-2 (4th)|8|3 (24)|`2.24e-04` (—)|`1.26e-08` (—)|`8.68e-09` (—)|`9.30e-16`|`2.71e-15`|
+||16|3 (48)|`1.11e-04` (1.01)|`7.89e-10` (**4.00**)|`5.41e-10` (**4.00**)|`4.15e-15`|`2.44e-15`|
+||32|3 (96)|`5.54e-05` (1.00)|`4.93e-11` (**4.00**)|`3.38e-11` (**4.00**)|`4.03e-14`|`2.38e-15`|
+||64|3 (192)|`2.77e-05` (1.00)|`3.12e-12` (**3.98**)|`2.15e-12` (**3.98**)|`6.26e-16`|`2.31e-15`|
+|EAM4 (4th)|8|3 (26)|`3.33e-03` (—)|`7.77e-07` (—)|`5.52e-07` (—)|`3.46e-03`|`2.52e-15`|
+||16|3 (50)|`1.64e-03` (1.02)|`6.81e-08` (**3.51**)|`4.64e-08` (**3.57**)|`1.73e-03`|`2.47e-15`|
+||32|3 (98)|`7.99e-04` (1.03)|`4.92e-09` (**3.79**)|`3.34e-09` (**3.80**)|`8.64e-04`|`2.35e-15`|
+||64|3 (194)|`3.86e-04` (1.05)|`3.29e-10` (**3.90**)|`2.24e-10` (**3.90**)|`4.32e-04`|`2.29e-15`|
+||128|3 (386)|`1.84e-04` (1.07)|`2.18e-11` (**3.92**)|`1.49e-11` (**3.91**)|`2.16e-04`|`2.06e-15`|
+|GL-3 (6th)|4|4 (16)|`2.27e-04` (—)|`1.09e-10` (—)|`7.52e-11` (—)|`2.91e-16`|`2.12e-15`|
+||8|4 (32)|`1.12e-04` (1.01)|`1.68e-12` (**6.02**)|`1.15e-12` (**6.03**)|`3.21e-15`|`2.35e-15`|
+||16|4 (64)|`5.61e-05` (1.00)|`2.25e-14` (6.22†)|`1.47e-14` (6.29†)|`3.42e-14`|`2.35e-15`|
+||32|4 (128)|`2.80e-05` (1.00)|`2.28e-14` (-0.02†)|`1.77e-14` (-0.27†)|`1.29e-15`|`2.30e-15`|
 
-Note: Entries marked `†` in Tables 6.2 and 6.3 have reached $\le 2\times 10^{-13}$, hitting the FGT tolerance ($\varepsilon_{\text{FGT}}=10^{-12}$) and binary64 roundoff floor rather than asymptotic temporal truncation.
+The dagger in Tables 6.2 and 6.3 flags intervals with at least one corrected maximum error at or below 2e-13. These orders can be sensitive to spatial error, FGT accuracy or roundoff.
 
-![Figure 6.1: Convergence across Cases 2 and 3 (for Case 2 TRAP and GL-1 only corrected curves are plotted; see Table 6.2 for uncorrected values), showing $L_\infty(D)$ order recovery and wall-residual elimination.](../../../assets/moi-fgt-forced/figures/fig_wall_corr_compat_conv.png)
+![Figure 6.1: All seven schemes with correction off and on for Cases 2 and 3. Curves that agree overlap. Panel (c) compares Case 3 wall residuals.](../../../assets/moi-fgt-forced/figures/fig_wall_corr_compat_conv.png)
 
 ![Figure 6.2: Final-time ($T=0.1$) near-wall pointwise error profiles on $z\in[0,0.15]$ (left: Case 2; right: Case 3).](../../../assets/moi-fgt-forced/figures/fig_wall_corr_bl_profiles.png)
 
-Key takeaways from Cases 1–3:
-
-- **Case 1 (Table 6.1)**: Because all even normal derivatives vanish on $z=0,1$, turning the correction on changes $\lVert e\rVert_{L_\infty}$ by `0–7.81e-18` across the 17 displayed rows (`0–3.99e-17` across all 34 archived pairs, max at 8-step `EAM3`), confirming zero spurious bias on compatible sources.
-- **Case 2 (Table 6.2)**: Uncorrected `EAM3` degrades from `2.98` to `2.04` ($L_\infty$) at $N_T=512$, whereas the corrected run recovers `3.00` (`4.55e-11`); all three 4th-order rules reach `3.98–4.00` on their finest intervals; 6th-order `GL-3` hits `6.01` (`1.53e-12`) from $4\to 8$ steps before entering the tolerance/roundoff floor at `3.94e-14` and `4.76e-15` (`5.27†`, `3.05†`).
-- **Case 3 (Table 6.3, Figure 6.2(b))**: All $p\le 4$ rules recover `2.00`, `2.99`, and `3.95–4.00` on their finest intervals while collapsing closed-rule wall residuals from $10^{-3}\text{–}10^{-4}$ down to $10^{-17}\text{–}10^{-12}$; `GL-3` achieves `5.97` (`1.74e-12`) from $4\to 8$ steps before hitting the $10^{-13}$ floor at $N_T=16,32$.
+Between 256 and 512 steps, EAM3 on Case 2 gives orders 2.04 and 3.00 with correction off and on. Final-interval orders on corrected Case 3 are TRAP 2.00, GL1 2.00, SIMPSON 2.47, GL2 3.98, GL3 -0.02, EAM3 2.99, EAM4 3.92.
 
 ### 6.2 Asymmetric Two-Wall 2D Traveling-Wave Source on Dynamic Adaptive Quadtrees {#en-sec-6-2}
 
@@ -2647,41 +2769,44 @@ $$
 f_{\text{asym}}(x,z,t) = \cos(15t+0.3)\big[1 + 0.6\cos 2\pi(x-t)\big]z(1-z)e^{0.8z},
 $$
 
-checked against a $64\times 80$ Fourier–Chebyshev spectral reference with 160-panel 8-pt Gauss time integration (midline self-refinement discrepancy `1.21e-15`). Fourth-derivative wall magnitudes at $z=1$ vs. $z=0$ stand in a $3.84:1$ ratio while exciting horizontal coupling $d\partial_{xx}c_{2k}^{(w)}$ (Table 6.4, Figure 6.3):
+checked against a $64\times 81$ Fourier–Chebyshev spectral reference with 160-panel 8-pt Gauss time integration (midline self-refinement discrepancy `1.21e-15`). Fourth-derivative wall magnitudes at $z=1$ vs. $z=0$ stand in a $3.84:1$ ratio while exciting horizontal coupling $d\partial_{xx}c_{2k}^{(w)}$ (Table 6.4, Figure 6.3):
 
 **Table 6.4** Dynamic adaptive convergence on the asymmetric 2D traveling-wave source ($d=0.15,\; T=0.24$).
 
 |Scheme|Steps $N_T$|FGT/step (tot)|Final leaves|Off $\lVert e\rVert_{L_\infty}$ (ord)|**On $\lVert e\rVert_{L_\infty}$ (ord)**|**On $\lVert e\rVert_{L_2}$ (ord)**|On wall res.|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|TRAP (2nd)|8|1 (8)|343|`4.35e-04` (—)|`4.36e-04` (—)|`2.48e-04` (—)|`2.70e-14`|
-||32|1 (32)|412|`2.71e-05` (2.00)|`2.71e-05` (**2.00**)|`1.54e-05` (**2.00**)|`1.30e-13`|
-||64|1 (64)|418|`6.78e-06` (2.00)|`6.77e-06` (**2.00**)|`3.85e-06` (**2.00**)|`2.61e-13`|
-|GL-1 (2nd)|8|2 (16)|496|`2.18e-04` (—)|`2.18e-04` (—)|`1.24e-04` (—)|`1.14e-13`|
-||32|2 (64)|436|`1.36e-05` (2.00)|`1.35e-05` (**2.00**)|`7.70e-06` (**2.00**)|`8.69e-14`|
-||64|2 (128)|406|`3.39e-06` (2.00)|`3.38e-06` (**2.00**)|`1.92e-06` (**2.00**)|`2.72e-13`|
-|EAM3 (3rd)|16|2 (34)|382|`2.91e-05` (3.00)|`2.99e-05` (**3.00**)|`1.52e-05` (**2.99**)|`6.30e-14`|
-||32|2 (66)|388|`3.63e-06` (3.00)|`3.72e-06` (**3.00**)|`1.90e-06` (**3.00**)|`2.82e-13`|
-||64|2 (130)|388|`5.78e-07` (2.65)|`4.64e-07` (**3.00**)|`2.38e-07` (**3.00**)|`9.90e-13`|
-|SIMPSON (4th)|8|2 (16)|442|`4.78e-06` (—)|`5.58e-07` (—)|`2.38e-07` (—)|`7.98e-14`|
-||16|2 (32)|418|`1.26e-06` (1.93)|`3.42e-08` (**4.03**)|`1.47e-08` (**4.01**)|`1.96e-13`|
-||32|2 (64)|406|`3.20e-07` (1.97)|`2.12e-09` (**4.01**)|`9.19e-10` (**4.00**)|`1.59e-13`|
-||64|2 (128)|394|`7.94e-08` (2.01)|`1.32e-10` (**4.00**)|`5.74e-11` (**4.00**)|`4.15e-12`|
-|GL-2 (4th)|8|3 (24)|430|`2.26e-06` (—)|`3.72e-07` (—)|`1.59e-07` (—)|`7.50e-13`|
-||16|3 (48)|412|`6.13e-07` (1.88)|`2.28e-08` (**4.03**)|`9.83e-09` (**4.01**)|`6.07e-14`|
-||32|3 (96)|427|`1.59e-07` (1.95)|`1.42e-09` (**4.01**)|`6.13e-10` (**4.00**)|`2.44e-13`|
-||64|3 (192)|415|`4.01e-08` (1.98)|`8.82e-11` (**4.00**)|`3.83e-11` (**4.00**)|`4.55e-13`|
-|EAM4 (4th)|16|3 (50)|373|`6.17e-06` (2.87)|`2.82e-06` (**4.08**)|`1.19e-06` (**4.06**)|`6.96e-14`|
-||32|3 (98)|409|`1.66e-06` (1.89)|`1.68e-07` (**4.06**)|`7.19e-08` (**4.04**)|`3.14e-13`|
-||64|3 (194)|403|`4.27e-07` (1.96)|`1.03e-08` (**4.03**)|`4.42e-09` (**4.02**)|`1.09e-12`|
-|GL-3 (6th)|4|4 (16)|2764|`2.23e-06` (—)|`1.97e-08` (—)|`8.47e-09` (—)|`5.10e-13`|
-||8|4 (32)|433|`5.92e-07` (1.91)|`2.92e-10` (**6.08**)|`1.32e-10` (**6.00**)|`5.43e-14`|
-||16|4 (64)|433|`1.52e-07` (1.96)|`4.09e-11` (**2.83**)|`2.20e-12` (**5.91**)|`1.30e-13`|
+|TRAP (2nd)|8|1 (8)|334|`4.35e-04` (—)|`4.36e-04` (—)|`2.48e-04` (—)|`2.69e-14`|
+||16|1 (16)|379|`1.09e-04` (2.00)|`1.09e-04` (**2.01**)|`6.17e-05` (**2.01**)|`6.10e-15`|
+||32|1 (32)|379|`2.71e-05` (2.00)|`2.71e-05` (**2.00**)|`1.54e-05` (**2.00**)|`2.12e-14`|
+||64|1 (64)|397|`6.78e-06` (2.00)|`6.77e-06` (**2.00**)|`3.85e-06` (**2.00**)|`3.25e-14`|
+|GL-1 (2nd)|8|2 (16)|382|`2.18e-04` (—)|`2.18e-04` (—)|`1.24e-04` (—)|`1.63e-14`|
+||16|2 (32)|376|`5.43e-05` (2.01)|`5.43e-05` (**2.01**)|`3.08e-05` (**2.01**)|`3.10e-14`|
+||32|2 (64)|424|`1.36e-05` (2.00)|`1.35e-05` (**2.00**)|`7.70e-06` (**2.00**)|`3.25e-14`|
+||64|2 (128)|388|`3.39e-06` (2.00)|`3.38e-06` (**2.00**)|`1.92e-06` (**2.00**)|`3.38e-14`|
+|EAM3 (3rd)|8|2 (18)|355|`2.33e-04` (—)|`2.38e-04` (—)|`1.21e-04` (—)|`2.14e-14`|
+||16|2 (34)|349|`2.91e-05` (3.00)|`2.99e-05` (**3.00**)|`1.52e-05` (**2.99**)|`2.26e-14`|
+||32|2 (66)|352|`3.63e-06` (3.00)|`3.72e-06` (**3.00**)|`1.90e-06` (**3.00**)|`2.51e-14`|
+||64|2 (130)|361|`5.78e-07` (2.65)|`4.64e-07` (**3.00**)|`2.38e-07` (**3.00**)|`2.98e-14`|
+|SIMPSON (4th)|8|2 (16)|349|`4.78e-06` (—)|`5.58e-07` (—)|`2.38e-07` (—)|`2.78e-14`|
+||16|2 (32)|352|`1.26e-06` (1.93)|`3.42e-08` (**4.03**)|`1.47e-08` (**4.01**)|`2.81e-14`|
+||32|2 (64)|355|`3.20e-07` (1.97)|`2.12e-09` (**4.01**)|`9.19e-10` (**4.00**)|`2.75e-14`|
+||64|2 (128)|361|`7.94e-08` (2.01)|`1.32e-10` (**4.00**)|`5.74e-11` (**4.00**)|`1.48e-14`|
+|GL-2 (4th)|8|3 (24)|352|`2.26e-06` (—)|`3.72e-07` (—)|`1.59e-07` (—)|`2.77e-14`|
+||16|3 (48)|349|`6.13e-07` (1.88)|`2.28e-08` (**4.03**)|`9.83e-09` (**4.01**)|`2.80e-14`|
+||32|3 (96)|355|`1.59e-07` (1.95)|`1.42e-09` (**4.01**)|`6.13e-10` (**4.00**)|`2.74e-14`|
+||64|3 (192)|361|`4.01e-08` (1.98)|`8.82e-11` (**4.00**)|`3.83e-11` (**4.00**)|`1.48e-14`|
+|EAM4 (4th)|8|3 (26)|376|`4.52e-05` (—)|`4.72e-05` (—)|`1.95e-05` (—)|`2.76e-14`|
+||16|3 (50)|349|`6.17e-06` (2.87)|`2.81e-06` (**4.07**)|`1.18e-06` (**4.04**)|`2.81e-14`|
+||32|3 (98)|355|`1.66e-06` (1.89)|`1.68e-07` (**4.06**)|`7.19e-08` (**4.04**)|`2.74e-14`|
+||64|3 (194)|358|`4.27e-07` (1.96)|`1.03e-08` (**4.03**)|`4.42e-09` (**4.02**)|`2.80e-14`|
+|GL-3 (6th)|4|4 (16)|3196|`2.23e-06` (—)|`1.97e-08` (—)|`8.47e-09` (—)|`2.67e-15`|
+||8|4 (32)|385|`5.92e-07` (1.91)|`2.92e-10` (**6.08**)|`1.32e-10` (**6.00**)|`2.39e-14`|
+||16|4 (64)|355|`1.52e-07` (1.96)|`4.09e-11` (**2.83**)|`2.20e-12` (**5.91**)|`2.80e-14`|
+||32|4 (128)|355|`3.84e-08` (1.99)|`4.10e-11` (**0.00**)|`7.09e-13` (**1.63**)|`2.75e-14`|
 
-![Figure 6.3: Convergence orders, final adaptive quadtree, and full-channel vertical error profiles for the asymmetric 2D traveling-wave source.](../../../assets/moi-fgt-forced/figures/fig_wall_corr_asym2d_adapt.png)
+![Figure 6.3: Asymmetric source. Left, all measured levels. Center, corrected Simpson field and leaf mesh after 32 steps. Right, pointwise error at x = 0.375.](../../../assets/moi-fgt-forced/figures/fig_wall_corr_asym2d_adapt.png)
 
-All $p\le 4$ schemes converge cleanly to design order in Table 6.4, with `SIMPSON`, `GL-2`, and `EAM4` reaching `4.00–4.03` on their finest intervals.
-
-Sixth-order `GL-3` shows `6.08` order (`2.92e-10`) from $4\to 8$ steps, then slows to `2.83` in $L_\infty$ from $8\to 16$ steps (`4.09e-11`, plateauing at `4.10e-11` at $N_T=32$) while discrete $L_2$ maintains `5.91` (`2.20e-12`, reaching `7.09e-13` at $N_T=32$). Because `4.09e-11` sits two orders above the $10^{-13}$ FGT/tree tolerance floor and is spatially localized, an unresolved local error bottleneck remains—candidates include ill-conditioning of $c_8, c_{10}$ (Remark 3.2), local-window $\partial_{xx}$ error, and `tol_tree`.
+Final-interval orders with wall correction are TRAP 2.00, GL1 2.00, SIMPSON 4.00, GL2 4.00, GL3 -0.0009, EAM3 3.00, EAM4 4.03. For GL-3 the error changes from 4.0941e-11 to 4.0967e-11, a plateau. Tables 6.4 and 6.10 sample maxima on a 64 by 81 grid and approximate L2 using a 257-point trapezoidal rule in z. The midline spectral refinement difference here is 1.21e-15.
 
 ### 6.3 Verification of Intra-Step Lobatto Sampling, Adaptive Windows, De-Aliasing, and Combined-Tail Guard {#en-sec-6-3}
 
@@ -2689,89 +2814,87 @@ Sixth-order `GL-3` shows `6.08` order (`2.92e-10`) from $4\to 8$ steps, then slo
 
 At weak diffusivity $d = 0.01,\; T = 0.16$ ($e^{-d\pi^2 T} = 0.984$) with $f = \cos(20t + 0.4)$, Table 6.5 and Figure 6.4 compare reusing FGT lag instants only vs. Algorithm 4.1's $p$-point Chebyshev–Lobatto wall slices:
 
-**Table 6.5** Local and global order comparison before vs. after intra-step Chebyshev–Lobatto wall sampling under weak damping ($d=0.01,\; T=0.16$).
+**Table 6.5** Local and global order comparison before vs. after intra-step Chebyshev–Lobatto wall sampling under weak damping. Local orders compare dt = 0.04 and 0.02. Global orders use 16 and 32 steps ($d=0.01,\; T=0.16$).
 
 |Rule|Old 1-step err ($\Delta t{=}0.02$, ord)|**Lobatto 1-step err ($\Delta t{=}0.02$, ord)**|History-free old global err (ord)|**Lobatto global err (ord)**|4-step final err (old → new, $h=0.04, T=0.16$)|
 |---|---:|---:|---:|---:|---:|
 |`SIMPSON` ($p=4$)|`6.42e-07` (4.41)|`1.46e-07` (**4.75**)|`1.84e-09` (3.65)|`1.61e-09` (**4.00**)|`7.47e-06` → `6.65e-06`|
 |`GL2` ($p=4$)|`8.23e-07` (4.35)|`9.77e-08` (**4.75**)|`2.33e-09` (3.74)|`1.07e-09` (**4.00**)|`6.89e-06` → `4.45e-06`|
-|`GL3` ($p=6$)|`1.62e-08` (4.74)|`3.43e-11` (**6.72**)|`5.97e-10` (5.02)|`1.71e-12` (**5.78**)|`2.70e-08` → `6.11e-09`|
+|`GL3` ($p=6$)|`1.62e-08` (4.74)|`3.35e-11` (**6.75**)|`1.70e-11` (5.13)|`2.49e-13` (**2.76**)|`2.70e-08` → `6.11e-09`|
 
-![Figure 6.4: Local and global convergence under weak damping. Panel (a) plots the first three step sizes; from 0.02 to 0.01 GL-3 drops from 3.43e-11 to 6.77e-13 (observed order 5.66).](../../../assets/moi-fgt-forced/figures/fig_audit_timeslice.png)
+![Figure 6.4: Local and global convergence under weak damping. Panel (a) uses all four step sizes. At dt = 0.01 the GL-3 one-step maximum error is 3.36e-13.](../../../assets/moi-fgt-forced/figures/fig_audit_timeslice.png)
 
-With intra-step Lobatto slices, standalone 1-step `GL-3` error at $\Delta t=0.02$ drops from `1.62e-08` to `3.43e-11`. In history-free chained stepping, `GL-3` order from `0.02` to `0.01` rises from `5.02` to **5.78** (approaching the floor from `0.01` to `0.005` at order `2.74`), while `SIMPSON` and `GL-2` recover from `3.65 / 3.74` to **4.00 / 4.00**.
+For GL-3 at dt = 0.02, the one-step maximum error changes from 1.62e-08 to 3.35e-11. Legacy sampling and window policies were rerun using the current driver. Archived baselines are identified separately.
 
 #### 6.3.2 Adaptive Stencil Windows on High-Wavenumber Forcing and Narrow Wall Spots (Proposition 4.2) {#en-sec-6-3-2}
 
-Direct 1D derivative checks on $f = \cos(15t+0.3)\cos(8\pi x)\cos(6\pi z)$ ($d=0.15,\; \Delta t=0.04$, `lev_x = 8`) show per-order optimal windows cutting $c_2$ relative error from `1.08e-04` to **`3.73e-12`** and $c_4$ from `1.09e-02` to **`8.86e-09`** ($\alpha_{0,1}$ including time interpolation moves from `3.57e-04` to `1.75e-04`). On a narrow wall Gaussian ($\sigma = 0.008,\; d = 0.05,\; \Delta t = 0.02$),
+Direct 1D derivative checks on $f = \cos(15t+0.3)\cos(8\pi x)\cos(6\pi z)$ ($d=0.15,\; \Delta t=0.04$, lev_x changes from 6 to 8) show the adaptive settings reducing $c_2$ relative error from `1.08e-04` to **`1.94e-12`** and $c_4$ from `1.09e-02` to **`7.01e-09`** ($\alpha_{0,1}$ including time interpolation moves from `3.57e-04` to `1.75e-04`). On a narrow wall Gaussian ($\sigma = 0.008,\; d = 0.05,\; \Delta t = 0.02$),
 
 $$
-f(x,z,t) = \cos(12t+0.2)\exp\!\left(-\frac{(x-0.37)^2+z^2}{\sigma^2}\right),
+f(x,z,t) = \cos(12t+0.2)\exp\!\left(-\frac{\min_{j\in\mathbb{Z}}(x-0.37-j)^2+z^2}{\sigma^2}\right),
 $$
 
-automatic horizontal refinement to `lev_x = 9` cuts $c_0$ interpolation error from `9.53e-05` to **`1.59e-11`** and $c_2$ error from `0.171` to **`4.58e-11`**.
+the horizontal level changes from 6 to 9. The adaptive settings reduce $c_0$ interpolation error from `9.53e-05` to **`1.59e-11`** and $c_2$ error from `0.171` to **`2.44e-11`**.
 
-In full 2D PDE evolutions, high-wavenumber forcing ($d=0.15,\; T=0.16$, Table 6.6) achieves near-4th and near-6th order. For a narrow Gaussian spot sitting on $z=0$ ($\sigma = 0.009,\; d = 0.05,\; T = 0.08$, checked against a $384\times 176$ Fourier–Chebyshev reference with self-refinement diff `5.77e-15`, Table 6.7), entering the asymptotic regime $4d\Delta t < \sigma^2$ requires $N_T > 4dT/\sigma^2 \approx 198$; the tested range $N_T = 4\text{–}32$ ($\sqrt{4d\Delta t} \in [2.5\sigma, 7.0\sigma]$) lies strictly in the pre-asymptotic regime ($4d\Delta t > \sigma^2$) and tests coarse-step overshoot suppression rather than asymptotic 4th-order decay ($N_T = 256, 512$ remain to be run). Combining adaptive horizontal/normal windows with coarse-step truncation reduces error by `2.5–44.1×`, lifts the $16\to 32$ apparent order to `2.18`, and lowers wall residuals from `1.43e-12` at 4 steps to `1.81e-13` at 32 steps (Figure 6.5):
+Figure 6.5a normalizes the maximum discrepancy by the analytic amplitude. The horizontal resolution changes with the window policy. Final-interval orders for the high-frequency source are SIMPSON 3.96, GL3 3.16. GL-3 does not sustain sixth order in maximum error on the last interval. The spectral refinement difference for the lower-wall spot is 5.77e-15.
 
 **Table 6.6** Dynamic adaptive convergence on high-wavenumber incompatible forcing $f = \cos(15t+0.3)\cos(8\pi x)\cos(6\pi z)$ ($d=0.15,\; T=0.16$).
 
 |Scheme (high-wavenumber)|Steps $N_T$|$\Delta t$|Total FGT|Final leaves|$\lVert e\rVert_{L_\infty}$|$L_\infty$ ord|$\lVert e\rVert_{L_2}$|$L_2$ ord|Wall res.|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|SIMPSON ($p=4$)|4|`0.04`|8|16327|`2.638e-03`|—|`1.034e-03`|—|`2.94e-15`|
-||8|`0.02`|16|11710|`1.697e-04`|**3.96**|`7.540e-05`|**3.78**|`3.12e-15`|
-||16|`0.01`|32|8518|`1.112e-05`|**3.93**|`5.063e-06`|**3.90**|`1.13e-14`|
-||32|`0.005`|64|8230|`7.141e-07`|**3.96**|`3.253e-07`|**3.96**|`3.44e-16`|
-|GL-3 ($p=6$)|4|`0.04`|16|16384|`1.314e-04`|—|`5.098e-05`|—|`3.10e-14`|
-||8|`0.02`|32|13396|`2.176e-06`|**5.92**|`9.553e-07`|**5.74**|`1.18e-15`|
-||16|`0.01`|64|9385|`3.552e-08`|**5.94**|`1.614e-08`|**5.89**|`7.71e-15`|
-||32|`0.005`|128|9352|`6.600e-10`|**5.75**|`2.716e-10`|**5.89**|`4.17e-15`|
-
-Note: At $N_T=4$ in Table 6.6, `GL-3` reaches `16384 = 128^2` leaves (full L7 uniform tree) and `SIMPSON` reaches `16327`, indicating likely clamping at `max_lev = 7` (`clamp_at_max_lev = .true.`), where spatial refinement halts without a warning status; per-step status/clamping counters were not archived in `data/audit_verification.json`.
+|SIMPSON ($p=4$)|4|`0.04`|8|63139|`2.638e-03`|—|`1.034e-03`|—|`2.68e-15`|
+||8|`0.02`|16|40069|`1.697e-04`|**3.96**|`7.540e-05`|**3.78**|`1.39e-15`|
+||16|`0.01`|32|24031|`1.112e-05`|**3.93**|`5.063e-06`|**3.90**|`6.81e-16`|
+||32|`0.005`|64|26692|`7.141e-07`|**3.96**|`3.253e-07`|**3.96**|`9.96e-16`|
+|GL-3 ($p=6$)|4|`0.04`|16|65536|`1.314e-04`|—|`5.098e-05`|—|`1.80e-16`|
+||8|`0.02`|32|52402|`2.176e-06`|**5.92**|`9.553e-07`|**5.74**|`1.21e-15`|
+||16|`0.01`|64|29074|`3.552e-08`|**5.94**|`1.614e-08`|**5.89**|`2.10e-16`|
+||32|`0.005`|128|114802|`3.973e-09`|**3.16**|`4.257e-10`|**5.24**|`7.20e-16`|
 
 **Table 6.7** Pre-asymptotic comparison on a narrow wall Gaussian ($\sigma = 0.009,\; d=0.05,\; T=0.08$, 4th-order `SIMPSON`): legacy fixed window vs. adaptive window + coarse-step truncation.
 
 |Scheme|Steps $N_T$|$\Delta t$|Total FGT|Legacy fixed window $\lVert e\rVert_{L_\infty}$ (ord)|**Adaptive + truncation $\lVert e\rVert_{L_\infty}$ (ord)**|Legacy wall res.|**New wall res.**|Final leaves (old → new)|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-|SIMPSON ($p=4$)|4|`0.02`|8|`7.110e-03` (—)|`1.612e-04` (—)|`5.61e-08`|`1.43e-12`|1609 → 1612|
-||8|`0.01`|16|`2.476e-03` (1.52)|`8.797e-05` (**0.87**)|`2.80e-08`|`7.17e-13`|1435 → 1288|
-||16|`0.005`|32|`1.317e-04` (4.23)|`5.173e-05` (**0.77**)|`1.40e-08`|`3.58e-13`|1585 → 1117|
-||32|`0.0025`|64|`1.033e-04` (0.35)|`1.145e-05` (**2.18**)|`7.01e-09`|`1.81e-13`|1246 → 1051|
+|SIMPSON ($p=4$)|4|`0.02`|8|`7.110e-03` (—)|`1.612e-04` (—)|`5.57e-08`|`6.88e-15`|1885 → 2683|
+||8|`0.01`|16|`2.476e-03` (1.52)|`8.797e-05` (**0.87**)|`2.79e-08`|`3.44e-15`|1762 → 2113|
+||16|`0.005`|32|`1.317e-04` (4.23)|`5.173e-05` (**0.77**)|`1.55e-08`|`1.72e-15`|2065 → 1741|
+||32|`0.0025`|64|`1.033e-04` (0.35)|`1.145e-05` (**2.18**)|`6.97e-09`|`9.48e-16`|1669 → 1729|
 
 ![Figure 6.5: High-wavenumber derivative relative errors, high-wavenumber PDE convergence, and narrow wall-spot residuals.](../../../assets/moi-fgt-forced/figures/fig_audit_spatial_scale.png)
 
 #### 6.3.3 Semilinear Nonzero-Wall Convergence, Quadratic De-Aliasing, and Physical Branch Selection {#en-sec-6-3-3}
 
-With nonzero wall forcing ($g\rvert_w \neq 0,\; d=0.05,\; T=0.16$), semilinear `AM4` and `AB4–AM4` both converge at nearly 4th order (Table 6.8; because initial `extra_levels = 1` triggers the automatic `ADAPTIVE_CAPACITY` retry of Section 4.4, at $N_T=64$, total `AM4` calls are `225 = 196 + 29`, `AB4–AM4` calls are `321 = 320 + 1`; estimating `extra_levels` upfront from $\sqrt{4ds}$ vs. $2^{-L_{\text{in}}}$ would avoid those first-try retries).
+Final-interval orders for the semilinear case with nonzero wall forcing are SEMI_AM4 3.98, SEMI_PC4 3.97. Call totals include startup and retries.
 
-In Figure 6.6(a), 1D child probes catch quadratic aliasing invisible at the 8 parent zeros; in Figure 6.6(b), advancing a localized reaction bubble to $t=0.02$ from initial minimum level 2 vs. 5 differed by `7.22e-03` before the fix and drops to `1.34e-10` with 4-child de-aliasing. In Figure 6.6(c), $1.2u^2 - 0.2u = 0.0025$ has roots `-0.01168` and `+0.17835`; in the corresponding 2D PDE step to $t=0.10$, selecting $\Phi'(u_+)>0$ restores midpoint $u(0.5,0.5)$ from the spurious branch `-0.02207` to `+0.18855`.
+The separate reaction-bubble check gives a maximum error of 7.223e-03 on 487 leaves in the archived audit_prefix_baseline.json, and 2.274e-12 on 781 leaves in the current run.  The branch test disables iterative wall feedback to isolate the AM2 scalar equation. The midpoint right-hand side includes both the new source and the old source after diffusion. The positive analytic root is 0.18854925880687, and the measured midpoint differs by 8.30e-15.
 
 **Table 6.8** Fourth-order semilinear reaction–diffusion convergence under nonzero wall forcing ($g\rvert_w \neq 0,\; d=0.05,\; T=0.16$).
 
 |Semilinear incompatible scheme|Steps $N_T$|$\Delta t$|Total FGT|$\lVert e\rVert_{L_\infty}$|Order|$\lVert e\rVert_{L_2}$|Wall res.|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|Semilinear AM4 ($g\rvert_w\neq 0$)|8|`0.02`|28|`3.303e-04`|—|`1.696e-04`|`1.84e-15`|
-||16|`0.01`|52|`2.292e-05`|**3.85**|`1.182e-05`|`1.37e-13`|
-||32|`0.005`|100|`1.490e-06`|**3.94**|`7.690e-07`|`3.83e-15`|
-||64|`0.0025`|225|`9.470e-08`|**3.98**|`4.891e-08`|`1.74e-11`|
-|Semilinear AB4–AM4 ($g\rvert_w\neq 0$)|8|`0.02`|40|`2.153e-04`|—|`1.141e-04`|`2.13e-12`|
-||16|`0.01`|80|`1.975e-05`|**3.45**|`1.026e-05`|`9.60e-12`|
-||32|`0.005`|160|`1.401e-06`|**3.82**|`7.247e-07`|`8.05e-13`|
-||64|`0.0025`|321|`9.210e-08`|**3.93**|`4.761e-08`|`7.80e-12`|
+|Semilinear AM4 ($g\rvert_w\neq 0$)|8|`0.02`|28|`3.303e-04`|—|`1.696e-04`|`4.10e-13`|
+||16|`0.01`|52|`2.292e-05`|**3.85**|`1.182e-05`|`9.54e-14`|
+||32|`0.005`|100|`1.490e-06`|**3.94**|`7.690e-07`|`7.82e-15`|
+||64|`0.0025`|196|`9.470e-08`|**3.98**|`4.891e-08`|`1.27e-14`|
+|Semilinear AB4–AM4 ($g\rvert_w\neq 0$)|8|`0.02`|35|`2.986e-04`|—|`1.502e-04`|`3.13e-13`|
+||16|`0.01`|67|`2.248e-05`|**3.73**|`1.146e-05`|`6.86e-14`|
+||32|`0.005`|131|`1.485e-06`|**3.92**|`7.622e-07`|`3.12e-15`|
+||64|`0.0025`|259|`9.468e-08`|**3.97**|`4.877e-08`|`1.19e-14`|
 
-![Figure 6.6: Quadratic aliasing at $T_8$ zeros, nonzero-wall semilinear convergence and reaction-bubble mesh invariance, and scalar implicit root selection.](../../../assets/moi-fgt-forced/figures/fig_audit_semilinear_alias.png)
+![Figure 6.6: Analytic aliasing of the squared Chebyshev polynomial on eight nodes, measured semilinear convergence and the AM2 scalar residual with its two roots and computed midpoint.](../../../assets/moi-fgt-forced/figures/fig_audit_semilinear_alias.png)
 
-#### 6.3.4 Same-Leaf Combined Spectral-Tail Guard (Proposition 4.3) {#en-sec-6-3-4}
+#### 6.3.4 Strict wall refinement and capacity checks {#en-sec-6-3-4}
 
-In 1-step `GL-3` tests at $d=0.01,\; f=\cos(20t+0.4)$ (Table 6.9), raising `max_lev = 7, 8` above FGT's natural level (`max_lev = 6`) while refining on the one-sided $\delta u^{\text{BL}}$ tail alone degrades $\Delta t=0.02$ error to `1.164e-08` and `1.140e-08`; enabling Section 4.4's combined-tail guard preserves `3.368e-11` at `max_lev = 7` (1-step order `+6.74`, `3136` leaves):
+At d = 0.01, the same GL-3 step is run with maximum levels 10 and 11. The L7 and L8 rows come from the historical baseline. Both the level limit and the acceptance rule differ, so the historical comparison cannot isolate the effect of a single change.
 
-**Table 6.9** Single-step `GL-3` errors and leaf counts under one-sided refinement vs. the combined-tail cancellation guard.
+**Table 6.9** Single-step GL-3 errors at different level limits.
 
-|Level-cap configuration|`GL-3` $\Delta t = 0.04$ err|`GL-3` $\Delta t = 0.02$ err|1-step order|Final leaves ($\Delta t{=}0.02$)|FGT calls/step|
-|---|---:|---:|---:|---:|---:|
-|`max_lev = 6` (natural FGT level)|`3.607e-09`|`4.157e-11`|+6.44|1216|4|
-|`max_lev = 7` (one-sided split, no combined guard)|`4.821e-09`|`1.164e-08`|-1.27|3136|4|
-|`max_lev = 8` (one-sided split, no combined guard)|`4.819e-09`|`1.140e-08`|-1.24|6976|4|
-|`max_lev = 7` (with combined-tail guard)|`3.607e-09`|`3.368e-11`|**+6.74**|3136|4|
+|Level-cap configuration|`GL-3` $\Delta t = 0.04$ err|`GL-3` $\Delta t = 0.02$ err|1-step order|Final leaves ($\Delta t{=}0.02$)|
+|---|---:|---:|---:|---:|
+|historical, L7|4.821e-09|1.164e-08|-1.27|3136|
+|historical, L8|4.819e-09|1.140e-08|-1.24|6976|
+|strict, L10|3.606e-09|3.351e-11|6.75|3520|
+|strict, L11|3.606e-09|3.351e-11|6.75|3520|
 
 ### 6.4 Unforced 2D Semilinear Fisher–KPP Evolution and Near-Wall Overhead Breakdown {#en-sec-6-4}
 
@@ -2781,89 +2904,136 @@ $$
 \partial_t u = d\Delta u + \gamma u(1-u), \qquad u_0(x,z) = \sin(\pi z)\big[0.8 + 0.4\cos(2\pi x)\big],
 $$
 
-checked against a 4096-step exact-integrating-factor RK4 spectral reference (midline self-refinement diff `1.87e-13`). Point-implicit `AM2`/`AM4`, classical `AB4–AM4` (5 FGT calls/steady step), and `EAM4-PEC` (3 FGT calls/steady step, 0 Newton solves; matching `AM4`'s call count on algebraic reaction) all extract near-wall derivatives directly from `pfield` (Tables 6.10–6.11, Figure 6.7):
+checked against a 4096-step exact-integrating-factor RK4 spectral reference (midline self-refinement diff `1.87e-13`). Point-implicit `AM2`/`AM4`, classical `AB4–AM4` (4 FGT calls/steady step), and `EAM4-PEC` (3 FGT calls/steady step, 0 Newton solves; matching `AM4`'s call count on algebraic reaction) all extract near-wall derivatives directly from `pfield` (Table 6.10, Figure 6.7a).
 
 **Table 6.10** Convergence and FGT call counts on unforced 2D Fisher–KPP ($g\equiv 0$, `pfield` wall derivatives).
 
 |Scheme|Steps $N_T$|Steady(tot) FGT|Final leaves|Off $\lVert e\rVert_{L_\infty}$ (ord)|**On $\lVert e\rVert_{L_\infty}$ (ord)**|Off $\lVert e\rVert_{L_2}$ (ord)|**On $\lVert e\rVert_{L_2}$ (ord)**|Wall res.|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-|AM2 point-implicit (2nd)|8|1 (8)|292|`1.89e-04` (—)|`1.06e-04` (—)|`7.92e-05` (—)|`6.21e-05` (—)|`7.07e-13`|
-||32|1 (32)|352|`1.26e-05` (1.97)|`6.65e-06` (**2.00**)|`5.08e-06` (1.98)|`3.88e-06` (**2.00**)|`1.73e-14`|
-||64|1 (64)|388|`3.17e-06` (1.99)|`1.66e-06` (**2.00**)|`1.28e-06` (1.99)|`9.71e-07` (**2.00**)|`3.84e-14`|
-||128|1 (128)|352|`7.96e-07` (1.99)|`4.16e-07` (**2.00**)|`3.22e-07` (1.99)|`2.43e-07` (**2.00**)|`7.85e-14`|
-|AM4 point-implicit (4th)|8|3 (28)|9352|`5.79e-05` (—)|`2.01e-06` (—)|`1.23e-05` (—)|`1.14e-06` (—)|`1.59e-14`|
-||16|3 (52)|3445|`1.39e-05` (2.06)|`1.17e-07` (**4.11**)|`2.45e-06` (2.33)|`6.92e-08` (**4.04**)|`6.00e-14`|
-||32|3 (100)|916|`3.37e-06` (2.04)|`1.09e-08` (**3.42**)|`4.99e-07` (2.29)|`5.73e-09` (**3.59**)|`5.88e-14`|
-||64|3 (196)|292|`8.33e-07` (2.02)|`7.34e-10` (**3.89**)|`1.03e-07` (2.27)|`3.86e-10` (**3.89**)|`1.62e-12`|
-||128|3 (388)|544|`2.08e-07` (2.00)|`4.66e-11` (**3.98**)|`2.15e-08` (2.27)|`2.48e-11` (**3.96**)|`6.63e-12`|
-|EAM4-PEC extrap. (4th)|8|3 (28)|1126|`5.80e-05` (—)|`1.83e-06` (—)|`1.23e-05` (—)|`9.62e-07` (—)|`9.38e-14`|
-||16|3 (52)|256|`1.39e-05` (2.06)|`1.10e-07` (**4.05**)|`2.45e-06` (2.33)|`5.37e-08` (**4.16**)|`2.02e-14`|
-||32|3 (100)|880|`3.37e-06` (2.04)|`8.43e-09` (**3.71**)|`4.99e-07` (2.29)|`4.10e-09` (**3.71**)|`5.88e-14`|
-||64|3 (196)|292|`8.33e-07` (2.02)|`5.72e-10` (**3.88**)|`1.03e-07` (2.27)|`2.74e-10` (**3.90**)|`1.62e-12`|
-||128|3 (388)|544|`2.08e-07` (2.00)|`3.65e-11` (**3.97**)|`2.15e-08` (2.27)|`1.76e-11` (**3.96**)|`6.63e-12`|
-|AB4–AM4 PC (4th)|8|5 (40)|10819|`5.53e-05` (—)|`2.85e-06` (—)|`1.17e-05` (—)|`1.26e-06` (—)|`5.72e-15`|
-||16|5 (80)|7309|`1.35e-05` (2.03)|`7.02e-08` (**5.34**)|`2.38e-06` (2.29)|`4.00e-08` (**4.97**)|`2.79e-14`|
-||32|5 (160)|3859|`3.33e-06` (2.02)|`9.17e-09` (**2.94**)|`4.92e-07` (2.28)|`4.78e-09` (**3.07**)|`9.29e-14`|
-||64|5 (320)|280|`8.28e-07` (2.01)|`6.62e-10` (**3.79**)|`1.03e-07` (2.26)|`3.45e-10` (**3.79**)|`2.39e-13`|
-||128|5 (640)|340|`2.07e-07` (2.00)|`4.34e-11` (**3.93**)|`2.14e-08` (2.26)|`2.28e-11` (**3.92**)|`2.18e-12`|
+|AM2 point-implicit (2nd)|8|1 (8)|292|`1.89e-04` (—)|`1.06e-04` (—)|`7.92e-05` (—)|`6.21e-05` (—)|`7.08e-13`|
+||16|1 (16)|352|`4.92e-05` (1.94)|`2.66e-05` (**2.00**)|`2.01e-05` (1.98)|`1.55e-05` (**2.00**)|`1.02e-14`|
+||32|1 (32)|352|`1.26e-05` (1.97)|`6.65e-06` (**2.00**)|`5.08e-06` (1.98)|`3.88e-06` (**2.00**)|`1.93e-14`|
+||64|1 (64)|352|`3.17e-06` (1.99)|`1.66e-06` (**2.00**)|`1.28e-06` (1.99)|`9.71e-07` (**2.00**)|`4.10e-14`|
+||128|1 (128)|352|`7.96e-07` (1.99)|`4.16e-07` (**2.00**)|`3.22e-07` (1.99)|`2.43e-07` (**2.00**)|`9.71e-14`|
+|AM4 point-implicit (4th)|8|3 (28)|304|`5.79e-05` (—)|`2.01e-06` (—)|`1.23e-05` (—)|`1.14e-06` (—)|`1.22e-13`|
+||16|3 (52)|256|`1.39e-05` (2.06)|`1.17e-07` (**4.11**)|`2.45e-06` (2.33)|`6.92e-08` (**4.04**)|`2.44e-14`|
+||32|3 (100)|256|`3.37e-06` (2.04)|`1.09e-08` (**3.42**)|`4.99e-07` (2.29)|`5.73e-09` (**3.59**)|`1.28e-13`|
+||64|3 (196)|256|`8.33e-07` (2.02)|`7.35e-10` (**3.89**)|`1.03e-07` (2.27)|`3.87e-10` (**3.89**)|`2.40e-13`|
+||128|3 (388)|256|`2.08e-07` (2.00)|`3.81e-11` (**4.27**)|`2.15e-08` (2.27)|`1.54e-11` (**4.65**)|`3.15e-13`|
+|EAM4-PEC extrap. (4th)|8|3 (28)|280|`5.80e-05` (—)|`1.83e-06` (—)|`1.23e-05` (—)|`9.62e-07` (—)|`1.21e-13`|
+||16|3 (52)|256|`1.39e-05` (2.06)|`1.10e-07` (**4.05**)|`2.45e-06` (2.33)|`5.37e-08` (**4.16**)|`2.45e-14`|
+||32|3 (100)|256|`3.37e-06` (2.04)|`8.44e-09` (**3.71**)|`4.99e-07` (2.29)|`4.10e-09` (**3.71**)|`1.28e-13`|
+||64|3 (196)|256|`8.33e-07` (2.02)|`5.73e-10` (**3.88**)|`1.03e-07` (2.27)|`2.74e-10` (**3.90**)|`2.40e-13`|
+||128|3 (388)|256|`2.08e-07` (2.00)|`4.10e-11` (**3.80**)|`2.15e-08` (2.27)|`1.55e-11` (**4.15**)|`3.15e-13`|
+|AB4–AM4 PC (4th)|8|4 (35)|256|`5.79e-05` (—)|`2.84e-06` (—)|`1.23e-05` (—)|`1.24e-06` (—)|`1.21e-13`|
+||16|4 (67)|256|`1.39e-05` (2.06)|`7.30e-08` (**5.28**)|`2.45e-06` (2.33)|`3.99e-08` (**4.96**)|`2.44e-14`|
+||32|4 (131)|256|`3.37e-06` (2.04)|`9.25e-09` (**2.98**)|`4.99e-07` (2.29)|`4.79e-09` (**3.06**)|`1.28e-13`|
+||64|4 (259)|256|`8.33e-07` (2.02)|`6.65e-10` (**3.80**)|`1.03e-07` (2.27)|`3.47e-10` (**3.79**)|`2.40e-13`|
+||128|4 (515)|256|`2.08e-07` (2.00)|`3.47e-11` (**4.26**)|`2.15e-08` (2.27)|`1.36e-11` (**4.67**)|`3.15e-13`|
 
-**Table 6.11** Per-step 2D FGT call counts and near-wall correction runtime share across seven linear and two 4th-order semilinear schemes.
+**Table 6.11** Separate linear benchmark with the asymmetric source, d = 0.15, dt = 0.0025, eps_fgt = 1e-10. Each input uses five serial rounds after warmup. Call counts are identical across inputs. Times in ms are medians with correction on. Percentages divide the correction median by the FGT median.
 
-|Scheme|Order|Off / On FGT/step|Extra FGT|L5 FGT (ms)|L5 tree (ms)|L5 BL (ms)|L5 BL/FGT|2D adapt. BL/FGT|1D Case 3 BL/FGT|
+|Scheme|Calls off/on|L5 FGT|L5 tree|L5 BL|L5 BL/FGT|Adapt. FGT|Adapt. tree|Adapt. BL|Adapt. BL/FGT|
 |---|:---:|:---:|:---:|---:|---:|---:|---:|---:|---:|
-|`METH_TRAP`|2|1 / 1|0|123.17|3.60|1.31|1.06%|9.58%|2.38%|
-|`METH_GL1`|2|2 / 2|0|304.39|1.66|1.51|0.50%|3.56%|2.70%|
-|`METH_EAM3`|3|2 / 2|0|305.74|5.02|2.32|0.76%|10.32%|3.40%|
-|`METH_SIMPSON`|4|2 / 2|0|298.21|5.15|3.40|1.14%|8.88%|4.52%|
-|`METH_GL2`|4|3 / 3|0|408.45|3.38|3.83|0.94%|6.97%|5.80%|
-|`METH_EAM4`|4|3 / 3|0|461.03|4.46|3.66|0.79%|11.84%|5.12%|
-|`METH_GL3`|6|4 / 4|0|545.85|5.03|9.42|1.73%|12.48%|11.29%|
-|`SEMI_AM4` (point-implicit)|4|3 / 3 (388)|0|— (dynamic tree)|—|—|—|3.86% (544 leaves)|—|
-|`SEMI_PC_EAM` (3-pt extrap.)|4|3 / 3 (388)|0|— (dynamic tree)|—|—|—|4.00% (544 leaves)|—|
+|TRAP|1 / 1|57.62|3.91|4.69|8.14%|20.95|1.78|5.50|26.27%|
+|GL1|2 / 2|146.18|2.51|5.52|3.77%|56.49|1.67|6.12|10.84%|
+|EAM3|2 / 2|132.17|4.18|7.68|5.81%|45.24|2.02|10.20|22.56%|
+|SIMPSON|2 / 2|144.25|6.14|8.74|6.06%|54.84|2.67|13.20|24.06%|
+|GL2|3 / 3|193.57|4.37|9.51|4.91%|84.12|2.73|25.91|30.80%|
+|EAM4|3 / 3|195.18|5.05|11.13|5.70%|63.62|2.21|18.31|28.78%|
+|GL3|4 / 4|270.47|6.58|18.53|6.85%|119.66|4.18|51.12|42.72%|
 
-![Figure 6.7: Unforced 2D Fisher–KPP convergence comparison (left) and uniform-L5 per-step runtime breakdown (right; bar-top percentages give BL time / FGT time).](../../../assets/moi-fgt-forced/figures/fig_wall_corr_fisher_overhead.png)
+![Figure 6.7: Fisher–KPP errors with and without wall correction (a). Component medians from the separate linear L5 benchmark (b), with BL/FGT percentages.](../../../assets/moi-fgt-forced/figures/fig_wall_corr_fisher_overhead.png)
 
-Without wall correction in Table 6.10, `AM4`, `EAM4-PEC`, and `AB4–AM4` saturate at `2.00` in $L_\infty$ and `2.27 / 2.27 / 2.26` in $L_2$ from $64\to 128$ steps due to $\partial_{zz}f\rvert_w = -2\gamma(\partial_z u\rvert_w)^2 \neq 0$. Enabling discrete `pfield` wall correction ($k\le 2$) restores $64\to 128$ $L_\infty$ orders to `3.98`, `3.97`, and `3.93`, cutting 128-step max errors from `2.08e-07` to `4.66e-11`, `3.65e-11`, and `4.34e-11`.
+Corrected Fisher–KPP orders on the last interval are AM2 2.00, AM4 4.27, EAM4_PEC 3.80, AB4_AM4 4.26. For 128 steps, maximum errors for AM4, EAM4-PEC and AB4–AM4 are 3.81e-11, 4.10e-11 and 3.47e-11. In the linear benchmark, the L5 wall correction takes 3.8% to 8.1% of the FGT time.
 
-Note that intermediate-step orders are non-monotone (`AB4–AM4`: `5.34, 2.94, 3.79, 3.93`; `AM4`: `4.11, 3.42, 3.89, 3.98`; `EAM4-PEC`: `4.05, 3.71, 3.88, 3.97`) alongside a nearly $39\times$ swing in final leaf count across $N_T$ (e.g. `AB4–AM4` drops from `10819, 7309, 3859` leaves at $N_T=8,16,32$ to `280, 340` at $N_T=64,128$); the $16\to 32$ dip may reflect the $O(h^3)$ local wall error of the Richardson–Simpson starter (Proposition 2.3(4)) coupled with sharp mesh transitions.
+### 6.5 Variable steps and embedded adaptive control {#en-sec-6-5}
 
-At $N_T=128$, `EAM4-PEC` and `AM4` each use `388` FGT calls (`39.4%` fewer than `AB4–AM4`'s `640`). On uniform L5 (Table 6.11), 1D near-wall correction takes `1.31–9.42 ms/step`, or **`0.50%–1.73%`** of 2D clipped FGT time (`~4.0%` on dynamic semilinear Fisher–KPP, `2.38%–11.29%` on 1D Case 3, and `3.56%–12.48%` on 2D asymmetric waves).
+The incompatible-wall tests use oscillatory time steps on [0, 0.16]. The pulsed test uses a Gaussian envelope centered at 0.075 on [0, 0.20]. Orders compare successive step counts. Total FGT calls include startup and rejected trials.
+
+The ratios of the largest to smallest time steps for 8, 16, 32 and 64 steps are 2.844, 3.362, 3.516, 3.555.
+
+**Table 6.12** Convergence on oscillatory time grids.
+
+|Method|Steps|Step range|Last (total) calls|Max error|Order|RMS error|Order|Wall residual|
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+|EAM3|8|9.14e-03–2.60e-02|2 (18)|4.294e-04|—|3.703e-04|—|4.46e-14|
+||16|3.92e-03–1.32e-02|2 (34)|5.913e-05|2.86|5.138e-05|2.85|2.07e-14|
+||32|1.88e-03–6.60e-03|2 (66)|7.619e-06|2.96|6.649e-06|2.95|2.13e-14|
+||64|9.29e-04–3.30e-03|2 (130)|9.627e-07|2.98|8.420e-07|2.98|7.38e-14|
+|EAM4|8|9.14e-03–2.60e-02|3 (26)|1.409e-05|—|1.193e-05|—|1.14e-13|
+||16|3.92e-03–1.32e-02|3 (50)|6.983e-07|4.33|5.737e-07|4.38|1.18e-15|
+||32|1.88e-03–6.60e-03|3 (98)|4.431e-08|3.98|2.647e-08|4.44|2.06e-15|
+||64|9.29e-04–3.30e-03|3 (194)|3.062e-09|3.86|1.592e-09|4.06|6.25e-16|
+|SEMI_IMPLICIT_PT|8|9.14e-03–2.60e-02|3 (28)|4.584e-04|—|2.488e-04|—|1.31e-14|
+||16|3.92e-03–1.32e-02|3 (52)|3.786e-05|3.60|2.074e-05|3.58|7.24e-15|
+||32|1.88e-03–6.60e-03|3 (100)|2.611e-06|3.86|1.436e-06|3.85|1.56e-14|
+||64|9.29e-04–3.30e-03|3 (196)|1.693e-07|3.95|9.327e-08|3.94|1.32e-14|
+|SEMI_PC_AB_AM|8|9.14e-03–2.60e-02|4 (35)|3.198e-04|—|1.672e-04|—|2.20e-14|
+||16|3.92e-03–1.32e-02|4 (67)|3.573e-05|3.16|1.910e-05|3.13|6.91e-15|
+||32|1.88e-03–6.60e-03|4 (131)|2.586e-06|3.79|1.405e-06|3.76|1.55e-14|
+||64|9.29e-04–3.30e-03|4 (259)|1.692e-07|3.93|9.272e-08|3.92|1.31e-14|
+|SEMI_PC_EAM|8|9.14e-03–2.60e-02|3 (28)|5.929e-04|—|3.227e-04|—|1.87e-07|
+||16|3.92e-03–1.32e-02|3 (52)|4.277e-05|3.79|2.743e-05|3.56|1.47e-08|
+||32|1.88e-03–6.60e-03|3 (100)|2.368e-06|4.17|1.570e-06|4.13|7.14e-10|
+||64|9.29e-04–3.30e-03|3 (196)|1.432e-07|4.05|9.395e-08|4.06|2.54e-11|
+
+**Table 6.13** Embedded error control on the pulsed source. Calls per trial include startup and rejected trials.
+
+|Method|Tolerance|Accepted / rejected|Calls/trial (total)|Step range|Max error|RMS error|Wall residual|
+|---|---:|---:|---:|---|---:|---:|---:|
+|SIMPSON|1.0e-03|39 / 6|2.000 (90)|2.42e-03–2.35e-02|6.726e-05|3.475e-05|1.01e-14|
+||2.0e-04|62 / 7|2.000 (138)|1.40e-03–3.71e-02|4.044e-06|2.117e-06|8.26e-15|
+||4.0e-05|103 / 6|2.000 (218)|8.17e-04–1.99e-02|9.004e-07|4.739e-07|1.57e-15|
+||8.0e-06|172 / 7|2.000 (358)|4.77e-04–2.43e-02|2.910e-08|1.750e-08|4.41e-15|
+|EAM3|1.0e-03|39 / 7|2.000 (92)|2.40e-03–2.13e-02|2.542e-03|1.287e-03|6.41e-16|
+||2.0e-04|63 / 10|2.000 (146)|1.40e-03–1.63e-02|5.916e-04|3.000e-04|9.56e-15|
+||4.0e-05|103 / 9|2.000 (224)|8.16e-04–2.63e-02|2.461e-04|1.250e-04|9.95e-15|
+||8.0e-06|173 / 10|2.000 (366)|4.77e-04–1.51e-02|6.100e-05|3.094e-05|1.03e-15|
+|EAM4|1.0e-03|31 / 6|2.919 (108)|3.47e-03–2.00e-02|1.413e-03|7.249e-04|1.53e-15|
+||2.0e-04|44 / 8|2.923 (152)|2.30e-03–1.54e-02|2.379e-04|1.210e-04|1.03e-14|
+||4.0e-05|63 / 10|2.959 (216)|1.55e-03–1.43e-02|1.178e-04|6.084e-05|7.21e-15|
+||8.0e-06|91 / 9|2.970 (297)|1.05e-03–1.86e-02|2.534e-05|1.304e-05|1.11e-14|
+
+![Figure 6.8: Linear and semilinear convergence on variable grids and the pulsed-source tolerance sweep. Orders in panel (a) use the last two grids.](../../../assets/moi-fgt-forced/figures/fig_varstep_adapt_dt.png)
 
 ## 7. Conclusions, Scope, Future Work, and References {#en-sec-7}
 
 ### 7.1 Summary and Reproducibility {#en-sec-7-1}
 
-1. **Target-clipped MOI heat potentials with left-endpoint merging**: Combining `moi_adaptive:adaptive_heat(..., MOI_CLIP)` with left-endpoint linear merging yields elliptic-solver-free Gauss/Lobatto single-step and Lawson-type Adams multistep integrators requiring **1, 2, and 3** 2D FGT calls per steady step for 2nd-order trapezoidal, 4th-order Simpson, and 4th-order `EAM4-PEC` (tested on Fisher–KPP reaction, matching `AM4`).
-2. **Order-reduction analysis and closed-form 1D short-time correction**: Even normal-derivative jumps under odd reflection cap uncorrected errors at $O(\Delta t^{k_0+1})$ ($L_\infty$) and $O(\Delta t^{k_0+5/4})$ ($L_2$), while spatial scale separation eliminates logarithmic loss on the critical $(p-1,0)$ principal term (remaining $k+q=p-1$ terms pending). Using $\partial_s\mathcal{J}_{m+1} = \mathcal{J}_m$ yields finite closed-form moments $\mu_{k,q}(\zeta,h)$, recovers $O(h^p)$ in $W^{p,\infty}((0,S); L_\infty(D))$ via pointwise Peano bounds, and cancels closed-rule wall residuals identically.
+1. Merging the left endpoint avoids redundant propagation at a common lag. Table 5.5 lists the complete step times and call counts.
+2. Tables 6.1–6.13 compare wall correction, variable stepping and nonlinear treatment. Finite wall probes and observed orders apply to the tested intervals and grids.
 3. **Operating regime**: Requires piecewise smoothness of $f$ across the near-wall strip and distinct slice timestamps in Algorithm 4.1, with finest mesh $2^{-L_{\max}} \lesssim 0.5\sqrt{4ds_{\min}}$ recommended at tiny $\Delta t$; discrete `pfield` extraction fixes $k \le 2$ on $K=8$ leaves for $p \le 4$.
 
-**Reproducibility and archive provenance**: `write_reports.py` and `write_report_en.py` render `reports/REPORT.md` and `reports/REPORT_EN.md` directly from `data/*.json`. Note that `run_report.py --render-only` overwrites source/artifact hashes and `selftest` output in `data/current.json` without rerunning convergence/timing suites, while pre-fix aliasing/branch numbers in Section 6.3.3 and unfixed `max_lev = 7, 8` rows in Table 6.9 originate from `data/audit_prefix_baseline.json` (merged into `data/audit_verification.json` by `run_audit_supp_exp.py`). Full clean-room reproduction:
+The following commands separate convergence runs from serial benchmarks. The campaign caches successful raw solves by executable hash and numerical arguments. Move build/campaign aside to repeat the measurements. Rendering reconstructs spectral references, plots and both reports.
 
-```powershell
-python build.py ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-$env:OMP_NUM_THREADS = "1"
-.\build\forced_check.exe selftest ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python run_report.py --fresh ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python run_wall_corr_exp.py --fresh ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python run_audit_supp_exp.py --fresh ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python plot_wall_corr_supp.py ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python write_reports.py ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python write_report_en.py ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python export_pdf.py reports/REPORT.md ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-python export_pdf.py reports/REPORT_EN.md ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-```
+The campaign verified all 461 convergence runs, 62 supplementary audit jobs, 5 serial timing batches, two selftests and one variable-step sweep. The measurement manifest in `data/campaign.json` identifies each driver, its SHA-256 digest, the arguments and the measurement interval.
+
+The eight-step EAM4 moving-spot solve initially exceeded tree capacity. The successful rerun started at level 4 with a maximum of 12, allowing 131072 physical and 524288 extended boxes. The FGT and tree tolerances stayed at 1e-10 and 1e-11. The supplement uses larger grids for selected GL tests.
+
+~~~powershell
+python -B build.py
+.\build\forced_ops_guards.exe
+python -B run_campaign.py checked
+python -B run_campaign.py selftest
+python -B run_campaign.py accuracy --workers 3
+python -B run_campaign.py audit
+python -B run_campaign.py varstep
+python -B run_campaign.py timing
+python -B run_campaign.py render
+~~~
 
 ### 7.2 Known Limitations and Future Directions {#en-sec-7-2}
 
-1. **Two near-wall implementation refinements**: (a) Replace Algorithm 4.2 Step 3's adjacent-order ratio gate—which can misclassify a leading nonzero $c_4$ when $c_0 = c_2 = 0$ (Section 4.1)—with an absolute threshold scaled by global $\lVert f\rVert$; (b) Scale Algorithm 4.1's slice-cache timestamp tolerance with $h$ (or index by `(step_idx, node_idx)` plus a distinct-timestamp assertion) to prevent divided-difference collisions when $h \lesssim 10^{-13}\max(1,\lvert t_n\rvert)$ (Section 4.2).
-2. **Starter order, $k \le p - 2$ truncation, and extended benchmarks**: (a) Upgrade `step_semi_rich_simpson` ($O(h^3)$ local wall error in Proposition 2.3(4)) via `GL-3` startup on explicit forcing or finer substeps on semilinear runs; (b) Cap explicit-source corrections at $k \le p - 2$ (Remark 3.2) to avoid $c_{10}$ ill-conditioning and investigate `GL-3`'s `4.09e-11` plateau in Table 6.4; (c) Implement and benchmark advective nonlinearities $-\boldsymbol{u}\cdot\nabla\theta$ with `EAM4-PEC`, pre-estimate `extra_levels` from $\sqrt{4ds}$ to avoid Table 6.8 retries, separate measurement-time vs. render-time hashes, log per-step clamping counts, and extend Table 6.7 into the asymptotic regime $N_T = 256, 512$.
-3. **Semigroup recursion and single-call multi-density (`nd = 3`) FGT merging (unimplemented)**: Using $H((k+1)h) = H(h)H(kh)$ with auxiliary fields $g_1^{(n)} := H(h)f_{n-1}$ and $g_2^{(n)} := H(2h)f_{n-2} = H(h)g_1^{(n-1)}$ rewrites 4th-order history accumulation and auxiliary updates at the same variance $\delta = 4dh$:
+1. **Very short steps and a leading fourth derivative**. The regression tests distinguish wall samples separated by $10^{-14}$ and retain a fourth derivative of 24 when the zeroth and second derivatives vanish on both walls.
+2. **Starter order, $k \le p - 2$ truncation, and extended benchmarks**: (a) Upgrade `step_semi_rich_simpson` ($O(h^3)$ local wall error in Proposition 2.3(4)) via `GL-3` startup on explicit forcing or finer substeps on semilinear runs; (b) Cap explicit-source corrections at $k \le p - 2$ (Remark 3.2) to avoid $c_{10}$ ill-conditioning and quantify its effect on GL-3; (c) Implement and benchmark advective nonlinearities $-\boldsymbol{u}\cdot\nabla\theta$ with `EAM4-PEC`, pre-estimate `extra_levels` from $\sqrt{4ds}$ to avoid Table 6.8 retries, log per-step clamping counts, and extend Table 6.7 into the asymptotic regime $N_T = 256, 512$.
+3. **Semigroup recursion for fixed-step history merging (optional extension beyond the implemented `nd = 2` batch call)**: With four-quadrant source parity synthesis, persistent workspace pooling, and `adaptive_heat_vec` (`nd = 2`), L5 plane-wave `EAM4` already achieves a `3.56×` full-step cost multiple and 4 calls/step in `AB4–AM4`. On strictly uniform steps, Using $H((k+1)h) = H(h)H(kh)$ with auxiliary fields $g_1^{(n)} := H(h)f_{n-1}$ and $g_2^{(n)} := H(2h)f_{n-2} = H(h)g_1^{(n-1)}$ rewrites 4th-order history accumulation and auxiliary updates at the same variance $\delta = 4dh$:
 
-    $$
-    S_{\text{hist}} = H(h)\!\left(u_n + \frac{19}{24}h f_n - \frac{5}{24}h g_1^{(n)} + \frac{1}{24}h g_2^{(n)}\right), \qquad g_1^{(n+1)} = H(h)f_n, \qquad g_2^{(n+1)} = H(h)g_1^{(n)},
-    $$
+$$
+S_{\text{hist}} = H(h)\!\left(u_n + \frac{19}{24}h f_n - \frac{5}{24}h g_1^{(n)} + \frac{1}{24}h g_2^{(n)}\right), \qquad g_1^{(n+1)} = H(h)f_n, \qquad g_2^{(n+1)} = H(h)g_1^{(n)},
+$$
 
-    which BoxFGT's multi-density `nd = 3` mode could evaluate in **1 `MOI_CLIP` call** on the union tree, sharing tree traversal, colleague lists, and M2L shifts to substantially reduce `EAM4`'s current `7.14×` unit-cell multiple (subject to union-tree leaf-count and two-step coarsening perturbation trade-offs).
+   which BoxFGT's multi-density `nd = 3` mode could evaluate in **1 `MOI_CLIP` call** on the union tree, sharing tree traversal, colleague lists, and M2L shifts to reduce the measured cost of `EAM4` (subject to union-tree leaf-count and two-step coarsening perturbation trade-offs).
 
 ### 7.3 References {#en-sec-7-3}
 
