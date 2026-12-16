@@ -94,6 +94,15 @@ hide:
         <span class="friend-domain">vegetablefj.github.io/blog</span></span>
       </a>
     </li>
+    <li>
+      <a href="https://simplicialcat.github.io/" target="_blank" rel="noopener noreferrer" class="friend-link">
+        <span class="friend-avatar" aria-hidden="true" data-initial="单"><img src="https://simplicialcat.github.io/simplopedia.svg" alt="" width="48" height="48" loading="lazy" onerror="this.remove()"></span>
+        <span class="friend-text">
+        <span class="friend-name">单纯猫</span>
+        <span class="friend-desc">Simplicial Cat</span>
+        <span class="friend-domain">simplicialcat.github.io</span></span>
+      </a>
+    </li>
   </ul>
 
   <section class="friend-data" aria-labelledby="friend-data-title">
