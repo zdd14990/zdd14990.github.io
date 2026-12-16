@@ -103,6 +103,15 @@ hide:
         <span class="friend-domain">simplicialcat.github.io</span></span>
       </a>
     </li>
+    <li>
+      <a href="https://erinye914.github.io/academic-homepage-public/" target="_blank" rel="noopener noreferrer" class="friend-link">
+        <span class="friend-avatar" aria-hidden="true" data-initial="A"></span>
+        <span class="friend-text">
+        <span class="friend-name">Amiro Erin Ye</span>
+        <span class="friend-desc">超时空辉夜姬真的很好看</span>
+        <span class="friend-domain">erinye914.github.io/academic-homepage-public</span></span>
+      </a>
+    </li>
   </ul>
 
   <section class="friend-data" aria-labelledby="friend-data-title">
