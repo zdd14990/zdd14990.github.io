@@ -60,7 +60,7 @@ hide:
     </li>
     <li>
       <a href="https://yyhmuke.com/" target="_blank" rel="noopener noreferrer" class="friend-link">
-        <span class="friend-avatar" aria-hidden="true" data-initial="M"><img src="https://github.com/SilenceMuke.png?size=96" alt="" width="48" height="48" loading="lazy" onerror="this.remove()"></span>
+        <span class="friend-avatar" aria-hidden="true" data-initial="M"><img src="https://yyhmuke.com/favicon.ico" alt="" width="48" height="48" loading="lazy" onerror="this.remove()"></span>
         <span class="friend-text">
         <span class="friend-name">Muke_慕可</span>
         <span class="friend-desc">南开大神</span>
