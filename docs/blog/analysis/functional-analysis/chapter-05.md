@@ -1,7 +1,8 @@
 ---
 title: 第五章：有界自伴与正规算子的谱理论
 date: 2026-10-04
-description: 从有限维截断建立连续函数演算，用循环子空间证明谱定理，并理解投影值测度、Borel 演算与平均遍历定理。
+updated: 2026-12-20
+description: 建立正交投影与闭子空间对应、正规正泛函、有界自伴与伴随交换正规算子的 Borel 函数演算及唯一性、平均遍历定理、乘法算子谱定理与 Carathéodory–Toeplitz 定理。
 hide:
   - navigation
 categories:
@@ -16,1012 +17,561 @@ tags:
 
 # 第五章：有界自伴与正规算子的谱理论 { #chapter-05 }
 
-## 1. 为什么对角化要变成积分 { #section-1 }
+有限维自伴矩阵总能按特征向量正交对角化，但 $L^2([0,1])$ 上的坐标乘法 $(Tf)(x)=xf(x)$ 没有任何非零特征向量。无穷维谱理论用两套等价语言取代对角矩阵：一套是**Borel 函数演算**，用函数的收敛性控制算子的收敛性；另一套是**乘法算子谱定理**，通过循环分解把伴随交换的正规算子组同时酉化为 $\bigoplus_\alpha L^2(X,\mu_\alpha)$ 上的函数乘法。
 
-有限维自伴矩阵有 $T=\sum_j\lambda_jP_j$。但在 $L^2[0,1]$ 上，乘法算子
+## 1. 正交投影、闭子空间与部分等距（§5.2 与 † 题 5.2） { #topic-5-2-1 }
 
-$$
-(Tf)(x)=xf(x)
-$$
+!!! note "本章考纲范围与复习主线"
 
-没有非零特征向量：$Tf=\lambda f$ 要求 $f$ 只支撑在单点 $\{\lambda\}$，而该集合的 Lebesgue 测度为零。
+    - **核心考纲**：**§5.2**（投影与闭子空间的保序/正交对应，不含节末单调投影网）、**§5.3.2**（正规正泛函）、**§5.5**（定理 5.5.17 单个有界自伴算子的 Borel 函数演算，核心是“用函数收敛控制算子收敛”）、**§5.7**（多个伴随交换有界正规算子的 Borel 函数演算与唯一性）、**§5.8**（由唯一性推复合法则与去变量法则、联合谱与特征值的刻画及区别）、**§5.9**（平均遍历定理的**酉算子情形**）、**§5.10**（乘法算子版本谱定理的两步证明与本质值域联合谱刻画），以及 **$\dagger$ 题 5.2（部分等距）** 与 **波浪线题 5.6（Carathéodory–Toeplitz 定理）**。
+    - **免考延伸**：§5.1、§5.2 末单调投影网、§5.3 其余小节、§5.4、§5.5.1 与 §5.5.5（投影值 Stieltjes 积分形式的 Riesz 谱定理仅作动机，不考）、§5.6 以及 §5.11 单生成元编码均不在期末范围内，收束于 §7 折叠框。
 
-因此，谱理论不能只寻找特征向量。更合适的问题是：能否把算子化为“乘以一个函数”？这个模型允许连续谱，并把对角求和自然推广为谱积分。
+谱理论之所以能把测度论和 Hilbert 空间几何连接起来，是因为有界 Borel 函数中的示性函数 $\mathbf 1_E$ 在函数演算下恰好变成**正交投影**，从而把谱集的子集翻译成 Hilbert 空间的闭线性子空间。
 
-## 2. 谱与预解式 { #section-2 }
+!!! theorem "定理：正交投影与闭子空间的保序、正交对应（定理 5.2.3–推论 5.2.6）"
 
-!!! definition "谱"
+    设 $H$ 是 Hilbert 空间。称 $P\in\mathcal L(H)$ 为**投影算子**（正交投影），若 $P^2=P=P^*$。映射 $P\mapsto\operatorname{Ran}P$ 给出 $H$ 上全体投影算子与全体闭线性子空间之间的一一对应，且对任意投影 $P,Q\in\mathcal L(H)$：
 
-    对 $T\in\mathcal B(H)$，预解集与谱分别是
+    1. **保序等价刻画（定理 5.2.4）**：以下五条等价：
 
-    $$
-    \rho(T)=\{z\in\mathbb C:zI-T\text{ 有有界双侧逆}\},
-    \qquad\sigma(T)=\mathbb C\setminus\rho(T).
-    $$
+       $$
+       \operatorname{Ran}P\subseteq\operatorname{Ran}Q
+       \iff QP=P
+       \iff PQ=P
+       \iff P\le Q
+       \iff \forall\xi\in H,\ \|P\xi\|\le\|Q\xi\|.
+       $$
 
-    写 $R(z,T)=(zI-T)^{-1}$。全篇预解式采用 $zI-T$ 的符号，因此预解恒等式为
+       当 $P\le Q$ 时，$Q-P$ 也是投影算子，且 $\operatorname{Ran}(Q-P)=\operatorname{Ran}Q\cap(\operatorname{Ran}P)^\perp$（推论 5.2.6）。
+    2. **正交等价刻画（推论 5.2.5）**：以下四条等价：
 
-    $$
-    R(z,T)-R(w,T)=(w-z)R(z,T)R(w,T).
-    $$
+       $$
+       \operatorname{Ran}P\perp\operatorname{Ran}Q
+       \iff QP=0
+       \iff PQ=0
+       \iff P+Q\le I.
+       $$
 
-!!! theorem "Neumann 级数与自伴算子的实谱"
-
-    若 $|z|>\|T\|$，则
-
-    $$
-    R(z,T)=\sum_{n=0}^\infty z^{-n-1}T^n.
-    $$
-
-    若 $T=T^*$，则 $\sigma(T)\subset[-\|T\|,\|T\|]$，并且对非实 $z$，$\|R(z,T)\|\le1/|\operatorname{Im}z|$。
-
-??? proof "证明"
-
-    当 $\|T/z\|<1$ 时，几何级数在算子范数下收敛，乘以 $I-T/z$ 后望远镜相消，得到双侧逆。这同时证明预解集是开集。
-
-    对自伴 $T$，$\langle x,Tx\rangle$ 为实数，故
-
-    $$
-    \|(T-zI)x\|\|x\|
-    \ge|\operatorname{Im}\langle x,(T-zI)x\rangle|
-    =|\operatorname{Im}z|\|x\|^2.
-    $$
-
-    这给出单射、像闭和逆的估计。像的正交补是 $\ker(T-\overline zI)=0$，所以像又稠密，因而等于 $H$。非实 $z$ 都属于预解集。
-
-实谱中的点仍可能不是特征值。对自伴算子有一个有用刻画：$\lambda\in\sigma(T)$ 当且仅当存在单位向量 $x_n$ 使 $\|(T-\lambda I)x_n\|\to0$。若没有这种近似特征向量，算子有严格下界，像闭且核为零；自伴性又使像稠密，于是可逆。
-
-## 3. 从多项式到连续函数演算 { #section-3 }
-
-设 $T=T^*$，$r\ge\|T\|$，$K=[-r,r]$。多项式演算已经有意义：$p(T)=\sum_ka_kT^k$。关键是得到一个由函数值控制的估计。
-
-!!! theorem "多项式的一致估计"
-
-    $$
-    \|p(T)\|\le\max_{t\in K}|p(t)|.
-    $$
-
-??? proof "证明：有限维截断与强收敛"
-
-    取 Hilbert 正交基，令 $P_F$ 投影到有限个基向量张成的空间，并令 $T_F=P_FTP_F$，视为全空间上的算子。$T_F\to T$ 强收敛，且 $\|T_F\|\le r$。
-
-    $T_F$ 在 $P_FH$ 上是有限维自伴矩阵，在正交补上为零。有限维谱定理给出 $\|p(T_F)\|\le\max_K|p|$，正交补上则取值 $p(0)$，也满足同一界。
-
-    第三章的乘积估计保证 $p(T_F)x\to p(T)x$。对每个 $x$ 取极限，即得 $\|p(T)x\|\le\max_K|p|\|x\|$。
-
-由多项式一致稠密性，对于 $f\in C(K)$，任取 $p_n\to f$ 一致，定义
-
-$$
-f(T)=\lim_np_n(T).
-$$
-
-估计保证极限存在且与选择无关。得到含幺的 $*$-同态
-
-$$
-\pi:C(K)\to\mathcal B(H),\qquad
-(fg)(T)=f(T)g(T),\quad\overline f(T)=f(T)^*.
-$$
-
-若 $f\ge0$，对连续函数 $\sqrt f$ 演算，便有 $f(T)=\sqrt f(T)^*\sqrt f(T)\ge0$。注意正性来自平方根，而不是从“把变量代成算子”的形式记号自动得到。
-
-## 4. 用循环子空间证明谱定理 { #section-4 }
-
-### 4.1 每个向量先得到一个标量测度 { #section-4-1 }
-
-对 $v\in H$，定义正泛函
-
-$$
-\Lambda_v(f)=\langle v,f(T)v\rangle.
-$$
-
-Riesz–Markov 定理给出唯一正测度 $\mu_v$，使
-
-$$
-\langle v,f(T)v\rangle=\int_Kf(t)\,\mathrm{d}\mu_v(t),
-\qquad\mu_v(K)=\|v\|^2.
-$$
-
-若取 $f(t)=(z-t)^{-1}$，便得到
-
-$$
-\langle v,R(z,T)v\rangle
-=\int_K\frac{\mathrm{d}\mu_v(t)}{z-t}.
-$$
-
-这是 Hilbert 谱定理的标量预解式形态。第四章由有限谱逼近产生这种测度；这里由连续函数演算产生它。不完备内积空间上的有界 Hermitian 形式也有相应版本：先将形式连续扩张到 Hilbert 完备化，再建立标量表示。
-
-### 4.2 循环模型 { #section-4-2 }
-
-!!! definition "循环子空间与约化子空间"
-
-    $H_v=\overline{\{p(T)v:p\text{ 是多项式}\}}$ 称由 $v$ 生成的循环子空间。它在 $T$ 下不变，自伴性又使 $H_v^\perp$ 不变，因此称约化子空间。
-
-!!! theorem "循环谱模型"
-
-    存在酉映射 $W_v:L^2(K,\mu_v)\to H_v$，使
-
-    $$
-    W_vf=f(T)v\quad(f\in C(K)),
-    \qquad W_vM_t=TW_v,
-    $$
-
-    其中 $M_t$ 表示乘以坐标函数 $t$。
+       此时 $P+Q$ 是投影算子，且 $\operatorname{Ran}(P+Q)=\operatorname{Ran}P\oplus\operatorname{Ran}Q$。
+    3. **交换投影的乘积**：若 $PQ=QP$，则 $PQ$ 也是投影算子，且 $\operatorname{Ran}(PQ)=\operatorname{Ran}P\cap\operatorname{Ran}Q$（特别地，$\operatorname{Ran}(PQ)$ 是闭子空间）。
 
 ??? proof "证明"
 
-    对连续 $f$，
+    由 $P^2=P$ 知 $\operatorname{Ran}P=\ker(I-P)$ 是闭子空间，且 $\langle P\zeta,\xi-P\xi\rangle=\langle\zeta,P(I-P)\xi\rangle=0$，故 $P$ 正是第三章定理 3.4.7 到 $\operatorname{Ran}P$ 的正交投影。
+
+    **(1)** $\operatorname{Ran}P\subseteq\operatorname{Ran}Q\iff$ 对每个 $P\xi$ 有 $Q(P\xi)=P\xi\iff QP=P$；两侧取伴随（因 $P^*=P,Q^*=Q$）得 $\iff PQ=P$。若 $QP=P=PQ$，则 $(Q-P)^2=Q-QP-PQ+P=Q-P=(Q-P)^*$，故 $Q-P$ 是投影，从而 $\langle\xi,(Q-P)\xi\rangle=\|(Q-P)\xi\|^2\ge 0$，即 $P\le Q$；且因 $\|P\xi\|^2=\langle\xi,P\xi\rangle$，正算子序 $P\le Q$ 与范数不等式 $\|P\xi\|\le\|Q\xi\|$ 完全等价。最后若 $\|P\xi\|\le\|Q\xi\|$，则 $\ker Q\subseteq\ker P$，取正交补即得 $\operatorname{Ran}P=(\ker P)^\perp\subseteq(\ker Q)^\perp=\operatorname{Ran}Q$。至于 $\operatorname{Ran}(Q-P)$：若 $\xi\in\operatorname{Ran}Q\cap\ker P$，则 $(Q-P)\xi=\xi-0=\xi$；反之 $\eta=(Q-P)\zeta$ 满足 $Q\eta=(Q-QP)\zeta=\eta$ 且 $P\eta=(PQ-P)\zeta=0$。
+
+    **(2)** $\operatorname{Ran}P\perp\operatorname{Ran}Q\iff\forall\xi,\eta,\ \langle Q\eta,P\xi\rangle=\langle\eta,QP\xi\rangle=0\iff QP=0\iff PQ=(QP)^*=0$。此时 $(P+Q)^2=P+Q$ 为投影，自然满足 $P+Q\le I$；反之若 $P+Q\le I$，即 $P\le I-Q$，由 (1) 得 $\operatorname{Ran}P\subseteq\operatorname{Ran}(I-Q)=\ker Q=(\operatorname{Ran}Q)^\perp$。
+
+    **(3)** 若 $PQ=QP$，则 $(PQ)^2=P^2Q^2=PQ$ 且 $(PQ)^*=Q^*P^*=QP=PQ$，故 $PQ$ 是投影。显然 $\operatorname{Ran}(PQ)\subseteq\operatorname{Ran}P$ 且 $\operatorname{Ran}(PQ)=\operatorname{Ran}(QP)\subseteq\operatorname{Ran}Q$；反之若 $\xi\in\operatorname{Ran}P\cap\operatorname{Ran}Q$，则 $PQ\xi=P\xi=\xi\in\operatorname{Ran}(PQ)$。
+
+!!! warning "两个不交换投影的真题考点：乘积值域未必闭 vs 对称夹心 $PQP$"
+
+    当 $PQ\ne QP$ 时，$PQ$ 不是投影算子，往年期末真题专门从正反两面考查了不交换投影：
+
+    1. **$\operatorname{Ran}(EF)$ 可以不是闭子空间（2026 春季期末真题 T4）**：在无穷维可分 Hilbert 空间 $\mathcal K$（如 $\ell^2(\mathbb Z_+)$）上取一个**稠密定义但非处处定义的无界闭算子** $A$，例如对角算子 $(Ax)_n=nx_n$，$D(A)=\{x\in\ell^2:\sum_{n=1}^\infty n^2|x_n|^2<\infty\}$。在直和空间 $H=\mathcal K\oplus\mathcal K$ 上，$A$ 的图 $G(A)=\{(x,Ax):x\in D(A)\}$ 是闭子空间，$M=\mathcal K\oplus\{0\}$ 也是闭子空间。令 $F=P_{G(A)}$、$E=P_M$（第一分量投影 $E(x,y)=(x,0)$）。因 $G(A)$ 是整个 $H$ 中向量的投影来源，$\operatorname{Ran}F=G(A)$，故
+
+       $$
+       \operatorname{Ran}(EF)=E(\operatorname{Ran}F)=E(G(A))=\{(x,0):x\in D(A)\}=D(A)\oplus\{0\}.
+       $$
+
+       由于 $D(A)$ 在 $\mathcal K$ 中稠密却不等于 $\mathcal K$，$D(A)\oplus\{0\}$ 在 $\mathcal K\oplus\{0\}$ 中稠密且真包含于其中，**绝不是闭子空间**！
+    2. **对称夹心 $T=PQP$ 仍满足 $0\le T\le I$ 且 $\ker(I-PQP)=\operatorname{Ran}P\cap\operatorname{Ran}Q$（2025 秋季期末真题 T3(2)）**：无需假设 $P,Q$ 交换，由于 $(PQP)^*=PQP$ 自伴，且对任意 $\xi\in H$ 有
+
+       $$
+       \langle\xi,PQP\xi\rangle=\langle P\xi,Q(P\xi)\rangle=\|QP\xi\|^2\in[0,\|P\xi\|^2]\subseteq[0,\|\xi\|^2],
+       $$
+
+       故 $0\le PQP\le I$。进一步，若 $PQP\xi=\xi$，将上式与 $\langle\xi,PQP\xi\rangle=\|\xi\|^2$ 对照，迫使两步不等号同时取等：$\|QP\xi\|=\|P\xi\|=\|\xi\|$！由正交分解勾股定理，$\|P\xi\|=\|\xi\|\implies\|(I-P)\xi\|^2=\|\xi\|^2-\|P\xi\|^2=0\implies\xi\in\operatorname{Ran}P$；再由 $\|Q(P\xi)\|=\|P\xi\|$ 同理得 $\xi=P\xi\in\operatorname{Ran}Q$。反之若 $\xi\in\operatorname{Ran}P\cap\operatorname{Ran}Q$，显然 $PQP\xi=\xi$。因此 $\ker(I-PQP)=\operatorname{Ran}P\cap\operatorname{Ran}Q$（结合 §6 习题 1 可证 $(PQP)^n\xrightarrow{\mathrm{SOT}}P_{\operatorname{Ran}P\cap\operatorname{Ran}Q}$，即交替投影法收敛！）。
+
+把酉算子的等距性局部化到一个闭子空间上（在正交补上取零），就得到第七章极分解不可缺少的**部分等距算子**：
+
+!!! problem "定理与习题（† 讲义 Problem 5.2）：部分等距算子的四条等价刻画"
+
+    设 $\Phi\in\mathcal L(\mathcal H,\mathcal K)$。证明下列四条等价：
+
+    1. 存在闭线性子空间 $V\subset\mathcal H,\ W\subset\mathcal K$，使 $\Phi|_V:V\to W$ 是酉映射，且 $\Phi|_{V^\perp}=0$；
+    2. 存在闭线性子空间 $V'\subset\mathcal H,\ W'\subset\mathcal K$，使 $\Phi^*|_{W'}:W'\to V'$ 是酉映射，且 $\Phi^*|_{(W')^\perp}=0$；
+    3. $\Phi^*\Phi$ 是 $\mathcal H$ 上的投影算子；
+    4. $\Phi\Phi^*$ 是 $\mathcal K$ 上的投影算子。
+
+    且当上述条件成立时，子空间唯一确定为
 
     $$
-    \|f(T)v\|^2
-    =\langle v,|f|^2(T)v\rangle
-    =\int|f|^2\,\mathrm{d}\mu_v.
+    \operatorname{Ran}(\Phi^*\Phi)=(\ker\Phi)^\perp=V=V',\qquad \operatorname{Ran}(\Phi\Phi^*)=\operatorname{Ran}\Phi=W=W'.
     $$
 
-    因此该映射在 $L^2$ 等价类上良定义且等距。连续函数在有限 Radon 测度的 $L^2$ 中稠密，所以它唯一扩张到整个 $L^2$。像包含多项式循环向量，且等距像闭，故像等于 $H_v$。
-
-    对连续 $f$，$T f(T)v=(tf)(T)v$。有界性与稠密性将该关系扩张到全部 $L^2$。
-
-### 4.3 全空间上的谱定理 { #section-4-3 }
-
-!!! theorem "有界自伴算子的乘法模型"
-
-    每个有界自伴算子都酉等价于一族 $L^2$ 空间的 Hilbert 直和上逐块乘以实坐标的算子：
-
-    $$
-    H\simeq\bigoplus_{\alpha}L^2(K,\mu_\alpha),
-    \qquad T\simeq\bigoplus_\alpha M_t.
-    $$
+    满足这些条件的 $\Phi$ 称为**部分等距算子（partial isometry）**，$V$ 称为**源空间**（$\Phi^*\Phi=P_V$ 为源投影），$W$ 称为**目标空间**（$\Phi\Phi^*=P_W$ 为目标投影）。
 
 ??? proof "证明"
 
-    选取极大的两两正交循环约化子空间族 $(H_\alpha)$。其正交和的补空间仍在 $T$ 下约化。若补空间非零，其中任意非零向量又生成一个非零循环约化子空间，违反极大性。
-
-    因此它们的正交和就是 $H$。逐块使用上一条定理即可。一般情形的极大家族用 Zorn 引理构造；可分空间可以逐次取一列稠密向量尚未覆盖的分量。
-
-这里“每块乘以 $t$”并不意味着谱没有重数：不同块可能具有相同的谱区间。循环模型的分块并非唯一，抽象函数演算与谱测度却是唯一的。
-
-## 5. 从连续演算到 Borel 演算 { #section-5 }
-
-### 5.1 谱投影如何出现 { #section-5-1 }
-
-在乘法模型中，对 Borel 集 $B\subset K$，乘以 $\mathbf1_B$ 是正交投影。搬回 $H$，记作 $E(B)$。
-
-!!! definition "投影值测度，PVM"
-
-    $E$ 满足 $E(\varnothing)=0$、$E(K)=I$、$E(B)^*=E(B)=E(B)^2$，并且
+    **$(1)\Rightarrow(2)$ 与 $(1)\Rightarrow(3)$**：设 (1) 对闭子空间 $V,W$ 成立。显然 $\ker\Phi=V^\perp$，$\operatorname{Ran}\Phi=W$。对任意 $\eta=\eta_W+\eta_{W^\perp}\in W\oplus W^\perp$ 与 $\xi=\xi_V+\xi_{V^\perp}\in V\oplus V^\perp$，
 
     $$
-    E(B)E(C)=E(B\cap C).
+    \langle\Phi^*\eta,\xi\rangle=\langle\eta_W+\eta_{W^\perp},\Phi\xi_V\rangle=\langle\eta_W,\Phi|_V\xi_V\rangle_W=\langle(\Phi|_V)^{-1}\eta_W,\xi_V\rangle_V=\langle(\Phi|_V)^{-1}\eta_W,\xi\rangle,
     $$
 
-    对两两不交的 $B_n$，有
+    其中用到 $(\Phi|_V)^*=(\Phi|_V)^{-1}:W\to V$ 是酉映射。故 $\Phi^*|_{(W)^\perp}=0$ 且 $\Phi^*|_W=(\Phi|_V)^{-1}:W\xrightarrow{\sim}V$ 是酉映射，取 $V'=V,W'=W$ 即得 (2)。进一步，对 $\xi=\xi_V+\xi_{V^\perp}$ 有 $\Phi^*\Phi\xi=\Phi^*(\Phi|_V\xi_V)=(\Phi|_V)^{-1}(\Phi|_V\xi_V)=\xi_V=P_V\xi$，故 $\Phi^*\Phi=P_V$ 是投影算子且 $\operatorname{Ran}(\Phi^*\Phi)=V$，证得 (3)。
+
+    由 $\Phi^{**}=\Phi$ 的对称性，将上述论证用于 $\Phi^*$ 立即得到 $(2)\Rightarrow(1)$、$(2)\Rightarrow(4)$ 且 $\Phi\Phi^*=P_{W'}$，从而 $V=(\ker\Phi)^\perp=V'$，$W=\operatorname{Ran}\Phi=W'$。
+
+    **$(3)\Rightarrow(1)$（同理 $(4)\Rightarrow(2)$）**：设 $P:=\Phi^*\Phi$ 是投影算子（$P^2=P=P^*$），令闭子空间 $V:=\operatorname{Ran}P$。
+
+    - 对任意 $\xi\in V^\perp=\ker P$，有 $\|\Phi\xi\|^2=\langle\xi,\Phi^*\Phi\xi\rangle=\langle\xi,P\xi\rangle=0\implies\Phi\xi=0$，即 $\Phi|_{V^\perp}=0$；
+    - 对任意 $\xi\in V=\operatorname{Ran}P$（即 $P\xi=\xi$），有 $\|\Phi\xi\|^2=\langle\xi,P\xi\rangle=\|\xi\|^2$，即 $\Phi|_V$ 是线性等距！因 $V$ 完备，等距像 $W:=\Phi(V)$ 在 $\mathcal K$ 中完备从而是闭子空间，且 $\Phi|_V:V\to W$ 为满射等距（酉映射），证得 (1)。将 $\Phi$ 换为 $\Phi^*$ 即由 (4) 得 (2)。
+
+## 2. 正规正泛函与单个有界自伴算子的 Borel 函数演算 { #topic-5-3-1 }
+
+### 2.1 正规正泛函：从连续函数到有界 Borel 函数的标量桥梁
+
+对紧集 $X$（如 $[-r,r]$ 或 $\mathbb C^N$ 中的紧集），多项式一致逼近只能到达连续函数代数 $C(X)$，而谱投影 $\mathbf 1_E(T)$ 需要有界 Borel 函数代数 $\mathrm{Bor}_b(X)$。在标量泛函层面，把 $C(X)$ 唯一推到 $\mathrm{Bor}_b(X)$ 的条件是保持有界非负递增序列的极限（即单调收敛定理的抽象化）。
+
+!!! definition "定义：正规正泛函（定义 5.3.1）"
+
+    设 $X$ 是拓扑空间。含幺星代数 $\mathrm{Bor}_b(X)$ 上的正线性泛函 $\Lambda:\mathrm{Bor}_b(X)\to\mathbb C$（$f\ge 0\implies\Lambda(f)\ge 0$）称为**正规的（normal）**，若对 $\mathrm{Bor}_b(X)$ 中任意点态单调递增且一致有界的非负函数列 $0\le f_n\uparrow f\in\mathrm{Bor}_b(X)$，都有
 
     $$
-    E\left(\bigcup_nB_n\right)x=\sum_nE(B_n)x
+    \lim_{n\to\infty}\Lambda(f_n)=\Lambda(f).
     $$
 
-    在向量范数下收敛，即强算子意义的可数可加性。一般并非算子范数可加。
+!!! theorem "定理：正规正泛函与有限 Borel 测度及稠密星子代数延拓（§5.3.2：5.3.2–5.3.5）"
 
-对任意有界 Borel 函数，定义 $f(T)$ 为各块的 $M_f$，或写成
+    1. **与测度一一对应（命题 5.3.2）**：在任意可测空间 $X$ 上，$\Lambda_\mu(f)=\int_X f\,\mathrm{d}\mu$（逆映射 $\mu(E)=\Lambda(\mathbf 1_E)$）给出有限正 Borel 测度 $\mu$ 与 $\mathrm{Bor}_b(X)$ 上正规正泛函之间的一一对应。（例如推前测度 $\Phi_*\mu$ 对应正规正泛函 $g\mapsto\int_X(g\circ\Phi)\,\mathrm{d}\mu$，例 5.3.3。）
+    2. **从紧空间连续函数与分离点星子代数唯一延拓（定理 5.3.4, 推论 5.3.5）**：设 $X$ 是**第二可数紧 Hausdorff 空间**，$A\subset C(X)$ 是含幺、共轭封闭（星子代数）且分离点的子代数。则限制映射
+
+       $$
+       \big\{\mathrm{Bor}_b(X)\text{ 上的正规正泛函}\big\}\xrightarrow{\ \sim\ }\big\{C(X)\text{ 上的正泛函}\big\}\xrightarrow{\ \sim\ }\big\{A\text{ 上的正泛函}\big\}
+       $$
+
+       均为保持非负线性组合的一一对应。
+
+??? proof "证明"
+
+    **(1)** 给定有限正测度 $\mu$，单调收敛定理保证 $\Lambda_\mu$ 正规。反之给定正规正泛函 $\Lambda$，令 $\mu(E):=\Lambda(\mathbf 1_E)\in[0,\Lambda(1)]$。对两两不交 Borel 集列 $(E_k)_{k=1}^\infty$，部分和示性函数 $\sum_{k=1}^n\mathbf 1_{E_k}\uparrow\mathbf 1_{\bigcup_{k=1}^\infty E_k}$，由线性性与正规性立得可数可加性 $\mu(\bigcup_{k=1}^\infty E_k)=\sum_{k=1}^\infty\mu(E_k)$。于是 $\Lambda$ 与 $\int\cdot\,\mathrm{d}\mu$ 在可测简单函数上相等；每个非负有界 Borel 函数 $f$ 可被简单函数列 $0\le s_n\uparrow f$ 逐点单调递增逼近，两边同时取正规/单调极限即在非负函数上相等，再拆实虚部与正负部推广到整个 $\mathrm{Bor}_b(X)$。
+
+    **(2)** 由第一章 Stone–Weierstrass 定理，$A$ 在 $C(X)$ 中一致稠密，且 $C(X)$ 中每个非负函数 $f\ge 0$ 均可写成 $(\sqrt f)^*\sqrt f$。由**第四章命题 4.5.1 与定理 4.5.2**，$A$ 上的正泛函自动一致范数有界且唯一保正延拓到 $C(X)$。再对 $C(X)$ 上的正泛函调用第一章 Riesz–Markov 定理（定理 1.7.6），得到唯一的有限正 Radon 测度 $\mu$；由于 **$X$ 是第二可数紧 Hausdorff 空间**，第一章定理 1.7.8 保证 $X$ 上有限正 Borel 测度与有限正 Radon 测度完全相同！结合 (1) 即得与 $\mathrm{Bor}_b(X)$ 上正规正泛函的一一对应。（注 5.3.6：在非第二可数紧/LCH 空间上，需将“正规”替换为“由有限 Radon 测度积分表示”，记为 Radon 正泛函；本课程在第二可数空间上两者等价。）
+
+### 2.2 用函数的收敛性控制算子的收敛性：定理 5.5.17 { #topic-5-5-1 }
+
+现在将 §2.1 的标量泛函延拓升级为**算子值含幺 $*$-同态**延拓。考纲一再强调这部分的灵魂技术：**用函数的收敛性控制算子的收敛性**——函数的一致收敛控制算子范数收敛，函数在全体有限 Radon 测度下的 $L^2$ 收敛（或有界逐点序列收敛）控制算子的 $\mathrm{SOT}/\mathrm{SOT}^*$ 收敛！
+
+!!! definition "定义：含幺星代数的正规酉表示与普遍 $L^2$ 拓扑（§5.5.3–5.5.10）"
+
+    设 $X$ 是第二可数紧（或 LCH）空间，$H$ 是 Hilbert 空间。
+
+    1. 含幺星代数 $B\subset\ell^\infty(X)$ 的**酉表示**（即完备有界预酉表示）是满足 $\pi(1)=I$、$\pi(fg)=\pi(f)\pi(g)$、$\pi(\overline f)=\pi(f)^*$ 的线性映射 $\pi:B\to\mathcal L(H)$。若对点态非负 $f\in B$ 恒有 $\pi(f)\ge 0$，称 $\pi$ 为**正表示**（当 $B=C(X)$ 或 $\mathrm{Bor}_b(X)$ 时，$f\ge 0\implies f=|g|^2\implies\pi(f)=\pi(g)^*\pi(g)\ge 0$ 自动为正；且正性由 $0\le|f|^2\le\|f\|_\infty^2 1$ 直接给出 **$\|\pi(f)\|\le\|f\|_\infty$**，命题 5.5.6 & 5.5.16）。
+    2. $\mathrm{Bor}_b(X)$ 的酉表示 $\pi$ 称为**正规的（normal）**，若对每个 $\xi\in H$，对角标量正泛函 $\Lambda_\xi(f):=\langle\xi,\pi(f)\xi\rangle$ 是正规正泛函（即存在唯一有限正 Borel/Radon 测度 $\mu_\xi$，称为**向量谱测度**，使 $\langle\xi,\pi(f)\xi\rangle=\int_X f\,\mathrm{d}\mu_\xi$）。
+    3. $\mathrm{Bor}_b(X)$ 上的**普遍 $L^2$ 拓扑（universal $L^2$ topology）**由全体有限正 Radon 测度 $\mu$ 对应的半范数族 $f\mapsto\|f\|_{L^2(\mu)}$ 共同诱导：网 $f_\alpha\to f$ 普遍 $L^2$ 收敛 $\iff$ 对**每一个**有限正 Radon 测度 $\mu$ 都有 $\int_X|f_\alpha-f|^2\,\mathrm{d}\mu\to 0$。
+
+为什么普遍 $L^2$ 拓扑如此好用？因为在正规酉表示 $\pi$ 下，对每个固定向量 $\xi\in H$，一句话计算：
 
 $$
-f(T)=\int_Kf(t)\,\mathrm{d}E(t).
+\|(\pi(f_\alpha)-\pi(f))\xi\|^2
+=\langle\xi,\pi(\overline{f_\alpha-f})\pi(f_\alpha-f)\xi\rangle
+=\langle\xi,\pi(|f_\alpha-f|^2)\xi\rangle
+=\int_X|f_\alpha-f|^2\,\mathrm{d}\mu_\xi!
 $$
 
-它保留乘积、共轭和单位元。简单函数的积分是 $\sum_jc_jE(B_j)$，一般有界 Borel 函数可用简单函数一致逼近。并且
+因此：**$f_\alpha\to f$ 普遍 $L^2$ 收敛（特别地，一致有界函数列 $f_n\to f$ 逐点收敛，由控制收敛定理）立即推出 $\pi(f_\alpha)\xrightarrow{\mathrm{SOT}^*}\pi(f)$**（命题 5.5.15，对 $\overline{f_\alpha}\to\overline f$ 再用一次即得伴随也强收敛）！
 
-$$
-\|f(T)x\|^2=\int_K|f|^2\,\mathrm{d}\mu_x,
-\qquad\mu_x(B)=\langle x,E(B)x\rangle.
-$$
+!!! theorem "定理：算子值矩定理与单个有界自伴算子的 Borel 函数演算（定理 5.5.13, 定理 5.5.17）"
 
-!!! note "为什么演算与分块无关"
+    1. **算子值延拓定理（定理 5.5.13）**：设 $X$ 是第二可数紧 Hausdorff 空间，$A\subset C(X)$ 是含幺、共轭封闭且分离点的星子代数。则 $A$ 的每个**正**酉表示 $\pi:A\to\mathcal L(H)$ 都**唯一**延拓为 $\mathrm{Bor}_b(X)$ 的正规酉表示 $\widehat\pi:\mathrm{Bor}_b(X)\to\mathcal L(H)$。
+    2. **单个有界自伴算子的 Borel 函数演算（定理 5.5.17，考纲核心目标）**：设 $T\in\mathcal L(H)$ 自伴（$T=T^*$），且 $\|T\|\le r$。令 $X=[-r,r]$，坐标函数记作 $x(t)=t$。则存在**唯一**的正规酉表示
 
-    对每个 $x$，连续函数上的 $\Lambda_x$ 已唯一决定 $\mu_x$，因此所有 $\langle x,E(B)x\rangle$ 唯一。极化公式恢复全部 $\langle y,E(B)x\rangle$，所以 $E(B)$ 唯一。简单函数逼近再保证全部有界 Borel 演算唯一。
+       $$
+       \pi_T:\mathrm{Bor}_b([-r,r])\longrightarrow\mathcal L(H),\qquad f\longmapsto f(T):=\pi_T(f),
+       $$
 
-### 5.2 单调扩张的意义 { #section-5-2 }
+       满足坐标像条件 **$\pi_T(x)=T$**。将 $\pi_T$ 限制到 $C([-r,r])$ 即给出连续函数演算，满足 $\|f(T)\|\le\sup_{t\in[-r,r]}|f(t)|$。
 
-若 $f_n\to f$ 逐点且有共同的有界上界，则控制收敛给出
+??? proof "完整证明（体现函数收敛控制算子收敛的三步机制）"
 
-$$
-\|(f_n(T)-f(T))x\|^2
-=\int|f_n-f|^2\,\mathrm{d}\mu_x\to0.
-$$
+    **先证定理 5.5.13（从稠密函数代数 $A$ 到 $\mathrm{Bor}_b(X)$）**：
 
-特别地，有界递增函数列产生强算子收敛。这种保持单调极限的表示称为正常表示。它使连续演算能够延伸到示性函数，再延伸到 Borel 函数。可测函数是经过这种扩张得到的，不能假定都能由连续函数一致逼近。
+    - **第一步（Lusin–Stone–Weierstrass 有界普遍 $L^2$ 稠密引理 5.5.12）**：任给 $f\in\mathrm{Bor}_b(X)$（设 $\|f\|_\infty\le 1$），对任意有限个有限正 Radon 测度 $\mu_1,\ldots,\mu_m$，令其和测度为 $\nu=\sum_{j=1}^m\mu_j$。由第一章 Lusin 定理与 Tietze 延拓（及复圆盘径向投影），存在 $\|h\|_\infty\le 1$ 的 $h\in C(X)$ 使 $\int_X|h-f|^2\,\mathrm{d}\nu<\varepsilon$；再由 Stone–Weierstrass 取 $a\in A$ 一致逼近 $h$ 并除以 $\max(1,\|a\|_\infty)$，即得 $\|a\|_\infty\le 1$ 的 $a\in A$ 同时在各 $L^2(\mu_j)$ 中逼近 $f$。按有限测度集与 $\varepsilon$ 组成有向集，即得一致有界网 $(a_\alpha)\subset A$（$\|a_\alpha\|_\infty\le\|f\|_\infty$）普遍 $L^2$ 收敛于 $f$。
+    - **第二步（标量延拓 + 极化恢复算子）**：对每个 $\xi\in H$，$a\mapsto\langle\xi,\pi(a)\xi\rangle$ 是 $A$ 上的正泛函（总质量 $\|\xi\|^2$），由推论 5.3.5 唯一延拓为 $\mathrm{Bor}_b(X)$ 上的正规正泛函 $\Lambda_\xi(f)=\int_X f\,\mathrm{d}\mu_\xi$，满足 $|\Lambda_\xi(f)|\le\|f\|_\infty\|\xi\|^2$。对 $f\in\mathrm{Bor}_b(X)$ 用极化公式定义 $\Phi(\eta,f,\xi):=\frac14\sum_{k=0}^3 i^k\Lambda_{i^k\eta+\xi}(f)$。取第一步中的网 $a_\alpha\to f$ 普遍 $L^2$ 收敛（特别在 $\mu_{i^k\eta+\xi}$ 下收敛），则 $\langle\eta,\pi(a_\alpha)\xi\rangle=\frac14\sum_{k=0}^3 i^k\Lambda_{i^k\eta+\xi}(a_\alpha)\to\Phi(\eta,f,\xi)$。极限保留对 $\eta$ 共轭线性、对 $\xi$ 线性，且 $|\Phi(\eta,f,\xi)|\le\|f\|_\infty\|\eta\|\|\xi\|$（在 $a_\alpha$ 上有 $|\langle\eta,\pi(a_\alpha)\xi\rangle|\le\|a_\alpha\|_\infty\|\eta\|\|\xi\|\le\|f\|_\infty\|\eta\|\|\xi\|$，取极限即得！）。由第三章有界形式表示定理 3.5.5，唯一存在 $\widehat\pi(f)\in\mathcal L(H)$ 使 $\langle\eta,\widehat\pi(f)\xi\rangle=\Phi(\eta,f,\xi)$，且我们顺带证出了 **$a_\alpha\to f$ 普遍 $L^2$ 收敛 $\implies \pi(a_\alpha)\xrightarrow{\mathrm{WOT}}\widehat\pi(f)$**！
+    - **第三步（验证保星与保乘法——分两次固定因子的 WOT 极限）**：
+      - *保星*：若 $f\ge 0$，对每个 $\xi$ 有 $\langle\xi,\widehat\pi(f)\xi\rangle=\Lambda_\xi(f)\ge 0$，故 $\widehat\pi(f)$ 自伴；对一般复函数拆 $f=\operatorname{Re}f+i\operatorname{Im}f$（而 $\operatorname{Re}f,\operatorname{Im}f$ 又拆成非负正负部之差），线性组合立得 $\widehat\pi(\overline f)=\widehat\pi(f)^*$。
+      - *保乘法*：任取 $f,g\in\mathrm{Bor}_b(X)$，取一致有界网 $a_\alpha\to f,\ b_\beta\to g$ 普遍 $L^2$ 收敛。先固定一个 $b_\beta\in A$（有界函数），乘法使 $a_\alpha b_\beta\to f b_\beta$ 仍普遍 $L^2$ 收敛，故 $\pi(a_\alpha b_\beta)\xrightarrow{\mathrm{WOT}}\widehat\pi(f b_\beta)$；另一方面 $\pi(a_\alpha b_\beta)=\pi(a_\alpha)\pi(b_\beta)$，而**第三章已证 WOT 对右乘固定算子 $\pi(b_\beta)$ 连续**（引理 5.5.14），故 $\pi(a_\alpha)\pi(b_\beta)\xrightarrow{\mathrm{WOT}}\widehat\pi(f)\pi(b_\beta)$，比对极限得 $\widehat\pi(fb_\beta)=\widehat\pi(f)\pi(b_\beta)$。再令 $b_\beta\to g$ 普遍 $L^2$ 收敛，同法利用**左乘固定算子 $\widehat\pi(f)$ 的 WOT 连续性**，得 $\widehat\pi(fg)=\lim_\beta\widehat\pi(fb_\beta)=\widehat\pi(f)\widehat\pi(g)$！
+      - *唯一性*：任何正规酉延拓在每个 $\xi$ 上的对角泛函都与 $\Lambda_\xi$ 在 $A$ 上重合，由推论 5.3.5 在 $\mathrm{Bor}_b(X)$ 上必恒等于 $\Lambda_\xi$，极化恒等式保证算子处处唯一。
 
-!!! warning "Borel 函数的范数是谱测度意义的本质上界"
+    **再证定理 5.5.17（验证多项式演算在 $[-r,r]$ 上是正酉表示）**：
+    取 $X=[-r,r]$，$A=\mathbb C[x]|_{[-r,r]}$。定义代数同态 $\pi_0(p):=p(T)=\sum_{k=0}^n c_k T^k$。因 $T=T^*$，$\pi_0$ 是含幺星表示。**唯一非平凡的步骤是证明 $\pi_0$ 在 $[-r,r]$ 上是正表示**（即若多项式 $p$ 在 $[-r,r]$ 上满足 $p(t)\ge 0$，必有 $p(T)\ge 0$）：
+    取 $H$ 的一组标准正交基，对每个有限子集 $F$ 令 $P_F$ 为有限秩正交投影，压缩算子 $T_F:=P_F T P_F$。因 $T_F$ 自伴且 $\|T_F\|\le\|T\|\le r$，将 $H=P_F H\oplus(P_F H)^\perp$ 分块：$T_F$ 在有限维空间 $P_F H$ 上是范数不超过 $r$ 的有限维 Hermitian 矩阵，特征值 $\lambda_j$ 全部落在 $[-r,r]$ 内，对角化立得 $p(T_F|_{P_F H})=\sum_j p(\lambda_j)E_j\ge 0$；在正交补 $(P_F H)^\perp$ 上 $T_F$ 为零，故 $p(T_F)|_{(P_F H)^\perp}=p(0)I\ge 0$（因 $0\in[-r,r]\implies p(0)\ge 0$）！从而对每个有限 $F$ 都有 $\langle\xi,p(T_F)\xi\rangle\ge 0$。
+    由**第三章练习 2（推论 3.7.15）**，$T_F\xrightarrow{\mathrm{SOT}}T$ 且一致有界 $\|T_F\|\le r$，多项式演算保持一致有界强收敛：$p(T_F)\xrightarrow{\mathrm{SOT}}p(T)$！取极限即得 $\langle\xi,p(T)\xi\rangle=\lim_F\langle\xi,p(T_F)\xi\rangle\ge 0$。
 
-    总有 $\|f(T)\|\le\sup|f|$，准确等式是 $\|f(T)\|=\operatorname*{ess\,sup}_{E}|f|$。这里忽略的集合满足 $E(B)=0$。
+    至此 $\pi_0$ 是 $A\subset C([-r,r])$ 的正酉表示，直接套用定理 5.5.13 即得唯一正规酉表示 $\pi_T:\mathrm{Bor}_b([-r,r])\to\mathcal L(H)$。任何满足 $\pi(x)=T$ 的正规酉表示在多项式代数 $A$ 上必等于 $\pi_0$，由延拓唯一性必等于 $\pi_T$。
 
-    对 $L^2[0,1]$ 上的 $M_t$，$f=\mathbf1_{\mathbb Q\cap[0,1]}$ 逐点上确界为 $1$，却有 $f(T)=0$。连续函数在谱支撑上则有普通最大值的范数等式。
+## 3. 多个有界正规算子的联合 Borel 演算、唯一性与联合谱 { #topic-5-7-1 }
 
-### 5.3 Riesz 的谱族版本 { #section-5-3 }
+### 3.1 伴随交换正规算子组的 Borel 函数演算（§5.7）
 
-令 $E_\lambda=E(( -\infty,\lambda])$，则它递增且右连续于 SOT。右连续性来自测度对递减集合的连续性：
+一个有界算子 $T\in\mathcal L(H)$ 正规（$T^*T=TT^*$），当且仅当其实部 $A=\frac{T+T^*}{2}$ 与虚部 $B=\frac{T-T^*}{2i}$ 是两个**相互交换的有界自伴算子**（$AB=BA$，$T=A+iB$）。要对多个有界正规算子 $T_1,\ldots,T_N$ 同时建立联合函数演算 $f(T_1,\ldots,T_N)$，只要求 $[T_j,T_k]=0$ 在一般情形下不够直接拆分实虚部（Fuglede 定理虽可推，但本讲义采用更直接的定义）：需要这 $2N$ 个实虚部自伴算子两两交换，即**伴随交换**。
 
-$$
-\|(E_{\lambda_n}-E_\lambda)x\|^2
-=\mu_x((\lambda,\lambda_n])\to0
-\quad(\lambda_n\downarrow\lambda).
-$$
+!!! definition "定义：伴随交换与酉算子特例（定义 5.7.5, 例 5.7.8）"
 
-连续 $f$ 的谱积分可由分割求和 $\sum_jf(\xi_j)E(I_j)$ 得到，误差至多为 $f$ 的连续模。区间必须构成完整的不交分割，包括最左端点的原子。最后得到 $T=\int\lambda\,\mathrm{d}E_\lambda$。
+    称 $S,T\in\mathcal L(H)$ **伴随交换（adjoint-commuting）**，若 $ST=TS$ **且** $S^*T=TS^*$（取伴随后自动也有 $ST^*=T^*S$ 与 $S^*T^*=T^*S^*$）。
 
-谱定理的四种表述由此联系起来：标量预解式、投影谱族、Borel 函数演算、乘法模型。
+    **重要特例（例 5.7.8，第六章强交换的基础）**：**若 $U\in\mathcal L(H)$ 是酉算子，$T\in\mathcal L(H)$ 任意，则 $U$ 与 $T$ 交换当且仅当它们伴随交换**！证明仅一行：$UT=TU\implies T=U^{-1}TU$，两端左右乘 $U^{-1}$ 得 $TU^{-1}=U^{-1}T$，而酉算子 $U^{-1}=U^*$，故 $TU^*=U^*T$。
 
-## 6. 谱支撑、函数演算与应用 { #section-6 }
+!!! theorem "引理：交换自伴算子的 Borel 演算保持交换性（引理 5.7.3）"
 
-### 6.1 谱支撑等于谱 { #section-6-1 }
+    若 $A,B\in\mathcal L(H)$ 是两个相互交换的有界自伴算子（$AB=BA$），则对任意 $f,g\in\mathrm{Bor}_b(\mathbb R)$，$f(A)$ 与 $g(B)$ 伴随交换。
 
-定义谱测度的支撑为所有 $\lambda$，使每个含 $\lambda$ 的开区间 $U$ 都有 $E(U)\ne0$。
+??? proof "证明（再次展示“函数收敛控制算子收敛”）"
 
-若 $\lambda$ 不在支撑上，可以在实际支撑上对 $t-\lambda$ 取有界倒数，得到 $T-\lambda I$ 的逆。若 $\lambda$ 在支撑上，从 $E((\lambda-\varepsilon,\lambda+\varepsilon))H$ 取单位向量 $x_\varepsilon$，便有
+    先固定 $B$：由 $AB=BA$ 归纳知对一切多项式 $p$ 有 $p(A)B=Bp(A)$。任给 $f\in\mathrm{Bor}_b([-r,r])$（$r\ge\|A\|$），由引理 5.5.12 取一致有界多项式网 $p_\alpha\to f$ 普遍 $L^2$ 收敛，则 $p_\alpha(A)\xrightarrow{\mathrm{SOT}}f(A)$；因左乘或右乘固定有界算子 $B$ 保持 $\mathrm{SOT}$ 收敛，在 $p_\alpha(A)B=Bp_\alpha(A)$ 中取强极限即得 **$f(A)B=Bf(A)$**。
 
-$$
-\|(T-\lambda I)x_\varepsilon\|\le\varepsilon.
-$$
+    现在固定已得的有界算子 $C:=f(A)$（注意 $\overline f(A)=f(A)^*$ 也与 $B$ 交换），把 $B$ 的角色与刚才的 $A$ 对调：由 $BC=CB$ 推出多项式 $p(B)C=Cp(B)$，再取普遍 $L^2$ 强极限立得 $g(B)f(A)=f(A)g(B)$（对 $\overline f$ 同理得伴随交换）。
 
-所以它不可能有有界逆。由此谱支撑正是 $\sigma(T)$。
+!!! theorem "定理：伴随交换有界正规算子组的 Borel 函数演算与唯一性（定理 5.7.4, 定理 5.7.13）"
 
-对连续 $f$，
+    1. **表示的支集（定义 5.7.9, 命题 5.7.12）**：对第二可数空间 $X$ 上 $\mathrm{Bor}_b(X)$ 的正规酉表示 $\pi$，其**支集**定义为闭集
 
-$$
-\|f(T)\|=\max_{\sigma(T)}|f|,
-\qquad\sigma(f(T))=f(\sigma(T)).
-$$
+       $$
+       \operatorname{supp}\pi:=\big\{x\in X:\text{对 }x\text{ 的每个开邻域 }U,\ \pi(\mathbf 1_U)\ne 0\big\}.
+       $$
 
-范数下界通过 $|f|$ 接近最大值的谱投影取得；谱映射则通过倒数演算与近似特征向量证明。对一般 Borel 函数，不能不加修改地使用右边的逐点像集。
+       由第二可数 Lindelöf 覆盖性，$\pi(\mathbf 1_{X\setminus\operatorname{supp}\pi})=0$，即函数在 $\operatorname{supp}\pi$ 之外的取值完全不影响 $\pi(f)$。当 $\operatorname{supp}\pi$ 是紧集时，称 $\pi$ **具有紧支集**；此时对任意无界但在紧集上有界的连续函数（如坐标函数 $z_j:\mathbb C^N\to\mathbb C$），记 $\pi(z_j):=\pi(z_j\mathbf 1_K)$（对任意紧集 $K\supset\operatorname{supp}\pi$ 均给出同一算子）。
+    2. **联合正规 Borel 演算与唯一性（定理 5.7.13）**：设 $T_1,\ldots,T_N\in\mathcal L(H)$ 是两两**伴随交换的有界正规算子**。则存在**唯一**具有紧支集的正规酉表示
 
-!!! example "平方根与方程的稳定性"
+       $$
+       \pi_{T_\bullet}:\mathrm{Bor}_b(\mathbb C^N)\longrightarrow\mathcal L(H),\qquad f\longmapsto f(T_1,\ldots,T_N),
+       $$
 
-    若 $T\ge0$，则 $T^{1/2}=\int\sqrt\lambda\,\mathrm{d}E$ 是唯一的正平方根。若 $T\ge\alpha I$、$\alpha>0$，则 $T^{-1}$ 有界且 $\|T^{-1}\|\le1/\alpha$。
+       满足各坐标像条件 **$\pi_{T_\bullet}(z_j)=T_j$**（$j=1,\ldots,N$）。
 
-    因而 $Tu=f$ 的解满足 $\|u\|\le\|f\|/\alpha$。这就是谱的下界怎样产生稳定估计。
+??? proof "证明"
 
-### 6.2 正规算子与联合谱 { #section-6-2 }
+    **存在性**：将每个正规算子拆为实虚部 $T_j=A_j+iB_j$（$A_j=\frac{T_j+T_j^*}{2},\ B_j=\frac{T_j-T_j^*}{2i}$ 自伴）。正规性与两两伴随交换保证这 $2N$ 个有界自伴算子 $(A_1,B_1,\ldots,A_N,B_N)$ 两两交换！取 $R\ge\max_j(\|A_j\|,\|B_j\|)$。在紧超立方体 $[-R,R]^{2N}$ 上考虑多元多项式代数 $P$：为证多元多项式代换在 $[-R,R]^{2N}$ 上是**正表示**，将每个 $A_j,B_j$ 在单算子演算下用简单阶梯函数一致逼近：$A_j^{(n)}=\sum_k c_{jk}E_{jk}$；由引理 5.7.3，这 $2N$ 组投影彼此全部交换，细分乘积 $P_\gamma$ 构成两两正交且和为 $I$ 的投影族，使立方体上非负多项式 $p\ge 0$ 满足 $p(A_\bullet^{(n)},B_\bullet^{(n)})=\sum_\gamma p(c_\gamma)P_\gamma\ge 0$，取算子范数极限即得 $p(A_\bullet,B_\bullet)\ge 0$。由定理 5.5.13 唯一延拓为 $\mathrm{Bor}_b([-R,R]^{2N})$ 上的正规酉表示 $\pi_0$（定理 5.7.4）。再通过实线性同胚 $\Phi:\mathbb R^{2N}\xrightarrow{\sim}\mathbb C^N$，$(a_\bullet,b_\bullet)\mapsto(a_1+ib_1,\ldots,a_N+ib_N)$ 定义 $\pi_{T_\bullet}(f):=\pi_0\big((f\circ\Phi)|_{[-R,R]^{2N}}\big)$，其支集包含于紧集 $\Phi([-R,R]^{2N})$，且 $\pi_{T_\bullet}(z_j)=\pi_0(a_j+ib_j)=A_j+iB_j=T_j$。
 
-若 $T$ 正规，令 $A=(T+T^*)/2$、$B=(T-T^*)/(2i)$，则 $A,B$ 自伴且可交换。有限族彼此及彼此伴随均可交换的有界正规算子，具有联合投影值测度；在乘法模型下，它们同时变为乘以各坐标。
-
-!!! theorem "有界正规算子的谱定理"
-
-    正规 $T$ 存在定义在 $\sigma(T)\subset\mathbb C$ 上的唯一谱测度 $E$，使
+    **唯一性（考纲重点核查项）**：设 $\pi':\mathrm{Bor}_b(\mathbb C^N)\to\mathcal L(H)$ 是任一具有紧支集 $K'$ 且满足 $\pi'(z_j)=T_j$ 的正规酉表示。取充分大的 $R$ 使紧集 $K'\cup\operatorname{supp}\pi_{T_\bullet}\subset\Phi([-R,R]^{2N})=:K$。**利用 $\pi'$ 是 $*$-表示（保共轭变伴随）**，在紧集 $K$ 上有
 
     $$
-    T=\int z\,\mathrm{d}E(z),\qquad T^*=\int\overline z\,\mathrm{d}E(z).
+    \pi'(\overline z_j)=\pi'(z_j)^*=T_j^*,\quad\Longrightarrow\quad
+    \pi'(\operatorname{Re}z_j)=\frac{T_j+T_j^*}{2}=A_j,\quad \pi'(\operatorname{Im}z_j)=\frac{T_j-T_j^*}{2i}=B_j!
     $$
 
-??? proof "从可交换自伴算子到联合测度"
+    因此 $\pi'$ 与 $\pi_{T_\bullet}$ 限制到紧集 $K$ 后，在分离 $K$ 中所有点的含幺星子代数 $\mathbb C[z_1,\overline z_1,\ldots,z_N,\overline z_N]|_K=\mathbb C[\operatorname{Re}z_\bullet,\operatorname{Im}z_\bullet]|_K\subset C(K)$ 上完全相等！由定理 5.5.13 在紧空间 $K$ 上的唯一性，两者在 $\mathrm{Bor}_b(K)$ 上相等；又两者在 $\mathbb C^N\setminus K$ 上的示性函数像均为 $0$，故在全部 $\mathrm{Bor}_b(\mathbb C^N)$ 上恒等。
 
-    若有界算子 $S$ 同时与自伴 $A$ 可交换，则先与 $p(A)$、$f(A)$ 可交换。用有界连续函数逼近半直线示性函数，再取 SOT 极限，得到 $S$ 与 $A$ 的谱投影可交换；其余 Borel 集由单调类扩张。
+### 3.2 唯一性的威力：复合法则、去变量法则与联合谱（§5.8） { #topic-5-8-1 }
 
-    因而 $A,B$ 的谱投影彼此可交换。在矩形上定义 $E(I\times J)=E_A(I)E_B(J)$，这是正交投影。对每个向量取二次型得到矩形上的正可加函数，经测度扩张成为二维 Borel 测度；极化恢复算子值，正交性保证强可数可加。这给出联合 PVM。
+考纲特别指出：**Borel 函数演算的唯一性条件之所以重要，是因为复合法则、去变量法则以及乘法算子的函数演算公式几乎全靠“构造另一个表示并核对唯一性条件”一步证出**，无需重新做繁琐的多项式逼近！
 
-    坐标演算恢复 $A,B$，把 $(a,b)$ 映到 $a+ib$ 就得到 $T$ 的谱测度。谱支撑与谱相等的证明与自伴情形相同，使用小圆盘上的近似特征向量。
+!!! definition "定义：联合谱 $\operatorname{Sp}(T_1,\ldots,T_N)$（定义 5.8.1）"
 
-    同样的矩形构造可逐次用于有限个可交换自伴算子；复数情况下对实部、虚部联合处理。这里要求“与伴随也可交换”，以保证各个实部与虚部能进行联合演算。
-
-联合谱是使每个邻域投影非零的点集。对连续函数的联合演算与单算子类似。酉算子的谱位于单位圆：在乘法模型中 $U^*U=UU^*=I$ 等价于坐标的模为 $1$ 几乎处处。
-
-## 7. 平均遍历定理 { #section-7 }
-
-反复作用酉算子可能永不收敛，例如旋转。但平均可能消掉非固定方向。
-
-!!! theorem "von Neumann 平均遍历定理：等距算子版本"
-
-    若 $U^*U=I$，$P$ 是到 $\ker(I-U)$ 的正交投影，则
+    伴随交换有界正规算子组 $T_\bullet=(T_1,\ldots,T_N)$ 的**联合谱**定义为联合 Borel 演算 $\pi_{T_\bullet}$ 的紧支集：
 
     $$
-    A_N=\frac1N\sum_{k=0}^{N-1}U^k\longrightarrow P
-    \quad\text{于 SOT}.
+    \operatorname{Sp}(T_1,\ldots,T_N):=\operatorname{supp}\pi_{T_\bullet}
+    =\big\{\lambda\in\mathbb C^N:\text{对 }\lambda\text{ 在 }\mathbb C^N\text{ 中的每个开邻域 }U,\ \mathbf 1_U(T_1,\ldots,T_N)\ne 0\big\}.
     $$
 
-??? proof "证明：固定方向与望远镜相消"
+    它是 $\mathbb C^N$ 中的紧集（当 $H\ne\{0\}$ 时非空，因为 $\mathbf 1_{\mathbb C^N}(T_\bullet)=I\ne 0$），且对一切 $f\in\mathrm{Bor}_b(\mathbb C^N)$ 有 **$\|f(T_\bullet)\|\le\sup_{\lambda\in\operatorname{Sp}(T_\bullet)}|f(\lambda)|$**（命题 5.8.4）。
 
-    对 $Ux=x$，显然 $A_Nx=x$。若 $x=(I-U)y$，则
+!!! theorem "定理：Borel 函数演算的复合法则与去变量法则（定理 5.8.6, 推论 5.8.7）"
 
-    $$
-    A_Nx=\frac{y-U^Ny}{N}\to0.
-    $$
+    设 $T_\bullet=(T_1,\ldots,T_N)$ 是伴随交换的有界正规算子组。
 
-    而 $\|A_N\|\le1$，所以此收敛扩张到 $\overline{\operatorname{Ran}(I-U)}$。
+    1. **复合法则（定理 5.8.6）**：设 $g_1,\ldots,g_L\in\mathrm{Bor}_b(\mathbb C^N)$，令 $S_j:=g_j(T_\bullet)$（$j=1,\ldots,L$）。则 $S_1,\ldots,S_L$ 也是两两伴随交换的有界正规算子，且对任意 $f\in\mathrm{Bor}_b(\mathbb C^L)$，
 
-    这个像空间的正交补为 $\ker(I-U^*)$。对等距 $U$，若 $U^*x=x$，则 $\|Ux-x\|^2=2\|x\|^2-2\operatorname{Re}\langle x,Ux\rangle=0$；反向也成立。因此两固定空间相同，正交分解完成证明。
+       $$
+       f\big(g_1(T_\bullet),\ldots,g_L(T_\bullet)\big)=\big(f\circ(g_1,\ldots,g_L)\big)(T_\bullet).
+       $$
 
-    若 $U$ 酉，也可在谱模型中用 $N^{-1}\sum_{k=0}^{N-1}z^k\to\mathbf1_{\{1\}}(z)$，再用有界控制收敛。此时 $P=E(\{1\})$。
+       （注意：引理 5.7.3 现在直接成为本定理对投影/单变量函数复合的特例！）
+    2. **去变量法则（推论 5.8.7）**：若 $1\le L\le N$，且 $h\in\mathrm{Bor}_b(\mathbb C^L)$，令 $\widetilde h(z_1,\ldots,z_N):=h(z_1,\ldots,z_L)$，则
 
-## 8. 投影、正常表示与函数演算 { #section-8 }
+       $$
+       \widetilde h(T_1,\ldots,T_N)=h(T_1,\ldots,T_L).
+       $$
 
-记 $\operatorname{Bor}_b(X)$ 为有界 Borel 函数的含幺星代数，星运算为逐点复共轭。正常性在这里指保持递增序列的极限；一般不可数网需要另加条件。
+??? proof "证明（标准“唯一性”模板，第六章无界情形同样照此办理）"
 
-### 先获得标量谱信息 { #topic-5-1-1 }
+    **(1)** 因 $\mathrm{Bor}_b(\mathbb C^N)$ 是交换星代数且 $\pi_{T_\bullet}$ 是星同态，像算子 $S_j=g_j(T_\bullet)$ 显然两两伴随交换且正规。记映射 $G=(g_1,\ldots,g_L):\mathbb C^N\to\mathbb C^L$，因各 $g_j$ 有界，$G(\mathbb C^N)$ 的闭包 $K_0:=\overline{G(\mathbb C^N)}\subset\mathbb C^L$ 是**紧集**。
 
-对固定向量，算子的矩阵元可以先写成一个标量测度的积分。把所有向量的标量信息组合成一致的算子表示，需要接下来的投影和极化构造。
+    现在定义一个候选映射 $\rho:\mathrm{Bor}_b(\mathbb C^L)\to\mathcal L(H)$ 为 $\rho(f):=(f\circ G)(T_\bullet)$。逐条核对定理 5.7.13 的唯一性条件：
 
-!!! theorem "定理 5.1.1：有界 Hermitian 形式的谱表示"
+    - **含幺星表示**：复合映射 $f\mapsto f\circ G$ 是 $\mathrm{Bor}_b(\mathbb C^L)\to\mathrm{Bor}_b(\mathbb C^N)$ 的含幺星代数同态，与 $\pi_{T_\bullet}$ 复合后仍是含幺星表示；
+    - **正规性**：若 $0\le f_n\uparrow f$ 于 $\mathbb C^L$，则逐点亦有 $0\le f_n\circ G\uparrow f\circ G$ 于 $\mathbb C^N$，由 $\pi_{T_\bullet}$ 的正规性得 $\langle\xi,\rho(f_n)\xi\rangle\uparrow\langle\xi,\rho(f)\xi\rangle$；
+    - **紧支集**：因 $\mathbf 1_{\mathbb C^L\setminus K_0}\circ G=0$，有 $\rho(\mathbf 1_{\mathbb C^L\setminus K_0})=0$，故 $\operatorname{supp}\rho\subseteq K_0$ 紧；
+    - **坐标像**：在紧集 $K_0$ 上限制第 $j$ 个坐标函数 $w_j$，有 $(w_j\mathbf 1_{K_0})\circ G=w_j\circ G=g_j$，故 $\rho(w_j)=g_j(T_\bullet)=S_j$！
 
-    设 $V$ 可分内积空间，$\omega$ 为有界 Hermitian 形式，$\|\omega\|\leq r$。对每个 $\xi\in V$，存在 $[-r,r]$ 上非负单调函数 $\rho_\xi$，使 $|z|>r$ 时 $(z-\omega)^{-1}(\xi,\xi)=\int_{[-r,r]}(z-\lambda)^{-1}\,d\rho_\xi(\lambda)$。形式的预解式定义为延拓到 Hilbert 完备化后对应算子的预解式形式再限制到 $V$；总质量为 $\|\xi\|^2$。
+    由定理 5.7.13 的**唯一性**，必有 $\rho=\pi_{S_\bullet}$，即 $\rho(f)=f(S_1,\ldots,S_L)$！
 
-??? proof "证明 5.1.1"
+    **(2)** 取紧集 $K=\operatorname{Sp}(T_1,\ldots,T_N)$，在 (1) 中令 $g_j(z)=z_j\mathbf 1_K(z)$（$1\le j\le L$）。因 $z_j$ 与 $g_j$ 在支集 $K$ 上相等，有 $g_j(T_\bullet)=T_j$；而在支集 $K$ 上 $(h\circ(g_1,\ldots,g_L))|_K=\widetilde h|_K$，代入 (1) 立得 $h(T_1,\ldots,T_L)=\widetilde h(T_1,\ldots,T_N)$。
 
-    把 $V$ 完备化为 $H$，有界形式唯一延拓为 $\langle\xi,T\eta\rangle$，其中 $T=T^*$、$\|T\|\leq r$。先看循环子空间：向量 $\xi$ 产生矩 $s_n=\langle\xi,T^n\xi\rangle$，正性来自 $\langle\xi,|p|^2(T)\xi\rangle=\|p(T)\xi\|^2\geq0$；第四章的矩定理给出 $[-r,r]$ 上测度 $\mu_\xi$。令 $\rho_\xi(\lambda)=\mu_\xi([-r,\lambda])$，质量为 $s_0=\|\xi\|^2$。当 $|z|>r$，Neumann 级数及一致收敛给出
+!!! theorem "定理：（联合）谱与（联合）特征值的刻画及重要性质（§5.8.8–5.8.18）"
 
-    $$
-    \langle\xi,(z-T)^{-1}\xi\rangle
-    =\sum_{n=0}^{\infty}\frac{s_n}{z^{n+1}}
-    =\int\frac{d\mu_\xi(\lambda)}{z-\lambda}.
-    $$
+    设 $T_\bullet=(T_1,\ldots,T_N)$ 是伴随交换的有界正规算子组：
 
-    这里使用第四章的矩构造即可，无须先假设本章的谱定理。
+    1. **联合特征值与单点谱投影（命题 5.8.8）**：对 $\lambda=(\lambda_1,\ldots,\lambda_N)\in\mathbb C^N$，单点示性函数的演算 **$\mathbf 1_{\{\lambda\}}(T_\bullet)$ 恰是到共同特征子空间 $\bigcap_{j=1}^N\ker(T_j-\lambda_j I)$ 的正交投影**。因此 $\lambda$ 是联合特征值当且仅当 $\mathbf 1_{\{\lambda\}}(T_\bullet)\ne 0$（明显强于属于联合谱所需的“每个开邻域 $U\ni\lambda$ 有 $\mathbf 1_U(T_\bullet)\ne 0$”）。
+    2. **联合谱等价于联合近似特征值（定理 5.8.11, 练习 5.8.12）**：$\lambda\in\operatorname{Sp}(T_\bullet)$ 当且仅当存在单位向量列 $(\xi_n)\subset H$（$\|\xi_n\|=1$），使对每个 $j=1,\ldots,N$ 都有 $\|(T_j-\lambda_j I)\xi_n\|\to 0$。
+    3. **单算子谱一致性（练习 5.8.18）**：当 $N=1$（单个有界正规算子 $T$）时，支集定义的谱 $\operatorname{Sp}(T)$ 与预解集补集定义的代数谱 $\sigma(T)=\{\lambda\in\mathbb C:T-\lambda I\text{ 无有界双侧逆}\}$ 完全重合！
+    4. **正规算子类型与谱位置（命题 5.8.14–5.8.16）**：对有界正规算子 $T$：
+       - $T$ 自伴（$T=T^*$）$\iff \operatorname{Sp}(T)\subset\mathbb R$；
+       - $T$ 正（$T\ge 0$）$\iff \operatorname{Sp}(T)\subset[0,\infty)$；
+       - $T$ 酉（$T^*T=TT^*=I$）$\iff \operatorname{Sp}(T)\subset\mathbb T=\{z\in\mathbb C:|z|=1\}$。
+    5. **乘积包含（命题 5.8.9）**：$\operatorname{Sp}(T_1,\ldots,T_N)\subseteq\operatorname{Sp}(T_1)\times\cdots\times\operatorname{Sp}(T_N)$（一般严格包含，如 $T_1=T_2$ 时联合谱落在对角线 $\{(\lambda,\lambda)\}$ 上）。
 
-### 用投影表示子空间 { #topic-5-2-1 }
+??? proof "证明"
 
-投影把“属于某个闭子空间”写成算子等式。其序、正交和单调极限正好对应子空间的包含、正交和闭张成，因而适合表示越来越细的谱区间。
-
-!!! definition "定义 5.2.1：正交投影的代数定义"
-
-    内积空间上的有界 $P$ 称正交投影，若 $P^2=P$ 且 $\langle\xi,P\eta\rangle=\langle P\xi,\eta\rangle$。$P^\perp=1-P$ 也是投影；Hilbert 空间中条件等价于 $P=P^*$。
-
-!!! theorem "定理 5.2.3：投影与闭子空间"
-
-    Hilbert 空间的投影与闭线性子空间一一对应，映射为 $P\mapsto\operatorname{ran}P$，逆映射为正交投影。每个 $\xi-P\xi$ 都与像空间正交。
-
-??? proof "证明 5.2.3"
-
-    $P^2=P$ 使 $\operatorname{ran}P=\ker(1-P)$ 闭。若 $\eta=P\zeta$，则 $\langle\eta,\xi-P\xi\rangle=\langle\zeta,P(1-P)\xi\rangle=0$，所以 $P$ 正是像空间的正交投影。反之，闭子空间 $M$ 的正交分解 $H=M\oplus M^\perp$ 给出 $P(m+n)=m$，直接满足 $P^2=P=P^*$。分解唯一，故对应也唯一。
-
-!!! theorem "定理 5.2.4：投影的序"
-
-    投影 $P,Q$ 的以下条件等价：$\operatorname{ran}P\subset\operatorname{ran}Q$；$QP=P$；$PQ=P$；$P\leq Q$；对全部 $\xi$，$\|P\xi\|\leq\|Q\xi\|$。
-
-??? proof "证明 5.2.4"
-
-    像包含等价于 $QP=P$；取伴随得到 $PQ=P$。此时 $Q\xi=P\xi+(Q-P)\xi$ 是正交和，故 $\|Q\xi\|^2-\|P\xi\|^2\geq0$；这也等于 $\langle\xi,(Q-P)\xi\rangle$。反之，若范数不等式成立，对 $\xi\in\ker Q$ 有 $P\xi=0$，于是 $\ker Q\subset\ker P$，取正交补即得像包含。上述等式说明正算子序和范数比较等价。
-
-!!! theorem "推论 5.2.5：正交投影的正交性"
-
-    $\operatorname{ran}P\perp\operatorname{ran}Q$、$QP=0$、$PQ=0$、$P+Q\leq1$ 等价；此时 $P+Q$ 投影到两像空间的正交直和。
-
-??? proof "证明 5.2.5"
-
-    像空间正交等价于 $QP=0$，取伴随等价于 $PQ=0$。这时 $(P+Q)^2=P+Q$，且 $P+Q\leq1$。反之 $P+Q\leq1$ 意味 $P\leq1-Q$，由 5.2.4 得 $\operatorname{ran}P\subset\ker Q$。其像恰是两个像空间的正交直和。
-
-!!! theorem "推论 5.2.6：投影的差"
-
-    若 $P\leq Q$，则 $Q-P$ 是投影，像为 $\operatorname{ran}Q\cap(\operatorname{ran}P)^\perp$。
-
-??? proof "证明 5.2.6"
-
-    由 $PQ=QP=P$ 算出 $(Q-P)^2=Q-P$，且它自伴。其像中的向量被 $Q$ 固定、被 $P$ 消去；反之同时满足这两个条件的向量被 $Q-P$ 固定。这就识别了像空间。
-
-!!! theorem "定理 5.2.7：递增投影网"
-
-    递增投影网 $E_\alpha$ 强算子收敛到 $E$，其中 $\operatorname{ran}E=\overline{\bigcup_\alpha\operatorname{ran}E_\alpha}$，并有 $E_\alpha\leq E$。若已知它 WOT 收敛到 $F$，也必有 $F=E$。
-
-??? proof "证明 5.2.7"
-
-    令 $M=\overline{\bigcup_\alpha\operatorname{ran}E_\alpha}$，$E$ 为到 $M$ 的投影。若 $\xi\in\operatorname{ran}E_{\alpha_0}$，则 $\alpha\geq\alpha_0$ 时 $E_\alpha\xi=\xi$；若 $\xi\in M^\perp$，则始终 $E_\alpha\xi=0$。对一般 $m\in M$，取并集中的 $m_0$ 逼近，由 $\|E_\alpha\|\leq1$ 得
+    **(1)** 令投影 $E=\mathbf 1_{\{\lambda\}}(T_\bullet)$。因 $(z_j-\lambda_j)\mathbf 1_{\{\lambda\}}(z)\equiv 0$，由去变量与乘法同态得 $(T_j-\lambda_j I)E=0$，故 $\operatorname{Ran}E\subseteq\bigcap_{j=1}^N\ker(T_j-\lambda_j I)$。反之设 $\xi$ 属于右端交集，则
 
     $$
-    \|E_\alpha m-m\|\leq2\|m-m_0\|\quad(\alpha\geq\alpha_0).
+    0=\sum_{j=1}^N\|(T_j-\lambda_j I)\xi\|^2=\int_{\mathbb C^N}\sum_{j=1}^N|z_j-\lambda_j|^2\,\mathrm{d}\mu_\xi(z).
     $$
 
-    故整个网 SOT 趋于 $E$。像包含给出 $E_\alpha\leq E$，而 WOT 极限的唯一性给出 $F=E$。
+    被积函数在 $\mathbb C^N\setminus\{\lambda\}$ 上严格大于 $0$，迫使 $\mu_\xi(\mathbb C^N\setminus\{\lambda\})=0$，于是 $\|(I-E)\xi\|^2=\int\mathbf 1_{\mathbb C^N\setminus\{\lambda\}}\,\mathrm{d}\mu_\xi=0\implies\xi=E\xi\in\operatorname{Ran}E$。
 
-!!! theorem "推论 5.2.8：递减投影网"
+    **(2)** 若 $\lambda\in\operatorname{Sp}(T_\bullet)$，对每个 $n\in\mathbb Z_+$，开球 $B(\lambda,1/n)$ 满足 $\mathbf 1_{B(\lambda,1/n)}(T_\bullet)\ne 0$，从其投影像中取单位向量 $\xi_n$，则 $\sum_{j=1}^N\|(T_j-\lambda_j I)\xi_n\|^2=\int_{B(\lambda,1/n)}|z-\lambda|^2\,\mathrm{d}\mu_{\xi_n}\le n^{-2}\to 0$。反之若 $\lambda\notin\operatorname{Sp}(T_\bullet)$，因联合谱紧，令 $d=\operatorname{dist}(\lambda,\operatorname{Sp}(T_\bullet))>0$，则对一切 $\xi\in H$ 有 $\sum_{j=1}^N\|(T_j-\lambda_j I)\xi\|^2=\int_{\operatorname{Sp}(T_\bullet)}|z-\lambda|^2\,\mathrm{d}\mu_\xi\ge d^2\|\xi\|^2$，不可能有联合近似特征向量。
 
-    递减投影网 $E_\alpha$ 强算子收敛到交空间 $\bigcap_\alpha\operatorname{ran}E_\alpha$ 的投影，并有 $E\leq E_\alpha$。
+    **(3)** 当 $N=1$ 时，若 $\lambda\notin\operatorname{Sp}(T)$，函数 $r(z)=(z-\lambda)^{-1}\mathbf 1_{\operatorname{Sp}(T)}(z)$ 在 $\operatorname{Sp}(T)$ 上有界 Borel，故 $r(T)(T-\lambda I)=(T-\lambda I)r(T)=\mathbf 1_{\operatorname{Sp}(T)}(T)=I$，即 $\lambda\notin\sigma(T)$；反之若 $\lambda\in\operatorname{Sp}(T)$，(2) 给出的近似特征向量列 $\|(T-\lambda I)\xi_n\|\to 0$（$\|\xi_n\|=1$）排除有界逆存在，故 $\lambda\in\sigma(T)$。
 
-??? proof "证明 5.2.8"
+    **(4)** 由 $\|(T-T^*)\xi\|^2=\int|z-\overline z|^2\,\mathrm{d}\mu_\xi$、$\langle\xi,T\xi\rangle=\int z\,\mathrm{d}\mu_\xi$ 及 $\|(T^*T-I)\xi\|^2=\int(|z|^2-1)^2\,\mathrm{d}\mu_\xi$（配合近似特征向量或邻域投影非零）立即得出。
 
-    $1-E_\alpha$ 是递增投影网。应用 5.2.7 得到极限 $F$，于是 $E_\alpha\to1-F$。由正交补的关系
+!!! warning "连续谱映射定理 vs Borel 函数不保谱映射等式"
 
-    $$
-    \operatorname{ran}(1-F)
-    =\left(\overline{\bigcup_\alpha\ker E_\alpha}\right)^\perp
-    =\bigcap_\alpha\operatorname{ran}E_\alpha.
-    $$
+    对**连续**函数 $f\in C(\operatorname{Sp}(T_\bullet))$，恒有精确谱映射定理 **$\operatorname{Sp}(f(T_\bullet))=f(\operatorname{Sp}(T_\bullet))$** 及范数等式 **$\|f(T_\bullet)\|=\max_{\lambda\in\operatorname{Sp}(T_\bullet)}|f(\lambda)|$**。
 
-### 从连续测试扩到 Borel 测试 { #topic-5-3-1 }
+    但对**不连续的有界 Borel 函数**，一般只有包含关系 $\operatorname{Sp}(f(T_\bullet))\subseteq\overline{f(\operatorname{Sp}(T_\bullet))}$，**绝不能直接写等号**！最简反例：在 $L^2([0,1],m)$ 上取坐标乘法 $T=M_x$，则 $\operatorname{Sp}(T)=[0,1]$；取单点示性函数 $f=\mathbf 1_{\{0\}}$，因 $0$ 不是 $M_x$ 的特征值（单点 Lebesgue 测度为零），由命题 5.8.8 知 $f(T)=\mathbf 1_{\{0\}}(M_x)=0$，故 $\operatorname{Sp}(f(T))=\{0\}$，而点态像集却是 $f(\operatorname{Sp}(T))=f([0,1])=\{0,1\}\ne\{0\}$！
 
-连续函数足以确定测度，但区间指标通常不连续。正常性要求保持非负递增序列的极限，使测度积分能够延拓到这些指标及全部有界 Borel 函数。
+## 4. 平均遍历定理（§5.9 酉算子谱证法） { #topic-5-9-1 }
 
-!!! definition "定义 5.3.1：正常正泛函"
+考纲指出：对于 §5.9 的 von Neumann 平均遍历定理，作为谱理论的运用练习，**掌握对酉算子 $U$ 如何用 Borel 函数演算证明即可**（若同时掌握第七章波浪线题 Problem 7.9 的连续时间版本，两者方法完全同构）。
 
-    正泛函 $\Lambda:\operatorname{Bor}_b(X)\to\mathbb F$ 正常，指对 $0\leq f_n\uparrow f$ 且 $f$ 有界，$\Lambda(f_n)\uparrow\Lambda(f)$。
+!!! theorem "定理：von Neumann 平均遍历定理（定理 5.9.1）"
 
-!!! theorem "命题 5.3.2：正常泛函与测度"
-
-    有限正 Borel 测度与正常正泛函一一对应：$\Lambda_\mu(f)=\int f\,d\mu$，逆为 $\mu(E)=\Lambda(\mathbf1_E)$。
-
-??? proof "证明 5.3.2"
-
-    由测度得到的泛函正且线性，单调收敛定理保证正常性。反过来令 $\mu(E)=\Lambda(\mathbf1_E)$。互不相交 $E_n$ 的有限并指标递增到并集指标，故
+    设 $U\in\mathcal L(H)$ 是酉算子（更一般地，等距算子 $U^*U=I$）。令 $P_{\ker(I-U)}$ 为到不动点闭子空间 $\ker(I-U)=\{\xi\in H:U\xi=\xi\}$ 的正交投影，则遍历平均在强算子拓扑（$\mathrm{SOT}$）下收敛：
 
     $$
-    \mu\left(\bigcup_nE_n\right)=\lim_N\sum_{n\leq N}\mu(E_n)=\sum_n\mu(E_n).
+    \frac{1}{n}\sum_{k=0}^{n-1}U^k\xrightarrow{\ \mathrm{SOT}\ }P_{\ker(I-U)}\qquad(n\to\infty).
     $$
 
-    并且 $\mu(X)=\Lambda(1)<\infty$。简单函数的积分等于 $\Lambda$，非负有界函数由简单函数递增逼近，再拆分实部、虚部，得到全部有界 Borel 函数的表示。
+??? proof "证明（重点掌握酉算子的三行谱理论证法）"
 
-!!! theorem "定理 5.3.4：连续泛函的正常延拓"
-
-    第二可数紧 Hausdorff 空间中，限制映射将 $\operatorname{Bor}_b(X)$ 上正常正泛函与 $C(X)$ 上正泛函一一对应，保持非负标量线性组合。
-
-??? proof "证明 5.3.4"
-
-    $C(X)$ 上的正泛函由 Riesz–Markov 定理对应唯一有限正 Radon 测度 $\mu$；以 $\int f\,d\mu$ 延拓即得正常泛函。第二可数紧空间上的有限 Borel 测度自动 Radon，故任一正常延拓都由 5.3.2 给出同类测度，连续测试函数的唯一性迫使测度相同。限制和积分都保持非负标量线性组合。
-
-!!! theorem "推论 5.3.5：抽象 Hausdorff 矩定理"
-
-    若再有含幺星子代数 $A\subset C(X)$ 分离点，则限制到 $A$ 也给出上述正常正泛函与 $A$ 上正泛函的一一对应。
-
-??? proof "证明 5.3.5"
-
-    Stone–Weierstrass 保证 $A$ 一致稠密于 $C(X)$。第四章的正泛函延拓定理给出 $\|\Lambda\|=\Lambda(1)$，故它唯一连续延拓到 $C(X)$；非负函数的保正逼近使延拓仍正。再用 5.3.4 延拓到有界 Borel 函数。每一步均唯一，因此复合仍一一对应。
-
-### 谱族把区间变成投影 { #topic-5-4-3 }
-
-右连续累积函数记录标量测度，右连续谱族则记录子空间投影。连续函数的谱积分由区间增量构造，左端原子也必须按闭区间积分约定保留。
-
-!!! definition "定义 5.4.3：右连续谱族"
-
-    区间上的投影族 $E(\lambda)$ 递增，指 $\lambda\leq\mu$ 时 $E(\lambda)\leq E(\mu)$。右连续指 $\mu\downarrow\lambda$ 时 $E(\mu)\to E(\lambda)$ 强算子收敛；等价于弱算子右连续或 $\operatorname{ran}E(\lambda)=\bigcap_{\mu>\lambda}\operatorname{ran}E(\mu)$。
-
-!!! theorem "定理 5.4.4：Riesz 谱定理"
-
-    自伴 $T\in\mathcal L(H)$、$\|T\|\leq r$ 对应唯一的右连续递增投影族 $E$，满足 $E(r)=1$，且全部 $f\in C([-r,r])$ 满足 $f(T)=\int_{[-r,r]}f(\lambda)\,dE(\lambda)$。这里 $E(\lambda)=\mathbf1_{[-r,\lambda]}(T)$，左端原子通过闭区间积分约定保留。
-
-??? proof "证明 5.4.4"
-
-    先由多项式估计 $\|p(T)\|\leq\|p\|_{C([-r,r])}$ 建立连续演算，再用 5.5.17 的延拓构造定义 $E(\lambda)=\mathbf1_{[-r,\lambda]}(T)$。指标函数的乘法说明它们是递增投影。若 $\lambda_n\downarrow\lambda$，单调收敛作用于每个向量测度，结合 5.2.8 得到右连续。阶梯和在算子范数下逼近 $f(T)$，于是得到积分公式。
-
-    唯一性不能只看 $f(x)=x$ 的积分。对两个候选谱族，积分对连续 $f$ 定义含幺星表示并将坐标送到 $T$，多项式及一致稠密性保证连续演算一致。各向量的标量 Stieltjes 测度由连续测试唯一确定，右连续累积分布遂一致；极化后投影一致。闭区间积分中的 $f(-r)E(-r)$ 保留左端原子。
-
-### 证明演算确实保持乘法 { #topic-5-5-1 }
-
-谱演算要同时保持加法、乘法和复共轭。标量 Riesz 表示先恢复矩阵元，普遍 $L^2$ 逼近再恢复算子；乘法通过固定一个因子、分两次取极限来验证。
-
-!!! definition "定义 5.5.1：投影值 Stieltjes 积分"
-
-    对递增投影族 $E$ 与连续 $f$，定义带标记和 $\sum_jf(\xi_j)(E(a_j)-E(a_{j-1}))$ 的加细极限为 $\int_{(a,b]}f\,dE$，并令 $\int_{[a,b]}f\,dE=f(a)E(a)+\int_{(a,b]}f\,dE$。
-
-!!! theorem "命题 5.5.2：算子范数收敛与标量积分"
-
-    上述极限在算子范数下存在，且 $\langle\xi,(\int f\,dE)\xi\rangle=\int f\,d\langle\xi,E(\cdot)\xi\rangle$。
-
-??? proof "证明 5.5.2"
-
-    区间增量 $P_j=E(a_j)-E(a_{j-1})$ 是相互正交投影，故
+    **酉算子情形（$U^*U=UU^*=I$，考纲要求掌握）**：
+    由命题 5.8.16，$U$ 是正规算子且 $\operatorname{Sp}(U)\subseteq\mathbb T=\{z\in\mathbb C:|z|=1\}$。在 $\mathbb T$ 上定义有界 Borel 函数列
 
     $$
-    \left\|\sum_jc_jP_j\right\|\leq\max_j|c_j|.
+    f_n(z):=\frac{1}{n}\sum_{k=0}^{n-1}z^k\qquad(z\in\mathbb T,\ n\in\mathbb Z_+).
     $$
 
-    将两份标记和放到共同加细分割上，系数之差至多为 $f$ 在各小区间的振荡。连续函数的一致连续性使和成为算子范数 Cauchy 网，有界算子空间完备给出极限。对角矩阵元的和恰为标量 Stieltjes 和，连续取极限即得公式；左端项同样逐项对应。
+    - **一致有界**：对一切 $z\in\mathbb T$ 和 $n\ge 1$，$|f_n(z)|\le\frac1n\sum_{k=0}^{n-1}|z|^k=1$；
+    - **逐点极限**：当 $z=1$ 时 $f_n(1)=1$；当 $z\in\mathbb T\setminus\{1\}$ 时，等比求和给出 $|f_n(z)|=\left|\frac{1-z^n}{n(1-z)}\right|\le\frac{2}{n|1-z|}\to 0$（$n\to\infty$）。故在 $\mathbb T$ 上逐点有 **$f_n(z)\to\mathbf 1_{\{1\}}(z)$**！
 
-!!! definition "定义 5.5.3：预酉表示与酉表示"
+    对每个 $\xi\in H$，由控制收敛定理，$\int_{\mathbb T}|f_n(z)-\mathbf 1_{\{1\}}(z)|^2\,\mathrm{d}\mu_\xi(z)\to 0$，即普遍 $L^2$ 收敛给出 **$f_n(U)\xrightarrow{\mathrm{SOT}}\mathbf 1_{\{1\}}(U)$**（命题 5.8.5）。最后由**命题 5.8.8**（单点谱投影刻画），**$\mathbf 1_{\{1\}}(U)$ 恰是到 $\ker(U-I)=\ker(I-U)$ 的正交投影 $P_{\ker(I-U)}$**，证毕！
 
-    含幺星代数的预酉表示为内积空间 $V$ 上的线性映射 $\pi:A\to\operatorname{Lin}(V)$，满足 $\pi(ab)=\pi(a)\pi(b)$、$\langle\eta,\pi(a)\xi\rangle=\langle\pi(a^*)\eta,\xi\rangle$、$\pi(1)=1$。若 $V$ 完备且全部像算子有界，称酉表示。非含幺代数不要求单位条件。
+    *(补充：一般等距算子 $U^*U=I$ 的初等分解证法)*：不借谱定理时，注意到等距算子满足 $U\xi=\xi\iff\|U\xi-\xi\|^2=2\|\xi\|^2-2\operatorname{Re}\langle\xi,U\xi\rangle=0\iff\langle\xi,U\xi\rangle=\|\xi\|^2\iff U^*\xi=\xi$，故 $\ker(I-U)=\ker(I-U^*)=(\operatorname{Ran}(I-U))^\perp$，从而正交直和分解 $H=\ker(I-U)\oplus\overline{\operatorname{Ran}(I-U)}$ 成立。记 $A_n=\frac1n\sum_{k=0}^{n-1}U^k$（$\|A_n\|\le 1$ 一致有界）：在 $\ker(I-U)$ 上 $A_n\xi=\xi$；在形如 $\eta=(I-U)\zeta$ 的向量上望远镜相消 $\|A_n(I-U)\zeta\|=\frac1n\|\zeta-U^n\zeta\|\le\frac{2}{n}\|\zeta\|\to 0$，由第二章命题 2.4.5（一致有界 + 稠密测试集）延拓到闭包 $\overline{\operatorname{Ran}(I-U)}$ 上强趋于 $0$，合起来即 $A_n\xrightarrow{\mathrm{SOT}}P_{\ker(I-U)}$。
 
-!!! definition "定义 5.5.5：正表示"
+## 5. 乘法算子版本谱定理与联合谱的本质值域刻画（§5.10） { #topic-5-10-1 }
 
-    对 $A\subset\ell^\infty(X)$，预酉表示正，指每个点态非负 $f\in A$ 都满足 $\langle\xi,\pi(f)\xi\rangle\geq0$。
+考纲点明了乘法算子版本谱定理异常清晰的**两步证明框架**：
 
-!!! theorem "命题 5.5.6：平方根保证正性"
+1. **代数分解**：$\mathrm{Bor}_b(X)$ 的任意酉表示都能正交直和分解为一族**循环子表示**；
+2. **测度实现**：$\mathrm{Bor}_b(X)$ 的任意**正规循环表示**都酉等价于某个有限正 Borel 测度空间 $L^2(X,\mu)$ 上的函数乘法表示 $f\mapsto M_f$！
 
-    若 $A$ 中每个非负元素均可写成 $g^*g$，$g\in A$，则每个预酉表示正。$C(X)$（$X$ 紧）与 $\operatorname{Bor}_b(X)$ 均满足此条件。
+而且考纲推荐在推导联合谱和特征值性质时，优先用乘法算子模型来思考——直观且几乎退化成一个基础测度论练习。
 
-??? proof "证明 5.5.6"
+!!! theorem "定理：乘法算子版本的联合谱定理（命题 5.10.16, 命题 5.10.19, 定理 5.10.22–5.10.23）"
 
-    若 $f=g^*g$，则 $\langle\xi,\pi(f)\xi\rangle=\langle\pi(g)\xi,\pi(g)\xi\rangle\geq0$。连续或 Borel 非负函数的点态平方根仍属相应代数，故两类代数均满足假设。
+    1. **循环分解与 $L^2$ 模型**：设 $X$ 是可测空间，$(\pi,H)$ 是 $\mathrm{Bor}_b(X)$ 的正规酉表示（不要求 $H$ 可分）。则 $H$ 可分解为相互正交的闭 $\pi$-不变循环子空间直和 $H=\bigoplus_{\alpha\in\mathcal I}H_\alpha$；在每个循环块 $H_\alpha=\overline{\pi(\mathrm{Bor}_b(X))\psi_\alpha}$ 上，令有限正 Borel 测度 $\mu_\alpha(E):=\langle\psi_\alpha,\pi(\mathbf 1_E)\psi_\alpha\rangle$，映射 $\pi(f)\psi_\alpha\mapsto f$ 唯一延拓为酉同构 $\Phi_\alpha:H_\alpha\xrightarrow{\sim}L^2(X,\mu_\alpha)$，将 $\pi(f)|_{H_\alpha}$ 变成乘法算子 $M_f$。
+    2. **伴随交换有界正规算子组的乘法模型（定理 5.10.22）**：设 $T_1,\ldots,T_N\in\mathcal L(H)$ 是伴随交换的有界正规算子组，令紧集 $X=\operatorname{Sp}(T_1,\ldots,T_N)\subset\mathbb C^N$。则存在一族 $X$ 上的有限正 Borel 测度 $(\mu_\alpha)_{\alpha\in\mathcal I}$ 及酉算子
 
-!!! definition "定义 5.5.7：Radon 表示"
+       $$
+       \Phi:H\xrightarrow{\ \sim\ }\bigoplus_{\alpha\in\mathcal I}L^2(X,\mu_\alpha),
+       $$
 
-    局部紧 Hausdorff 空间上，$\operatorname{Bor}_b(X)$ 的预酉表示为 Radon 表示，指每个正泛函 $f\mapsto\langle\xi,\pi(f)\xi\rangle$ 都由有限正 Radon 测度表示。
+       使得对每个 $j=1,\ldots,N$ 及一切 $g\in\mathrm{Bor}_b(\mathbb C^N)$，同时有
 
-!!! definition "定义 5.5.8：正常表示"
+       $$
+       \Phi\,T_j\,\Phi^{-1}=\bigoplus_{\alpha\in\mathcal I}M_{z_j},\qquad
+       \Phi\,g(T_1,\ldots,T_N)\,\Phi^{-1}=\bigoplus_{\alpha\in\mathcal I}M_{g|_X}.
+       $$
 
-    若每个上述向量泛函正常，则称表示正常。第二可数局部紧空间中，正常表示与 Radon 表示等价。
+    3. **一般乘法模型的函数演算（定理 5.10.23）**：反之，在任意测度族空间 $\mathcal H=\bigoplus_{\alpha\in\mathcal I}L^2(\Omega,\nu_\alpha)$ 上，给定有界可测函数 $f_1,\ldots,f_N\in\mathrm{Bor}_b(\Omega)$，令 $T_j=\bigoplus_\alpha M_{f_j}$，则 $T_1,\ldots,T_N$ 是伴随交换的有界正规算子，且由唯一性立得 **$g(T_1,\ldots,T_N)=\bigoplus_\alpha M_{g\circ(f_1,\ldots,f_N)}$**；对 $\xi=(\xi_\alpha)\in\mathcal H$，其向量谱测度为推前级数 $\mathrm d\mu_\xi=\sum_\alpha(f_\bullet)_*(|\xi_\alpha|^2\,\mathrm d\nu_\alpha)$（练习 5.10.25）。
 
-!!! definition "定义 5.5.10：普遍 $L^2$ 拓扑"
+??? proof "两步核心证明"
 
-    $\operatorname{Bor}_b(X)$ 上由所有半范数 $f\mapsto(\int|f|^2\,d\mu)^{1/2}$ 诱导的拓扑，其中 $\mu$ 遍历有限 Radon 测度，称普遍 $L^2$ 拓扑。收敛要求在每一个这样的 $L^2(\mu)$ 中收敛。
+    **第一步（Zorn 引理取循环直和分解，命题 5.10.16）**：因为 $\mathrm{Bor}_b(X)$ 是星代数，若闭子空间 $K\subset H$ 对 $\pi$ 不变，则对任意 $\eta\in K^\perp,\ \xi\in K,\ a\in\mathrm{Bor}_b(X)$ 有 $\langle\xi,\pi(a)\eta\rangle=\langle\pi(\overline a)\xi,\eta\rangle=0$，故 **$K^\perp$ 也对 $\pi$ 不变**。由 Zorn 引理取两两正交的非零循环闭不变子空间的极大族 $\{H_\alpha\}_{\alpha\in\mathcal I}$。令 $M=\bigoplus_{\alpha\in\mathcal I}H_\alpha$，则 $M^\perp$ 仍对 $\pi$ 不变；倘若 $M^\perp\ne\{0\}$，任取非零向量 $\psi\in M^\perp$，闭子空间 $H_\psi:=\overline{\pi(\mathrm{Bor}_b(X))\psi}\subset M^\perp$ 就是一个与所有 $H_\alpha$ 正交的非零循环子空间（因 $\psi=I\psi=\pi(1)\psi\in H_\psi$），与极大性矛盾！故 $H=\bigoplus_\alpha H_\alpha$。
 
-!!! theorem "引理 5.5.12：有范数控制的普遍逼近"
-
-    若星子代数 $A\subset C_0(X,\mathbb F)$ 分离点且无共同零点，则其一致范数闭单位球在 $\operatorname{Bor}_b(X,\mathbb F)$ 闭单位球中普遍 $L^2$ 稠密。任意 $f$ 可由 $\|f_\alpha\|_\infty\leq\|f\|_\infty$ 的 $A$ 中网逼近。
-
-??? proof "证明 5.5.12"
-
-    先固定有限个有限 Radon 测度，令 $\nu$ 为其和。Lusin 定理在损失 $\nu$ 质量小于 $\varepsilon$ 的紧集上把 $|f|\leq1$ 化为连续函数，Tietze 延拓并作径向截断，得到 $h\in C_c(X)$、$|h|\leq1$，且 $\int|h-f|^2\,d\nu\leq4\varepsilon$。再由 Stone–Weierstrass 用 $a\in A$ 一致逼近 $h$，将 $a$ 除以 $\max(1,\|a\|_\infty)$ 以保持单位球，误差仍趋零。
-
-    把有限测度集合按包含排序、误差按递减排序，以上构造形成同时对所有测度收敛的网。一般 $f$ 通过乘上 $\|f\|_\infty$ 得到，$f=0$ 时取零网。
-
-!!! theorem "定理 5.5.13：算子值矩定理"
-
-    若 $X$ 紧 Hausdorff，$A\subset C(X)$ 含幺、星封闭并分离点，则 $A$ 的每个正酉表示唯一延拓为 $\operatorname{Bor}_b(X)$ 的 Radon 酉表示；限制映射给出一一对应。第二可数时可将 Radon 换成正常。
-
-??? proof "证明 5.5.13"
-
-    对每个 $\xi$，正泛函 $\Lambda_\xi(a)=\langle\xi,\pi(a)\xi\rangle$ 唯一延拓为由 Radon 测度表示的 $\Lambda_\xi(f)$。定义
+    **第二步（单个循环块实现为 $L^2(X,\mu)$，命题 5.10.19）**：设 $H_0=\overline{\pi(\mathrm{Bor}_b(X))\psi}$ 循环，令有限正测度 $\mu(E)=\langle\psi,\pi(\mathbf 1_E)\psi\rangle$（正规性保证可数可加，且对一切 $h\in\mathrm{Bor}_b(X)$ 有 $\langle\psi,\pi(h)\psi\rangle=\int_X h\,\mathrm{d}\mu$）。在稠密子空间 $\pi(\mathrm{Bor}_b(X))\psi$ 上定义 $\Phi_0(\pi(f)\psi):=f\in L^2(X,\mu)$：因
 
     $$
-    \Phi(\eta,f,\xi)=\frac14\sum_{k=0}^3i^k\Lambda_{i^k\eta+\xi}(f).
+    \langle\pi(f)\psi,\pi(g)\psi\rangle_{H_0}=\langle\psi,\pi(\overline f g)\psi\rangle=\int_X\overline f g\,\mathrm{d}\mu=\langle f,g\rangle_{L^2(\mu)},
     $$
 
-    在 $A$ 上这就是 $\langle\eta,\pi(f)\xi\rangle$。由 5.5.12 取普遍 $L^2$ 逼近，再在有限个极化所需测度下取极限，得 $\Phi$ 对第一变量反线性、其余变量线性，且 $\Phi(\xi,f,\xi)=\Lambda_\xi(f)$。估计 $|\Lambda_\xi(f)|\leq\|f\|_\infty\|\xi\|^2$ 及有界形式表示定理给出唯一算子 $\widetilde\pi(f)$。
+    这与第四章 GNS 唯一性证明完全一样——内积相等同时保证 $\Phi_0$ 在 $L^2(\mu)$ 等价类意义下**良定义**且**线性等距**！像集包含全体有界 Borel 函数（特别含简单函数），在 $L^2(X,\mu)$ 中稠密；定义域在完备空间 $H_0$ 中稠密，故 $\Phi_0$ 唯一延拓为酉同构 $\Phi:H_0\xrightarrow{\sim}L^2(X,\mu)$。在稠密集上 $\Phi\pi(a)(\pi(f)\psi)=\Phi(\pi(af)\psi)=af=M_a\Phi(\pi(f)\psi)$，由有界算子连续性延拓到全空间即得 $\Phi\pi(a)\Phi^{-1}=M_a$。把定理 5.7.13 得到的 $\pi_{T_\bullet}$ 代入第一、二步即得 (2)；(3) 直接检验 $g\mapsto\bigoplus_\alpha M_{g\circ f_\bullet}$ 满足定理 5.7.13 的紧支集正规酉表示条件，由唯一性立得。
 
-    单位及星运算由矩阵元立即继承。乘法需分两次取极限：取 $a_\alpha,b_\beta\in A$ 分别普遍 $L^2$ 趋于 $f,g$。固定有界函数 $h$ 时，$a_\alpha h\to fh$；矩阵元连续性和 5.5.14 遂给出
+在乘法模型下，如何直接算出算子组的**联合谱**、**范数**和**联合特征值**？这是考卷计算题（如 2026S T2）最常用的直接公式：
 
-    $$
-    \widetilde\pi(fb_\beta)
-    =\lim_\alpha\pi(a_\alpha b_\beta)
-    =\widetilde\pi(f)\pi(b_\beta).
-    $$
+!!! theorem "定理：乘法算子模型的联合谱（本质值域）与联合特征值公式（练习 5.10.26, 例 5.10.27）"
 
-    再令 $\beta$ 趋于极限得到 $\widetilde\pi(fg)=\widetilde\pi(f)\widetilde\pi(g)$。这一做法只使用固定因子的 WOT 连续性。对角元等于 $\Lambda_\xi(f)$ 保证 Radon 性；这些标量延拓的唯一性经极化给出整个表示的唯一性。
+    设 $(\Omega,\nu_\alpha)$（$\alpha\in\mathcal I$）是一族 $\sigma$-有限测度空间（考纲允许默认所有测度 $\sigma$-有限），$f_\bullet=(f_1,\ldots,f_N):\Omega\to\mathbb C^N$ 有界可测（此公式在第六章对任意有限值可测无界函数同样成立！），$T_j=\bigoplus_{\alpha\in\mathcal I}M_{f_j}$ 作用在 $\mathcal H=\bigoplus_{\alpha\in\mathcal I}L^2(\Omega,\nu_\alpha)$ 上。
 
-!!! theorem "引理 5.5.14：固定因子的 WOT 连续性"
+    1. **本质值域定义**：映射 $f_\bullet$ 关于测度 $\nu_\alpha$ 的**本质值域**定义为闭集
 
-    若 $T_\alpha:H\to K$ WOT 趋于 $T$，$A\in\mathcal L(H)$、$B\in\mathcal L(K)$ 固定，则 $T_\alpha A\to TA$、$BT_\alpha\to BT$ 仍 WOT 收敛。
+       $$
+       \operatorname{Rng}_{\mathrm{ess}}(f_\bullet,\nu_\alpha):=\big\{\lambda\in\mathbb C^N:\text{对 }\lambda\text{ 的每个开邻域 }U,\ \nu_\alpha\big(f_\bullet^{-1}(U)\big)>0\big\}
+       =\operatorname{supp}\big((f_\bullet)_*\nu_\alpha\big).
+       $$
 
-??? proof "证明 5.5.14"
+    2. **联合谱公式（练习 5.10.26）**：
 
-    测试向量 $\eta,\xi$ 有 $\langle\eta,T_\alpha A\xi\rangle\to\langle\eta,TA\xi\rangle$，以及 $\langle\eta,BT_\alpha\xi\rangle=\langle B^*\eta,T_\alpha\xi\rangle\to\langle B^*\eta,T\xi\rangle$。这正是两条 WOT 收敛的定义。
+       $$
+       \operatorname{Sp}(T_1,\ldots,T_N)=\overline{\bigcup_{\alpha\in\mathcal I}\operatorname{Rng}_{\mathrm{ess}}(f_\bullet,\nu_\alpha)}.
+       $$
 
-!!! theorem "命题 5.5.15：普遍 $L^2$ 极限与 SOT"
+       特别地，当 $\Omega\subset\mathbb C^N$ 且 $f_j=z_j$ 为坐标函数时，$\operatorname{Sp}(\bigoplus_\alpha M_{z_\bullet})=\overline{\bigcup_\alpha\operatorname{supp}\nu_\alpha}$；单个乘法算子的算子范数为本质上确界上界 $\|T_1\|=\sup_\alpha\|f_1\|_{L^\infty(\nu_\alpha)}$。
+    3. **联合特征值公式**：$\lambda\in\mathbb C^N$ 是 $T_\bullet$ 的联合特征值，**当且仅当存在至少一个分量指标 $\alpha\in\mathcal I$，使得单点原像具有严格正测度**：
 
-    Radon 预酉表示中，$f_\alpha\to f$ 普遍 $L^2$ 收敛蕴含 $\pi(f_\alpha)\to\pi(f)$ 强算子收敛，因为对每个 $\xi$，误差平方等于相应向量测度下的 $L^2$ 误差平方。
+       $$
+       \nu_\alpha\big(f_\bullet^{-1}(\{\lambda\})\big)=\nu_\alpha\big(\{\omega\in\Omega:f_1(\omega)=\lambda_1,\ldots,f_N(\omega)=\lambda_N\}\big)>0!
+       $$
 
-??? proof "证明 5.5.15"
+??? proof "证明（简短测度论练习）"
 
-    记 $\mu_\xi$ 为向量测度。星同态性质给出
+    对任意开集 $U\subset\mathbb C^N$，由定理 5.10.23 知谱投影为 $\mathbf 1_U(T_\bullet)=\bigoplus_\alpha M_{\mathbf 1_U\circ f_\bullet}=\bigoplus_\alpha M_{\mathbf 1_{f_\bullet^{-1}(U)}}$。
 
-    $$
-    \|(\pi(f_\alpha)-\pi(f))\xi\|^2
-    =\langle\xi,\pi(|f_\alpha-f|^2)\xi\rangle
-    =\int|f_\alpha-f|^2\,d\mu_\xi\longrightarrow0.
-    $$
+    **关键观察**：在 $\sigma$-有限测度空间 $(\Omega,\nu_\alpha)$ 上，乘法投影 $M_{\mathbf 1_E}\ne 0$ 于 $L^2(\Omega,\nu_\alpha)$ **当且仅当** $\nu_\alpha(E)>0$！（若 $\nu_\alpha(E)=0$，则 $\mathbf 1_E\xi=0$ a.e.；若 $\nu_\alpha(E)>0$，由 $\sigma$-有限性存在有限正测度子集 $E_0\subset E,\ 0<\nu_\alpha(E_0)<\infty$，此时 $\mathbf 1_{E_0}\in L^2(\nu_\alpha)$ 非零且 $M_{\mathbf 1_E}\mathbf 1_{E_0}=\mathbf 1_{E_0}\ne 0$。）
 
-    逐向量成立即为 SOT 收敛。
+    - 把 $E=f_\bullet^{-1}(\{\lambda\})$ 代入上述观察，并调用命题 5.8.8（$\lambda$ 是联合特征值 $\iff \mathbf 1_{\{\lambda\}}(T_\bullet)\ne 0$），立刻得到 (3)！
+    - 把 $E=f_\bullet^{-1}(U)$ 代入联合谱定义：$\lambda\in\operatorname{Sp}(T_\bullet)\iff$ 对每个开邻域 $U\ni\lambda$ 存在某个 $\alpha$ 使 $\nu_\alpha(f_\bullet^{-1}(U))>0$。
+      - 若对某个 $\alpha$ 有 $\lambda\in\operatorname{Rng}_{\mathrm{ess}}(f_\bullet,\nu_\alpha)$，则该 $\alpha$ 对一切邻域 $U\ni\lambda$ 给出正测度，故 $\lambda\in\operatorname{Sp}(T_\bullet)$；因 $\operatorname{Sp}(T_\bullet)$ 是闭集，得 $\overline{\bigcup_\alpha\operatorname{Rng}_{\mathrm{ess}}(f_\bullet,\nu_\alpha)}\subseteq\operatorname{Sp}(T_\bullet)$。
+      - 反之若 $\lambda$ 不在左端闭包中，则存在开邻域 $U\ni\lambda$ 与一切 $\operatorname{Rng}_{\mathrm{ess}}(f_\bullet,\nu_\alpha)$ 不交；对每个固定 $\alpha$，$U$ 中每一点都有一个 $\nu_\alpha\circ f_\bullet^{-1}$-零测开邻域，由 $\mathbb C^N$ 第二可数性（可数子覆盖）知 $\nu_\alpha(f_\bullet^{-1}(U))=0$ 对**所有** $\alpha$ 成立！于是 $\mathbf 1_U(T_\bullet)=0$，即 $\lambda\notin\operatorname{Sp}(T_\bullet)$，证得 (2)。
 
-!!! theorem "命题 5.5.16：正表示的范数"
+!!! example "混合测度直和空间的谱与特征值计算（讲义例 5.10.27）"
 
-    非零内积空间上的含幺正预酉表示自动取值于有界算子，且 $\|\pi(f)\|\leq\|f\|_\infty$、$\|\pi\|=1$。零空间上的表示范数为零。
+    在 $\mathcal H=L^2([0,3),m_1+\delta_2)\oplus L^2((2,4),m_1)$ 上（$m_1$ 为一维 Lebesgue 测度，$\delta_2$ 为点 $2$ 处的 Dirac 测度）考虑坐标乘法 $T=M_x$：
 
-??? proof "证明 5.5.16"
+    - 第一分量的测度支集为 $[0,3]$，第二分量的测度支集为 $[2,4]$，故由联合谱公式得 **$\operatorname{Sp}(T)=[0,3]\cup[2,4]=[0,4]$**；
+    - 对单点 $\{\lambda\}$，$m_1(\{\lambda\})=0$，只有当 $\lambda=2$ 时第一分量测度 $(m_1+\delta_2)(\{2\})=\delta_2(\{2\})=1>0$。因此 **$T$ 唯一的特征值是 $\lambda=2$**，特征子空间为一维空间 $\operatorname{Span}\{\mathbf 1_{\{2\}}\oplus 0\}$（注意在测度 $m_1+\delta_2$ 下，单点示性函数 $\mathbf 1_{\{2\}}$ 的范数为 $1$，不等于零等价类！）。
 
-    点态不等式 $0\leq f^*f\leq\|f\|_\infty^2\,1$ 经正表示得到
+## 6. 波浪线核心题与往年真题演练 { #section-6 }
 
-    $$
-    \|\pi(f)\xi\|^2\leq\|f\|_\infty^2\|\xi\|^2.
-    $$
+!!! problem "定理与习题 1（波浪线重点，讲义 Problem 5.6）：Carathéodory–Toeplitz 定理（离散三角矩问题）"
 
-    因此每个像算子自动有界且表示范数至多 $1$。非零空间中 $\pi(1)=I$ 的范数为 $1$，给出反向不等式。零空间情形直接计算。
+    设 $c_\bullet=(c_n)_{n\in\mathbb Z^N}$ 是一族复数。在 $N$ 维环面 $\mathbb T^N=\{(z_1,\ldots,z_N)\in\mathbb C^N:|z_1|=\cdots=|z_N|=1\}$ 上，有限正 Borel 测度 $\mu$ 的 Fourier 系数定义为 $\widehat\mu(n):=\int_{\mathbb T^N}z^{-n}\,\mathrm{d}\mu(z)$（其中多重指标记号 $z^{-n}:=z_1^{-n_1}\cdots z_N^{-n_N}$）。证明下列两条等价：
 
-!!! theorem "定理 5.5.17：自伴算子的 Borel 演算"
+    1. 存在 $\mathbb T^N$ 上（唯一）的有限正 Borel 测度 $\mu$，使得对一切 $n\in\mathbb Z^N$ 有 $\widehat\mu(n)=c_n$；
+    2. 序列 $c_\bullet$ **正定**，即 Toeplitz 型无穷矩阵 $C(m,n):=c_{m-n}$（$m,n\in\mathbb Z^N$）半正定：对任意有限支集函数 $a:\mathbb Z^N\to\mathbb C$，
 
-    若 $T=T^*$、$\|T\|\leq r$，则有唯一正常酉表示 $\pi_T:\operatorname{Bor}_b([-r,r])\to\mathcal L(H)$，将坐标函数送到 $T$。记 $f(T)=\pi_T(f)$；限制到连续函数即连续函数演算。
+       $$
+       \sum_{m,n\in\mathbb Z^N}\overline{a(m)}\,c_{m-n}\,a(n)\ge 0.
+       $$
 
-??? proof "证明 5.5.17"
+??? proof "完整证明（第四章 GNS 构造 + 本章联合正规谱定理的典范结合）"
 
-    多项式演算含幺且保持星运算。第四章的区间矩正性或本章前面的多项式一致估计保证它正，故 5.5.13 在紧区间上给出唯一 Radon 延拓。区间第二可数，Radon 与正常等价。任何另一正常表示在多项式上都由 $\pi(x)=T$ 决定，延拓唯一性使之相同。
-
-??? proof "表示延拓为何保持乘法"
-
-    对每个向量的二次型先用测度表示延拓，再由极化恢复所有矩阵元。Riesz 表示把这些有界形式恢复成有界算子。普遍 $L^2$ 逼近允许所有向量测度同时控制误差，故连续函数的算子像强收敛到 Borel 函数的像。选取一致有界的逼近后，复合算子的联合极限保持乘法；星运算由矩阵元的共轭关系保持。向量测度的唯一性保证延拓唯一。
-
-    递增投影的极限证明也体现了这一机制：在像空间并集中的向量最终被投影固定，在其闭包上用投影统一范数界延拓，在正交补上始终为零。投影值积分的不同区间增量互相正交，所以和的范数由系数的最大值控制，连续函数的振荡直接给出算子范数误差。
-
-## 9. 联合谱及函数演算的性质 { #section-9 }
-
-### 多个算子的共同坐标 { #topic-5-7-1 }
-
-交换性使各算子的谱投影能够共同细分。联合演算先对实坐标构造，再把正规算子的实、虚部合成复坐标，支集由所有向量测度共同确定。
-
-!!! definition "定义 5.7.1：正规算子"
-
-    $T$ 正规，指 $T^*T=TT^*$；等价于自伴算子 $\operatorname{Re}T=(T+T^*)/2$ 与 $\operatorname{Im}T=(T-T^*)/(2i)$ 交换。
-
-!!! theorem "引理 5.7.3：交换的函数演算"
-
-    若自伴 $A,B$ 交换，则任意有界 Borel $f(A)$ 与 $g(B)$ 交换。仅有二者自伴并不足以保证此结论。
-
-??? proof "证明 5.7.3"
-
-    先有多项式 $p(A)$ 与 $B$ 交换，一致逼近给出所有连续 $f(A)$。有界 Borel $f$ 由一致有界的连续函数网普遍 $L^2$ 逼近，故 SOT 极限及固定因子乘法保持 $[f(A),B]=0$。同样先对 $B$ 的多项式、连续函数，再对 Borel 函数逼近，得到 $[f(A),g(B)]=0$。
-
-!!! theorem "定理 5.7.4：联合自伴演算"
-
-    对两两交换的有限个有界自伴算子 $T_1,\ldots,T_N$，取 $R\geq\max_i\|T_i\|$。存在唯一正常酉表示 $\operatorname{Bor}_b([-R,R]^N)\to\mathcal L(H)$，将每个坐标 $x_i$ 送到 $T_i$，记 $f(T_1,\ldots,T_N)$。
-
-??? proof "证明 5.7.4"
-
-    交换性使多元多项式代换成为星同态。为验证正性，分别用值在 $[-R,R]$ 的简单函数一致逼近各坐标：$T_i^{(n)}=\sum_jc_{ij}E_{ij}$。由 5.7.3，全部投影交换，乘积 $P_{j_1,\ldots,j_N}=\prod_iE_{ij_i}$ 构成正交单位分解。因此当 $p\geq0$ 于立方体时，
+    **$(1)\Rightarrow(2)$（必要性与唯一性）**：若 $c_n=\int_{\mathbb T^N}z^{-n}\,\mathrm{d}\mu(z)$，则对任意有限支集系数 $a(n)$，
 
     $$
-    p(T_1^{(n)},\ldots,T_N^{(n)})
-    =\sum_{j_1,\ldots,j_N}p(c_{1j_1},\ldots,c_{Nj_N})P_{j_1,\ldots,j_N}\geq0.
+    \sum_{m,n}\overline{a(m)}\,c_{m-n}\,a(n)
+    =\int_{\mathbb T^N}\sum_{m,n}\overline{a(m)}\,z^{-(m-n)}\,a(n)\,\mathrm{d}\mu(z)
+    =\int_{\mathbb T^N}\left|\sum_{n\in\mathbb Z^N}a(n)z^n\right|^2\mathrm{d}\mu(z)\ge 0.
     $$
 
-    算子范数取极限得 $p(T_\bullet)\geq0$。多元多项式分离点，5.5.13 给出正常 Borel 延拓；坐标确定多项式，故也确定唯一延拓。
+    又因三角多项式代数 $\mathcal A=\operatorname{Span}\{z^n:n\in\mathbb Z^N\}$ 含常数 $1$、对复共轭封闭（在 $\mathbb T^N$ 上 $\overline{z^n}=z^{-n}\in\mathcal A$）且分离 $\mathbb T^N$ 的点，由 Stone–Weierstrass 定理在 $C(\mathbb T^N)$ 中一致稠密，故满足 $\widehat\mu=c_\bullet$ 的有限测度若存在必唯一。
 
-!!! definition "定义 5.7.5：伴随交换"
+    **$(2)\Rightarrow(1)$（充分性：GNS 构造 $\to$ 交换酉算子 $\to$ 联合谱测度）**：
 
-    $A,B$ 伴随交换，指 $[A,B]=[A^*,B]=0$；取伴随后也有 $[A,B^*]=[A^*,B^*]=0$。
+    - **第一步（在 Laurent 多项式星代数上运行 GNS 构造）**：令 $\mathcal A=\mathbb C[z_1,z_1^{-1},\ldots,z_N,z_N^{-1}]\subset C(\mathbb T^N)$ 为 $\mathbb T^N$ 上的三角（Laurent）多项式代数。因 $\{z^n:n\in\mathbb Z^N\}$ 在 $\mathbb T^N$ 上线性无关（由圆周积分正交性 $\int_{\mathbb T^N}z^{n-m}\,\frac{\mathrm d\theta}{(2\pi)^N}=\delta_{nm}$ 立见），它是 $\mathcal A$ 的一组线性基；其上的星运算为点态复共轭 $(z^n)^*=z^{-n}$。定义线性泛函
 
-!!! definition "定义 5.7.9：表示的支集"
+      $$
+      \Lambda:\mathcal A\longrightarrow\mathbb C,\qquad \Lambda(z^{-n}):=c_n\quad(n\in\mathbb Z^N).
+      $$
 
-    $\operatorname{supp}\pi=\{x:\pi(\mathbf1_U)\ne0\text{ 对每个开邻域 }U\ni x\}$，它是闭集，等于全部向量测度支集并集的闭包。该集紧时称表示具有紧支集。
+      对任意元素 $f(z)=\sum_{n}a(n)z^n\in\mathcal A$（有限和），计算
 
-!!! theorem "命题 5.7.12：限制到支集"
+      $$
+      \Lambda(f^*f)=\Lambda\left(\sum_{m,n}\overline{a(m)}a(n)z^{n-m}\right)=\sum_{m,n}\overline{a(m)}\,\Lambda\big(z^{-(m-n)}\big)\,a(n)=\sum_{m,n}\overline{a(m)}\,c_{m-n}\,a(n)\ge 0!
+      $$
 
-    若 $X$ 第二可数、$\pi$ 正常，Borel 集 $K$ 包含 $\operatorname{supp}\pi$，则唯一的正常表示 $\pi|_K$ 满足 $\pi|_K(f|_K)=\pi(f)$。因此支集外的函数值不影响演算。
+      因此 $\Lambda$ 满足**第四章 Problem 4.1（GNS 构造）**的全部条件！GNS 构造给出内积空间 $V=\mathcal A/\mathcal N$、预酉表示 $\pi:\mathcal A\to\operatorname{Lin}(V)$ 与循环向量 $\Omega=[1]\in V$，满足 $\langle\Omega,\pi(g)\Omega\rangle=\Lambda(g)$（$\forall g\in\mathcal A$）。
+    - **第二步（延拓到 Hilbert 完备化得伴随交换酉算子组）**：取 $V$ 的 Hilbert 完备化 $\mathcal H=\overline V$（Problem 3.2）。对每个坐标生成元 $z_j$（$1\le j\le N$），在 $\mathcal A$ 中有 $z_j^* z_j=z_j z_j^*=1$。由 $\pi$ 是预酉表示，对一切 $\xi\in V$，
 
-??? proof "证明 5.7.12"
+      $$
+      \|\pi(z_j)\xi\|^2=\langle\pi(z_j)\xi,\pi(z_j)\xi\rangle=\langle\xi,\pi(z_j^*z_j)\xi\rangle=\langle\xi,\pi(1)\xi\rangle=\|\xi\|^2,
+      $$
 
-    支集外每个点都有投影为零的开邻域。第二可数性把这些邻域化为可数覆盖，所以每个向量测度在支集外为零，$\pi(\mathbf1_{X\setminus K})=0$。对 $f$ 于 $K$，零延拓为 $\widetilde f$ 并定义 $\pi|_K(f)=\pi(\widetilde f)$；因 $\pi(\mathbf1_K)=I$，它含幺且保持乘法、星运算和正常性。两种延拓之差支撑在 $X\setminus K$，其像为零，从而定义与唯一性均成立。
+      且 $\pi(z_j^{-1})=\pi(z_j^*)$ 是 $\pi(z_j)$ 在 $V$ 上的双侧逆！因此每个 $\pi(z_j):V\to V$ 都是**满射线性等距（酉映射）**，由第二章定理 2.4.2 唯一连续延拓为完备空间 $\mathcal H$ 上的**酉算子** $U_j\in\mathcal L(\mathcal H)$，其逆 $U_j^{-1}=U_j^*$ 恰是 $\pi(z_j^{-1})$ 的延拓。因 $\mathcal A$ 交换，在稠密子空间 $V$ 上 $\pi(z_j)\pi(z_k)=\pi(z_k)\pi(z_j)$，连续延拓得 $U_j U_k=U_k U_j$；由 **例 5.7.8（酉算子交换即伴随交换）**，$U_1,\ldots,U_N$ 是 $\mathcal H$ 上两两**伴随交换的酉（从而正规）算子**！
+    - **第三步（调用联合正规谱定理读出测度）**：对 $(U_1,\ldots,U_N)$ 应用定理 5.7.13 的联合 Borel 函数演算。因每个 $U_j$ 酉，由命题 5.8.16 与命题 5.8.9，联合谱满足
 
-!!! theorem "定理 5.7.13：联合正规演算"
+      $$
+      \operatorname{Sp}(U_1,\ldots,U_N)\subseteq\operatorname{Sp}(U_1)\times\cdots\times\operatorname{Sp}(U_N)\subseteq\mathbb T^N!
+      $$
 
-    有限个伴随交换的有界正规算子 $T_1,\ldots,T_N$ 对应唯一具有紧支集的正常酉表示 $\operatorname{Bor}_b(\mathbb C^N)\to\mathcal L(H)$，在支集上受限的各坐标送到 $T_i$。坐标在全空间无界，但紧支集使此说法有意义。
+      取向量 $\Omega\in V\subset\mathcal H$ 对应的向量谱测度 $\mu:=\mu_\Omega$，它是支撑在 $\operatorname{Sp}(U_\bullet)\subseteq\mathbb T^N$ 上的有限正 Borel 测度。对任意多重指标 $n=(n_1,\ldots,n_N)\in\mathbb Z^N$，函数 $z\mapsto z^{-n}$ 在 $\mathbb T^N$ 上有界连续，按星同态性质（注意 $U_j^{-1}=U_j^*$）有 $(z^{-n})(U_\bullet)=U_1^{-n_1}\cdots U_N^{-n_N}$，它在 $\Omega\in V$ 上的作用恰为 $\pi(z^{-n})\Omega$。故
 
-??? proof "证明 5.7.13"
+      $$
+      \widehat\mu(n)=\int_{\mathbb T^N}z^{-n}\,\mathrm{d}\mu_\Omega(z)
+      =\langle\Omega,(z^{-n})(U_\bullet)\Omega\rangle
+      =\langle\Omega,\pi(z^{-n})\Omega\rangle
+      =\Lambda(z^{-n})=c_n,
+      $$
 
-    把每个 $T_i$ 拆成 $A_i+iB_i$，其中 $A_i,B_i$ 自伴。正规性和伴随交换保证这 $2N$ 个算子全部交换。用 5.7.4 构造实坐标立方体上的表示，再经映射 $(a_i,b_i)\mapsto(a_i+ib_i)$ 推前，得到复坐标演算；支集包含于有界立方体的紧像。反过来任何候选表示的实、虚坐标必须给出这些 $A_i,B_i$，由联合自伴演算的唯一性得到唯一。
+      证毕！
 
-### 用支集理解谱 { #topic-5-8-1 }
+!!! problem "习题 2（2025 秋季期末真题 T3）：正压缩算子的幂极限与不交换交替投影"
 
-谱中的点未必对应特征向量，但它的每个邻域都有非零谱投影。这直接产生近似特征向量，并把正性、自伴性和酉性转成谱所在区域的条件。
+    设 $H$ 为 Hilbert 空间，$T\in\mathcal L(H)$ 满足 $0\le T\le I$（即 $T\ge 0$ 且 $I-T\ge 0$）。
 
-!!! definition "定义 5.8.1：联合谱"
-
-    上述表示的支集称联合谱 $\sigma(T_1,\ldots,T_N)$。点 $\lambda$ 属于联合谱当且仅当它的每个邻域 $U$ 均有 $\mathbf1_U(T_1,\ldots,T_N)\ne0$。
-
-!!! theorem "命题 5.8.4：一致范数估计"
-
-    $\|f(T_1,\ldots,T_N)\|\leq\sup_{\sigma(T_1,\ldots,T_N)}|f|$。因而谱上的一致函数收敛蕴含算子范数收敛。
-
-??? proof "证明 5.8.4"
-
-    由 5.7.12 可将表示限制到联合谱 $K$；5.5.16 于是给出 $\|\pi(f)\|\leq\|f|_K\|_\infty$。应用于差 $f_\alpha-f$ 即得一致收敛的推论。
-
-!!! theorem "命题 5.8.5：普遍 $L^2$ 与联合演算"
-
-    若 $f_\alpha$ 在联合谱上对每个有限 Radon 测度均 $L^2$ 趋于 $f$，则 $f_\alpha(T_1,\ldots,T_N)\to f(T_1,\ldots,T_N)$ 强算子收敛。
-
-??? proof "证明 5.8.5"
-
-    对每个 $\xi$，向量测度 $\mu_\xi$ 支撑于联合谱，且
-
-    $$
-    \|(f_\alpha(T_\bullet)-f(T_\bullet))\xi\|^2
-    =\int_K|f_\alpha-f|^2\,d\mu_\xi\to0.
-    $$
-
-    这就是 SOT 收敛。
-
-!!! theorem "定理 5.8.6：复合规则"
-
-    对有界 Borel 函数 $g_1,\ldots,g_L$ 及 $f\in\operatorname{Bor}_b(\mathbb C^L)$，算子 $g_j(T_\bullet)$ 正规且伴随交换，并有 $f(g_1(T_\bullet),\ldots,g_L(T_\bullet))=(f\circ(g_1,\ldots,g_L))(T_\bullet)$。
-
-??? proof "证明 5.8.6"
-
-    令 $G=(g_1,\ldots,g_L)$。映射 $h\mapsto(h\circ G)(T_\bullet)$ 是含幺星表示，其正常性由非负函数的逐点单调极限得到。其坐标像是 $g_j(T_\bullet)$，这些算子因来自交换星代数而正规、伴随交换；$G$ 有界，表示有紧支集。5.7.13 的唯一性识别它与这些坐标像的联合演算。
-
-!!! theorem "推论 5.8.7：忽略无关变量"
-
-    若 $f$ 只依赖前 $L$ 个坐标，则 $f(T_1,\ldots,T_L)=f(T_1,\ldots,T_N)$。
-
-??? proof "证明 5.8.7"
-
-    在 5.8.6 中取 $g_j(z)=z_j$ 于联合谱，并在谱外作有界延拓。复合函数正是只依赖前 $L$ 个变量的 $f$，故得到等式。
-
-!!! theorem "命题 5.8.8：单点谱投影"
-
-    对正规 $T$，$\mathbf1_{\{\lambda\}}(T)$ 是到 $\ker(T-\lambda I)$ 的投影。因此特征值就是具有非零单点谱投影的点。
-
-??? proof "证明 5.8.8"
-
-    令 $E=\mathbf1_{\{\lambda\}}(T)$，则 $(T-\lambda)E=0$，所以 $\operatorname{ran}E\subset\ker(T-\lambda)$。若 $(T-\lambda)\xi=0$，则
-
-    $$
-    0=\|(T-\lambda)\xi\|^2=\int|z-\lambda|^2\,d\mu_\xi.
-    $$
-
-    非负被积函数迫使 $\mu_\xi$ 集中于 $\{\lambda\}$，于是 $\|(1-E)\xi\|^2=0$。这给出反向包含。
-
-!!! theorem "命题 5.8.9：联合谱的包含关系"
-
-    $\sigma(T_1,\ldots,T_N)\subset\sigma(T_1,\ldots,T_L)\times\sigma(T_{L+1},\ldots,T_N)$，从而包含于各单算子谱的乘积；一般不等于该乘积。
-
-??? proof "证明 5.8.9"
-
-    若前 $L$ 个坐标不在其联合谱，取该坐标组的开邻域 $U$ 使 $\mathbf1_U(T_1,\ldots,T_L)=0$。5.8.7 得 $\mathbf1_{U\times\mathbb C^{N-L}}(T_\bullet)=0$，故原点也不在全联合谱。对后一坐标组同理，得到所述乘积包含。例 $T_1=T_2$ 的联合谱位于对角线上，显示一般严格包含。
-
-!!! definition "定义 5.8.10：近似特征值"
-
-    赋范空间上 $\lambda$ 为 $T$ 的近似特征值，指每个 $\varepsilon>0$ 都存在非零 $\xi$ 满足 $\|(T-\lambda)\xi\|\leq\varepsilon\|\xi\|$；等价于存在单位向量序列 $\xi_n$ 使 $(T-\lambda)\xi_n\to0$。
-
-!!! theorem "定理 5.8.11：正规谱与近似特征值"
-
-    有界正规算子的谱恰为近似特征值集合，也等于通常通过有界可逆性定义的谱。
-
-??? proof "证明 5.8.11"
-
-    若 $\lambda$ 在谱支集内，每个球 $U_\varepsilon$ 的谱投影非零，取其像中的单位向量 $\xi_\varepsilon$，有
-
-    $$
-    \|(T-\lambda)\xi_\varepsilon\|^2
-    =\int_{U_\varepsilon}|z-\lambda|^2\,d\mu_{\xi_\varepsilon}\leq\varepsilon^2.
-    $$
-
-    若 $\lambda$ 不在紧谱内，距离谱为正，积分公式给出 $\|(T-\lambda)\xi\|\geq d\|\xi\|$，不能是近似特征值。此时谱上 $1/(z-\lambda)$ 有界，其演算给出 $T-\lambda$ 的双侧有界逆。反过来若它有有界逆，就有相同类型的正下界，排除近似特征值，故两种谱定义相同。
-
-!!! theorem "命题 5.8.14：正性与谱"
-
-    正规 $T$ 正当且仅当 $\sigma(T)\subset[0,\infty)$。
-
-??? proof "证明 5.8.14"
-
-    若 $T\geq0$，对谱中任一近似特征值的单位向量 $\xi_n$，$\lambda=\lim_n\langle\xi_n,T\xi_n\rangle\geq0$。反之谱包含于非负实轴时，$\langle\xi,T\xi\rangle=\int z\,d\mu_\xi(z)\geq0$，故 $T$ 正。
-
-!!! theorem "命题 5.8.15：自伴性与谱"
-
-    正规 $T$ 自伴当且仅当 $\sigma(T)\subset\mathbb R$。
-
-??? proof "证明 5.8.15"
-
-    $T-T^*$ 的平方范数满足 $\|(T-T^*)\xi\|^2=\int|z-\bar z|^2\,d\mu_\xi$。因此 $T=T^*$ 当且仅当所有向量测度在 $\mathbb C\setminus\mathbb R$ 上为零。当谱有非实点，其小邻域有非零投影，取投影像中的向量便与该消失条件矛盾。故恰等价于谱为实。
-
-!!! theorem "命题 5.8.16：酉性与谱"
-
-    正规 $U$ 酉当且仅当 $\sigma(U)\subset\{z:|z|=1\}$。
-
-??? proof "证明 5.8.16"
-
-    酉性给出 $\|(U-\lambda)\xi\|\geq|1-|\lambda||\,\|\xi\|$，所以模不为 $1$ 的点都不是近似特征值。反之谱在单位圆时，演算给出 $U^*U=(|z|^2)(U)=I$；正规性又给 $UU^*=I$，所以 $U$ 酉。
-
-### 平均消去非固定方向 { #topic-5-9-1 }
-
-单位圆上的几何级数平均在 $1$ 处保持为一，在其余点趋零。谱演算把这一标量极限转成算子强极限，一般等距算子可通过酉扩张进入同一论证。
-
-!!! theorem "定理 5.9.1：von Neumann 平均遍历定理"
-
-    若 $U$ 为等距算子，即 $U^*U=1$，则 $n^{-1}\sum_{k=0}^{n-1}U^k$ 强算子趋于 $\ker(1-U)$ 的正交投影。
-
-??? proof "证明 5.9.1"
-
-    先看酉算子 $W$。单位圆上 $f_n(z)=n^{-1}\sum_{k=0}^{n-1}z^k$ 满足 $|f_n|\leq1$，且逐点趋于 $\mathbf1_{\{1\}}$；支配收敛及 5.8.5 给出 $f_n(W)\to\mathbf1_{\{1\}}(W)$ 强收敛。
-
-    一般等距 $U$ 可扩成更大空间上的酉算子：取足够大的 Hilbert 空间 $K$，使 $K\cong(\operatorname{ran}U)^\perp\oplus K$，用酉映射 $V$ 实现此对应，令 $W(h+k)=Uh+Vk$。正交像覆盖 $H\oplus K$，故 $W$ 酉，且 $W^nh=U^nh$。因此平均在 $H$ 中收敛。若 $W(h+k)=h+k$，投影回 $H$ 得 $h=Uh+P_HVk$，其中两项正交；因 $\|Uh\|=\|h\|$，必有 $P_HVk=0$，于是 $Uh=h$。这说明大空间固定向量的 $H$ 分量都是 $U$ 的固定向量，故极限限制正是到 $\ker(1-U)$ 的投影。
-
-## 10. 直和、循环表示与单生成元 { #section-10 }
-
-### 由循环向量得到乘法模型 { #topic-5-10-1 }
-
-一个循环向量的测度决定其整个循环子空间：泛函值变成积分，算子作用变成乘法。一般表示通过正交循环分解拼成这些模型的直和。
-
-!!! definition "定义 5.10.1：向量空间的乘积"
-
-    $\prod_\alpha V_\alpha$ 的加法和标量乘法逐分量定义，不要求范数可和。
-
-!!! definition "定义 5.10.2：Hilbert 直和"
-
-    $\bigoplus_\alpha H_\alpha=\{(\xi_\alpha):\sum_\alpha\|\xi_\alpha\|^2<\infty\}$，内积为 $\sum_\alpha\langle\eta_\alpha,\xi_\alpha\rangle$。此和绝对收敛，空间完备，每个向量只有至多可数个非零分量。
-
-!!! definition "定义 5.10.4：有界算子的直和"
-
-    若 $\sup_\alpha\|T_\alpha\|<\infty$，定义 $(\bigoplus_\alpha T_\alpha)(\bigoplus_\alpha\xi_\alpha)=\bigoplus_\alpha T_\alpha\xi_\alpha$。范数为各分量范数上确界，伴随为 $\bigoplus_\alpha T_\alpha^*$。
-
-!!! definition "定义 5.10.7：不变子空间"
-
-    $V$ 对算子族 $S$ 不变，指每个 $T\in S$ 满足 $TV\subset V$；对表示 $\pi$，$A$-不变指对全部 $\pi(a)$ 不变。
-
-!!! definition "定义 5.10.10：表示的同态与酉等价"
-
-    有界 $\Phi:V_1\to V_2$ 若满足 $\Phi\pi_1(a)=\pi_2(a)\Phi$ 则称同态。酉的同态称酉等价；其存在时两表示酉等价。
-
-!!! definition "定义 5.10.11：子表示"
-
-    闭 $A$-不变子空间 $K\subset H$ 上的限制 $(\pi|_K,K)$ 称酉子表示。星封闭性还保证 $K^\perp$ 不变。
-
-!!! definition "定义 5.10.12：直和表示"
-
-    若每个 $a\in A$ 均有 $\sup_\alpha\|\pi_\alpha(a)\|<\infty$，则 $a\mapsto\bigoplus_\alpha\pi_\alpha(a)$ 在 Hilbert 直和上给出酉表示，称直和表示。
-
-!!! definition "定义 5.10.15：循环向量"
-
-    若 $\pi(A)\xi$ 的线性张成稠密，则 $\xi$ 称循环向量。有循环向量的表示称循环表示；对应不变闭子空间上的循环表示称循环子表示。
-
-!!! theorem "命题 5.10.16：循环分解"
-
-    任意酉表示均为相互正交循环子表示的直和；不要求 Hilbert 空间可分。
-
-??? proof "证明 5.10.16"
-
-    取互相正交的非零循环子表示族，用 Zorn 引理得到极大族。各子空间及其正交补均不变：对 $\eta\perp K$、$\xi\in K$，$\langle\xi,\pi(a)\eta\rangle=\langle\pi(a^*)\xi,\eta\rangle=0$。因此该族张成的闭空间的正交补也不变。若正交补非零，取其中非零 $\eta$，$\overline{\pi(A)\eta}$ 就是可加入的新循环子空间，矛盾。故直和穷尽全空间。
-
-!!! theorem "命题 5.10.19：循环表示的乘法模型"
-
-    $\operatorname{Bor}_b(X)$ 的正常酉表示中，$\psi$ 循环当且仅当存在有限正 Borel 测度 $\mu$ 和酉同态 $\Phi:H\to L^2(X,\mu)$，使 $\Phi\psi=1$ 且 $\Phi\pi(f)\Phi^{-1}=M_f$。
-
-??? proof "证明 5.10.19"
-
-    若 $\psi$ 循环，取 $\mu(E)=\langle\psi,\pi(\mathbf1_E)\psi\rangle$。定义 $\Phi(\pi(f)\psi)=f$，因
-
-    $$
-    \langle\pi(f)\psi,\pi(g)\psi\rangle=\int\bar f g\,d\mu,
-    $$
-
-    它良定义并等距。循环性使定义域稠密，简单函数使像在 $L^2(\mu)$ 稠密，故延拓为酉映射。等式 $\Phi\pi(a)\pi(f)\psi=af=M_a\Phi\pi(f)\psi$ 在稠密子空间成立，再连续延拓到全空间。反向中 $\pi(f)\psi$ 对应 $f$，有界简单函数稠密保证 $\psi$ 循环。
-
-!!! theorem "引理 5.10.20：保持 Gram 矩阵的等距映射"
-
-    若 $(\xi_\alpha)$ 线性稠密于内积空间 $V$，$(\eta_\alpha)$ 位于 Hilbert 空间 $K$，且两族全部内积相同，则唯一存在等距线性 $\Phi:V\to K$ 将各 $\xi_\alpha$ 送到 $\eta_\alpha$。若 $V$ 完备且后者线性稠密，则 $\Phi$ 酉。
-
-??? proof "证明 5.10.20"
-
-    有限和的 Gram 矩阵相同意味着
-
-    $$
-    \left\|\sum c_\alpha\xi_\alpha\right\|^2
-    =\left\|\sum c_\alpha\eta_\alpha\right\|^2.
-    $$
-
-    所以把左侧有限和送到右侧的映射不依赖表达式，且等距。目标完备，故从稠密线性张成唯一延拓到 $V$。若 $V$ 完备，等距像也完备从而闭；再由像的稠密性得到满射。
-
-!!! theorem "引理 5.10.21：下界保证闭像"
-
-    若 $V$ 完备、$T:V\to W$ 有界且 $\|T\xi\|\geq C\|\xi\|$，$C>0$，则 $\operatorname{ran}T$ 闭。像中的 Cauchy 序列由此对应定义域中的 Cauchy 序列。
-
-??? proof "证明 5.10.21"
-
-    若 $T\xi_n\to\eta$，下界给出 $\|\xi_n-\xi_m\|\leq C^{-1}\|T\xi_n-T\xi_m\|$。定义域完备保证 $\xi_n\to\xi$，连续性于是给 $\eta=T\xi$，所以像闭。
-
-    也可以从逆映射看：$T$ 单射，$T^{-1}$ 在像上有界，因目标 $V$ 完备可延拓到像的闭包。由 $TT^{-1}=I$ 在稠密子集成立，连续性使它在闭包上仍成立，闭包遂已包含于像。
-
-!!! theorem "定理 5.10.22：乘法算子版本的谱定理"
-
-    有限个伴随交换的有界正规算子可同时酉化为 $\bigoplus_\alpha L^2(X,\mu_\alpha)$ 上的坐标乘法 $\bigoplus_\alpha M_{z_i}$，其中 $X\subset\mathbb C^N$ 紧、各 $\mu_\alpha$ 为有限正 Borel 测度。
-
-??? proof "证明 5.10.22"
-
-    取 $X=\sigma(T_\bullet)$ 上的联合 Borel 表示。5.10.16 将其分解成正交循环子表示；正常性在子空间上保留。5.10.19 将每个分量酉化为 $L^2(X,\mu_\alpha)$ 的乘法表示。直和酉映射把每个坐标像 $T_i$ 送到 $\bigoplus_\alpha M_{z_i}$，得到所需模型。
-
-!!! theorem "定理 5.10.23：乘法模型的演算"
-
-    对可测空间上的有界可测 $f_1,\ldots,f_N$ 及任意测度族，$T_i=\bigoplus_\alpha M_{f_i}$ 正规且伴随交换，并满足 $g(T_1,\ldots,T_N)=\bigoplus_\alpha M_{g\circ(f_1,\ldots,f_N)}$。
-
-??? proof "证明 5.10.23"
-
-    乘法算子的伴随是 $M_{\bar f}$，故这些算子正规且伴随交换。定义 $\pi(g)=\bigoplus_\alpha M_{g\circ f_\bullet}$，它含幺、保持乘法和星运算，支撑在包含 $f_\bullet$ 像的紧集。若 $0\leq g_n\uparrow g$，对 $\xi=(\xi_\alpha)$ 有
-
-    $$
-    \langle\xi,\pi(g_n)\xi\rangle
-    =\sum_\alpha\int(g_n\circ f_\bullet)|\xi_\alpha|^2\,d\mu_\alpha
-    \uparrow\langle\xi,\pi(g)\xi\rangle.
-    $$
-
-    单调收敛可用于积分和计数求和，故表示正常。其坐标像是 $T_i$，唯一性给出公式。
-
-### 把可数信息编码进一个算子 { #topic-5-11-1 }
-
-有理端点谱投影给出可数个二值信息，用快速递减权重相加可逐位恢复它们。闭代数中的截断逼近还需保证乘法封闭；可分性则用于把强极限恢复为单个 Borel 函数。
-
-!!! definition "定义 5.11.1：强-\*算子拓扑"
-
-    $T_\alpha\to T$ 在 SOT\* 下收敛，指 $T_\alpha\to T$ 且 $T_\alpha^*\to T^*$ 均为 SOT 收敛。
-
-!!! definition "定义 5.11.4：测度的 Fourier 系数"
-
-    有限正 Borel 测度 $\mu$ 在 $\mathbb T^N$ 上的 Fourier 系数为 $\widehat\mu(n)=\int z^{-n}\,d\mu(z)$，$n\in\mathbb Z^N$。其绝对值至多为总质量；三角多项式一致稠密性保证这些系数唯一确定测度。
-
-!!! theorem "定理 5.11.5：可分空间中的单算子编码"
-
-    可分 Hilbert 空间上，有限或可数个相互交换的有界自伴算子 $T_i$ 可写成 $T_i=f_i(S)$，其中 $S$ 为一个有界自伴算子，$f_i$ 为有界实 Borel 函数。
-
-??? proof "证明 5.11.5"
-
-    由 5.11.12 取正算子 $S$ 使可数自伴族与 $S$ 生成同一闭代数。可分性及 5.11.11 保证每个 $T_i$ 均为 $f_i(S)$。自伴性给出 $T_i=(\operatorname{Re}f_i)(S)$，所以可把 $f_i$ 取为有界实 Borel 函数。这两个后续结果的独立证明分别如下，不以本定理作前提。
-
-!!! definition "定义 5.11.6：生成的交换算子代数"
-
-    对伴随交换的有界正规算子族 $S$，令 $\mathbb C[S\cup S^*]$ 为含幺星多项式代数，$W^*(S)$ 为其 SOT\* 闭包。
-
-!!! theorem "定理 5.11.9：闭包仍为星代数"
-
-    $W^*(S)$ 是 SOT\* 闭的含幺交换星子代数；其全部元素正规且相互伴随交换。
-
-??? proof "证明 5.11.9"
-
-    固定因子的 SOT 连续性及取伴随的 SOT\* 连续性使闭包元素仍两两伴随交换；与自己的伴随交换便是正规性。线性运算及单位也在闭包中。乘法需要处理逼近网可能没有统一范数界：对自伴目标 $S$，将实多项式逼近 $p_\alpha$ 经截断 $\phi_R(t)=\max(-R,\min(t,R))$，其中 $R\geq\|S\|$。联合演算中的点态不等式
-
-    $$
-    |\phi_R(s)-t|\leq|s-t|\quad(|t|\leq R)
-    $$
-
-    保证 $\phi_R(p_\alpha)\to S$ 强收敛；每个截断仍在闭包中，因为单个有界自伴多项式的连续演算由多项式一致逼近得到。故有一致有界的自伴逼近。对 $S,T$ 各取这种网，则
-
-    $$
-    \|S_\alpha T_\beta\xi-ST\xi\|
-    \leq R\|(T_\beta-T)\xi\|+\|(S_\alpha-S)T\xi\|\to0.
-    $$
-
-    伴随同理。上述 $S_\alpha,T_\beta$ 是原代数元素的连续截断，各自可用多项式一致逼近；因此它们的乘积先由两个原代数多项式的乘积逼近，也在闭包中。这一步保证用于取极限的乘积确实属于闭包。将一般算子拆成实、虚部，得乘法封闭。因此闭包是含幺交换星代数。
-
-!!! theorem "定理 5.11.11：有限生成代数的 Borel 描述"
-
-    若 $H$ 可分，$S=\{T_1,\ldots,T_N\}$，则 $W^*(S)=\{f(T_1,\ldots,T_N):f\in\operatorname{Bor}_b(\mathbb C^N)\}$。
-
-??? proof "证明 5.11.11"
-
-    Borel 演算的像在闭包中，由普遍 $L^2$ 逼近及星运算可得。反向只需证明自伴 $S$。取实星多项式逼近它，用 5.11.9 的截断步骤得到 $f_\alpha(T_\bullet)\to S$ 且 $|f_\alpha|\leq R$。可分性允许取线性稠密的 $\psi_n$，满足 $\sum_n\|\psi_n\|^2<\infty$，令 $\mu=\sum_n\mu_{\psi_n}$。于是
-
-    $$
-    \|f_\alpha-f_\beta\|_{L^2(\mu)}^2
-    =\sum_n\|(f_\alpha(T_\bullet)-f_\beta(T_\bullet))\psi_n\|^2\to0.
-    $$
-
-    有限部分由强收敛控制，尾部由 $4R^2\sum_{n>N}\|\psi_n\|^2$ 控制。完备性给出 $L^2$ 极限 $f$，取几乎处处收敛子序列可选 $|f|\leq R$ 的 Borel 代表。对每个 $\psi_n$，$\|(f_\alpha(T_\bullet)-f(T_\bullet))\psi_n\|^2\leq\|f_\alpha-f\|_{L^2(\mu)}^2\to0$。故 $S=f(T_\bullet)$ 于稠密张成及全空间。一般元素拆成实、虚部即可。
-
-!!! theorem "定理 5.11.12：可数族的正单生成元"
-
-    若上述算子族 $S$ 可数，则存在有界正算子 $A$，使 $W^*(S)=W^*(\{A\})$。此代数生成结论不要求 $H$ 可分；将代数元素全部写成单个 Borel 函数时使用可分条件。
-
-??? proof "证明 5.11.12"
-
-    把每个正规算子拆成实、虚部，再取各自有理端点谱投影，得到可数交换投影族 $E_0,E_1,\ldots$。阶梯逼近和 Borel 演算的强逼近说明原算子族与这些投影生成同一闭代数。令
-
-    $$
-    A_n=\sum_{k\geq n}3^{-k}E_k,\qquad A=A_0.
-    $$
-
-    级数在算子范数下收敛且为正。尾和满足 $0\leq3^nA_{n+1}\leq\frac12 I$，并与 $E_n$ 交换，所以联合演算给出
-
-    $$
-    E_n=\mathbf1_{[1,\infty)}(3^nA_n).
-    $$
-
-    先由 $A_0$ 恢复 $E_0$，再用 $A_1=A_0-E_0$，递归恢复全部 $E_n$。这些谱投影在 $W^*(A)$ 中，因为 Borel 演算由连续及多项式的强逼近得到。反向 $A$ 是原投影的范数极限，故两闭代数相同。此构造不使用可分性。
-
-??? proof "循环模型与可数谱投影的编码"
-
-    对循环向量 $\psi$，取 $\mu(E)=\langle\psi,\pi(\mathbf1_E)\psi\rangle$。映射 $\pi(f)\psi\mapsto f$ 保持内积，因为其两边内积均为 $\int\overline f g\,d\mu$。有界简单函数在 $L^2$ 中稠密，循环性保证两边的稠密像，从而延拓为酉映射。对一般空间取极大互相正交的循环子空间族，正交补若非零还可加入一个循环子空间，故它们张成全空间。
-
-    对可数自伴族，取各算子的有理端点谱投影，得到可数个交换投影 $E_0,E_1,\ldots$。令 $A=\sum_{n\geq0}3^{-n}E_n$，算子范数收敛。第 $n$ 位投影可通过对剩余尾和作阈值函数恢复，因为后续尾和至多为该位权重的一半；依次恢复全部 $E_n$，故它们与 $A$ 生成同一闭代数。
-
-    对自伴闭包元素 $S$，先用实星多项式 $p_\alpha(T_\bullet)$ 强逼近，再以截断函数 $\phi(t)=\max(-\|S\|,\min(t,\|S\|))$ 代换。由于全部算子交换，联合谱上的标量不等式 $|\phi(s)-t|\leq|s-t|$（$|t|\leq\|S\|$）保证截断仍强逼近 $S$，同时取得统一范数界。一般元素分别处理实部和虚部。
-
-    可分空间中取线性稠密的 $\psi_n$ 且 $\sum_n\|\psi_n\|^2<\infty$，用控制测度 $\mu=\sum_n\mu_{\psi_n}$ 将有界 SOT\* 逼近变成 $L^2(\mu)$ 的 Cauchy 逼近。完备性和几乎处处子列给出有界 Borel 代表，稠密测试再恢复算子。这证明有限生成时所有闭包元素均来自 Borel 演算，并完成单算子编码。
-
-## 11. 练习 { #section-11 }
-
-!!! problem "练习 1：乘法算子的谱"
-
-    在 $L^2[0,1]$ 上令 $Tf(t)=tf(t)$。证明 $\sigma(T)=[0,1]$，并写出谱投影。
+    1. 用 Borel 函数演算证明：当 $n\to\infty$ 时，$T^n$ 在强算子拓扑（$\mathrm{SOT}$）下收敛于到 $\ker(I-T)$ 的正交投影。
+    2. 设 $P,Q\in\mathcal L(H)$ 为任意两个投影算子（不假设交换），令 $T=PQP$。证明 $T^n\xrightarrow{\mathrm{SOT}}P_{\operatorname{Ran}P\cap\operatorname{Ran}Q}$。
 
 ??? proof "解"
 
-    对 $z\notin[0,1]$，逆算子为乘以 $(z-t)^{-1}$，它有界。对 $\lambda\in[0,1]$，取支撑在 $\lambda$ 附近小区间、归一化的示性函数，得到近似特征向量，故 $\lambda\in\sigma(T)$。$E(B)$ 是乘以 $\mathbf1_B$。
+    **(1)** 因 $T\ge 0$，在复 Hilbert 空间上 $T$ 自动自伴，且由 $0\le T\le I$（即 $T\ge 0$ 与 $I-T\ge 0$）及命题 5.8.14 知 $\operatorname{Sp}(T)\subseteq[0,1]$。在 $[0,1]$ 上考察函数列 $f_n(t)=t^n$：它满足一致界 $|f_n(t)|\le 1$，且在 $[0,1]$ 上逐点收敛于单点示性函数 $\mathbf 1_{\{1\}}(t)$。由控制收敛定理，对每个 $\xi\in H$ 有 $\|(T^n-\mathbf 1_{\{1\}}(T))\xi\|^2=\int_{[0,1]}|t^n-\mathbf 1_{\{1\}}(t)|^2\,\mathrm{d}\mu_\xi(t)\to 0$，即 $T^n\xrightarrow{\mathrm{SOT}}\mathbf 1_{\{1\}}(T)$。再由命题 5.8.8，$\mathbf 1_{\{1\}}(T)$ 恰是到 $\ker(T-I)=\ker(I-T)$ 的正交投影！
 
-!!! problem "练习 2：谱族不是范数连续的"
+    **(2)** 在本章 §1 中已直接验证 $T=PQP$ 满足 $0\le PQP\le I$ 且 $\ker(I-PQP)=\operatorname{Ran}P\cap\operatorname{Ran}Q$。将此 $T$ 直接代入第 (1) 问，立得 $(PQP)^n\xrightarrow{\mathrm{SOT}}P_{\operatorname{Ran}P\cap\operatorname{Ran}Q}$。
 
-    对上题证明 $E_{\lambda+h}\to E_\lambda$ 强收敛，但当 $0<\lambda<1$、$h>0$ 充分小时，二者的算子范数距离为 $1$。
+!!! problem "习题 3（2025 秋季期末真题 T4）：算子范数收敛下的连续函数演算与紧函数族一致收敛"
+
+    设 $-\infty<a<b<+\infty$，序列 $(T_n)_{n\ge 1}\subset\mathcal L(H)$ 满足 $aI\le T_n\le bI$，$T\in\mathcal L(H)$ 自伴且 $\lim_{n\to\infty}\|T_n-T\|=0$。
+
+    1. 对每个固定 $f\in C([a,b],\mathbb R)$，证明 $\lim_{n\to\infty}\|f(T_n)-f(T)\|=0$。
+    2. 设 $\mathcal A\subset C^1([a,b],\mathbb R)$ 关于 $C^1$-范数 $\|f\|_{C^1}:=\|f\|_\infty+\|f'\|_\infty$ 有界。证明一致收敛：
+
+       $$
+       \lim_{n\to\infty}\sup_{f\in\mathcal A}\|f(T_n)-f(T)\|=0.
+       $$
 
 ??? proof "解"
 
-    对固定 $f$，$\int_\lambda^{\lambda+h}|f|^2\to0$，故强收敛。差是到区间 $(\lambda,\lambda+h]$ 上的非零正交投影，其范数为 $1$。
+    首先由 $aI\le T_n\le bI$ 及 $\langle\xi,T_n\xi\rangle\to\langle\xi,T\xi\rangle$ 知 $aI\le T\le bI$，故全体 $T_n$ 与 $T$ 的谱都包含在同一个紧区间 $[a,b]$ 内，且算子范数有共同上界 $M:=\max(|a|,|b|)$（即 $\|T_n\|\le M,\ \|T\|\le M$）。
 
-!!! problem "练习 3：一个纯点谱模型"
+    **(1)** 先对任意多项式 $p(t)=\sum_{k=0}^d c_k t^k$ 验证：当 $k\ge 1$ 时，望远镜分解 $T_n^k-T^k=\sum_{j=0}^{k-1}T_n^j(T_n-T)T^{k-1-j}$ 给出 $\|T_n^k-T^k\|\le k M^{k-1}\|T_n-T\|\to 0$，线性组合得 $\|p(T_n)-p(T)\|\to 0$。
+    对一般 $f\in C([a,b],\mathbb R)$ 与任意 $\varepsilon>0$，由 Weierstrass 定理选实多项式 $p$ 使 $\sup_{t\in[a,b]}|f(t)-p(t)|<\varepsilon/3$。对所有 $n$ 和极限 $T$，谱均在 $[a,b]$ 内，命题 5.8.4 的一致范数估计同时给出 $\|f(T_n)-p(T_n)\|\le\|f-p\|_{C([a,b])}<\varepsilon/3$ 与 $\|p(T)-f(T)\|<\varepsilon/3$！于是
 
-    在 $\ell^2$ 上令 $Te_n=e_n/n$。求谱、谱投影，并判断 $0$ 是否为特征值。
+    $$
+    \|f(T_n)-f(T)\|\le \|f(T_n)-p(T_n)\|+\|p(T_n)-p(T)\|+\|p(T)-f(T)\|<\frac{2\varepsilon}{3}+\|p(T_n)-p(T)\|.
+    $$
 
-??? proof "解"
+    固定多项式 $p$ 后，当 $n$ 充分大时中间项小于 $\varepsilon/3$，故 $\|f(T_n)-f(T)\|\to 0$。
 
-    $\sigma(T)=\{1/n:n\ge1\}\cup\{0\}$。$E(B)$ 保留那些 $1/n\in B$ 的坐标。零不对应任何非零特征向量，但 $Te_n\to0$，所以它是谱中的极限点。$E(\{0\})=0$，再次说明谱点不一定带有原子质量。
+    **(2)** 设对一切 $f\in\mathcal A$ 有 $\|f\|_\infty+\|f'\|_\infty\le C$。则 $\mathcal A$ 在 $[a,b]$ 上一致有界（$\|f\|_\infty\le C$），且由微分中值定理 $|f(x)-f(y)|\le\|f'\|_\infty|x-y|\le C|x-y|$ 知 $\mathcal A$ **等度连续**。由第一章 **Arzelà–Ascoli 定理**，$\mathcal A$ 在 $(C([a,b],\mathbb R),\|\cdot\|_\infty)$ 中**相对紧（全有界）**！
+    任给 $\varepsilon>0$，取 $\mathcal A$ 在一致范数下的**有限 $(\varepsilon/3)$-网** $f_1,\ldots,f_m\in\mathcal A$：对任意 $f\in\mathcal A$，存在某个 $j\in\{1,\ldots,m\}$ 使 $\|f-f_j\|_{C([a,b])}<\varepsilon/3$。再次对差函数 $f-f_j$ 用命题 5.8.4，得
 
-下一章保留乘法模型，但不再要求乘法函数有界，定义域因此成为谱理论的一部分。
+    $$
+    \|f(T_n)-f(T)\|\le \|(f-f_j)(T_n)\|+\|f_j(T_n)-f_j(T)\|+\|(f_j-f)(T)\|
+    <\frac{2\varepsilon}{3}+\max_{1\le j\le m}\|f_j(T_n)-f_j(T)\|.
+    $$
+
+    右端只涉及**有限个**固定的连续函数 $f_1,\ldots,f_m$！对每个 $j$ 应用第 (1) 问，取共同的 $N_0$ 使 $n\ge N_0$ 时 $\max_{1\le j\le m}\|f_j(T_n)-f_j(T)\|<\varepsilon/3$，再对 $f\in\mathcal A$ 取上确界即得 $\sup_{f\in\mathcal A}\|f(T_n)-f(T)\|\le\varepsilon$。
+
+## 7. 延伸阅读（非期末考纲）：单调投影网、Riesz 谱族积分与单生成元编码 { #section-7 }
+
+??? note "延伸阅读 A：单调投影网极限与投影值 Stieltjes 积分形式的 Riesz 谱定理（§5.1, §5.2 末, §5.4, §5.5.1）"
+
+    <span id="topic-5-1-1"></span><span id="topic-5-4-3"></span>
+
+    - **递增/递减投影网（定理 5.2.7–推论 5.2.8，仅第八章附录 §8.A 用到）**：若投影网 $(E_\alpha)$ 单调递增（$\alpha\preceq\beta\implies E_\alpha\le E_\beta$），令闭子空间 $M=\overline{\bigcup_\alpha\operatorname{Ran}E_\alpha}$，$E=P_M$，则在 $\bigcup_\alpha\operatorname{Ran}E_\alpha$ 上最终 $E_\alpha\xi=\xi$，在 $M^\perp$ 上恒为零，由 $\|E_\alpha\|\le 1$ 稠密延拓得 $E_\alpha\xrightarrow{\mathrm{SOT}}E$。取余投影 $I-E_\alpha$ 知递减投影网强收敛于到 $\bigcap_\alpha\operatorname{Ran}E_\alpha$ 的正交投影。
+    - **右连续谱族与投影值 Stieltjes 积分（定理 5.4.4, §5.5.1）**：对自伴 $T$（$\|T\|\le r$），在建立 Borel 演算后令 $E(\lambda):=\mathbf 1_{[-r,\lambda]}(T)$，它是递增且 $\mathrm{SOT}$-右连续（$\mu\downarrow\lambda\implies E(\mu)\xrightarrow{\mathrm{SOT}}E(\lambda)$）的投影族。对 $f\in C([-r,r])$，带标记分割和 $\sum_{j=1}^m f(\xi_j)(E(a_j)-E(a_{j-1}))+f(-r)E(-r)$ 因区间增量投影两两正交满足 $\|\sum c_j P_j\|\le\max|c_j|$，当分割加细时在算子范数下收敛于 $f(T)=:\int_{[-r,r]}f(\lambda)\,\mathrm dE(\lambda)$。考纲说明此形式仅作 Borel 函数演算的历史动机，本身不作为考点。
+
+??? note "延伸阅读 B：可分空间交换 von Neumann 代数的单生成元编码（§5.11）"
+
+    <span id="topic-5-11-1"></span>
+
+    在可分 Hilbert 空间 $H$ 上，有限或可数个两两交换的有界自伴算子 $(T_k)$ 总是**同一个**有界自伴算子 $S$ 的有界实 Borel 函数 $T_k=f_k(S)$（von Neumann 1931，定理 5.11.5）。核心构造是将各 $T_k$ 的有理端点谱投影排成一列交换投影 $E_0,E_1,E_2,\ldots$，用三进制快速衰减级数将它们编码进单个正算子 $S=\sum_{m=0}^\infty 3^{-m}E_m$：因尾和 $0\le 3^n\sum_{m>n}3^{-m}E_m\le\frac12 I$ 不足以跨过阈值 $1$，可由阈值指示函数 $E_n=\mathbf 1_{[1,\infty)}(3^n S_n)$ 逐位解码还原每一个 $E_n$，从而生成同一个 $\mathrm{SOT}^*$-闭星代数 $W^*(\{S\})$。
 
 [返回目录](index.md){ .md-button }

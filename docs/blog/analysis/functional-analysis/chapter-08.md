@@ -1,7 +1,8 @@
 ---
-title: 第八章：紧算子、Fredholm 二择一与 PDE
+title: 第八章：紧算子、谱分解与 Fredholm 择一定理
 date: 2026-10-04
-description: 证明紧自伴谱定理与 Fredholm 二择一，连接紧预解式、Rellich 紧性、椭圆方程及有限元误差。
+updated: 2026-12-20
+description: 建立单位球弱转强判据与全连续形式、紧区间平方可积核与连续核紧算子、紧自伴谱分解、非零近似特征值定理、紧三角矩阵与不变子空间链，以及 Banach 空间上的 Fredholm 择一定理。
 hide:
   - navigation
 categories:
@@ -10,842 +11,477 @@ categories:
 tags:
   - functional-analysis
   - compact-operators
-  - pde
+  - operator-theory
   - course
 ---
 
-# 第八章：紧算子、Fredholm 二择一与 PDE { #chapter-08 }
+# 第八章：紧算子、谱分解与 Fredholm 择一定理 { #chapter-08 }
 
-## 1. 从边值问题到积分方程 { #section-1 }
+一般有界算子的谱可以填满整块连续区域，单射算子也远未必满射；而**紧算子**把有界集压缩成范数相对紧集（在 Hilbert 空间中等价于把弱收敛变成范数收敛），在无穷维空间里最大化地恢复了有限维矩阵的核心性质：紧自伴算子可以按正交特征向量完全对角化，一般 Banach 空间上的非零扰动 $K-\lambda I$（$\lambda\ne 0$）满足“单射、满射、有界可逆三者等价”的 **Fredholm 择一定理**。
 
-在 $(0,1)$ 上，$-u''=f$、$u(0)=u(1)=0$ 的逆算子具有 Green 核
+## 1. 全连续形式、单位球弱转强判据与平方可积核（§8.2） { #topic-8-2-1 }
 
-$$
-G(x,y)=\min(x,y)-xy,
-\qquad u(x)=\int_0^1G(x,y)f(y)\,\mathrm dy.
-$$
+!!! note "本章考纲范围与复习主线"
 
-于是 $-u''-\lambda u=f$ 可化为 $u-\lambda Ku=Kf$，其中 $K$ 是上面的积分算子。若能理解 $K$ 的谱，就能判断原边值问题何时可解。
+    - **核心考纲**：**§8.2–§8.7 是紧算子理论的主体必考内容**，具体取舍如下：
+      1. **§8.2.3**：**引理 8.2.11（闭单位球上弱收敛推范数收敛的判别法则）**非常重要，它保证全连续半双线性型与全连续算子等价；（注：§8.2.3 中“全连续双线性型能被其有限矩阵截断按范数逼近”的结论与证明不考）；
+      2. **§8.2.4**：只需掌握**紧区间 $[a,b]$ 上 Lebesgue 测度**情形下平方可积核 $K\in L^2([a,b]^2)$ 积分算子的全连续/紧性证明；
+      3. **§8.3–§8.4**：紧自伴算子的 Hilbert–Schmidt 谱分解、紧算子有限秩逼近与范数闭性、$K$ 紧 $\iff K^*$ 紧、Hilbert 空间弱转强刻画（含 2026S 真题 $T^2$ 紧判别）；
+      4. **§8.5**：**只需掌握定理 8.5.4 及其证明**（“紧算子的非零特征值与非零近似特征值相同”，Fredholm 定理证明的关键一步）；
+      5. **§8.6–§8.7**：紧三角矩阵（对角元趋零）、Riesz 引理与严格递增/递减闭不变子空间链、Banach 空间上的 **Fredholm 择一定理**；
+      6. **波浪线重点题**：**Problem 8.1（紧算子与有界算子复合仍紧）** 与 **Problem 8.4（紧空间上连续核积分算子 $C(Y)\to C(X)$ 的紧性）**。
+    - **免考延伸**：§8.1（积分方程动机）、§8.2.3 有限矩阵截断逼近、§8.8（无界算子紧预解式）、§8.9（Rellich 紧嵌入与椭圆 PDE）、§8.A（紧正规算子复对角化）均不在期末考试范围内，收束于 §6 折叠框（注意区分节号 §8.1 免考与习题号 **Problem 8.1 必考**！）。
 
-核的连续性使积分输出比输入更规整。这种规整性在函数空间中表现为紧性，进而产生离散谱。一维模型将积分方程与紧算子的联系具体算出来。
+讲义从半双线性形式在弱紧单位球上的连续性切入，这让紧自伴算子的极值特征向量存在性变得水到渠成。
 
-## 2. 紧性、全连续性与有限秩逼近 { #section-2 }
+!!! definition "定义：全连续半双线性形式与有限秩形式（§8.2.1–8.2.6）"
 
-!!! definition "紧算子"
+    设 $H,K$ 为 Hilbert 空间，记它们的闭单位球（赋予第三章弱拓扑）分别为 $B_H,B_K$。
 
-    有界线性 $K:X\to Y$ 称紧，若它把有界集合映为相对紧集合。对于 Banach 空间，等价于每个有界序列 $(x_n)$ 都有子列使 $Kx_{n_j}$ 在范数下收敛。
+    1. 半双线性形式 $\omega:K\times H\to\mathbb C$ 称为**全连续的（completely continuous）**，若限制映射 $\omega|_{B_K\times B_H}:B_K\times B_H\to\mathbb C$ 关于两侧弱拓扑的乘积拓扑**联合连续**（即每当球内同指标网 $\eta_\alpha\rightharpoonup\eta$ 且 $\xi_\alpha\rightharpoonup\xi$，必有 $\omega(\eta_\alpha,\xi_\alpha)\to\omega(\eta,\xi)$）。
+       - 因 $B_K\times B_H$ 弱紧（定理 3.7.5 + Tychonoff），其上连续函数必有界，故全连续形式自动是有界形式（$\|\omega\|<\infty$），且在弱紧球 $B_K\times B_H$ 上达到模的最大值！
+       - 交换变量加复共轭连续，故 **$\omega$ 全连续 $\iff$ 伴随形式 $\omega^*$ 全连续**（命题 8.2.3）；
+       - 算子范数收敛 $\omega_n\to\omega$ 意味着在 $B_K\times B_H$ 上**一致收敛**，紧空间上连续函数的一致极限仍连续，故**全连续形式空间是算子范数闭子空间**（定理 8.2.6）。
+    2. 形如 $\omega(\eta,\xi)=\sum_{j=1}^m\langle\eta,\psi_j\rangle_K\langle\phi_j,\xi\rangle_H$ 的形式称为**有限秩形式**。因每个单向量内积 $\eta\mapsto\langle\eta,\psi_j\rangle$ 按定义弱连续，**一切有限秩形式均全连续**，从而**一切可由有限秩形式按范数逼近的形式均全连续**（定理 8.2.5, 推论 8.2.8）。
 
-有限秩算子紧；紧算子的和、与有界算子的左右复合仍紧；紧算子在算子范数下的极限仍紧。最后一点用有限 $\varepsilon$ 网证明：先逼近算子，再逼近逼近算子的单位球像。
+要把“形式在 $B_K\times B_H$ 上联合弱连续”翻译成“对应算子 $T$ 把弱收敛网映成**范数**收敛网”，桥梁就是考纲点名必会的**引理 8.2.11**：
 
-!!! theorem "Hilbert 空间上的有限秩逼近"
+!!! theorem "引理：闭单位球上弱配对收敛推范数收敛的判别法则（引理 8.2.11，考纲核心！）"
 
-    $K:H\to K_1$ 紧，当且仅当它是有限秩算子的算子范数极限。
+    设 $K$ 是 Hilbert 空间，$(\phi_\alpha)$ 是闭单位球 $B_K=\overline B_K(0,1)$ 中的向量网，$\phi\in B_K$。则以下两条等价：
+
+    1. **范数收敛**：$\lim_\alpha\|\phi_\alpha-\phi\|=0$；
+    2. **对任意可变弱收敛网配对收敛**：对 $B_K$ 中**每一个**同有向指标集的弱收敛网 $\xi_\alpha\rightharpoonup\xi$（$\xi_\alpha,\xi\in B_K$），都有
+
+       $$
+       \lim_\alpha\langle\phi_\alpha,\xi_\alpha\rangle=\langle\phi,\xi\rangle.
+       $$
+
+??? proof "证明（两步选测试网，简短必背！）"
+
+    **$(1)\Rightarrow(2)$**：若 $\|\phi_\alpha-\phi\|\to 0$ 且 $\xi_\alpha\rightharpoonup\xi$（$\|\xi_\alpha\|\le 1$），拆两项：
+
+    $$
+    \big|\langle\phi_\alpha,\xi_\alpha\rangle-\langle\phi,\xi\rangle\big|
+    \le \big|\langle\phi_\alpha-\phi,\xi_\alpha\rangle\big|+\big|\langle\phi,\xi_\alpha-\xi\rangle\big|
+    \le \|\phi_\alpha-\phi\|\cdot 1 + \big|\langle\phi,\xi_\alpha-\xi\rangle\big|\longrightarrow 0+0=0.
+    $$
+
+    **$(2)\Rightarrow(1)$**：设 (2) 成立，分两次巧妙选取 $B_K$ 中的弱收敛测试网 $(\xi_\alpha)$：
+
+    - **第一次选常值测试网（证弱收敛 $\phi_\alpha\rightharpoonup\phi$）**：对任意固定的单位球向量 $\psi\in B_K$，常值网 $\xi_\alpha\equiv\psi$ 显然弱收敛于 $\psi$。代入 (2) 得 $\langle\phi_\alpha,\psi\rangle\to\langle\phi,\psi\rangle$；通过缩放推广到一切 $\psi\in K$，取共轭即得 **$\phi_\alpha\rightharpoonup\phi$**！
+    - **第二次选自身作测试网（证范数收敛 $\|\phi_\alpha\|\to\|\phi\|$）**：刚才第一步刚刚证出了 $(\phi_\alpha)\subset B_K$ 本身就是一个弱收敛于 $\phi\in B_K$ 的同指标网！于是合法地取 **$\xi_\alpha:=\phi_\alpha$**（弱收敛于 $\xi=\phi$）代入 (2)，立刻得到
+
+      $$
+      \lim_\alpha\|\phi_\alpha\|^2=\lim_\alpha\langle\phi_\alpha,\phi_\alpha\rangle=\langle\phi,\phi\rangle=\|\phi\|^2!
+      $$
+
+    既有弱收敛 $\phi_\alpha\rightharpoonup\phi$，又有长度收敛 $\|\phi_\alpha\|\to\|\phi\|$，由第三章命题 3.7.3（$\|\phi_\alpha-\phi\|^2=\|\phi_\alpha\|^2+\|\phi\|^2-2\operatorname{Re}\langle\phi,\phi_\alpha\rangle\to 0$）立得范数收敛 $\|\phi_\alpha-\phi\|\to 0$！
+
+!!! theorem "定理：紧区间 Lebesgue 测度下平方可积核（Hilbert–Schmidt 核）的全连续性（§8.2.4 考纲指定情形）"
+
+    设 $I=[a,b]$ 是有界闭区间，$m$ 为 Lebesgue 测度，$K\in L^2(I\times I,m\times m)$。则在 $H=L^2(I,m)$ 上，积分半双线性形式与积分算子
+
+    $$
+    \omega_K(g,f):=\iint_{I\times I}\overline{g(x)}\,K(x,y)\,f(y)\,\mathrm{d}x\,\mathrm{d}y,\qquad
+    (T_K f)(x):=\int_a^b K(x,y)f(y)\,\mathrm{d}y
+    $$
+
+    有界且满足 $\|T_K\|=\|\omega_K\|\le\|K\|_{L^2(I\times I)}$，并且 $\omega_K$ 是**全连续形式**（等价于 §2 中 $T_K$ 是 $L^2(I,m)$ 上的**紧算子**）。
+
+??? proof "证明（紧区间乘积正交基有限秩逼近，课堂讲授版本）"
+
+    **第一步（算子范数被核的 $L^2$ 范数控制）**：对任意 $f,g\in L^2(I,m)$，函数 $(x,y)\mapsto\overline{g(x)}f(y)$ 在 $I\times I$ 上的 $L^2$ 范数为 $\|g\|_2\|f\|_2$。在二维正方形 $I\times I$ 上应用 Cauchy–Schwarz 不等式（及 Fubini 定理）：
+
+    $$
+    |\omega_K(g,f)|\le \left(\iint_{I\times I}|K(x,y)|^2\,\mathrm{d}x\,\mathrm{d}y\right)^{1/2}\left(\iint_{I\times I}|g(x)|^2|f(y)|^2\,\mathrm{d}x\,\mathrm{d}y\right)^{1/2}
+    =\|K\|_{L^2(I\times I)}\,\|g\|_2\,\|f\|_2.
+    $$
+
+    故 $\omega_K$（及 $T_K$）有界且 $\|T_K\|=\|\omega_K\|\le\|K\|_{L^2(I\times I)}$。（由 Fubini 知对几乎所有 $x\in I$，$K(x,\cdot)\in L^2(I)$，积分 $(T_K f)(x)$ 几乎处处绝对收敛且 $\|T_K f\|_2\le\|K\|_2\|f\|_2$。）
+
+    **第二步（乘积标准正交基截断化为有限秩算子的范数极限）**：取可分空间 $L^2(I,m)$ 的一组可数标准正交基 $(e_n)_{n=1}^\infty$（例如周期指数基 $(b-a)^{-1/2}e^{2\pi i n(x-a)/(b-a)}$，$n\in\mathbb Z$）。则乘积族 $E_{j,k}(x,y):=e_j(x)\overline{e_k(y)}$ 是 $L^2(I\times I)$ 的**标准正交基**：
+
+    - 标准正交性由 Fubini 直接分解内积得到；
+    - 完备性：若 $F\in L^2(I\times I)$ 与所有 $e_j(x)\overline{e_k(y)}$ 正交，固定 $j$ 对 $x$ 先积分（或用三角多项式在连续核 $C(I\times I)$ 中一致稠密，而 $C(I\times I)$ 在紧正方形 $L^2(I\times I)$ 中范数稠密！）即知 $\operatorname{Span}\{e_j(x)\overline{e_k(y)}\}$ 在 $L^2(I\times I)$ 中稠密！
+
+    将 $K\in L^2(I\times I)$ 按乘积正交基展开，取前 $N$ 阶有限截断核 $K_N(x,y):=\sum_{j,k=1}^N c_{jk}e_j(x)\overline{e_k(y)}$（其中 $c_{jk}=\langle E_{j,k},K\rangle_{L^2(I^2)}$），则 $\|K-K_N\|_{L^2(I\times I)}\to 0$（$N\to\infty$）。对每个固定的 $N$，
+
+    $$
+    (T_{K_N}f)(x)=\sum_{j,k=1}^N c_{jk}\langle e_k,f\rangle_{L^2(I)}\,e_j(x)
+    $$
+
+    的值域落在 $\operatorname{Span}\{e_1,\ldots,e_N\}$ 内，是**有限秩算子**（对应有限秩形式 $\omega_{K_N}$）！再对差核 $K-K_N$ 应用第一步的范数估计：
+
+    $$
+    \|\omega_K-\omega_{K_N}\|=\|T_K-T_{K_N}\|\le \|K-K_N\|_{L^2(I\times I)}\longrightarrow 0\quad(N\to\infty).
+    $$
+
+    有限秩形式全连续，全连续形式对算子范数极限封闭（定理 8.2.6），故 $\omega_K$ 全连续（$T_K$ 紧）！
+
+## 2. 紧自伴算子谱分解、紧算子判别与波浪线题 8.1、8.4（§8.3–8.4） { #topic-8-3-1 }
+
+<span id="topic-8-4-1"></span>
+
+### 2.1 紧算子的定义、Hilbert 空间三等价与伴随双向紧性
+
+!!! definition "定义：一般赋范空间间的紧算子与 Hilbert 空间全连续映射（定义 8.4.1, 定义 8.4.4）"
+
+    1. **紧算子（Banach / 赋范空间通用定义）**：设 $V,W$ 为赋范空间。线性映射 $T:V\to W$ 称为**紧算子（compact operator）**，若闭单位球像 $T(\overline B_V(0,1))$ 在 $W$ 的范数拓扑下**相对紧**（即闭包 $\overline{T(\overline B_V(0,1))}$ 紧；在度量空间 $W$ 中等价于：**$V$ 中任意有界序列 $(v_n)$ 的像序列 $(Tv_n)$ 在 $W$ 中都有范数收敛子列**）。相对紧集必有界，故紧算子自动是有界线性算子（$T\in\mathcal L(V,W)$）。
+    2. **全连续算子（Hilbert 空间）**：对 Hilbert 空间 $H,K$，线性映射 $T:H\to K$ 称为**全连续的**，若限制映射 $T|_{B_H}:(B_H,\text{weak})\to(K,\|\cdot\|)$ 连续（即对 $B_H$ 中任意弱收敛网 $\xi_\alpha\rightharpoonup\xi$，均有 $\|T\xi_\alpha-T\xi\|\to 0$；对可分约化后等价于把任意有界弱收敛**序列**映为范数收敛序列）。
+
+!!! theorem "定理：Hilbert 空间紧算子的三条等价刻画、范数闭性与伴随双向紧性（§8.4.3–8.4.17）"
+
+    1. **Hilbert 空间三等价（命题 8.4.3, 定理 8.4.7）**：对线性映射 $T:H\to K$（$H,K$ 为 Hilbert 空间），以下三条等价：
+
+       $$
+       T\text{ 是紧算子}\quad\Longleftrightarrow\quad T\text{ 全连续（球上弱收敛变范数收敛）}\quad\Longleftrightarrow\quad \omega_T(\eta,\xi)=\langle\eta,T\xi\rangle\text{ 是全连续形式}!
+       $$
+
+       特别地，若 $(e_n)$ 是 $H$ 中任意标准正交序列（因 Bessel 不等式必有 $e_n\rightharpoonup 0$），**紧算子 $T$ 必满足 $\|Te_n\|\to 0$**！
+    2. **一般赋范空间的有限秩与范数闭性（定理 8.4.13, 定理 8.4.15）**：赋范空间之间的任意有界有限秩算子（$\dim\operatorname{Ran}T<\infty$）都是紧算子；当**靶空间 $W$ 完备**时，$\mathcal L(V,W)$ 中紧算子子空间在算子范数下是**闭子空间**（紧算子列的算子范数极限仍紧；特别地，可由有限秩算子按算子范数逼近的算子必紧，而在 Hilbert 空间靶下紧算子也必可由有限秩算子范数逼近：$P_M T\to T$）。
+    3. **伴随算子的双向紧性（推论 8.4.8 完整双向版）**：对 Hilbert 空间之间的 $T\in\mathcal L(H,K)$，
+
+       $$
+       T\text{ 是紧算子}\quad\Longleftrightarrow\quad T^*\text{ 是紧算子}!
+       $$
 
 ??? proof "证明"
 
-    对紧单位球像，选有限 $\varepsilon$ 网 $y_1,\ldots,y_m$，令 $P$ 投影到它们的张成空间。每个 $Kx$ 距此空间至多 $\varepsilon$，故 $\|K-PK\|\le\varepsilon$，且 $PK$ 有限秩。
+    **(1)**
 
-    反向由范数极限保持紧性。在一般 Banach 值域里，这种有限秩逼近涉及逼近性质，不能不加条件套用。
+    - *$T$ 全连续 $\iff\omega_T$ 全连续*：若 $T$ 全连续，当球内 $\eta_\alpha\rightharpoonup\eta,\ \xi_\alpha\rightharpoonup\xi$ 时，$|\langle\eta_\alpha,T\xi_\alpha\rangle-\langle\eta,T\xi\rangle|\le\|\eta_\alpha\|\|T\xi_\alpha-T\xi\|+|\langle\eta_\alpha-\eta,T\xi\rangle|\to 0$。**反向正是引理 8.2.11 的用武之地**：设 $\omega_T$ 全连续（特别地 $\|T\|=\|\omega_T\|<\infty$，不妨缩放设 $\|T\|\le 1$），任给 $B_H$ 中弱收敛网 $\xi_\alpha\rightharpoonup\xi$，令 $\phi_\alpha:=T\xi_\alpha\in B_K,\ \phi:=T\xi\in B_K$；对 $B_K$ 中**任意**同指标弱收敛测试网 $\eta_\alpha\rightharpoonup\eta$，由 $\omega_T$ 联合弱连续有 $\langle\phi_\alpha,\eta_\alpha\rangle=\overline{\omega_T(\eta_\alpha,\xi_\alpha)}\to\overline{\omega_T(\eta,\xi)}=\langle\phi,\eta\rangle$，直接套用**引理 8.2.11** 立得 $\|T\xi_\alpha-T\xi\|=\|\phi_\alpha-\phi\|\to 0$！
+    - *$T$ 全连续 $\iff T$ 紧*：全连续映射将弱紧集 $B_H$ 连续映成 $(K,\|\cdot\|)$ 中的**紧集** $T(B_H)$，自然相对紧。反之设 $T$ 紧，若存在球内 $\xi_\alpha\rightharpoonup\xi$ 使 $\|T\xi_\alpha-T\xi\|\nrightarrow 0$，可抽子网使 $\|T\xi_{\alpha_\beta}-T\xi\|\ge\varepsilon_0>0$，再由紧性从该子网抽范数收敛子网 $T\xi_{\alpha_{\beta_\gamma}}\to\psi$；但有界算子弱到弱连续（$\langle w,T\xi_{\alpha_{\beta_\gamma}}\rangle=\langle T^*w,\xi_{\alpha_{\beta_\gamma}}\rangle\to\langle T^*w,\xi\rangle=\langle w,T\xi\rangle$），弱极限唯一迫使 $\psi=T\xi$，与距离 $\ge\varepsilon_0$ 矛盾！
 
-### 2.1 与弱收敛的关系 { #section-2-1 }
+    **(2)** 有限秩算子将单位球映入有限维空间 $\operatorname{Ran}T$ 的有界集，由有限维 Heine–Borel 定理相对紧。设靶空间 $W$ 完备，紧算子列 $\|T_n-T\|\to 0$：任给 $\varepsilon>0$，取 $n$ 使 $\|T_n-T\|<\varepsilon/3$，因 $T_n(B_V)$ 全有界，取其有限 $(\varepsilon/3)$-网 $\{T_n v_1,\ldots,T_n v_m\}$；则对任意 $v\in B_V$，选 $\|T_n v-T_n v_j\|<\varepsilon/3$，有 $\|Tv-Tv_j\|\le\|(T-T_n)v\|+\|T_n v-T_n v_j\|+\|(T_n-T)v_j\|<\varepsilon$，故 $T(B_V)$ 全有界，在完备度量空间 $W$ 中全有界即相对紧！
+    （Hilbert 靶下反之：紧算子 $T(B_H)$ 有有限 $\varepsilon$-网，令 $P_M$ 投影到该有限网张成的有限维子空间 $M$，则对一切 $v\in B_H$ 有 $\|(T-P_M T)v\|=\operatorname{dist}(Tv,M)<\varepsilon$，故有限秩算子 $P_M T$ 范数逼近 $T$。）
 
-Hilbert 空间中，紧算子将有界弱收敛网变为强收敛网。若 $x_\alpha\rightharpoonup x$，但 $Kx_\alpha$ 没有强趋于 $Kx$，可选一个始终离 $Kx$ 至少 $\varepsilon$ 的子网；紧性再给范数收敛子网，它的弱极限又必须是 $Kx$，矛盾。
+    **(3) 伴随双向紧性**：
 
-反过来，Hilbert 空间中若算子把每个弱收敛序列变为强收敛序列，则它紧：有界序列落在一个可分 Hilbert 子空间内，存在弱收敛子列，输出便有强收敛子列。
+    - $\Rightarrow$：若 $T$ 紧，由 (1) 知 $\omega_T$ 全连续，由命题 8.2.3 知伴随形式 $\omega_{T^*}=\omega_T^*$ 全连续，再由 (1) 知 $T^*$ 紧！
+    - $\Leftarrow$：若 $T^*$ 紧，将刚证的正向结论用于 $T^*$，知 $(T^*)^*$ 紧；而在 Hilbert 空间中 **$(T^*)^*=T$**，故 $T$ 紧！
 
-!!! warning "全连续不总等于紧"
+### 2.2 紧自伴算子的 Hilbert–Schmidt 谱分解（§8.3）
 
-    Banach 空间中，“弱收敛序列映为强收敛序列”常称全连续。它在 Hilbert 空间中等价于紧性，但一般不等价。例如 $\ell^1$ 有 Schur 性质，其恒等算子满足这项序列性质，却在无限维时不紧。
+!!! theorem "定理：紧自伴算子的谱分解定理（定理 8.3.1）"
 
-还可以研究半双线性形式 $a(y,x)=\langle y,Kx\rangle$ 在两个弱单位球乘积上的联合连续性。紧 $K$ 给出该连续性：把差写成 $\langle y_\alpha,K(x_\alpha-x)\rangle+\langle y_\alpha-y,Kx\rangle$。反向利用弱单位球紧性，把联合连续性转化为对全部单位 $y$ 的统一控制，得到 $K$ 的弱到强连续性。
+    设 $H$ 是 Hilbert 空间，$T\in\mathcal L(H)$。则 **$T$ 紧且自伴**，当且仅当存在 $H$ 的一组标准正交基 $\{e_n\}_{n\in\mathcal J}\cup\{f_\beta\}_{\beta\in\mathcal B}$（其中非零特征指标集 $\mathcal J$ **至多可数**：有限或 $\mathcal J=\mathbb Z_+$），以及非零实特征值列 $(\lambda_n)_{n\in\mathcal J}\subset\mathbb R\setminus\{0\}$，满足：
 
-### 2.2 积分核与 Hilbert–Schmidt 类 { #section-2-2 }
+    1. $Te_n=\lambda_n e_n$（$n\in\mathcal J$），$Tf_\beta=0$（$\beta\in\mathcal B$，即 $\{f_\beta\}$ 是 $\ker T$ 的标准正交基，$\ker T$ 允许无限维）；
+    2. 每个非零特征值的几何重数有限；若 $\mathcal J=\mathbb Z_+$ 无限，则必有 **$\lim_{n\to\infty}\lambda_n=0$**；
+    3. 对一切 $\xi\in H$，算子展开式按算子范数（当 $\mathcal J$ 无限时部分和 $\sum_{n=1}^N\lambda_n\langle e_n,\cdot\rangle e_n\xrightarrow{\text{Norm}}T$）收敛：
 
-设 $X,Y$ 是 $\sigma$-有限测度空间。若 $k\in L^2(X\times Y)$，则
+       $$
+       T\xi=\sum_{n\in\mathcal J}\lambda_n\langle e_n,\xi\rangle\,e_n.
+       $$
 
-$$
-(Kf)(x)=\int_Yk(x,y)f(y)\,\mathrm d\mu(y),
-\qquad\|Kf\|_2\le\|k\|_{L^2(X\times Y)}\|f\|_2.
-$$
+??? proof "证明（弱紧单位球极值法 + 递归正交约化）"
 
-把核在 $L^2$ 中用有限个乘积函数 $a_j(x)b_j(y)$ 逼近，产生有限秩算子的范数逼近，所以 $K$ 紧。连续核在紧区域上是常见例子。
+    **$\Leftarrow$**：有限和 $T_N=\sum_{n=1}^N\lambda_n\langle e_n,\cdot\rangle e_n$ 自伴且有限秩（紧），而 $\|T-T_N\|=\sup_{n>N}|\lambda_n|\to 0$，由范数闭性知 $T$ 紧且自伴。
 
-!!! note "两个 Hilbert–Schmidt 用法"
+    **$\Rightarrow$**：若 $T=0$ 取 $\mathcal J=\varnothing$ 及 $H$ 的任意正交基即可。设 $T\ne 0$，因 $T$ 自伴，$\|T\|=\sup_{\|\xi\|\le 1}|\langle\xi,T\xi\rangle|>0$。全连续实函数 $\xi\mapsto|\langle\xi,T\xi\rangle|$ 在弱紧集 $B_H$ 上达到最大值 $\|T\|$于某点 $e_1\in B_H$；由 $|\langle e_1,Te_1\rangle|=\|T\|>0$ 配合 $|\langle e_1,Te_1\rangle|\le\|T\|\|e_1\|^2$ 迫使 $\|e_1\|=1$！记 $\lambda_1:=\langle e_1,Te_1\rangle\in\{\pm\|T\|\}$：
 
-    紧自伴算子的对角化常称 Hilbert–Schmidt 定理；Hilbert–Schmidt **算子类**则要求奇异值平方可和。后者比紧性强。例如 $Ke_n=n^{-1/2}e_n$ 紧，但 $\sum_n\|Ke_n\|^2=\infty$，并不属于 Hilbert–Schmidt 类。
+    - 若 $\lambda_1=\|T\|>0$，则算子 $\lambda_1 I-T$ 是**正算子**（对一切 $\eta$，$\langle\eta,(\lambda_1 I-T)\eta\rangle=\|T\|\|\eta\|^2-\langle\eta,T\eta\rangle\ge 0$），且在 $e_1$ 处二次型 $\langle e_1,(\lambda_1 I-T)e_1\rangle=0$！由第三章正形式零空间刻画（推论 3.1.10），$e_1$ 与一切向量关于该正形式正交，即 $\langle\psi,(\lambda_1 I-T)e_1\rangle=0$（$\forall\psi$），故 **$Te_1=\lambda_1 e_1$**！（若 $\lambda_1=-\|T\|<0$，对 $T-\lambda_1 I\ge 0$ 完全同理。）
 
-## 3. 紧自伴谱定理 { #section-3 }
+    由于 $T$ 自伴，正交补 $H_1:=\{e_1\}^\perp$ 对 $T$ 不变，$T|_{H_1}$ 仍紧自伴。递归在正交补上重复上述极值步骤：若有限步后在 $H_m$ 上 $T|_{H_m}=0$ 则终止；否则得到无穷标准正交特征向量列 $(e_n)_{n=1}^\infty$，满足 $|\lambda_1|\ge|\lambda_2|\ge\cdots>0$ 且在 $H_n=\{e_1,\ldots,e_n\}^\perp$ 上 $\|T|_{H_n}\|=|\lambda_{n+1}|$。
+    因为 $(e_n)_{n=1}^\infty$ 标准正交，必有 $e_n\rightharpoonup 0$；由 $T$ 全连续得 **$|\lambda_n|=\|Te_n\|\to 0$**！于是对任意 $\xi\in(\operatorname{Span}\{e_n:n\ge 1\})^\perp=\bigcap_{n\ge 1}H_n$，有 $\|T\xi\|\le\|T|_{H_n}\|\|\xi\|=|\lambda_{n+1}|\|\xi\|\to 0\implies T\xi=0$，即正交补恰为 $\ker T$，在 $\ker T$ 中补上一组正交基 $\{f_\beta\}$ 即得全空间正交基与范数展开！
 
-!!! theorem "紧自伴算子的离散谱"
+### 2.3 波浪线核心题：Problem 8.1、Problem 8.4 与 2026S 紧性真题
 
-    设 $K=K^*$ 紧。存在非零特征值 $\lambda_n\in\mathbb R$ 及标准正交特征向量 $e_n$，使
+!!! problem "定理与习题 1（波浪线必考，讲义 Problem 8.1）：紧算子的双边理想性质"
 
-    $$
-    H=\ker K\oplus\overline{\operatorname{span}\{e_n\}},
-    \qquad Kx=\sum_n\lambda_n\langle e_n,x\rangle e_n.
-    $$
-
-    每个非零特征值的重数有限；若非零特征值无限多个，则 $\lambda_n\to0$。核可以无限维。
-
-??? proof "证明：极值产生第一个特征向量，再递归"
-
-    对自伴 $K$，$\|K\|=\sup_{\|x\|=1}|\langle x,Kx\rangle|$，可由第五章谱演算得到，也可用 Hermitian 形式的极化估计证明。
-
-    若 $K\ne0$，选一列单位向量使二次型的绝对值趋于 $\|K\|$，再固定其正负号。取弱收敛子列 $x_n\rightharpoonup x$；紧性使 $Kx_n\to Kx$，所以二次型趋于 $\langle x,Kx\rangle$。下半连续性给出 $\|x\|\le1$，但达到非零极值迫使 $\|x\|=1$。
-
-    在单位球面上对二次型沿正交方向变分，得到 $Kx=\lambda x$，其中 $|\lambda|=\|K\|$。其正交补约化 $K$，继续递归取得特征向量。
-
-    非零特征空间不能无限维，否则其中的正交单位列被映为距离不趋于零的序列，违反紧性。同样，无穷多个特征值不能保持 $|\lambda_n|\ge\varepsilon$，因此趋于零。
-
-    每一步选择剩余算子的最大绝对特征值，故去掉前 $n$ 项后剩余算子的范数趋于零。最终的正交补上 $K=0$，得到展开式。
-
-因此紧自伴算子的非零谱都是特征值，只有 $0$ 可能是聚点。紧正规算子也有类似复特征值展开：其 $|\lambda|\ge\varepsilon$ 的谱子空间必须有限维，否则该子空间上 $K$ 有有界逆而仍紧，迫使恒等算子紧；把这些有限维子空间合起来即可得到正规版本。
-
-## 4. 紧三角矩阵与非自伴问题 { #section-4 }
-
-紧算子未必自伴。积分核不对称时，这一点自然发生。若在某正交基下 $K$ 是上三角紧矩阵，则对角元 $a_{nn}\to0$，因为 $e_n\rightharpoonup0$ 且 $Ke_n\to0$。
-
-其非零谱恰是非零对角值。理由是有限前缀子空间不变，有限块的特征值就是对角元；另一方面，对充分大 $n$，尾部压缩 $C_n=(I-P_n)K(I-P_n)$ 的范数任意小。若 $\lambda\ne0$ 不等于任何对角值，分块
-
-$$
-\lambda I-K=
-\begin{pmatrix}\lambda I-K_n&-B_n\\0&\lambda I-C_n\end{pmatrix}
-$$
-
-的两个对角块均可逆，故全算子可逆。
-
-这里是对已给出的三角表示讨论性质，并非宣称每个紧算子都能由一组特征向量对角化。非正规紧算子可能有 Jordan 型结构，甚至所有非零特征值都不存在。
-
-## 5. Fredholm 二择一 { #section-5 }
-
-考虑 $A=I-K$，其中 $K$ 紧。方程可能受有限维共振阻碍，但不会出现任意多独立的坏方向。
-
-!!! theorem "Hilbert 空间中的 Fredholm 二择一"
-
-    $\ker(I-K)$、$\ker(I-K^*)$ 有限维且维数相等，$\operatorname{Ran}(I-K)$ 闭，并且
-
-    $$
-    (I-K)u=f\text{ 可解}
-    \quad\Longleftrightarrow\quad
-    f\perp\ker(I-K^*).
-    $$
-
-    若核为零，方程对每个 $f$ 有唯一解且逆有界；若核非零，可解时解相差一个核向量。$I-\lambda K$ 也有同样结论。
-
-??? proof "证明：把困难压到一个有限维块"
-
-    在 Hilbert 空间中选有限秩 $F$，使 $K=F+R$、$\|R\|<1$。则
-
-    $$
-    I-K=(I-R)(I-G),\qquad G=(I-R)^{-1}F
-    $$
-
-    有限秩。第一因子有界可逆。令 $M=\operatorname{Ran}G$，按 $H=M\oplus M^\perp$ 写
-
-    $$
-    I-G=\begin{pmatrix}I-G_{11}&-G_{12}\\0&I\end{pmatrix}.
-    $$
-
-    用有界可逆行变换消去右上块，便得到 $\operatorname{diag}(I-G_{11},I)$。因此核、余核有限维且相等，像闭。乘可逆算子保留这些性质。
-
-    对任意有界算子，$\operatorname{Ran}A^\perp=\ker A^*$；像闭后得到 $\operatorname{Ran}A=(\ker A^*)^\perp$，给出可解条件。核为零时余核也为零，故双射；上述因子分解同时给出有界逆。
-
-在一般 Banach 空间，仍有紧算子的 Riesz–Schauder 二择一：$I-K$ 单射当且仅当满射。单射时首先通过紧性证明 $\|Ax\|\ge c\|x\|$。若仍不满射，闭子空间 $A^nX$ 严格递减，Riesz 引理可从中取单位向量，使其 $K$ 像两两分离，违反紧性。满射而不单射时，对严格递增的 $\ker A^n$ 用同样方法得到矛盾。这里不需要假定一般 Banach 紧算子可作有限秩范数逼近。
-
-!!! example "共振条件"
-
-    若 $K=K^*$ 且 $Ke_j=\mu_je_j$，方程 $(I-\lambda K)u=f$ 在各谱方向上变为
-
-    $$
-    (1-\lambda\mu_j)u_j=f_j.
-    $$
-
-    当 $\lambda\mu_j=1$ 时，必须有 $f_j=0$，该方向的解系数任意。这就是抽象正交可解条件。
-
-## 6. 紧预解式：无界算子的离散谱 { #section-6 }
-
-!!! definition "紧预解式"
-
-    闭算子 $A$ 若存在 $z\in\rho(A)$ 使 $(zI-A)^{-1}$ 紧，称具有紧预解式。预解恒等式说明一个预解式紧，就使所有预解式紧。
-
-    在 $\rho(A)\ne\varnothing$ 的前提下，等价条件是嵌入 $D(A)$ 的图范数空间到 $H$ 紧。因为 $zI-A$ 给出图空间到 $H$ 的有界同构，嵌入与预解式通过这个同构互相转换。自伴算子的非实预解集总非空，可以直接使用此刻画。
-
-!!! example "图空间紧嵌入仍需检查预解集"
-
-    在 $L^2(0,1)$ 中，取 $A=-i\,d/dx$、$D(A)=H^1(0,1)$，不加边界条件。图空间紧嵌入 $L^2$，但每个 $z\in\mathbb C$ 都有非零特征函数 $e^{izx}$，所以 $\rho(A)=\varnothing$。因此不能只凭图空间的紧嵌入就称一个任意闭算子具有紧预解式。
-
-!!! theorem "下有界自伴算子的紧谱"
-
-    若自伴 $A\ge cI$ 有紧预解式，则存在正交特征基，特征值具有有限重数，在无限维情形可排序为 $\lambda_n\to+\infty$。定义域为
-
-    $$
-    D(A)=\left\{x:\sum_n\lambda_n^2|\langle e_n,x\rangle|^2<\infty\right\}.
-    $$
+    1. 设 $U,V,W,X$ 为赋范空间，$T:V\to W$ 为紧算子，$A\in\mathcal L(W,X)$ 与 $B\in\mathcal L(U,V)$ 为有界线性算子。证明复合算子 $ATB:U\to X$ 是紧算子。
+    2. 设 $U,V,W,X$ 均为 Hilbert 空间。仅利用“球上弱收敛变范数收敛（全连续性）”直接证明 $ATB$ 全连续。
 
 ??? proof "证明"
 
-    取 $a$ 使 $A+aI\ge I$。$R=(A+aI)^{-1}$ 是紧正自伴单射，且像稠密。紧谱定理给出正交特征基，$Re_n=\mu_ne_n$、$\mu_n>0$、$\mu_n\to0$。
+    **(1) 度量空间有界序列抽子列证法（通用且最直接）**：
+    任取 $U$ 中的有界序列 $(u_n)$（设 $\|u_n\|_U\le M$）。因 $B$ 有界，$\|Bu_n\|_V\le\|B\|M$，故 $(Bu_n)$ 是 $V$ 中的有界序列。因 $T:V\to W$ 是紧算子，序列 $(T(Bu_n))$ 在 $W$ 中存在范数收敛子列：$TBu_{n_k}\to w\in W$（$k\to\infty$）。再因 $A:W\to X$ 有界（连续），作用 $A$ 保持范数收敛：$ATBu_{n_k}=A(TBu_{n_k})\to Aw\in X$！故 $(ATBu_n)$ 有收敛子列，$ATB$ 紧。（网证法同理：$B(B_U)$ 有界 $\implies T(B(B_U))$ 相对紧，连续映射 $A$ 将紧集 $\overline{T(B(B_U))}$ 映为紧集，其包含 $ATB(B_U)$，故闭包紧。）
 
-    因此 $Ae_n=(\mu_n^{-1}-a)e_n$，得到 $\lambda_n\to\infty$。图范数中的平方和给出定义域。一般不下有界的自伴情形，可使用紧正规预解式，同样得到实离散谱，但只能保证特征值的绝对值趋于无穷。
+    **(2) Hilbert 空间全连续证法**：
+    不妨设 $A\ne 0,\ B\ne 0$。任取闭单位球 $B_U$ 中的弱收敛网 $u_\alpha\rightharpoonup u\in B_U$：
 
-注意这里的紧算子是预解式，$A$ 本身通常无界，不能称它为“紧算子”。
+    - 首先，有界算子 $B:U\to V$ 是**弱到弱连续**的（命题 8.4.2：对一切 $v\in V$，$\langle v,Bu_\alpha\rangle_V=\langle B^*v,u_\alpha\rangle_U\to\langle B^*v,u\rangle_U=\langle v,Bu\rangle_V$），故 $\frac{1}{\|B\|}Bu_\alpha\rightharpoonup\frac{1}{\|B\|}Bu$ 是在闭单位球 $B_V$ 内弱收敛的网！
+    - 其次，因 $T:V\to W$ 全连续，它把 $B_V$ 上的弱收敛变成 $W$ 上的**范数收敛**：$\big\|T(\tfrac{1}{\|B\|}Bu_\alpha)-T(\tfrac{1}{\|B\|}Bu)\big\|_W\to 0$，乘回常数 $\|B\|$ 即 $\|TBu_\alpha-TBu\|_W\to 0$；
+    - 最后，有界算子 $A:W\to X$ 范数连续：$\|ATBu_\alpha-ATBu\|_X\le\|A\|\,\|TBu_\alpha-TBu\|_W\to 0$！故 $ATB$ 全连续。
 
-## 7. Rellich 紧性与椭圆方程 { #section-7 }
+!!! problem "定理与习题 2（波浪线必考，讲义 Problem 8.4）：紧空间上连续核积分算子 $C(Y)\to C(X)$ 的紧性"
 
-### 7.1 为什么有界区域上有紧嵌入 { #section-7-1 }
-
-!!! theorem "Rellich 紧嵌入：Dirichlet 版本"
-
-    若 $\Omega\subset\mathbb R^d$ 有界开，则 $H_0^1(\Omega)\hookrightarrow L^2(\Omega)$ 紧。此版本不要求边界光滑。
-
-??? proof "证明：零延拓、平移估计与光滑化"
-
-    将 $u\in H_0^1$ 零延拓到整空间，所有延拓支撑在同一有界盒子中。由沿线积分和密度有
+    设 $X,Y$ 是**紧 Hausdorff 空间**，$\nu$ 是 $Y$ 上的有限正（或复）Borel 测度，$K\in C(X\times Y)$ 是乘积空间上的连续核（$C(X),C(Y)$ 均配一致范数 $\|\cdot\|_\infty$）。定义线性映射
 
     $$
-    \|u(\cdot+h)-u\|_2\le|h|\|\nabla u\|_2.
+    (Tf)(x):=\int_Y K(x,y)f(y)\,\mathrm{d}\nu(y)\qquad(f\in C(Y),\ x\in X).
     $$
 
-    因此对标准光滑核 $\rho_\varepsilon$，有 $\|u-\rho_\varepsilon*u\|_2\le C\varepsilon\|\nabla u\|_2$，误差在 $H_0^1$ 有界集上统一小。
+    证明：对每个 $f\in C(Y)$ 确实有 $Tf\in C(X)$，且 $T:C(Y)\to C(X)$ 是**紧算子**（请掌握讲义提示的两种独立证法：Stone–Weierstrass 有限秩逼近法与 Arzelà–Ascoli 法！）。
 
-    固定 $\varepsilon$ 后，Cauchy–Schwarz 控制光滑化函数及导数的一致范数，支撑仍在固定紧盒子中，Arzelà–Ascoli 给出相对紧性，进而得到 $L^2$ 相对紧性。再让光滑化误差小于任意 $\delta$，原集合全有界，完成证明。
+??? proof "完整解答（两种经典证法，考场任选其一或互验）"
 
-若使用 $H^1(\Omega)$ 而非 $H_0^1$，零延拓不再自动合法。常用的 Neumann 版本假设 $\Omega$ 有界且边界 Lipschitz，以便使用有界延拓算子。
+    *(注：原题印刷误写积分下标 $\int_X$，被积变量 $y\in Y$ 关于 $Y$ 上的测度 $\nu$ 积分应为 $\int_Y K(x,y)f(y)\,\mathrm{d}\nu(y)$。)*
 
-### 7.2 Poincaré 不等式与 Poisson 问题 { #section-7-2 }
+    **方法一：Stone–Weierstrass 分离变量有限秩逼近法（最短、最不容易漏拓扑细节！）**
 
-把 $\Omega$ 包含在宽度为 $L$ 的盒子中，对零延拓的紧支撑光滑函数沿第一坐标积分，Cauchy–Schwarz 给出
-
-$$
-\|u\|_2\le L\|\partial_1u\|_2\le L\|\nabla u\|_2,
-\qquad u\in H_0^1(\Omega).
-$$
-
-这是 Poincaré 不等式。它使梯度能量成为 $H_0^1$ 上等价的 Hilbert 范数。
-
-对 $f\in L^2$，弱解满足
-
-$$
-\int_\Omega\overline{\nabla v}\cdot\nabla u
-=\int_\Omega\overline v f,
-\qquad v\in H_0^1.
-$$
-
-Riesz 或下面的 Lax–Milgram 定理给出唯一 $u$ 和能量估计。解算子把 $L^2$ 有界集映为 $H_0^1$ 有界集，再由 Rellich 得到 $L^2$ 中的紧像。因此 $A_D^{-1}$ 紧，Dirichlet Laplacian 有正离散特征值及 $L^2$ 正交特征基。
-
-对 Neumann 问题，在连通有界 Lipschitz 区域上常数属于核。方程可解需 $\int f=0$，解需指定均值才能唯一；不连通时须在每个分支满足相应条件。
-
-### 7.3 Lax–Milgram 与 Céa 估计 { #section-7-3 }
-
-!!! theorem "Lax–Milgram 定理"
-
-    在 Hilbert 空间 $V$ 上，设 $a$ 是有界半双线性形式，且
+    在紧 Hausdorff 空间 $X\times Y$ 上，考察由分离变量连续函数张成的子集
 
     $$
-    |a(u,v)|\le M\|u\|_V\|v\|_V,
-    \qquad\operatorname{Re}a(v,v)\ge\alpha\|v\|_V^2,\quad\alpha>0.
+    \mathcal A:=\operatorname{Span}\big\{g(x)h(y):g\in C(X),\ h\in C(Y)\big\}\subset C(X\times Y).
     $$
 
-    则对每个线性 $\ell\in V^*$，存在唯一 $u$ 使 $a(u,v)=\ell(v)$ 对全部 $v$ 成立，且 $\|u\|_V\le\|\ell\|/\alpha$。实空间中去掉实部和共轭即可。
+    容易核对 $\mathcal A$ 是 $C(X\times Y)$ 的含幺星子代数（含常数 $1(x)1(y)=1$，乘法 $(g_1h_1)(g_2h_2)=(g_1g_2)(h_1h_2)\in\mathcal A$，复共轭 $\overline{gh}=\overline g\,\overline h\in\mathcal A$），且**分离 $X\times Y$ 的点**：若 $(x_1,y_1)\ne(x_2,y_2)$，当 $x_1\ne x_2$ 时由紧 Hausdorff 空间 Urysohn 引理取 $g\in C(X)$ 使 $g(x_1)\ne g(x_2)$，配 $h\equiv 1$ 即可分离；$y_1\ne y_2$ 同理。
+    由第一章 **Stone–Weierstrass 定理**，$\mathcal A$ 在 $(C(X\times Y),\|\cdot\|_\infty)$ 中**一致稠密**！
+    于是存在序列 $K_n(x,y)=\sum_{j=1}^{m_n}g_{n,j}(x)h_{n,j}(y)\in\mathcal A$，使 $\|K-K_n\|_{C(X\times Y)}\to 0$（$n\to\infty$）。
 
-??? proof "证明"
+    1. **先顺带证出 $Tf\in C(X)$**：对每个 $K_n$，$(T_{K_n}f)(x)=\sum_{j=1}^{m_n}\big(\int_Y h_{n,j}(y)f(y)\,\mathrm{d}\nu(y)\big)g_{n,j}(x)\in\operatorname{Span}\{g_{n,1},\ldots,g_{n,m_n}\}\subset C(X)$！而且对任意 $x\in X$，
 
-    按第三章的 Riesz 表示，写 $a(u,v)=\langle Au,v\rangle$、$\ell(v)=\langle g,v\rangle$，$A$ 是有界线性算子。强制性给出 $\|Au\|\ge\alpha\|u\|$，所以核为零、像闭。
+       $$
+       \big|(Tf)(x)-(T_{K_n}f)(x)\big|\le\int_Y|K(x,y)-K_n(x,y)|\,|f(y)|\,\mathrm{d}|\nu|(y)\le \|K-K_n\|_\infty\,|\nu|(Y)\,\|f\|_\infty.
+       $$
 
-    又有 $\operatorname{Re}\langle A^*v,v\rangle=\operatorname{Re}\langle Av,v\rangle\ge\alpha\|v\|^2$，所以 $\ker A^*=0$，像的正交补为零。像闭且稠密，故等于 $V$。于是 $Au=g$ 唯一可解，估计直接由下界得到。
+       这说明连续函数列 $T_{K_n}f\in C(X)$ 在 $X$ 上**一致收敛**于 $Tf$，故 $Tf\in C(X)$！
+    2. **同时证出 $T$ 是紧算子**：上面最后一行的估计对 $\|f\|_\infty\le 1$ 取上确界，正是算子范数收敛
 
-!!! theorem "Céa 误差估计"
+       $$
+       \|T-T_{K_n}\|_{\mathcal L(C(Y),C(X))}\le |\nu|(Y)\,\|K-K_n\|_{C(X\times Y)}\longrightarrow 0\quad(n\to\infty)!
+       $$
 
-    若闭子空间 $V_h\subset V$ 上的 Galerkin 解满足 $a(u_h,v_h)=\ell(v_h)$，则
+       每个 $T_{K_n}:C(Y)\to C(X)$ 有界且值域包含在有限维空间 $\operatorname{Span}\{g_{n,1},\ldots,g_{n,m_n}\}$ 中，是**有限秩算子**（从而紧，定理 8.4.13）；靶空间 $(C(X),\|\cdot\|_\infty)$ 是完备的 Banach 空间，由紧算子的算子范数闭性（定理 8.4.15），$T$ 是紧算子！
 
-    $$
-    \|u-u_h\|_V\le\frac M\alpha\inf_{v_h\in V_h}\|u-v_h\|_V.
-    $$
+    ---
 
-??? proof "证明"
+    **方法二：Arzelà–Ascoli 等度连续法**
 
-    误差 $e=u-u_h$ 满足 $a(e,v_h)=0$。对任意 $v_h\in V_h$，
+    1. **紧空间管状引理给出关于 $x$ 的一致等度连续性**：任给 $\varepsilon>0$，对固定 $x_0\in X$ 和每个 $y\in Y$，由 $K$ 在 $(x_0,y)$ 处连续，存在开邻域 $U_y\times V_y\ni(x_0,y)$ 使 $(x,y')\in U_y\times V_y$ 时 $|K(x,y')-K(x_0,y)|<\varepsilon/(2|\nu|(Y)+1)$。固定 $x_0$，紧空间 $Y$ 被 $\{V_y\}_{y\in Y}$ 覆盖，抽出有限子覆盖 $V_{y_1},\ldots,V_{y_r}$，令 $x_0$ 的开邻域 $U(x_0):=\bigcap_{i=1}^r U_{y_i}$。则对**一切 $x\in U(x_0)$ 和一切 $y\in Y$**（设 $y\in V_{y_i}$），三角不等式给出
 
-    $$
-    \alpha\|e\|_V^2\le\operatorname{Re}a(e,e)
-    =\operatorname{Re}a(e,u-v_h)\le M\|e\|_V\|u-v_h\|_V.
-    $$
+       $$
+       |K(x,y)-K(x_0,y)|\le|K(x,y)-K(x_0,y_i)|+|K(x_0,y_i)-K(x_0,y)|<\frac{\varepsilon}{|\nu|(Y)+1}!
+       $$
 
-    约去误差范数并取下确界。对称正形式的能量范数下，最佳逼近常数可取 $1$，就是第三章的正交投影结论。
+    2. **良定义与等度连续**：对闭单位球 $\mathcal F=\{f\in C(Y):\|f\|_\infty\le 1\}$ 中**任意** $f$ 及一切 $x\in U(x_0)$，
 
-这与数值 PDE 笔记的关系很具体：空间近似误差由插值估计控制，稳定性由 $\alpha$ 控制，两者结合得到整体收敛误差。
+       $$
+       |(Tf)(x)-(Tf)(x_0)|\le\int_Y|K(x,y)-K(x_0,y)|\,|f(y)|\,\mathrm{d}|\nu|(y)<\varepsilon.
+       $$
 
-## 8. 一维 Dirichlet 问题算到底 { #section-8 }
+       这既对单个 $f$ 证明了 $Tf\in C(X)$，更因邻域 $U(x_0)$ 与 $f\in\mathcal F$ 无关而证明了单位球像族 $T(\mathcal F)\subset C(X)$ **在每点 $x_0\in X$ 处等度连续**！
+    3. **一致有界**：对一切 $f\in\mathcal F$，$\|Tf\|_\infty\le\|K\|_\infty|\nu|(Y)<\infty$。由第一章紧 Hausdorff 空间上的 **Arzelà–Ascoli 定理（定理 1.4.37）**，$T(\mathcal F)$ 在 $C(X)$ 中相对紧，故 $T$ 是紧算子。
 
-对 $A=-u''$、$u(0)=u(1)=0$，特征基为
+!!! problem "习题 3（2026 春季期末真题 T3 与 T2(5)）：$T^2$ 紧能否推出 $T$ 紧？"
 
-$$
-e_n(x)=\sqrt2\sin(n\pi x),\qquad\lambda_n=n^2\pi^2.
-$$
+    设 $H$ 是无穷维可分 Hilbert 空间，$T\in\mathcal L(H)$。
 
-若 $f=\sum_nf_ne_n$，则
-
-$$
-u=A^{-1}f=\sum_n\frac{f_n}{n^2\pi^2}e_n,
-\qquad\|u\|_2\le\pi^{-2}\|f\|_2.
-$$
-
-这与开头的 Green 核表示是同一个逆算子的两种写法。对于 $(A-\lambda I)u=f$，若 $\lambda=n^2\pi^2$，需对应 $f_n=0$ 才可解；否则按 $u_n=f_n/(\lambda_n-\lambda)$ 求解。
-
-一般椭圆问题未必能显式求特征函数，但紧性仍保证离散谱结构。数值离散得到的矩阵谱，是对这个无限维谱问题的逼近。
-
-## 9. 全连续形式、紧算子与有限秩逼近 { #section-9 }
-
-本节 $H,K$ 为 Hilbert 空间，$V,W$ 为一般赋范空间。Hilbert 空间中紧性、全连续性与有限秩可逼近性等价；一般 Banach 空间中不能不加条件照搬最后一个等价关系。
-
-### 联合弱连续性控制有限截断 { #topic-8-2-1 }
-
-全连续形式在两个弱单位球上联合连续。弱紧性使这种连续性变成对有限矩阵截断的统一控制，平方可积核于是可由有限秩核范数逼近。
-
-!!! definition "定义 8.2.1：全连续形式"
-
-    半双线性形式 $\omega:K\times H\to\mathbb C$ 全连续，指其在两个闭单位球的乘积上，相对于两侧弱拓扑联合连续。此条件自动保证形式有界。
-
-!!! theorem "命题 8.2.3：伴随保持全连续性"
-
-    全连续形式的伴随 $\omega^*(\xi,\eta)=\overline{\omega(\eta,\xi)}$ 仍全连续。
-
-??? proof "证明 8.2.3"
-
-    交换两变量是弱单位球乘积上的连续映射，复共轭是标量连续映射。将它们与原全连续形式复合，得到伴随形式的联合连续性。
-
-!!! definition "定义 8.2.4：有限秩形式"
-
-    有限个形式 $\omega_{\psi,\phi}(\eta,\xi)=\langle\eta,\psi\rangle\langle\phi,\xi\rangle$ 的线性组合称有限秩形式，其中 $\psi\in K,\phi\in H$。
-
-!!! theorem "定理 8.2.5：有限秩形式全连续"
-
-    每个有限秩形式全连续，因为有限个内积坐标均为弱连续函数。
-
-??? proof "证明 8.2.5"
-
-    固定向量的内积坐标是弱连续函数；两个标量坐标的乘积连续，有限线性组合仍连续。所以每个有限秩形式全连续。
-
-!!! theorem "定理 8.2.6：全连续形式的范数闭性"
-
-    全连续形式的算子范数收敛网，其极限仍全连续。
-
-??? proof "证明 8.2.6"
-
-    单位球乘积上 $|\omega_\alpha-\omega|\leq\|\omega_\alpha-\omega\|$，故形式范数收敛就是该紧空间上的一致收敛。连续标量函数的一致极限连续，得到全连续性。
-
-!!! definition "定义 8.2.7：可逼近形式"
-
-    全连续形式的范数极限称可逼近形式，使用网或序列等价。结合下述有限截断判据，这也等价于能够被有限秩形式范数逼近。
-
-!!! theorem "推论 8.2.8：可逼近形式全连续"
-
-    可逼近形式全连续。
-
-??? proof "证明 8.2.8"
-
-    按可逼近定义取全连续逼近网，直接用 8.2.6；若以有限秩逼近作为等价定义，则先用 8.2.5，再用同一范数闭性。
-
-!!! theorem "定理 8.2.9：有限矩阵截断判据"
-
-    相对于两侧标准正交基，令 $\omega_{I,J}(\eta,\xi)=\sum_{i\in I,j\in J}\omega(e_i,f_j)\langle\eta,e_i\rangle\langle f_j,\xi\rangle$。形式全连续当且仅当 $\|\omega-\omega_{I,J}\|\to0$，其中 $I,J$ 遍历有限指标集。
-
-??? proof "证明 8.2.9"
-
-    有限截断写成 $\omega_{I,J}(\eta,\xi)=\omega(P_I\eta,Q_J\xi)$。正交基完备使 $P_I,Q_J$ 强趋于单位，投影自伴且范数至多一，故 8.2.10 给范数收敛。反向，截断有限秩且全连续，范数闭性给原形式全连续。8.2.10 的证明如下，直接使用弱紧性而不依赖此截断结论。
-
-!!! theorem "引理 8.2.10：全连续形式与强收敛因子"
-
-    若 $A_\alpha^*\to A^*$、$B_\alpha^*\to B^*$ 为 SOT 收敛，且两族一致有界，则对全连续 $\omega$，形式 $(\eta,\xi)\mapsto\omega(A_\alpha\eta,B_\alpha\xi)$ 范数趋于 $\omega(A\eta,B\xi)$。
-
-??? proof "证明 8.2.10"
-
-    若范数收敛失败，可选子网和单位向量 $\eta_\alpha,\xi_\alpha$ 使误差绝对值有固定正下界。弱单位球的乘积紧，进一步取子网使它们分别弱趋于 $\eta,\xi$。对固定测试 $v$，
-
-    $$
-    \langle v,A_\alpha\eta_\alpha\rangle
-    =\langle A_\alpha^*v,\eta_\alpha\rangle
-    \to\langle A^*v,\eta\rangle.
-    $$
-
-    因为前一因子范数收敛，后一因子一致有界；$B_\alpha\xi_\alpha$ 同理。两像网由统一算子界位于固定倍数的弱单位球，全连续性遂给 $\omega(A_\alpha\eta_\alpha,B_\alpha\xi_\alpha)\to\omega(A\eta,B\xi)$。固定 $A,B$ 的弱连续性也给 $\omega(A\eta_\alpha,B\xi_\alpha)$ 趋于同一值，矛盾。
-
-!!! theorem "引理 8.2.11：测试可变弱向量"
-
-    闭单位球中的 $\phi_\alpha$ 范数趋于 $\phi$，当且仅当每个同指标、同样位于闭单位球中的弱收敛网 $\xi_\alpha\rightharpoonup\xi$ 都满足 $\langle\phi_\alpha,\xi_\alpha\rangle\to\langle\phi,\xi\rangle$。
-
-??? proof "证明 8.2.11"
-
-    范数收敛时
-
-    $$
-    |\langle\phi_\alpha,\xi_\alpha\rangle-\langle\phi,\xi\rangle|
-    \leq\|\phi_\alpha-\phi\|+|\langle\phi,\xi_\alpha-\xi\rangle|\to0.
-    $$
-
-    反向，先取全部常值测试网得 $\phi_\alpha\rightharpoonup\phi$，再取 $\xi_\alpha=\phi_\alpha$ 得 $\|\phi_\alpha\|^2\to\|\phi\|^2$。弱收敛与范数收敛的 Hilbert 判据给强收敛。
-
-!!! theorem "命题 8.2.12：乘积空间的正交基"
-
-    若 $X,Y$ 局部紧 Hausdorff，$\mu,\nu$ 为 $\sigma$-有限 Radon 测度，则两个 $L^2$ 标准正交基的乘积 $e_i(x)f_j(y)$ 构成 $L^2(X\times Y,\mu\times\nu)$ 的标准正交基。
-
-??? proof "证明 8.2.12"
-
-    Fubini 使乘积族的内积分解，故标准正交。完备性可先用有限测度矩形指标：这些指标的有限线性组合在乘积 $L^2$ 稠密，而各因子可由各自正交基有限和逼近，乘积误差用 $\|uv\|_{L^2(\mu\times\nu)}=\|u\|_2\|v\|_2$ 控制。$\sigma$-有限性允许先截到有限测度矩形。故乘积族线性稠密。
-
-!!! theorem "定理 8.2.13：平方可积核"
-
-    在上述测度条件下，$K\in L^2(X\times Y)$ 定义的 $\omega(f,g)=\int\overline{f(x)}K(x,y)g(y)\,d\mu(x)d\nu(y)$ 全连续，且 $\|\omega\|\leq\|K\|_2$；两种迭代积分均有意义且相同。
-
-??? proof "证明 8.2.13"
-
-    $\bar f(x)g(y)$ 的乘积 $L^2$ 范数为 $\|f\|_2\|g\|_2$，Cauchy–Schwarz 使三因子积分绝对可积并给形式范数界。8.2.12 将 $K$ 以有限个乘积基函数在 $L^2$ 中逼近，对应形式有限秩；误差形式范数至多为核的 $L^2$ 误差，所以原形式全连续。绝对可积性同时允许两种迭代次序。
-
-### 用弱紧性取得特征方向 { #topic-8-3-1 }
-
-自伴二次型在弱单位球上达到极值，正形式的零向量判据把极值向量变成特征向量。反复在正交补上进行，非零特征值就会趋于零。
-
-!!! theorem "定理 8.3.1：Hilbert–Schmidt 自伴谱定理"
-
-    $T$ 的形式 Hermitian 且全连续，当且仅当 $H$ 有标准正交基 $(e_n)\cup(f_j)$，其中 $Te_n=\lambda_ne_n$、$\lambda_n\in\mathbb R\setminus\{0\}$，$Tf_j=0$，非零部分至多可数，若无限则 $\lambda_n\to0$。
-
-??? proof "证明 8.3.1"
-
-    全连续 Hermitian 形式的 $|\langle\xi,T\xi\rangle|$ 在弱紧单位球上达到最大值。若 $T\ne0$，极值向量可归一化为 $e_1$，值为 $\lambda_1\ne0$。选正极值情形，则 $\lambda_1 I-T\geq0$ 且在 $e_1$ 上二次型为零；正形式 Cauchy–Schwarz 迫使 $(\lambda_1-T)e_1=0$。负极值对 $-T$ 同理。
-
-    $e_1^\perp$ 约化 $T$，在该空间重复极值构造，得到标准正交特征序列。若无限，则 $e_n\rightharpoonup0$，全连续性给 $\lambda_n=\langle e_n,Te_n\rangle\to0$。每一步剩余空间的二次型绝对值由当前极值控制，极化估计使剩余算子范数趋零，所以所有 $e_n$ 的正交补上 $T=0$。补上其正交基得到结论。
-
-    反向取有限谱截断 $T_N=\sum_{n\leq N}\lambda_nP_{e_n}$，有 $\|T-T_N\|\leq\sup_{n>N}|\lambda_n|\to0$。各截断自伴有限秩，故极限的形式 Hermitian 且全连续。
-
-### 把弱输入变成强输出 { #topic-8-4-1 }
-
-Hilbert 单位球弱紧，所以全连续映射等价于紧映射。一般赋范空间中则直接以单位球像的相对紧性定义紧算子，有限秩和范数逼近给出基本例子。
-
-!!! definition "定义 8.4.1：全连续映射"
-
-    线性 $T:H\to K$ 全连续，指其闭单位球上的限制由弱拓扑到值域范数拓扑连续；它自动有界。
-
-!!! theorem "命题 8.4.2：有界映射的弱连续性"
-
-    有界线性 $T:H\to K$ 在两侧都取弱拓扑时连续。
-
-??? proof "证明 8.4.2"
-
-    每个目标弱测试 $\eta$ 的复合为 $\langle\eta,T\xi\rangle=\langle T^*\eta,\xi\rangle$，是源空间弱连续函数。弱拓扑由全部这类测试诱导，所以 $T$ 弱连续。
-
-!!! theorem "命题 8.4.3：形式与映射的全连续性"
-
-    线性 $T:H\to K$ 全连续当且仅当其形式 $\omega_T(\eta,\xi)=\langle\eta,T\xi\rangle$ 全连续。
-
-??? proof "证明 8.4.3"
-
-    若 $T$ 将弱单位球连续映到范数空间，两个变量变化时将配对误差拆为弱测试误差与 $T\xi$ 的范数误差，得到形式联合连续。反向形式联合连续时，对每个 $\xi_\alpha\rightharpoonup\xi$，向量 $T\xi_\alpha$ 弱趋于 $T\xi$，且与任意可变弱单位球测试配对均收敛。缩放后用 8.2.11 得 $T\xi_\alpha\to T\xi$ 于范数，故全连续。
-
-!!! definition "定义 8.4.4：紧算子"
-
-    线性 $T:V\to W$ 紧，指单位球的像相对紧；等价于每个有界网的像有范数收敛子网，或每个有界序列的像有范数收敛子列。该条件自动保证有界。
-
-!!! theorem "定理 8.4.7：Hilbert 空间中的三个等价条件"
-
-    $T$ 紧、$T$ 全连续、$\omega_T$ 全连续，三者等价。
-
-??? proof "证明 8.4.7"
-
-    全连续映射把弱紧单位球连续映到范数紧集，因而紧。反向若 $T$ 紧且 $\xi_\alpha\rightharpoonup\xi$ 于单位球，若像不范数趋于 $T\xi$，取误差有正下界的子网；紧性再给像的范数收敛子网。8.4.2 强制其弱极限是 $T\xi$，矛盾。故紧蕴含全连续，再用 8.4.3 得三者等价。
-
-!!! theorem "推论 8.4.8：紧伴随"
-
-    Hilbert 空间间紧算子的伴随仍紧。
-
-??? proof "证明 8.4.8"
-
-    紧 $T$ 的形式全连续，8.2.3 使 $T^*$ 的形式全连续，8.4.7 再得 $T^*$ 紧。这个证明同时解释了为何此处使用 Hilbert 结构。
-
-!!! definition "定义 8.4.11：有限秩算子"
-
-    有界且像有限维的线性映射称有限秩算子。像有限维的纯代数映射若不连续，不在此定义之内。
-
-!!! theorem "命题 8.4.12：有限秩的向量表达"
-
-    Hilbert 空间间 $T$ 有限秩，当且仅当 $\omega_T$ 有限秩，也当且仅当 $T\xi=\sum_{j=1}^n\psi_j\langle\phi_j,\xi\rangle$。
-
-??? proof "证明 8.4.12"
-
-    有限秩 $T$ 的像取标准正交基 $\psi_1,\ldots,\psi_n$，令 $\phi_j=T^*\psi_j$，则 $T\xi=\sum_j\psi_j\langle\phi_j,\xi\rangle$。这种表达立即给有限秩形式。反向给定这种形式表达，非退化内积迫使 $T$ 具有对应向量表达，像于是有限维。
-
-!!! theorem "定理 8.4.13：有限秩即紧"
-
-    一般赋范空间间的有限秩算子紧。
-
-??? proof "证明 8.4.13"
-
-    有限秩有界算子的单位球像有界，位于有限维像空间。8.4.14 给该空间中闭有界集紧，故像相对紧。
-
-!!! theorem "定理 8.4.14：有限维范数与紧性"
-
-    有限维实或复向量空间的全部范数等价；有界闭子集紧，空间完备。
-
-??? proof "证明 8.4.14"
-
-    取基并以欧氏范数比较。三角不等式给任意范数的欧氏上界；欧氏单位球面紧且范数连续，其正的最小值给下界。范数等价后，欧氏空间的 Heine–Borel 与完备性转移到任意范数。任意两个范数都与欧氏范数等价，故互相等价。
-
-!!! theorem "定理 8.4.15：紧算子的范数闭性"
-
-    若值域 $W$ 完备，紧算子网 $T_\alpha:V\to W$ 范数趋于 $T$，则 $T$ 紧。
-
-??? proof "证明 8.4.15"
-
-    给定 $\varepsilon>0$，取紧 $T_\alpha$ 使 $\|T-T_\alpha\|<\varepsilon/3$，再用 $T_\alpha$ 单位球像的有限 $\varepsilon/3$ 网覆盖。相同中心成为 $T$ 单位球像的有限 $\varepsilon$ 网，故像全有界。目标完备使其闭包完备且全有界，因此紧。
-
-!!! definition "定义 8.4.16：可逼近算子"
-
-    有限秩算子的算子范数闭包中的元素称可逼近算子；用网或序列逼近等价。
-
-!!! theorem "推论 8.4.17：可逼近性蕴含紧性"
-
-    值域完备时，每个可逼近算子紧。
-
-??? proof "证明 8.4.17"
-
-    取有限秩算子网 $T_\alpha$ 范数趋于给定可逼近算子 $T$。8.4.13 使每个 $T_\alpha$ 紧，目标完备允许应用 8.4.15，故其范数极限 $T$ 仍紧。
-
-??? proof "从紧性得到有限秩逼近"
-
-    Hilbert 空间中，紧像的有限 $\varepsilon$ 网张成有限维子空间 $M$。令 $P_M$ 为其投影，则对单位球中的 $\xi$，$\|(1-P_M)T\xi\|\leq\varepsilon$，所以 $P_MT$ 有限秩且范数逼近 $T$。伴随紧性后，再在定义域作有限投影，得到两侧有限截断的范数收敛。
-
-    对平方可积核，乘积正交基使核可由有限个乘积函数在 $L^2$ 中逼近。核误差控制算子范数误差，因此积分形式是有限秩形式的范数极限。一般赋范空间中的范数闭性则由对角抽取像序列和值域完备性证明；若值域不完备，得到的 Cauchy 极限可能落在完备化中。
-
-## 10. 非零谱、子空间链与 Fredholm 理论 { #section-10 }
-
-### 非零近似谱值必须成为特征值 { #topic-8-5-3 }
-
-紧性先让像收敛；非零标量再从像与小残差恢复输入的收敛。这就是紧算子把非零近似特征值转成真正特征值的机制。
-
-!!! theorem "引理 8.5.3：自伴范数是近似谱值"
-
-    有界自伴 $A$ 的 $\|A\|$ 和 $-\|A\|$ 中至少一个为近似特征值。
-
-??? proof "证明 8.5.3"
-
-    自伴算子的范数等于单位球上二次型绝对值上确界，取单位向量 $\xi_n$ 使二次型趋于 $\lambda=\|A\|$ 或 $-\|A\|$。正算子 $B=\lambda I-A$（负端点改对 $-A$ 处理）满足 $\|B\xi\|^2\leq\|B\|\langle\xi,B\xi\rangle$，故 $\|(A-\lambda)\xi_n\|\to0$。所以至少一个端点是近似特征值。
-
-!!! theorem "定理 8.5.4：紧算子的近似特征值"
-
-    对紧 $A:V\to V$ 和 $\lambda\ne0$，$\lambda$ 为特征值当且仅当为近似特征值；不要求 $V$ 完备。
-
-??? proof "证明 8.5.4"
-
-    特征值当然是近似特征值。反向取单位 $\xi_n$ 使 $(A-\lambda)\xi_n\to0$；紧性给子列 $A\xi_n\to\eta$。因 $\lambda\ne0$，$\xi_n=\lambda^{-1}[A\xi_n-(A-\lambda)\xi_n]\to\lambda^{-1}\eta$，极限在空间内且范数为一。连续性给 $A\xi=\lambda\xi$，不需要源空间完备。
-
-### 紧性阻止无限严格三角链 { #topic-8-6-3 }
-
-在严格递增或递减子空间链中选近似正交单位向量，三角条件会使它们的像保持分离。紧性不允许这种无限分离，除非相应标量趋于零。
-
-!!! theorem "定理 8.6.3：递增链上的三角行为"
-
-    若闭子空间严格递增 $V_0\subsetneq V_1\subsetneq\cdots$，紧 $T$ 满足 $(T-\lambda_n)V_n\subset V_{n-1}$，则 $\lambda_n\to0$。
-
-??? proof "证明 8.6.3"
-
-    Riesz 引理选单位 $e_n\in V_n$，使 $\operatorname{dist}(e_n,V_{n-1})\geq1/2$。若 $m<n$，三角条件给 $Te_n-Te_m=\lambda_ne_n+v$，$v\in V_{n-1}$，故 $\|Te_n-Te_m\|\geq|\lambda_n|/2$。若 $\lambda_n$ 不趋零，可取其绝对值有正下界的子列，像之间不能 Cauchy，违反紧性。
-
-    Hilbert 空间还可取 $e_n\perp V_{n-1}$，它们标准正交并弱趋零；全连续性使 $Te_n\to0$，而 $\|Te_n\|\geq|\lambda_n|$，直接得到结论。
-
-!!! definition "定义 8.6.4：近似正交"
-
-    $\xi$ 与子空间 $U$ 为 $\varepsilon$-正交，指 $\operatorname{dist}(\xi,U)\geq(1-\varepsilon)\|\xi\|$。
-
-!!! theorem "定理 8.6.5：Riesz 引理"
-
-    若 $U$ 为真闭线性子空间，给定 $\psi\notin U$ 和 $0<\varepsilon<1$，存在非零 $\xi\in\psi+U$ 与 $U$ 为 $\varepsilon$-正交。
-
-??? proof "证明 8.6.5"
-
-    令 $d=\operatorname{dist}(\psi,U)>0$，取 $u\in U$ 使 $\|\psi-u\|<d/(1-\varepsilon)$，设 $\xi=\psi-u$。它仍在 $\psi+U$，且 $\operatorname{dist}(\xi,U)=d>(1-\varepsilon)\|\xi\|$，所以满足要求。
-
-!!! theorem "定理 8.6.7：递减链上的三角行为"
-
-    若闭子空间严格递减 $V_1\supsetneq V_2\supsetneq\cdots$，紧 $T$ 满足 $(T-\lambda_n)V_n\subset V_{n+1}$，则 $\lambda_n\to0$。
-
-??? proof "证明 8.6.7"
-
-    选单位 $e_n\in V_n$，距离 $V_{n+1}$ 至少为 $1/2$。对 $n<m$，三角条件给 $Te_n-Te_m=\lambda_ne_n+v$，$v\in V_{n+1}$，故距离至少 $|\lambda_n|/2$。若存在绝对值有正下界的无限子列，其紧像不能 Cauchy，矛盾。Hilbert 情形也可将递减链的正交补转成递增链，并对紧伴随用 8.6.3。
-
-!!! theorem "推论 8.6.9：非稳定递增链"
-
-    若递增闭子空间链不最终稳定，且 $(T-\lambda_n)V_n\subset V_{n-1}$，则 $\liminf_n|\lambda_n|=0$。
-
-??? proof "证明 8.6.9"
-
-    若 $\liminf|\lambda_n|>0$，所有充分大的标量有统一正下界。取所有严格增长位置形成严格递增子链；在增长位置，原三角条件将算子送入前一不同子空间，故 8.6.3 强制该子列标量趋零，矛盾。因此链若不稳定只能有零下极限。
-
-!!! theorem "推论 8.6.10：非稳定递减链"
-
-    若递减闭子空间链不最终稳定，且 $(T-\lambda_n)V_n\subset V_{n+1}$，则 $\liminf_n|\lambda_n|=0$。
-
-??? proof "证明 8.6.10"
-
-    取所有严格下降位置构成子链，原条件仍将该位置空间送入下一个不同空间。若标量最终有统一正下界，8.6.7 给矛盾；所以不稳定链要求 $\liminf|\lambda_n|=0$。
-
-### 从链稳定到 Fredholm 二择一 { #topic-8-7-1 }
-
-核链和像链将单射、满射的失败转成三角链。非零参数使这些链必须稳定，再配合像的正下界与完备性，得到有界逆和有限维障碍。
-
-!!! definition "定义 8.7.1：赋范空间算子的谱"
-
-    对 $T\in\mathcal L(V)$，定义 $\sigma(T)=\{\lambda\in\mathbb F:T-\lambda I\text{ 在 }\mathcal L(V)\text{ 中不可逆}\}$。实空间时此处只讨论实标量谱，复化后的复谱另行定义。
-
-!!! theorem "定理 8.7.2：Fredholm 二择一"
-
-    若 $V$ 完备、$T$ 紧、$\lambda\ne0$，则 $\ker(T-\lambda)=0$、$\lambda\notin\sigma(T)$、$\operatorname{ran}(T-\lambda)=V$ 三者等价。故非零谱点恰为非零特征值。
-
-??? proof "证明 8.7.2"
-
-    令 $A=T-\lambda$。若单射，8.5.4 排除零下界失效，即有 $\|A\xi\|\geq c\|\xi\|$。完备性使各 $A^nV$ 闭。若 $A$ 不满射，单射性使这些像严格递减，且 $(T-\lambda)A^nV=A^{n+1}V$；8.6.7 强制 $\lambda=0$，矛盾。因此满射，正下界给逆有界。
-
-    反向若满射而核非零，可从非零核向量逐次取原像，使 $\ker A^n$ 严格递增，违反 8.7.3。可逆自然同时单射、满射，所以三个条件等价。
-
-!!! theorem "命题 8.7.3：广义特征核稳定"
-
-    紧 $T$ 与 $\lambda\ne0$ 存在 $n$，使 $\ker(T-\lambda)^n=\ker(T-\lambda)^{n+1}=\cdots$。
-
-??? proof "证明 8.7.3"
-
-    核链闭且递增，满足 $(T-\lambda)\ker(T-\lambda)^n\subset\ker(T-\lambda)^{n-1}$。若不最终稳定，8.6.9 使常数序列 $|\lambda|$ 的下极限为零，矛盾。一次相等后，对 $A\xi\in\ker A^n$ 使用相等条件即可逐步推出后续全部相等。
-
-!!! theorem "命题 8.7.5：广义特征空间有限维"
-
-    对每个有限 $n$ 和 $\lambda\ne0$，$\ker(T-\lambda)^n$ 有限维。
-
-??? proof "证明 8.7.5"
-
-    特征空间上 $T=\lambda I$，紧性使其单位球紧，Riesz 引理遂迫使它有限维。一般幂展开为 $(T-\lambda)^n=(-\lambda)^nI+TK$，其中 $K$ 是有界多项式，$TK$ 紧。其核正是紧算子 $TK$ 的非零特征空间，故也有限维。
-
-!!! theorem "推论 8.7.6：单位球的紧性判据"
-
-    赋范空间有限维当且仅当其闭单位球范数紧。
-
-??? proof "证明 8.7.6"
-
-    有限维方向由 8.4.14。若无限维，递归取单位向量与前面有限维张成距离至少 $1/2$；有限维张成闭，Riesz 引理可用。所得单位球内序列两两距离至少 $1/2$，不可能有收敛子列，所以单位球不紧。
-
-!!! theorem "命题 8.7.8：非零特征值的聚点"
-
-    紧算子的非零特征值在 $\mathbb F\setminus\{0\}$ 中无聚点；无限多个时只能趋于零。
-
-??? proof "证明 8.7.8"
-
-    若不同非零特征值 $\lambda_n$ 聚到非零点，取各特征向量，8.7.9 保证其有限张成 $V_n$ 严格递增且闭。有 $(T-\lambda_n)V_n\subset V_{n-1}$，8.6.3 强制 $\lambda_n\to0$，矛盾。特征值又被 $\|T\|$ 控制，因此每个远离零的区域只有有限多个。
-
-!!! theorem "引理 8.7.9：不同特征值线性独立"
-
-    任意线性算子的不同特征值对应的非零特征向量线性独立，无须范数或完备性。
-
-??? proof "证明 8.7.9"
-
-    对 $n$ 归纳。若 $\sum_{j=1}^nc_je_j=0$，作用 $T-\lambda_n$ 得 $\sum_{j<n}c_j(\lambda_j-\lambda_n)e_j=0$。归纳假设及不同特征值给 $c_j=0$，$j<n$；再由原式给 $c_n=0$。
-
-??? proof "Riesz 引理与子空间链"
-
-    令 $d=\operatorname{dist}(\psi,U)>0$，取 $u\in U$ 使 $\|\psi-u\|<d/(1-\varepsilon)$，令 $\xi=\psi-u$，即得近似正交。对严格递增链，在每个新方向选单位向量 $\xi_n$，与上一子空间距离至少为固定正数。三角条件使不同 $T\xi_n$ 的距离由 $|\lambda_n|$ 下界控制；若它不趋零，就与紧性矛盾。递减链作相反方向的同一比较。
-
-    将此论证用于 $\ker(T-\lambda)^n$ 及闭像链，可排除非零标量下的无限增长或无限下降，得到核稳定和 Fredholm 的单射、满射等价。广义特征空间上 $T=\lambda I+N$ 且 $N$ 幂零，所以 $T$ 有有界的多项式逆；若该空间无限维，单位球会由紧 $T$ 和其逆推出紧性，与 Riesz 引理矛盾。
-
-## 11. 图像紧性、紧预解式与椭圆问题 { #section-11 }
-
-### 让图像单位球的嵌入变紧 { #topic-8-8-1 }
-
-无界算子本身不能直接要求单位球像紧，合适对象是图像域到原空间的嵌入。预解式把图像域与原空间同构，因而将这种紧性转成紧预解式。
-
-!!! definition "定义 8.8.1：紧图像投影"
-
-    $T:H\to K$ 有紧图像投影，指 $\Pi_T:G(T)\to H$ 紧；等价于图像范数下的嵌入 $D(T)\hookrightarrow H$ 紧。不预设定义域稠密或图像闭。
-
-!!! theorem "命题 8.8.2：在核域上检验图像紧性"
-
-    若 $D_0$ 为 $T$ 的核域，则 $T$ 有紧图像投影当且仅当 $T|_{D_0}$ 有此性质。
-
-??? proof "证明 8.8.2"
-
-    图像域中的核域图像稠密，图像投影有界且目标 $H$ 完备。对该稠密限制使用 8.8.3，恰得到所述等价。
-
-!!! theorem "引理 8.8.3：稠密限制与紧性"
-
-    若 $W$ 完备，$A:V\to W$ 有界，$U\subset V$ 线性稠密，则 $A$ 紧当且仅当 $A|_U$ 紧。
-
-??? proof "证明 8.8.3"
-
-    紧性当然传到限制。反向，源单位球中每个向量可用 $U$ 中范数不超过 $1+\delta$ 的向量任意逼近，再用 $A$ 有界控制像误差。因此原单位球像的闭包等于限制单位球像的闭包（归一化后令 $\delta\to0$）。后者紧，故原算子紧。
-
-!!! theorem "命题 8.8.4：图像紧性的小扰动"
-
-    若 $S$ 为 $T$-有界且相对界小于一，则 $T$ 与 $T+S$ 同时具有紧图像投影。
-
-??? proof "证明 8.8.4"
-
-    7.9.7 给 $T$ 与 $T+S$ 的图像范数等价。两个图像域之间的恒等映射及其逆有界，嵌入到 $H$ 只相差这种有界复合。紧算子在有界复合下仍紧，得到同时性。
-
-!!! theorem "定理 8.8.5：紧预解式的三个判据"
-
-    假设 $T$ 的预解集非空，则 $T$ 自动闭，且以下等价：每个预解式紧；某个预解式紧；图像投影紧。满足时称有紧预解式。单独图像紧性不能保证预解集非空。
-
-??? proof "证明 8.8.5"
-
-    处处有界预解式 $R(z,T)$ 的逆图像闭，故 $T$ 闭。映射 $\xi\mapsto(z-T)\xi$ 从图像域到 $H$ 有界可逆：逆的图像范数由 $R$ 和 $TR=zR-I$ 控制。图像嵌入与 $R$ 相差此有界同构，所以某个预解式紧等价于图像嵌入紧。预解式恒等式
-
-    $$
-    R(w,T)=R(z,T)+(z-w)R(w,T)R(z,T)
-    $$
-
-    又使一个紧预解式推出每个预解式紧。
-
-!!! theorem "推论 8.8.6：紧预解式的小扰动"
-
-    自伴 $T$ 与相对界小于一的 $T$-有界 $S$，满足 $T$ 有紧预解式当且仅当 $T+S$ 有紧预解式；$S$ 可不对称。
-
-??? proof "证明 8.8.6"
-
-    7.9.5 保证 $T+S$ 的预解集非空；$T$ 自伴也有非空预解集。8.8.4 保持图像嵌入紧性，8.8.5 再将其转成两算子的紧预解式性质。
-
-!!! theorem "定理 8.8.7：正算子的离散谱"
-
-    正自伴 $T$ 有紧预解式，当且仅当 $H$ 有至多可数的标准正交特征基，特征值 $\lambda_n\geq0$，若无限则 $\lambda_n\to\infty$。因此空间自动可分，各有限谱值重数有限。
-
-??? proof "证明 8.8.7"
-
-    取正紧自伴 $R=(I+T)^{-1}$，它单射且像稠密。紧自伴谱定理给标准正交特征基 $Re_n=\mu_ne_n$，$\mu_n>0$，无限时 $\mu_n\to0$；没有零特征空间。故 $Te_n=(\mu_n^{-1}-1)e_n$，这些特征值趋于无穷。反向，在所述特征基上预解式是对角算子，系数 $(1+\lambda_n)^{-1}$ 趋零，有限截断范数逼近使其紧。
-
-!!! theorem "推论 8.8.9：正幂与紧预解式"
-
-    正自伴 $T$ 对任意 $r>0$，$T$ 有紧预解式当且仅当 $T^r$ 有紧预解式。
-
-??? proof "证明 8.8.9"
-
-    若 $T$ 有紧预解式，其特征基同时对角化 $T^r$，$\lambda_n^r\to\infty$，故后者也有。反向对 $T^r$ 的特征基用 Borel 函数 $x^{1/r}$，得到 $T$ 的同一特征基，特征值也趋无穷；再用 8.8.7。
-
-!!! theorem "定理 8.8.10：绝对值与图像紧性"
-
-    稠密定义且闭的 $T:D(T)\subset H\to K$ 的以下条件等价：图像投影紧；$T^*T$ 有紧预解式；$|T|$ 有紧预解式。
-
-??? proof "证明 8.8.10"
-
-    极分解给 $D(T)=D(|T|)$ 且图像范数相同，所以两个图像嵌入同时紧。$|T|$ 正自伴，8.8.5 将其图像紧性化为紧预解式。最后 $T^*T=|T|^2$，8.8.9 给剩余等价。
-
-!!! theorem "定理 8.8.11：无界 Fredholm 二择一"
-
-    有紧预解式的 $T$ 满足 $\ker T=0$、$T^{-1}$ 处处有界、$\operatorname{ran}T=H$ 三者等价。
-
-??? proof "证明 8.8.11"
-
-    取预解点 $z$。若 $z=0$，有界逆已存在；否则令 $R=(z-T)^{-1}$，则 $T=(zR-I)(z-T)$ 在 $D(T)$ 成立。前一因子是紧算子的非零标量扰动，Fredholm 二择一说明其单射、满射、有界可逆等价。后一因子把图像域同构到 $H$，故这些条件转回 $T$ 恰是所述三条件。
-
-### 用 Fourier 尾部证明 Rellich 紧性 { #topic-8-9-1 }
-
-有界域上的零边界函数可零延拓到大环面。梯度范数控制高频尾部，低频部分有限维；二者结合给紧嵌入，再给 Dirichlet Laplacian 的离散谱。
-
-!!! theorem "定理 8.9.1：Rellich 紧性"
-
-    若 $\Omega\subset\mathbb R^N$ 为有界开集，则 $H_0^1(\Omega)\hookrightarrow L^2(\Omega)$ 紧，因而正 Dirichlet Laplacian $-\Delta_D$ 有紧预解式；不要求边界光滑。
-
-??? proof "证明 8.9.1"
-
-    先在测试域上把函数零延拓到包含 $\Omega$ 的大立方体，再把立方体视为环面。这保持 $L^2$ 与梯度范数；图像完备化后也保持。环面的归一化指数构成标准正交基，若 Fourier 系数为 $c_n$，梯度单位球满足
-
-    $$
-    \sum_n(1+|n|^2)|c_n|^2\leq1.
-    $$
-
-    因此去掉 $|n|\leq R$ 的有限模式后，$L^2$ 尾部平方至多 $(1+R^2)^{-1}$。有限维截断像有界且相对紧，统一尾部估计使嵌入成为有限秩映射的范数极限，故紧。限制回 $\Omega$ 仍紧。8.8.10 将梯度图像紧性化为 $-\Delta_D$ 的紧预解式，无须任何边界正则性。
-
-!!! theorem "推论 8.9.3：有界一阶项的紧预解式"
-
-    令 $X_j=\overline{\partial_j|_{C_c^\infty(\Omega)}}$，$M_a$ 表示乘以 $a$。在有界开集 $\Omega$ 及有界可测系数条件下，$-\Delta_D+\sum_jM_{a_j}X_j+M_b$ 在 $D(\Delta_D)$ 上有紧预解式，故它单射当且仅当满射。
-
-??? proof "证明 8.9.3"
-
-    一阶有界系数项对 $\sqrt{-\Delta_D}$ 相对有界，故对 $-\Delta_D$ 有任意小相对界。8.9.1 及 8.8.6 给扰动后紧预解式，再由 8.8.11 得单射等价于满射。
-
-!!! theorem "定理 8.9.5：Poincaré 不等式"
-
-    有界开集上存在 $C_\Omega$ 使 $\|u\|_2\leq C_\Omega\|\nabla u\|_2$ 对全部 $u\in H_0^1$ 成立。所以 $-\Delta_D$ 严格正且满射，逆算子有界且紧。
-
-??? proof "证明 8.9.5"
-
-    取包含 $\Omega$ 的立方体 $(-R,R)^N$ 并零延拓测试函数。沿第一坐标有 $u(x)=\int_{-R}^{x_1}\partial_1u(s,x')ds$，Cauchy–Schwarz 后积分得
-
-    $$
-    \|u\|_2^2\leq4R^2\|\partial_1u\|_2^2\leq4R^2\|\nabla u\|_2^2.
-    $$
-
-    核域逼近把估计传到 $H_0^1$。这给 $-\Delta_D\geq(4R^2)^{-1}I$，非负谱及正下界使零在预解集，逆有界；Rellich 紧性再使该预解式紧。
-
-### 绝对可和让极限留在空间中 { #topic-8-10-1 }
-
-在闭像与商空间的论证中，经常需要把逐次误差加起来。绝对收敛级数判据把这种操作与 Banach 完备性直接联系起来。
-
-!!! theorem "引理 8.10.1：绝对收敛级数与完备性"
-
-    赋范空间完备当且仅当每个满足 $\sum_n\|v_n\|<\infty$ 的级数均在空间中收敛。
-
-??? proof "证明 8.10.1"
-
-    完备时绝对可和级数的部分和是 Cauchy，所以收敛。反向取任意 Cauchy 序列 $x_n$，选子列使 $\|x_{n_{k+1}}-x_{n_k}\|\leq2^{-k}$。差的级数绝对可和而收敛，故子列收敛；Cauchy 性再使整个序列趋于同一极限。
-
-### 正规紧算子的复谱展开 { #topic-8-A-1 }
-
-正规性使不同特征空间正交，紧性使非零谱离散。正常谱表示将全部单点投影加起来恢复单位，遂得到复特征值版本的正交展开。
-
-!!! theorem "引理 8.A.1：正规特征空间的正交性"
-
-    有界正规算子的不同特征值的特征空间相互正交。
-
-??? proof "证明 8.A.1"
-
-    两特征空间的投影为 $\mathbf1_{\{\lambda_j\}}(T)$，它们的乘积等于不相交指标乘积的演算，故为零。正交投影乘积为零正是两个像空间正交。
-
-!!! theorem "定理 8.A.2：紧正规谱定理"
-
-    有界 $T$ 紧且正规，当且仅当有标准正交基 $(e_n)\cup(f_j)$，$Te_n=\lambda_ne_n$、$\lambda_n\in\mathbb C\setminus\{0\}$，$Tf_j=0$，非零部分至多可数且无限时 $\lambda_n\to0$。
-
-??? proof "证明 8.A.2"
-
-    紧正规算子的非零谱点由近似谱判据及 8.5.4 全是特征值。不同特征空间正交；若非零谱有非零聚点，取对应单位特征向量得到标准正交序列，紧性使其像范数趋零，却等于特征值绝对值，矛盾。故非零谱至多可数且唯一可能聚于零，各特征空间由紧性为有限维。
-
-    正常谱演算将各单点投影与零点投影的和强收敛到单位，因为这些点穷尽谱。因此 $H$ 正交分解成全部特征空间及核，分别取正交基即得所述基。反向有限谱截断范数趋于 $T$，每个截断正规有限秩；对角表达使极限正规，范数闭性使其紧。
-
-??? proof "预解式、图像嵌入与 Rellich"
-
-    若 $R(z)=(z-T)^{-1}$ 有界，则 $z-T=R(z)^{-1}$ 的图像由闭图像反射得到闭性。$R(z)$ 将原空间有界地映到图像域，因为 $TR(z)=zR(z)-1$；反向 $z-T$ 从图像域到原空间也有界。两者将图像嵌入与预解式的紧性互相转化。预解式恒等式保证一个参数紧就所有参数紧。
-
-    对有界开集，将 $H_0^1$ 元素零延拓到包含它的立方体，再视为环面函数。梯度范数控制 Fourier 系数的加权平方和，高频 $L^2$ 尾部一致小；有限低频投影为有限秩，所以嵌入紧。Poincaré 可直接沿一个坐标积分并用 Cauchy–Schwarz，得到只依赖外包立方体大小的常数。
-
-    紧预解式的 Fredholm 结论令 $A=(T-z)^{-1}$，将 $T$ 写成 $(zA-1)A^{-1}$，再应用有界紧算子的二择一。正算子的特征展开则对紧正自伴 $(1+T)^{-1}$ 应用紧谱定理，其非零特征值趋零对应 $T$ 的特征值趋于无穷。
-
-## 12. 练习 { #section-12 }
-
-!!! problem "练习 1：对角紧算子的准确条件"
-
-    对有界数列 $(a_n)$，令 $Ke_n=a_ne_n$。证明 $K$ 紧当且仅当 $a_n\to0$。
+    1. 若已知 $T^2$ 是紧算子，$T$ 是否必然是紧算子？证明或举出反例。
+    2. 若已知 $T^2$ 是紧算子**且 $T^*=T$（自伴）**，$T$ 是否必然是紧算子？给出证明。
+    3. 回到第六章 §6 习题 1（2026S T2(5)）：$R(\xi,a)=\big(0,\,(-\frac{n^2+n}{1+2n^2}a_n)_{n\ge 1}\big)$ 是否为紧算子？
 
 ??? proof "解"
 
-    若 $a_n\to0$，前 $N$ 项截断与 $K$ 的范数差为 $\sup_{n>N}|a_n|\to0$。反过来，若有无穷多个 $|a_n|\ge\varepsilon$，相应 $Ke_n$ 两两距离至少 $\sqrt2\varepsilon$，没有收敛子列。
+    **(1) 不一定！反例（幂零无穷秩分块移位算子）**：
+    因 $H$ 无穷维可分，将其正交直和拆为两个无穷维闭子空间 $H\simeq\mathcal K\oplus\mathcal K$（例如奇偶指标拆 $\ell^2$）。定义有界算子
 
-!!! problem "练习 2：非自伴方程测试哪个核"
+    $$
+    T:\mathcal K\oplus\mathcal K\longrightarrow\mathcal K\oplus\mathcal K,\qquad T(x,y):=(y,0).
+    $$
 
-    在 $\mathbb C^2$ 中取 $K=\begin{pmatrix}1&1\\0&0\end{pmatrix}$。求 $(I-K)u=f$ 的可解条件，并区分 $\ker(I-K)$ 与 $\ker(I-K^*)$。
+    则 $T^2(x,y)=T(y,0)=(0,0)$，即 **$T^2=0$ 是零算子（有限秩，显然紧）**！但在第二分量 $\mathcal K$ 中取无穷标准正交列 $(e_n)_{n=1}^\infty$，单位向量列 $(0,e_n)\rightharpoonup 0$，其像却是 $\|T(0,e_n)\|=\|(e_n,0)\|=\|e_n\|=1\nrightarrow 0$（像序列两两距离 $\sqrt 2$，无收敛子列），故 **$T$ 不是紧算子**！
+
+    **(2) 当 $T=T^*$ 自伴时，必然紧！（一行全连续证明）**：
+    要证 $T$ 紧，按定理 8.4.7 只需证 $T$ 全连续：任取闭单位球 $B_H$ 中的弱收敛网（或可分空间上的有界弱收敛序列）$x_\alpha\rightharpoonup x$，令 $y_\alpha:=x_\alpha-x$，则 $\|y_\alpha\|\le 2$ 且 $y_\alpha\rightharpoonup 0$。因 $T^2$ 是紧算子（全连续），必有 **$\|T^2 y_\alpha\|\to 0$**！利用 $T^*=T$ 与 Cauchy–Schwarz 不等式：
+
+    $$
+    \|T x_\alpha-T x\|^2=\|T y_\alpha\|^2=\langle y_\alpha,T^*T y_\alpha\rangle=\langle y_\alpha,T^2 y_\alpha\rangle\le \|y_\alpha\|\,\|T^2 y_\alpha\|\le 2\|T^2 y_\alpha\|\longrightarrow 0!
+    $$
+
+    故 $\|Tx_\alpha-Tx\|\to 0$，$T$ 全连续，从而 $T$ 是紧算子！（注：对正规算子 $T^*T=TT^*$ 亦可用紧谱或极分解证明；对自伴算子上面这一行内积恒等式最简捷。）
+
+    **(3) 2026S T2(5) 判定 $R$ 非紧**：
+    在 $\mathcal H=L^2(\mathbb R_+,m)\oplus\ell^2(\mathbb Z_+)$ 中取离散分量的标准正交序列 $u_n:=(0,e_n)$（$n\in\mathbb Z_+$），则 $u_n\rightharpoonup 0$。然而
+
+    $$
+    \|R u_n\|=\left|-\frac{n^2+n}{1+2n^2}\right|\,\|e_n\|=\frac{n^2+n}{1+2n^2}\longrightarrow\frac12\ne 0\qquad(n\to\infty)!
+    $$
+
+    紧算子必须将弱收敛于 $0$ 的序列映为范数收敛于 $0$ 的序列（或直看像序列 $(Ru_n)$ 两两正交且范数趋于 $1/2$，$\|Ru_n-Ru_m\|^2=\|Ru_n\|^2+\|Ru_m\|^2\to\frac12>0$，无收敛子列），故 **$R$ 不是紧算子**。
+
+## 3. 非零近似特征值、紧三角矩阵与不变子空间链（§8.5–8.6） { #topic-8-5-3 }
+
+<span id="topic-8-6-3"></span>
+
+从本节起进入**一般赋范/Banach 空间 $V$ 上非自伴紧算子**的谱理论。考纲对 §8.5 只要求掌握下面这一个定理及其证明：
+
+!!! theorem "定理：紧算子的非零近似特征值必为特征值（定理 8.5.4，考纲必会定理与证明！）"
+
+    设 $V$ 是赋范空间（**甚至无需假设 $V$ 完备**），$T\in\mathcal L(V)$ 是紧算子，$\lambda\in\mathbb F\setminus\{0\}$（**$\lambda\ne 0$ 必不可少**）。则 $\lambda$ 是 $T$ 的**近似特征值**（即存在单位向量列 $\|v_n\|=1$ 使 $\|(T-\lambda I)v_n\|\to 0$），**当且仅当** $\lambda$ 是 $T$ 的**特征值**（存在非零向量 $v\in V$ 使 $Tv=\lambda v$）。
+
+    **直接推论（单射推正下界）**：若 $\lambda\ne 0$ 且 $T-\lambda I$ **单射**（$\ker(T-\lambda I)=\{0\}$），则必存在常数 $c>0$ 使对一切 $v\in V$ 有 **$\|(T-\lambda I)v\|\ge c\|v\|$**（当 $V$ 完备时，结合第三章下界判据立得 $\operatorname{Ran}(T-\lambda I)$ 是闭子空间）！
+
+??? proof "证明（考纲必会，三行代数反解原序列！）"
+
+    特征值取常值单位特征向量列显然是近似特征值。
+
+    **反证近似特征值 $\Rightarrow$ 特征值**：设存在单位向量序列 $(v_n)\subset V$（$\|v_n\|=1$）满足 $r_n:=(T-\lambda I)v_n\to 0$（$n\to\infty$）。
+
+    1. 因 $(v_n)$ 有界且 $T$ 是紧算子，可抽取子列 $(v_{n_k})$ 使像列在 $V$ 中范数收敛：**$Tv_{n_k}\longrightarrow w\in V$**（$k\to\infty$）。
+    2. **利用 $\lambda\ne 0$ 反解输入子列 $v_{n_k}$**：
+
+       $$
+       v_{n_k}=\frac{1}{\lambda}\big(Tv_{n_k}-(T-\lambda I)v_{n_k}\big)=\frac{1}{\lambda}(Tv_{n_k}-r_{n_k})\longrightarrow \frac{1}{\lambda}(w-0)=:v\in V!
+       $$
+
+    3. 因 $\|v_{n_k}\|=1$，范数连续给出 $\|v\|=1$（特别地 **$v\ne 0$**！）；再由有界算子 $T$ 连续，对 $Tv_{n_k}$ 取极限得 $Tv=\lim_k Tv_{n_k}=w=\lambda v$，故 $\lambda$ 是 $T$ 的特征值！
+
+    *(推论证明)*：若不存在正下界 $c>0$，则对每个 $n$ 存在单位向量 $\|v_n\|=1$ 使 $\|(T-\lambda I)v_n\|<1/n\to 0$，即 $\lambda$ 是非零近似特征值，由刚证结论知 $\lambda$ 是特征值，与 $\ker(T-\lambda I)=\{0\}$ 矛盾！（注：当 $\lambda=0$ 时反解除以 $\lambda$ 失效，例如 $\ell^2$ 上紧算子 $Te_n=e_n/n$ 以 $0$ 为近似特征值却单射。）
+
+在证明一般 Banach 空间上的 Fredholm 择一定理前，讲义 §8.6 先观察了一个非常直观的矩阵原型：**$\ell^2(\mathbb Z_+)$ 上的紧上三角（或下三角）矩阵算子 $T$，其对角元必然趋于零（$a_{nn}\to 0$）**！
+
+- 为什么？在标准基 $(e_n)$ 下，若 $T$ 上三角（$Te_n=\sum_{k=1}^n a_{kn}e_k$），记前 $n$ 个基张成的有限维不变子空间为 $V_n=\operatorname{Span}\{e_1,\ldots,e_n\}$，则严格递增链 $V_0=\{0\}\subsetneq V_1\subsetneq V_2\subsetneq\cdots$ 满足 **$(T-a_{nn}I)V_n\subseteq V_{n-1}$**！在 Hilbert 空间中，$e_n\in V_n\perp V_{n-1}$ 标准正交弱趋于 $0$，紧性使 $\|Te_n\|\to 0$，而 $Te_n-a_{nn}e_n\in V_{n-1}\perp e_n$ 由勾股定理给出 $|a_{nn}|\le\|Te_n\|\to 0$（例 8.6.1；下三角矩阵取伴随化为上三角或看递减尾空间链 $W_n=\overline{\operatorname{Span}}\{e_k:k\ge n\}$ 满足 $(T-a_{nn}I)W_n\subseteq W_{n+1}$，同样得 $a_{nn}\to 0$，例 8.6.2）。
+
+在没有内积的一般赋范空间 $V$ 中，不能取精确正交向量 $e_n\perp V_{n-1}$；**Riesz 引理**提供的“近似正交向量”完美替代了正交基：
+
+!!! theorem "定理：Riesz 引理与紧算子的递增/递减闭子空间链定理（§8.6.3–8.6.10）"
+
+    1. **Riesz 引理（定理 8.6.5）**：设 $U\subsetneq V$ 是赋范空间 $V$ 的**真闭线性子空间**。对任意 $0<\varepsilon<1$（常用 $\varepsilon=1/2$），存在单位向量 $e\in V$（$\|e\|=1$；若指定 $\psi\notin U$ 还可选在陪集张成 $\operatorname{Span}(\{\psi\}\cup U)$ 内），使得
+
+       $$
+       \operatorname{dist}(e,U):=\inf_{u\in U}\|e-u\|\ge 1-\varepsilon\qquad\Big(\text{取 }\varepsilon=\tfrac12\text{ 时 }\operatorname{dist}(e,U)\ge\tfrac12\Big).
+       $$
+
+    2. **严格递增闭链定理（定理 8.6.3）**：设 $T\in\mathcal L(V)$ 是紧算子，闭线性子空间列**严格递增** $V_0\subsetneq V_1\subsetneq V_2\subsetneq\cdots$，标量列 $(\lambda_n)_{n\ge 1}$ 满足 **$(T-\lambda_n I)V_n\subseteq V_{n-1}$**（$\forall n\ge 1$），则必有 **$\lim_{n\to\infty}\lambda_n=0$**！
+    3. **严格递减闭链定理（定理 8.6.7）**：设 $T\in\mathcal L(V)$ 是紧算子，闭线性子空间列**严格递减** $W_1\supsetneq W_2\supsetneq W_3\supsetneq\cdots$，标量列 $(\lambda_n)_{n\ge 1}$ 满足 **$(T-\lambda_n I)W_n\subseteq W_{n+1}$**（$\forall n\ge 1$），则必有 **$\lim_{n\to\infty}\lambda_n=0$**！
+    4. **常非零参数下闭链必在有限步稳定（推论 8.6.9–8.6.10）**：特别地，若固定常数 **$\lambda\ne 0$**，满足 $(T-\lambda I)V_n\subseteq V_{n-1}$ 的递增闭子空间链 $V_0\subseteq V_1\subseteq\cdots$，以及满足 $(T-\lambda I)W_n\subseteq W_{n+1}$ 的递减闭子空间链 $W_1\supseteq W_2\supseteq\cdots$，**都不可能无限次严格跳跃，必须在某有限指标 $N$ 后恒等稳定**！
+
+??? proof "证明（考纲经典技巧）"
+
+    **(1) Riesz 引理**：任取 $\psi\in V\setminus U$。因 $U$ 是**闭集**且 $\psi\notin U$，距离 $d:=\operatorname{dist}(\psi,U)>0$。因 $\frac{d}{1-\varepsilon}>d=\inf_{u\in U}\|\psi-u\|$，按集合下确界定义存在 $u_0\in U$ 使 $0<\|\psi-u_0\|\le\frac{d}{1-\varepsilon}$。令单位向量 $e:=\frac{\psi-u_0}{\|\psi-u_0\|}$：对一切 $u\in U$，因 $u_0+\|\psi-u_0\|u\in U$，有
+
+    $$
+    \|e-u\|=\frac{\|\psi-(u_0+\|\psi-u_0\|u)\|}{\|\psi-u_0\|}\ge\frac{d}{d/(1-\varepsilon)}=1-\varepsilon!
+    $$
+
+    **(2) 严格递增链**：对每个 $n\ge 1$，因 $V_{n-1}\subsetneq V_n$ 是真闭子空间，应用 Riesz 引理（$\varepsilon=1/2$）选单位向量 $e_n\in V_n$（$\|e_n\|=1$）使 $\operatorname{dist}(e_n,V_{n-1})\ge 1/2$。对任意 **$m<n$**，重写像之差：
+
+    $$
+    Te_n-Te_m=\lambda_n e_n + \underbrace{(T-\lambda_n I)e_n}_{\in V_{n-1}} - \underbrace{\big((T-\lambda_m I)e_m+\lambda_m e_m\big)}_{\in V_{m-1}+V_m=V_m\subseteq V_{n-1}}.
+    $$
+
+    除首项 $\lambda_n e_n$ 外，后面两项因 $m\le n-1$ **全都落在 $V_{n-1}$ 中**！故当 $\lambda_n\ne 0$ 时提出 $|\lambda_n|$：
+
+    $$
+    \|Te_n-Te_m\|=|\lambda_n|\,\big\|e_n-\lambda_n^{-1}v_{n,m}\big\|\ge |\lambda_n|\,\operatorname{dist}(e_n,V_{n-1})\ge\frac{|\lambda_n|}{2}\qquad(\forall m<n)!
+    $$
+
+    倘若 $\lambda_n\nrightarrow 0$，则存在子列 $|\lambda_{n_k}|\ge\delta>0$，对一切 $j<k$ 有 $\|Te_{n_k}-Te_{n_j}\|\ge\delta/2>0$，导致有界序列 $(e_{n_k})$ 的像列没有任何 Cauchy 子列，与 $T$ 紧矛盾！
+
+    **(3) 严格递减链**：对每个 $n\ge 1$，因 $W_{n+1}\subsetneq W_n$ 真闭，选 $\|e_n\|=1,\ e_n\in W_n$ 使 $\operatorname{dist}(e_n,W_{n+1})\ge 1/2$。这次对 **$n<m$**（注意下标大小反过来！），
+
+    $$
+    Te_n-Te_m=\lambda_n e_n + \underbrace{(T-\lambda_n I)e_n}_{\in W_{n+1}} - \underbrace{\big((T-\lambda_m I)e_m+\lambda_m e_m\big)}_{\in W_{m+1}+W_m=W_m\subseteq W_{n+1}},
+    $$
+
+    后两项因 $m\ge n+1$ **全都落在 $W_{n+1}$ 中**！同样得到 $\|Te_n-Te_m\|\ge|\lambda_n|/2$（$\forall n<m$），若 $\lambda_n\nrightarrow 0$ 则 $|\lambda_{n_k}|\ge\delta>0$ 使 $k<l$ 时 $\|Te_{n_k}-Te_{n_l}\|\ge\delta/2$，与 $T$ 紧矛盾！
+
+    **(4)** 若常值 $\lambda_n\equiv\lambda\ne 0$ 的闭链出现无穷多次严格包含，抽出全体严格包含下标成子链仍满足同一条件，由 (2) 或 (3) 迫使 $\lambda=0$，矛盾！
+
+## 4. Banach 空间上的 Fredholm 择一定理与谱结构（§8.7） { #topic-8-7-1 }
+
+<span id="topic-8-10-1"></span>
+
+把定理 8.5.4（单射推正下界，配合完备性保证各阶像闭）和 §3 的核链、像链有限步稳定拼在一起，立即证出 Banach 空间上的 **Fredholm 择一定理**！
+
+!!! theorem "定理：Banach 空间上的 Fredholm 择一定理与紧算子谱定理（§8.7.2–8.7.8, Problem 8.8）"
+
+    设 $V$ 是 **Banach 空间**（完备！），$T\in\mathcal L(V)$ 是**紧算子**，$\lambda\in\mathbb F\setminus\{0\}$（**$\lambda\ne 0$**）。令 $A:=T-\lambda I$。则：
+
+    1. **Fredholm 二择一（定理 8.7.2）**：以下三条等价：
+
+       $$
+       T-\lambda I\text{ 单射（}\ker(T-\lambda I)=\{0\}\text{）}
+       \ \Longleftrightarrow\ 
+       T-\lambda I\text{ 双射且有界可逆（}\lambda\notin\sigma(T)\text{）}
+       \ \Longleftrightarrow\ 
+       T-\lambda I\text{ 满射（}\operatorname{Ran}(T-\lambda I)=V\text{）}!
+       $$
+
+       用线性方程 $(T-\lambda I)u=f$ 表述：要么齐次方程 $(T-\lambda I)u=0$ 只有零解，此时对**任意**右端 $f\in V$ 方程都有唯一解 $u=(T-\lambda I)^{-1}f$ 且解连续依赖 $f$；要么齐次方程有非零解（即 $\lambda$ 是特征值）。
+    2. **核有限维与链稳定（命题 8.7.3, 命题 8.7.5）**：对每个 $n\in\mathbb Z_+$，广义特征子空间 $\ker(T-\lambda I)^n$ 都是**有限维闭子空间**，且递增核链在某有限阶 $n_0$ 后稳定：$\ker A^{n_0}=\ker A^{n_0+1}=\cdots$。（特别地，无穷维赋范空间的恒等算子 $I$ 不紧，即**赋范空间有限维 $\iff$ 闭单位球范数紧**，推论 8.7.6。）
+    3. **值域永远闭（一般 Banach 空间不假定单射，Problem 8.8；Hilbert 空间正交可解条件）**：不论 $T-\lambda I$ 是否单射，**值域 $\operatorname{Ran}(T-\lambda I)$ 永远是 Banach 空间 $V$ 的闭线性子空间**！特别地，当 $V=H$ 是 Hilbert 空间时，由第三章核像正交与值域闭性立得精确可解充要条件：
+
+       $$
+       (T-\lambda I)u=f\text{ 有解}\quad\Longleftrightarrow\quad f\in\operatorname{Ran}(T-\lambda I)=\big(\ker(T^*-\overline\lambda I)\big)^\perp!
+       $$
+
+    4. **紧算子非零谱的离散结构（定理 8.7.2, 命题 8.7.8）**：$T$ 的**每一个非零谱点都是有限重特征值**；非零特征值在 $\mathbb F\setminus\{0\}$ 中没有任何聚点（对任意 $r>0$，$\{\mu\in\sigma(T):|\mu|\ge r\}$ 是有限集），因此 $\sigma(T)$ 至多可数，若有无穷多个不同特征值则必收敛于 $0$（当 $\dim V=\infty$ 时必有 $0\in\sigma(T)$）。
+
+??? proof "完整证明（无须有限秩逼近，直通任意 Banach 空间！）"
+
+    **先证 (2)（核链稳定与有限维）**：
+
+    - *核链稳定*：闭子空间链 $K_n:=\ker A^n$（$n\ge 0$，$K_0=\{0\}$）递增，且满足 $(T-\lambda I)K_n=A(K_n)\subseteq K_{n-1}$。因 $\lambda\ne 0$，由 §3 推论 8.6.9，核链必在某步达到 $K_{n_0}=K_{n_0+1}$；此后若 $v\in K_{n_0+2}$，则 $Av\in K_{n_0+1}=K_{n_0}\implies v\in K_{n_0+1}=K_{n_0}$，归纳知自 $n_0$ 起恒定。
+    - *核有限维*：在闭子空间 $K_1=\ker(T-\lambda I)$ 上，$T|_{K_1}=\lambda I_{K_1}$；因 $T$ 紧且 $\lambda\ne 0$，$K_1$ 的闭单位球 $\overline B_{K_1}=\lambda^{-1}T(\overline B_{K_1})$ 紧！倘若 $\dim K_1=\infty$，用 Riesz 引理递归选单位向量 $e_k\in K_1$ 使 $\operatorname{dist}(e_k,\operatorname{Span}\{e_1,\ldots,e_{k-1}\})\ge 1/2$，则 $\|e_k-e_j\|\ge 1/2$ 无收敛子列，矛盾，故 $\dim K_1<\infty$（这同时证了推论 8.7.6）。对高阶幂展开二项式 $A^n=(T-\lambda I)^n=T\widetilde B+(-\lambda)^n I$（其中 $\widetilde B\in\mathcal L(V)$），由 **Problem 8.1** 知 $T\widetilde B$ 仍是紧算子，且 $(-\lambda)^n\ne 0$，故 $\ker A^n=\ker\big(T\widetilde B-(-\lambda)^n(-1)^{n-1}I\big)$ 归结为 $n=1$ 的情形，同样有限维！
+
+    **再证 (1)（Fredholm 三等价）**：可逆显然同时蕴含单射与满射。
+
+    - **单射 $\Rightarrow$ 满射且有界可逆**：设 $\ker A=\{0\}$。
+      1. 由**定理 8.5.4 的推论**，单射迫使存在正下界 $c>0$ 使 **$\|Av\|\ge c\|v\|$**（$\forall v\in V$）！
+      2. **先证各阶像 $W_n:=A^n(V)$ 全是闭子空间**：因为**$V$ 是完备的 Banach 空间**，第三章的下界判据保证 $W_1=A(V)$ 是 $V$ 的闭子空间，从而 $W_1$ 自身也是完备的 Banach 空间；将 $A|_{W_1}$ 作用在完备空间 $W_1$ 上，仍满足同一下界 $\|Aw\|\ge c\|w\|$，归纳立知每一个 $W_n=A^n(V)$ 都是闭子空间！
+      3. 递减闭子空间链 $V=W_0\supseteq W_1\supseteq W_2\supseteq\cdots$ 满足 $(T-\lambda I)W_n=A(W_n)=W_{n+1}$。因 $\lambda\ne 0$，由 §3 推论 8.6.10，像链必在某有限步稳定：**$A^m(V)=A^{m+1}(V)$**！
+      4. 由 $A$ **单射**消去前 $m$ 次 $A$：任取 $v\in V$，$A^m v\in A^m(V)=A^{m+1}(V)$，故存在 $u\in V$ 使 $A^m v=A^{m+1}u=A^m(Au)$；因 $A$ 单射，$A^m$ 也单射，立得 **$v=Au\in\operatorname{Ran}A$**！故 $A$ 满射（$\operatorname{Ran}A=V$），再结合第一步的正下界 $\|Av\|\ge c\|v\|$，逆算子 $A^{-1}\in\mathcal L(V)$ 处处有界（$\|A^{-1}\|\le c^{-1}$）！
+    - **满射 $\Rightarrow$ 单射**：设 $\operatorname{Ran}A=V$。倘若 $\ker A\ne\{0\}$，取 $0\ne v_1\in\ker A$；因 $A$ 满射，可递归选原像列 $Av_{k+1}=v_k$（$k=1,2,\ldots$）。归纳知 $A^{k}v_k=A^{k-1}v_{k-1}=\cdots=Av_1=0$ 而 $A^{k-1}v_k=v_1\ne 0$，这意味着 **$v_k\in\ker A^k\setminus\ker A^{k-1}$**，核链 $\ker A^k$ 无限严格递增，与 (2) 中已证的“核链有限步稳定”直接矛盾！故必有 $\ker A=\{0\}$。
+
+    **证 (3)（一般情形下 $\operatorname{Ran}(T-\lambda I)$ 闭）**：
+    记闭子空间 $N:=\ker A$，考察商 Banach 空间 $V/N$（配商范数 $\|[v]\|=\operatorname{dist}(v,N)$，因 $V$ 完备且 $N$ 闭，$V/N$ 完备：对绝对可和列 $\sum\|[w_k]\|<\infty$ 选代表 $\|w_k\|<\|[w_k]\|+2^{-k}$ 在 $V$ 中求和即可，引理 8.10.1）。诱导映射 $\widehat A:V/N\to V$，$\widehat A([v]):=Av$ 单射且有界，**其值域恰等于 $\operatorname{Ran}A$**。
+    我断言 $\widehat A$ 有正下界 $\|\widehat A([v])\|\ge c\|[v]\|$：否则存在 $\|[v_n]\|=1$ 使 $\|Av_n\|\to 0$；按商范数定义选代表元 $v_n$ 使 $1\le\|v_n\|<2$（有界！）。因 $T$ 紧，抽子列使 $Tv_{n_k}\to w\in V$，再用 $\lambda\ne 0$ 反解 $v_{n_k}=\lambda^{-1}(Tv_{n_k}-Av_{n_k})\to\lambda^{-1}w=:v\in V$！由连续性得 $Av=\lim_k Av_{n_k}=0\implies v\in N$，从而 $\|[v_{n_k}]\|\le\|v_{n_k}-v\|\to 0$，与 $\|[v_{n_k}]\|=1$ 矛盾！既然完备空间 $V/N$ 上的有界算子 $\widehat A$ 有正下界，第三章下界判据立得 $\operatorname{Ran}A=\operatorname{Ran}\widehat A$ 在 $V$ 中闭！
+
+    **证 (4)（非零谱无非零聚点）**：由 (1) 知非零谱点全是非零特征值。倘若存在互不相同的特征值列 $(\lambda_n)$ 满足 $|\lambda_n|\ge r>0$，取对应特征向量 $Tv_n=\lambda_n v_n$（$v_n\ne 0$）。不同特征值的特征向量必线性无关（引理 8.7.9：对 $\sum_{j=1}^n c_j v_j=0$ 作用 $T-\lambda_n I$ 归纳即得），故有限维闭子空间列 $V_n:=\operatorname{Span}\{v_1,\ldots,v_n\}$ **严格递增**，且因 $(T-\lambda_n I)v_n=0$、$(T-\lambda_n I)v_j=(\lambda_j-\lambda_n)v_j\in V_{n-1}$（$j<n$），满足 $(T-\lambda_n I)V_n\subseteq V_{n-1}$！由定理 8.6.3 迫使 $\lambda_n\to 0$，与 $|\lambda_n|\ge r>0$ 矛盾！
+
+## 5. 重点习题与真题演练 { #section-5 }
+
+!!! problem "习题 1（衔接第六章扩张与紧算子理想性，2025 秋季期末真题 T5）：有限亏指数下自伴扩张预解式之差为有限秩"
+
+    设 $T$ 是 Hilbert 空间 $H$ 上具有**有限亏指数**（$n_+=n_-=d<\infty$）的对称算子，$A_1,A_2$ 是 $T$ 的任意两个自伴扩张。证明：对任意非实数 $z\in\mathbb C\setminus\mathbb R$（例如 $z=-i$），两个预解式之差
+
+    $$
+    (A_1+iI)^{-1}-(A_2+iI)^{-1}
+    $$
+
+    是秩不超过 $d$ 的**有限秩算子**（从而是紧算子）！由此说明：若 $T$ 有一个自伴扩张在 $z=-i$ 处的预解式是紧算子，则 $T$ 的**每一个**自伴扩张的预解式都是紧算子。
+
+??? proof "解（完全只用第六章 §3 与本章 Problem 8.1 / 定理 8.4.13，无需免考的 §8.8！）"
+
+    不妨以闭包 $\overline T$ 代替 $T$（$A_1,A_2$ 自伴必闭，故 $\overline T\subseteq A_1,\ \overline T\subseteq A_2$，且亏指数仍为 $n_+=n_-=d<\infty$）。
+    在 $z=-i$ 处，因 $\overline T$ 闭对称，$M:=\operatorname{Ran}(\overline T+iI)$ 是 $H$ 的闭子空间，其正交补正是正亏空间 $N_+=\operatorname{Ran}(\overline T+iI)^\perp$，维数 **$\dim N_+=n_+=d<\infty$**！
+    将 $H$ 正交分解为 $H=M\oplus N_+$：
+
+    - 对任意 $y\in M=\operatorname{Ran}(\overline T+iI)$，存在 $x\in D(\overline T)$ 使 $y=(\overline T+iI)x$。因为 $\overline T\subseteq A_1$ 且 $\overline T\subseteq A_2$，同时有 $(A_1+iI)x=y$ 与 $(A_2+iI)x=y$，两端分别取预解式得 $(A_1+iI)^{-1}y=x=(A_2+iI)^{-1}y$！
+    - 这说明有界算子 $F:=(A_1+iI)^{-1}-(A_2+iI)^{-1}\in\mathcal L(H)$ **在闭子空间 $M$ 上恒等于 $0$**！
+
+    于是对任意 $\eta=\eta_M+\eta_{N_+}\in M\oplus N_+$，恒有 $F\eta=F(\eta_{N_+})\in F(N_+)$，即 $\operatorname{Ran}F=F(N_+)$。由于 $\dim N_+=d<\infty$，必有 $\dim\operatorname{Ran}F\le d<\infty$，即 **$F$ 是有界有限秩算子（从而是紧算子，定理 8.4.13）**！
+    因此若 $(A_1+iI)^{-1}$ 是紧算子，则 $(A_2+iI)^{-1}=(A_1+iI)^{-1}-F$ 作为两个紧算子之差也是紧算子！（注：对任意其他预解点 $w\in\rho(A_2)$，预解恒等式 $R(w,A_2)=R(-i,A_2)\big[I+(-i-w)R(w,A_2)\big]$ 配合 **Problem 8.1** 紧算子右乘有界算子仍紧，立知 $A_2$ 在一切预解点处的预解式皆紧！）
+
+!!! problem "习题 2：对角算子紧性的充要条件与非自伴 Fredholm 可解条件辨析"
+
+    1. 在 $\ell^2(\mathbb Z_+)$ 上，对有界复数列 $(a_n)_{n\ge 1}$ 定义对角算子 $K(x_n)=(a_n x_n)$。证明：$K$ 是紧算子 $\iff \lim_{n\to\infty}a_n=0$。
+    2. 在 $\mathbb C^2$ 上取 $K=\begin{pmatrix}1&1\\0&0\end{pmatrix}$。求方程 $(K-I)u=f$ 有解的充要条件，并对比 $\ker(K-I)$ 与 $\ker(K^*-I)$，检验可解条件正交于哪一个核。
 
 ??? proof "解"
 
-    $I-K=\begin{pmatrix}0&-1\\0&1\end{pmatrix}$，像由 $(-1,1)$ 张成，所以需 $f_1+f_2=0$。原核由 $(1,0)$ 张成，伴随核由 $(1,1)$ 张成。可解条件测试的是伴随核。
+    **(1)** $\Leftarrow$：若 $a_n\to 0$，前 $N$ 项截断有限秩算子 $K_N(x_n)=(a_1 x_1,\ldots,a_N x_N,0,\ldots)$ 满足 $\|K-K_N\|=\sup_{n>N}|a_n|\to 0$，由范数闭性知 $K$ 紧。$\Rightarrow$：若 $K$ 紧，因标准正交基 $e_n\rightharpoonup 0$，全连续性给出 $|a_n|=\|Ke_n\|\to 0$。
 
-!!! problem "练习 3：Neumann 的非唯一性"
+    **(2)** $K-I=\begin{pmatrix}0&1\\0&-1\end{pmatrix}$，值域由向量 $(1,-1)^T$ 一维张成，故 $(K-I)u=f=(f_1,f_2)^T$ 有解当且仅当 **$f_1+f_2=0$**。此时原算子核 $\ker(K-I)=\operatorname{Span}\{(1,0)^T\}$，而伴随矩阵 $K^*-I=\begin{pmatrix}0&0\\1&-1\end{pmatrix}$ 的核为 $\ker(K^*-I)=\operatorname{Span}\{(1,1)^T\}$！可解条件 $f_1+f_2=\langle(1,1)^T,(f_1,f_2)^T\rangle=0$ 精确检验的是 **$f\perp\ker(K^*-I)$（伴随核）**，而非原核 $\ker(K-I)$！
 
-    对 $-u''=f$、$u'(0)=u'(1)=0$，推导兼容条件，并说明怎样恢复唯一性。
+## 6. 延伸阅读（非期末考纲）：双线性型有限截断逼近、紧预解式、Rellich 紧嵌入与紧正规对角化 { #section-6 }
 
-??? proof "解"
+??? note "延伸阅读 A：全连续形式的有限矩阵截断逼近（§8.2.3 命题 8.2.9–8.2.10）与紧正规谱定理（§8.A）"
 
-    积分得 $\int_0^1f=-u'(1)+u'(0)=0$。若兼容，$u$ 加任意常数仍是解；附加 $\int_0^1u=0$ 可恢复唯一性。
+    <span id="topic-8-A-1"></span>
 
+    - **有限矩阵截断范数逼近（定理 8.2.9）**：相对于 $K,H$ 的标准正交基，令有限投影截断形式 $\omega_{I,J}(\eta,\xi)=\omega(P_I\eta,Q_J\xi)$；因 $P_I^*\xrightarrow{\mathrm{SOT}}I_K,\ Q_J^*\xrightarrow{\mathrm{SOT}}I_H$ 且一致有界，弱紧反证法可证 $\omega$ 全连续 $\iff \|\omega-\omega_{I,J}\|\to 0$（从而在 Hilbert 空间中紧算子恰等于有限秩算子的算子范数闭包）。
+    - **紧正规算子的复特征值正交对角化（定理 8.A.2）**：将定理 8.3.1 从自伴推广到紧正规算子 $T^*T=TT^*$：其非零谱点由定理 8.5.4 全为特征值，不同特征值对应的特征子空间 $\operatorname{Ran}\mathbf 1_{\{\lambda\}}(T)$ 两两正交，且正规性使 $H=\ker T\oplus\bigoplus_{\lambda\in\sigma(T)\setminus\{0\}}\ker(T-\lambda I)$，取各块正交基即得复特征值展开 $T\xi=\sum_n\lambda_n\langle e_n,\xi\rangle e_n$（$\lambda_n\in\mathbb C\setminus\{0\},\ \lambda_n\to 0$）。
+
+??? note "延伸阅读 B：无界算子的紧预解式（§8.8）、Rellich 紧嵌入与椭圆边值问题（§8.9）"
+
+    <span id="topic-8-8-1"></span><span id="topic-8-9-1"></span>
+
+    - **紧预解式与紧图投影（定理 8.8.5, 8.8.7, 8.8.10）**：对预解集 $\rho(T)\ne\varnothing$ 的闭无界算子 $T$，存在某个 $z\in\rho(T)$ 使 $(zI-T)^{-1}$ 紧 $\iff$ 对一切 $z\in\rho(T)$ 预解式皆紧 $\iff$ 图投影 $\Pi_T:G(T)\to H$（即图范数空间 $(D(T),\|\cdot\|_T)\hookrightarrow H$ 的嵌入）是紧算子（注意：必须先确认 $\rho(T)\ne\varnothing$！如 $(0,1)$ 上不加边界条件的 $-i\,\mathrm d/\mathrm dx|_{H^1(0,1)}$ 图嵌入虽紧，但 $\rho(T)=\varnothing$）。对正自伴算子 $A\ge 0$，$A$ 有紧预解式（即 $(I+A)^{-1}$ 紧）$\iff H$ 有完备标准正交特征基 $Ae_n=\lambda_n e_n$（$\lambda_n\ge 0$，无限维时 $\lambda_n\to+\infty$）；对闭稠定 $T$，$\Pi_T$ 紧 $\iff T^*T$ 有紧预解式。
+    - **有界开集上的 Rellich 紧嵌入与 Poincaré 不等式（定理 8.9.1, 8.9.5）**：若 $\Omega\subset\mathbb R^N$ 是**有界开集**（无需任何边界光滑性），将 $u\in H_0^1(\Omega)$ 零延拓到大立方体环面 $[-R,R]^N$ 上：一方面沿第一坐标积分用 Cauchy–Schwarz 得 **Poincaré 不等式** $\|u\|_2\le 2R\|\nabla u\|_2$（使 $-\Delta_D\ge(4R^2)^{-1}I$ 严格正且可逆）；另一方面环面 Fourier 系数满足 $\sum_{k\in\mathbb Z^N}(1+|k|^2)|c_k|^2\le C\|u\|_{H^1}^2$，高频尾和 $\sum_{|k|>M}|c_k|^2\le C(1+M^2)^{-1}\|u\|_{H^1}^2$ 一致趋零，证明嵌入 $H_0^1(\Omega)\hookrightarrow L^2(\Omega)$（即闭梯度 $G$ 的图投影 $\Pi_G$）是有限秩投影的算子范数极限，从而是**紧算子**！由此有界开集上的 Dirichlet Laplacian $-\Delta_D=G^*G$ 自动具有紧逆 $(-\Delta_D)^{-1}$ 和趋于 $+\infty$ 的正离散特征值谱。
 
 [返回目录](index.md){ .md-button }
