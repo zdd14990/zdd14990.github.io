@@ -1,7 +1,7 @@
 ---
 title: "Tree-VS · 二维平行平板 Rayleigh–Bénard 对流的纯双 Chebyshev 自适应四叉树涡量–流函数算法"
 date: 2026-12-14
-updated: 2026-12-15
+updated: 2026-12-22
 render_macros: false
 description: "Tree-VS 在自适应四叉树上推进温度与涡量，在一维壁面上求解无滑移约束。通过 10 个算例，比较它与三类双 Chebyshev 谱方法的精度、耗时和内存占用。"
 title_en: "Tree-VS · A Pure Double-Chebyshev Adaptive Quadtree Vorticity–Streamfunction Algorithm for Two-Dimensional Rayleigh–Bénard Convection"
@@ -33,26 +33,25 @@ tags:
 ## 摘要 {#zh-abstract}
 
 在水平周期、上下固壁无滑移的二维 Rayleigh–Bénard 对流中，固壁速度已知，涡量边值却随流动变化。Tree-VS 在一棵 2:1 平衡四叉树上推进温度扰动和体积涡量，用叶盒端点划分的一维区间保存平均流。每个贴壁叶提供一个八节点面板。面板密度通过无滑移条件确定，局部热双层势、双掩码泊松求值和分裂右预条件 GMRES 共同完成闭合。速度由分片 $C^1$ 流函数旋度恢复。
+{#zh-abstract-method}
 
 四个求解器在十个标准算例上均达到六检查点误差 $E_{path}\le 10^{-3}$，40 组中最大值为 9.12e-04。在 `center`、`pair` 与 `roll` 中，映射谱方法最快。在六个高 Ra 局部羽流算例中，Tree-VS 的计时中位数最小，相对映射法加速 1.28–24.13 倍。三个局部算例各测八个 Tree-VS 配置，最佳路径误差为 9.86e-06 至 1.18e-05。高精度档只测 Tree-VS，无法据此得出四种方法在相同高精度下的速度排序。
 
 ## 1. 引言 {#zh-sec-1}
 
-局部羽流可出现在周期接缝、固定面板内部或两壁的多个位置。在水平和竖直两个方向都使用实数 Chebyshev 多项式时，单域节点在端点聚密，分片网格则由面板位置控制局部分辨率。平移完全相同的初值，可以区分物理尺度和离散节点位置对误差的影响。
+设某一时刻的温度和速度已经给定。用 MOI-FGT 可以在水平周期、上下齐次 Dirichlet 条件下计算热传播，用 MOI-FMM 可以由涡量求出壁值为零的流函数。若用齐次热传播推进涡量，再解泊松方程，所得速度在壁面没有法向分量，却通常仍有切向滑移。下一步该向流体中补入多少涡量，才能恰好抵消这部分滑移？
 
-局部细化能追踪温度和涡量梯度，也引入三个数值问题。
+图 1 给出 Tree-VS 的单步流程。先计算体积源造成的壁面滑移，再求两壁的涡量响应，最后在整棵树上恢复速度。这里有两个尺度不同的过程。短时热传播把壁面涡量限制在薄层内，泊松逆却把这层涡量与两面壁上的所有位置耦合起来。前者决定哪些叶盒需要更新，后者决定壁面线性系统的结构。
 
-- **非条带对齐树上的水平均值提取**：通道涡量–流函数分解需要频繁提取水平均值。四叉树在同一高度处同时存在羽流细叶与远场粗叶，强行切碎粗叶会退化为全局条带网格，而直接向粗叶插值回写又会破坏零均值投影的幂等性。
-- **跨 2:1 悬挂边的无散速度恢复**：泊松求解器在各叶盒上独立输出流函数节点值，直接分叶求导会在 1 粗对 2 细的悬挂边上产生切向导数不连续，引起法向质量通量跳变。
-- **缺乏显式边值的固壁涡量闭合**：物理固壁给定的是速度无滑移条件而非壁面涡量值。若显式组装全局泊松算子与壁面未知量的稠密耦合矩阵，每步需要上千次椭圆求解，计算代价不可接受。
+![图 1：单步流程与满足 2:1 平衡的示意网格。](../../../assets/tree-vs/figures/fig01_workflow_cn.svg){width="10000" height="4860"}
 
-下面先给出控制方程与离散闭合，再用四阶段消融、达标比较、平移扫描、精度扫描和收敛实验分别检验这些机制。所有耗时均来自现代 Fortran 求解器。独立固定格式版本另做数值对照。
+局部羽流可以落在周期接缝、固定面板内部或两壁的多个位置。为考察自适应细化的作用，本文在两个方向都采用实数 Chebyshev 多项式，用四阶段消融分离闭合代价，再将 Tree-VS 与三类谱方法比较。平移实验保持初值形状不变，单独考察节点位置的影响。计时均来自现代 Fortran 求解器，独立固定格式版本只作数值复核。
 
-## 2. 控制方程、三通道分解与固壁闭合方程 {#zh-sec-2}
+## 2. 控制方程与三通道分解 {#zh-sec-2}
 
-### 2.1 无量纲控制方程与三通道换元 {#zh-sec-2-1}
+### 2.1 扣除传导基态 {#zh-sec-2-1}
 
-设无量纲计算域为 $D := [0,1)\times[0,1]$，水平坐标 $x$ 以 $1$ 为周期，下固壁 $z=0$（恒温 $T=1$）与上固壁 $z=1$（恒温 $T=0$）均无滑移。以板间距、热扩散时间与上下壁温差作无量纲化，速度 $\boldsymbol{u} = (u,w)^\top$、总温度 $T$ 与总压力 $P_{\text{tot}}$ 满足 Oberbeck–Boussinesq 方程组：
+取板间距、热扩散时间和两壁温差为尺度。计算域 $D=[0,1)\times[0,1]$ 沿 $x$ 周期延拓，竖直坐标为 $z$。下壁与上壁的温度分别为 1 和 0，两壁均有 $\boldsymbol u=(u,w)^\top=\boldsymbol 0$。总温度 $T$、总压力 $P_{\mathrm{tot}}$ 和速度满足 Oberbeck–Boussinesq 方程
 
 <div id="zh-eq-2-1" markdown="1">
 $$
@@ -64,9 +63,7 @@ $$
 $$
 </div>
 
-固壁边界条件为 $\boldsymbol{u}(x,0,t) = \boldsymbol{u}(x,1,t) = \boldsymbol{0}$，$T(x,0,t)=1$，$T(x,1,t)=0$。
-
-扣除静止线性传导基态 $T_{\text{cond}}(z) = 1 - z$ 及对应静水压力 $P_{\text{cond}}(z) = \mathrm{Ra}\,\mathrm{Pr}(z - z^2/2)$，令
+第 2 至 10 节记 $d=\mathrm{Pr}$。线性温度 $1-z$ 产生的浮力由静水压力 $P_{\mathrm{cond}}=\mathrm{Ra}\,d(z-z^2/2)$ 平衡。令
 
 <div id="zh-eq-2-2" markdown="1">
 $$
@@ -76,9 +73,11 @@ P_{\text{tot}}(x,z,t) = P_{\text{cond}}(z) + p(x,z,t),
 $$
 </div>
 
-扰动场 $(u, w, \theta)$ 在上下固壁 $z\in\{0,1\}$ 上全部转化为齐次 Dirichlet 边界条件 $u = w = \theta = 0$。
+则 $\theta$ 在两壁为零。由于 $\boldsymbol u\cdot\nabla(1-z)=-w$，温度扰动方程右端保留 $+w$。
 
-定义水平平均算子 $\mathcal{M}_x q(z) := \int_0^1 q(x,z)\,dx$ 与零水平均值投影算子 $\mathcal{Q}_x := I - \mathcal{M}_x$。由不可压条件与固壁无穿透条件可知，水平平均竖直速度恒为零（$\bar{w} := \mathcal{M}_x w \equiv 0$）。记总标量涡量为 $\zeta := \partial_x w - \partial_z u$，将运动学关系分解为零水平均值波动涡量 $\omega$、波动流函数 $\psi$ 与一维水平平均剪切速度 $\bar{u}(z,t) := (\mathcal{M}_x u)(z,t)$：
+### 2.2 平均流与波动涡量 {#zh-sec-2-2}
+
+记 $\mathcal M_x q=\int_0^1 q(x,z)\,dx$，$\mathcal Q_x=I-\mathcal M_x$，$\bar u=\mathcal M_xu$。不可压性给出 $\partial_z\mathcal M_xw=0$，无穿透再给出 $\mathcal M_xw=0$。水平流量 $\int_0^1u\,dz$ 则可随时间变化。若把全部水平速度写成一个两壁取零的流函数的竖直导数，就会强制该流量为零。为此单独推进 $\bar u$，只对剩余速度引入流函数。令总涡量 $\zeta=w_x-u_z$，则 $\mathcal M_x\zeta=-\partial_z\bar u$，且
 
 <div id="zh-eq-2-3" markdown="1">
 $$
@@ -91,22 +90,29 @@ u(x,z,t) &= \bar{u}(z,t) + \partial_z\psi(x,z,t), \qquad w(x,z,t) = -\partial_x\
 $$
 </div>
 
-上述换元将压力梯度从演化方程中消去，原方程组等价转化为 $(\omega, \bar{u}, \theta)$ 三个抛物型扩散演化通道：
+### 2.3 三个扩散方程及其源项 {#zh-sec-2-3}
+
+对水平动量方程取水平平均，对动量方程取旋度后再投影到零均值空间。利用压力的水平周期性和速度的不可压性，得到
 
 <div id="zh-eq-2-4" markdown="1">
 $$
-\begin{cases}
-\partial_t\omega - \mathrm{Pr}\,\Delta\omega = S_\omega(\boldsymbol{u},\theta) := \mathcal{Q}_x\Big[\partial_z\nabla\cdot(\boldsymbol{u}u) - \partial_x\nabla\cdot(\boldsymbol{u}w) + \mathrm{Ra}\,\mathrm{Pr}\,\partial_x\theta\Big], \\[5pt]
-\partial_t\bar{u} - \mathrm{Pr}\,\partial_{zz}\bar{u} = S_{\bar{u}}(\boldsymbol{u}) := -\partial_z\mathcal{M}_x(u w), \qquad \bar{u}(0,t) = \bar{u}(1,t) = 0, \\[5pt]
-\partial_t\theta - \Delta\theta = S_\theta(\boldsymbol{u},\theta) := -\nabla\cdot(\boldsymbol{u}\theta) + w, \qquad \theta(x,0,t) = \theta(x,1,t) = 0.
-\end{cases}
+\begin{aligned}
+\partial_t\theta-\Delta\theta &= S_\theta
+  =w-\nabla\cdot(\boldsymbol u\theta),\\
+\partial_t\omega-d\Delta\omega &= S_\omega
+  =\mathcal Q_x[-\boldsymbol u\cdot\nabla\zeta+\mathrm{Ra}\,d\,\partial_x\theta],\\
+\partial_t\bar u-d\partial_{zz}\bar u &= S_{\bar u}
+  =-\partial_z\mathcal M_x(uw).
+\end{aligned}
 \tag{2.4}
 $$
 </div>
 
-### 2.2 切向无滑移约束与一维热双层势闭合方程 {#zh-sec-2-2}
+其中 $\theta|_{\partial D}=\bar u|_{\partial D}=0$。涡量通道推进 $\omega$，平流项用的却是 $\zeta=\omega-\partial_z\bar u$。若直接以 $\omega$ 代替 $\zeta$，便会漏掉 $w\,\partial_{zz}\bar u$。
 
-在方程组 (2.4) 中，一维平均流 $\bar{u}$ 与二维温度扰动 $\theta$ 均自带齐次 Dirichlet 固壁边值。记带水平周期与上下齐次 Dirichlet 边值的负 Laplace 算子为 $A := -\Delta_D$，其正定泊松逆为 $K := A^{-1} = (-\Delta_D)^{-1}$，扩散系数为 $d$ 的齐次通道热半群为 $H_d(s) := e^{-dsA}$。在单个时间步 $[t_n, t_{n+1}]$（步长 $h := t_{n+1} - t_n$）内，温度扰动直接按齐次 Duhamel 公式推进：
+### 2.4 齐次热传播还缺哪个边界条件 {#zh-sec-2-4}
+
+记 $A=-\Delta_D$ 为水平周期、上下齐次 Dirichlet 的负 Laplace 算子，$K=A^{-1}$，$H_\kappa(a)=\exp(-\kappa a A)$。取 $t_n=nh$。温度在一步内满足
 
 <div id="zh-eq-2-5" markdown="1">
 $$
@@ -115,7 +121,7 @@ $$
 $$
 </div>
 
-唯一需要边界闭合的是波动涡量 $\omega$。固壁并未直接给出 $\omega|_{z=0,1}$，而是要求波动流函数在满足无穿透条件 $\psi|_{z=0,1} = 0$（已内置于泊松逆 $\psi = K\omega$）的同时，满足切向无滑移对应的法向齐次 Neumann 迹条件：
+平均流只需换成一维热半群和源 $S_{\bar u}$。对涡量，$\psi=K\omega$ 已经给出 $\psi|_{\partial D}=0$，从而 $w|_{\partial D}=0$。再由 $\bar u|_{\partial D}=0$，切向无滑移要求
 
 <div id="zh-eq-2-6" markdown="1">
 $$
@@ -125,20 +131,27 @@ $$
 $$
 </div>
 
-依据非齐次热传导问题的势论分解，步末波动涡量可唯一表示为齐次边值体积受迫分量 $\omega_{\text{vol}}^{n+1}$ 与上下固壁未知双层势密度 $\boldsymbol{\mu} = (\mu_{\text{bot}}, \mu_{\text{top}})^\top$ 激发的短时热双层势（Thermal DLP）响应 $\mathcal{R}_h\boldsymbol{\mu}$ 之和：
+定义向内法向导数 $\mathcal C\psi=(\psi_z|_0,-\psi_z|_1)^\top$。式 (2.6) 约束的是 $\mathcal CK\omega$。壁上虽有 $w_x=0$，但 $u_z$ 未知，因而不能给涡量热方程直接指定零壁值。
+
+### 2.5 从体积解到壁面闭合方程 {#zh-sec-2-5}
+
+先用齐次边值推进涡量，记结果为 $\omega_{\mathrm{vol}}^{n+1}$。它与真解之差由一个零初值、无体源的热方程决定。设 $\mathcal G_d$ 是相应的齐次 Dirichlet 热核，$\nu_\eta$ 是源点外法向，$z_{\mathrm{bot}}=0$，$z_{\mathrm{top}}=1$。用外法向导数定义双层势密度 $\boldsymbol\mu$，则
 
 <div id="zh-eq-2-7" markdown="1">
 $$
 \begin{aligned}
-\omega(x,z,t_{n+1}) &= \omega_{\text{vol}}^{n+1}(x,z) + (\mathcal{R}_h\boldsymbol{\mu})(x,z), \\[4pt]
-\omega_{\text{vol}}^{n+1} &:= H_{\mathrm{Pr}}(h)\omega(t_n) + \int_0^h H_{\mathrm{Pr}}(h-\tau)\,S_\omega(t_n+\tau)\,d\tau, \\[4pt]
-(\mathcal{R}_h\boldsymbol{\mu})(x,z) &:= \mathrm{Pr}\int_0^h \sum_{w\in\{\text{bot},\text{top}\}} \int_0^1 \frac{\partial \mathcal{G}_{\mathrm{Pr}}(x-y, z, z_w;\, h-\tau)}{\partial\nu_\eta}\,\mu_w(y,\tau)\,dy\,d\tau,
+\omega^{n+1}&=\omega_{\mathrm{vol}}^{n+1}+\mathcal R_h\boldsymbol\mu,\\
+\omega_{\mathrm{vol}}^{n+1}
+ &=H_d(h)\omega^n+\int_0^hH_d(h-\tau)S_\omega(t_n+\tau)\,d\tau,\\
+(\mathcal R_h\boldsymbol\mu)(x,z)
+ &=d\int_0^h\sum_{j\in\{\mathrm{bot},\mathrm{top}\}}\int_0^1
+ \partial_{\nu_\eta}\mathcal G_d(x-y,z,z_j;h-\tau)\,\mu_j(y,\tau)\,dy\,d\tau .
 \end{aligned}
 \tag{2.7}
 $$
 </div>
 
-其中 $\mathcal{G}_{\mathrm{Pr}}$ 为通道齐次 Dirichlet 热格林函数，$\partial/\partial\nu_\eta$ 为固壁外法向导数。定义朝向流体域内部的流函数法向导数迹算子 $\mathcal{C}\psi := (\partial_z\psi|_{z=0},\, -\partial_z\psi|_{z=1})^\top$。对式 (2.7) 作用泊松逆 $\psi^{n+1} = K\omega^{n+1}$ 并施加无滑移约束 $\mathcal{C}\psi^{n+1} = \boldsymbol{0}$，即得到关于一维壁面密度 $\boldsymbol{\mu}$ 的闭合方程：
+在步末施加式 (2.6)，得到
 
 <div id="zh-eq-2-8" markdown="1">
 $$
@@ -147,113 +160,662 @@ $$
 $$
 </div>
 
-## 3. 四叉树离散与不可压专门适配 {#zh-sec-3}
+### 2.6 双层势密度与物理壁值的符号 {#zh-sec-2-6}
 
-计算域采用水平周期的 2:1 平衡四叉树 $\mathcal{T}$。每个边长 $h_b=2^{-\ell_b}$ 的叶盒用 $8\times8$ 个第一类 Chebyshev 根节点表示张量多项式 $\mathbb Q_7$，求二次平流时延拓到 $16\times16$ 节点。二维演化不依赖辅助均匀网格，独立观测网格只在场误差评测时使用。下标 $h$ 表示离散算子。
+记 $\gamma$ 为两壁取迹，$g(\tau)=\gamma\omega(t_n+\tau)$。Green 公式的边界项为 $d(\mathcal G_d\partial_\nu\omega-\omega\partial_\nu\mathcal G_d)$，其中第一项在壁上消失。因此式 (2.7) 中 $\boldsymbol\mu=-g$。下文与程序统一使用正核 $-d\,\partial_{\nu_\eta}\mathcal G_d$，记 $R_hg=\mathcal R_h(-g)$。
 
-建初树时，程序在过采样点、中心、顶点和每个高斯包中心附近的九个探针检查初温，并结合包宽、波数和竖直幂次界判断是否还有未解析的结构。壁面负载非零时，还需有法向节点落在扩散厚度内。超过最大层级仍未达标会报错。动力学细化检查最高阶模态及源项截断误差。粗化前用物理 $L^2$ 投影合并四个子盒，再回到原节点检验损失。体积涡量、温度、旧源、分段平均流与两套壁面历史分别检查，避免一个强场遮蔽弱场。
+距同侧壁 $r$、滞后 $a>0$ 时，源与反射源求导后同号相加。所得法向核为
 
-体积热传播由 `rb_vs_heat` 与 `rb_compact_heat` 实现，复用树上高斯卷积与壁面二阶法向导数修正。对扩散系数 $d$ 和步长 $h$，修正保留截断半径 $6.8\sqrt{4dh}$ 内的水平周期镜像和法向奇镜像。若 $z$ 表示距源壁的距离，每对法向镜像的距离为 $2j+z$ 与 $2(j+1)-z$，贡献异号。壁面涡量双层势另有短时条件 $6.8\sqrt{4\mathrm{Pr}h}<1$。
+$$
+L(r,a)=\frac{r\,e^{-r^2/(4da)}}{\sqrt{4\pi d}\,a^{3/2}},\qquad
+\int_0^h L(r,a)\,da=\operatorname{erfc}\!\left(\frac{r}{\sqrt{4dh}}\right).
+$$
 
-- **通道泊松逆算子 `MOI-FMM`（$K_h$）**：先将叶盒 $\mathbb{Q}_7$ 源场经 $64\times 64$ 局部质量正交投影映射至 36 项总次数七次空间 $\mathbb{P}_7$，再求解满足 $\psi|_{z=0,1}=0$ 的水平周期泊松方程。`Tree-VS` 仅调用其两个接口：全树求值接口 `moi_fmm_apply` 输出全体叶盒上的 $\psi_h$；双掩码稀疏接口 `moi_fmm_apply_sparse` 仅从指定源叶聚集多极展开，并仅在指定目标叶上计算势值。
+右端在 $r\downarrow0$ 时趋于 1，故连续壁值的内侧迹为 $\gamma R_hg=g(h)$，无需另乘跳跃系数。至此，给定一整步的壁值历史即可计算步末涡量。反过来仅给出步末无滑移条件，能否确定这段历史？
 
-在标量热传导四叉树框架之上，不可压通道结构 (2.3)–(2.4) 只需增加以下两项专门适配。
+## 3. 壁面涡量闭合与时间历史近似 {#zh-sec-3}
 
-### 3.1 免条带切分的水平均值配对表示 {#zh-sec-3-1}
+### 3.1 步末无滑移不能确定整段历史 {#zh-sec-3-1}
 
-计算涡量源项投影 $\mathcal{Q}_x[\cdots]$ 与平均流雷诺应力项 $\mathcal{M}_x(uw)$ 时，需要对树上二维场计算水平积分 $\bar{F}(z) = \int_0^1 F_h(x,z)\,dx$。在局部自适应四叉树中，同一高度 $z$ 处羽流区为深层细叶，远场区为大跨度粗叶。若按最深层级切碎整条水平带上的粗叶，会破坏二维局部稀疏性；若不分裂粗叶，$\bar{F}(z)$ 在粗叶竖直跨度内是一条分段七次多项式，强行插值回粗叶的单个七次多项式会产生截断误差，使零均值投影失去幂等性。
+固定本轮体积源。按物理壁值重写式 (2.8)，有
 
-将全部叶盒竖直端点去重，得到诱导分段 $I_s$。每段存八个根节点值。各叶先以八点 Fejér 求积求出自身的水平积分，再将该七次多项式限制到它覆盖的每个 $I_s$。取 $g_h=-\mathcal{M}_{x,h}F_h$。六个局部标准算例的峰值分段数为 20 至 33。
+<div id="zh-eq-3-1" markdown="1">
+$$
+\mathcal CK\omega_{\mathrm{vol}}^{n+1}=-\mathcal CKR_hg .
+\tag{3.1}
+$$
+</div>
 
-借此，任意零水平均值场统一存为“未修改二维叶场 $F_h$ + 一维诱导分段修正 $g_h$”的配对 $(F_h, g_h)$。这一表示带来两项直接收益：
+左边是在两壁上各给定一个关于 $x$ 的函数。右边的 $g$ 还依赖步内时间 $\tau$。即使两端的涡量都给定，中间的历史也有可能不同。只在下壁叠加扰动
 
-1. 重复执行确定性求和，十算例的最大投影幂等性缺陷为 6.94e-18。
-2. 二维泊松求值作用于 $F_h$。一维修正满足 $-b_h^{\prime\prime}=g_h$ 与齐次 Dirichlet 条件。它和 $\overline\Psi_h(z)=\int_0^z\bar u_h(\zeta)d\zeta$ 都由分段多项式积分得到。
+$$
+\delta g_0(y,\tau)=\tau(h-\tau)(a_0+a_1\tau+a_2\tau^2)\cos(2\pi y),
+\qquad \delta g_1=0 .
+$$
 
-### 3.2 跨 2:1 悬挂边的分片 $C^1$ 流函数旋度重构 {#zh-sec-3-2}
+两端值不变。热核和泊松核沿水平方向平移不变且为偶函数，所以步末滑移仍只有这一余弦模态。令上下壁两个振幅均为零，只给三个系数施加了两个齐次线性条件，必有非零解。于是不同历史可以产生完全相同的步末滑移。算法要先选定时间近似空间，让每壁每个位置只剩一个未知的步末值 $g_*$。
 
-合成总流函数 $\Psi_h = K_h F_h + b_h + \overline{\Psi}_h$ 后，需由旋度 $(u,w) = (\partial_z\Psi, -\partial_x\Psi)$ 恢复速度场。由于泊松算子在各叶盒上独立输出节点值，直接分叶求偏导会在 1 个粗叶与 2 个细叶交界的 2:1 悬挂边 $E = e_1 \cup e_2$ 两侧产生不一致的切向导数，导致跨边法向速度 $\boldsymbol{u}\cdot\boldsymbol{n} = -\partial_{\boldsymbol{\tau}}\Psi$ 出现跳变。
+### 3.2 静止启动时需要抵消多少滑移 {#zh-sec-3-2}
 
-每个 $\mathbb Q_7$ 叶多项式可改写为顶点函数值、一阶导数和混合导数、边上迹及法向导数的剩余自由度和内部自由度。相邻同层边协调其迹，在 2:1 悬挂边上用粗边七次主迹及其法向导数限制到两个半边。固壁流函数沿壁为常数，法向导数为零。
+以下 $t$ 从静止初态算起。此时 $\omega^0=0$，初始平流为零，故 $F_0=S_\omega(0)=\mathrm{Ra}\,d\,\partial_x\theta_0$。由热半群的强连续性，若体积源在零时刻连续，则
 
-由于悬挂边两侧共享同一条连续可微的七次流函数迹，对拼接后的分片 $C^1$ 流函数 $\widetilde{\Psi}_{h,b} \in \mathbb{Q}_7(\Omega_b)$ 在叶内直接求偏导 $\boldsymbol{u}_{h,b} = (\partial_z\widetilde{\Psi}_{h,b},\, -\partial_x\widetilde{\Psi}_{h,b})^\top$，可同时保证三条物理性质：
+$$
+\frac{\omega_{\mathrm{vol}}(t)}{t}
+=\int_0^1 H_d(t(1-v))S_\omega(tv)\,dv\longrightarrow F_0,
+\qquad
+\mathcal CK\omega_{\mathrm{vol}}(t)=tA_0+o(t),\quad A_0=\mathcal CKF_0 .
+$$
 
-1. 每个叶盒内部任意求积点上代数无散：$\nabla\cdot\boldsymbol{u}_{h,b} = \partial_{xz}\widetilde{\Psi}_{h,b} - \partial_{zx}\widetilde{\Psi}_{h,b} \equiv 0$；
-2. 共形边及 2:1 悬挂边的法向速度连续。全部已检查的 2:1 悬挂边上，法向跳跃界最大为 6.21e-12。
-3. 上下固壁精确满足无滑移与无穿透条件 $u_h|_{z=0,1} = w_h|_{z=0,1} = 0$。
+$A_0$ 是一对壁面函数。为了把涡量薄层对滑移的贡献也算到 $t$ 阶，给两壁测试函数 $q$ 作周期调和延拓 $Eq$，即 $\Delta Eq=0$、$\gamma Eq=q$。对 $\psi=Kf$ 用 Green 恒等式，得到
 
-## 4. 一维贴壁无滑移闭合、分裂预条件与单步流程 {#zh-sec-4}
+<div id="zh-eq-3-2" markdown="1">
+$$
+\langle q,\mathcal CKf\rangle_{\partial D}
+=-\int_{\partial D} q\,\partial_\nu\psi\,dS
+=\int_D(Eq)f\,dX .
+\tag{3.2}
+$$
+</div>
 
-### 4.1 闭合系统的物理局域性与快速求解思路 {#zh-sec-4-1}
+在同侧壁附近 $Eq=q_j+O(r)$，且水平热卷积作用于光滑的 $q_j$ 只改变 $O(a)$。利用第 2.6 节的法向核，
 
-式 (2.7) 用源点外法向导数。代码与图 1、图 2 则取正热核 $-\mathrm{Pr}\,\partial_{\nu_\eta}\mathcal G_{\mathrm{Pr}}$，壁面涡量 $g=-\mu$。这里的 $g$ 与一维修正 $g_h(z)$ 分属不同变量。将步内已知历史并入 $\omega_{\mathrm{known},h}$，用 $R_h$ 表示未知步末密度的离散响应，$\boldsymbol x$ 为其面板坐标。此时闭合条件为
+$$
+\int_0^\infty L(r,a)\,dr=\sqrt{\frac d{\pi a}},
+\qquad \int_0^\infty rL(r,a)\,dr=d .
+$$
 
-$$A_h\boldsymbol x=-C_h K_h\omega_{\mathrm{known},h},\qquad A_h=C_h K_h R_h.$$
+第一项给出主核，第二项说明延拓余项对应的核有界。其余竖直镜像的影响指数小。对从零连续启动的 $g$，在式 (3.2) 的测试函数意义下得到 Abel 积分
 
-令 $\sigma_h=\sqrt{4\mathrm{Pr}\,h}$。热双层势只向截断带内的叶盒投放涡量，离壁 $6.8\sigma_h$ 处的高斯因子约为 $8.3\times10^{-21}$。每次 GMRES 乘积 $C_h K_h R_h z$ 只需近壁源到贴壁目标的两侧掩码泊松求值。已知右端则使用全源到壁面目标的求值。收敛后另作一次全树求值供独立残差检查与速度恢复。
+<div id="zh-eq-3-3" markdown="1">
+$$
+\mathcal CKR_tg=\sqrt{\frac d\pi}\int_0^t\frac{g(\tau)}{\sqrt{t-\tau}}\,d\tau+o(t).
+\tag{3.3}
+$$
+</div>
 
-![图 1：单步流程与满足 2:1 平衡的示意网格。](../../../assets/tree-vs/figures/fig01_workflow_cn.svg){width="10000" height="4860"}
+### 3.3 平方根系数 $B$ 的计算 {#zh-sec-3-3}
 
-### 4.2 一维贴壁面板正交基与去奇异热双层势 $R_h$ {#zh-sec-4-2}
+若 $g(t)$ 的首项为 $\beta t^\alpha$，则式 (3.3) 的主项正比于 $t^{\alpha+1/2}$。为抵消 $tA_0$ 的非零分量，须取 $\alpha=1/2$。又因 $\int_0^1\sqrt{v/(1-v)}\,dv=\pi/2$，匹配系数给出
 
-从四叉树中提取紧贴下壁 $z=0$ 的 $N_{\text{bot}}$ 个叶盒与紧贴上壁 $z=1$ 的 $N_{\text{top}}$ 个叶盒，按水平坐标递增排列组成 $N_{\text{wall}} = N_{\text{bot}} + N_{\text{top}}$ 个一维贴壁面板，并直接复用叶盒自身的 $8$ 个水平 Chebyshev 根节点作为面板节点。
+<div id="zh-eq-3-4" markdown="1">
+$$
+A_0+\frac{\sqrt{\pi d}}2\beta=0,\qquad
+\boxed{B=\sqrt h\,\beta=-2\sqrt{\frac h{\pi d}}\,\mathcal CKF_0 .}
+\tag{3.4}
+$$
+</div>
 
-在每个面板上，对八个基函数的物理质量矩阵作 Cholesky 分解。波动涡量逐壁零均值，因此用两次 Householder 反射分别消去两壁的常数方向，得到 $8N_{\mathrm{wall}}-2$ 个正交自由度。把流函数的内法向导数限制到壁面，再投影至这组坐标，便得到 $C_h$。
+给定步长后，对初始扭矩 $F_0$ 作一次泊松求解，取上下壁的向内导数，再乘式 (3.4) 的系数。静止初态的流函数为零，代入它会漏掉整个启动项。若某一分量 $A_0=0$，则该分量的 $B=0$。
 
-壁面密度在静止启动时含 $\sqrt t$ 首项。令 $s$ 为步内归一化时间，双层势表的四列时间权分别为 $1-s$、$s$、$s(s-1)/2$、$\sqrt{s}-s$。第二列乘以未知步末密度，其余列并入已知右端。
+例如取 $\theta_0=A_T\sin(\pi z)\cos(2\pi(x-x_0))$，则 $KF_0=F_0/(5\pi^2)$。两壁向内求导的结果同号，均有 $B=(4/5)A_T\mathrm{Ra}\sqrt{dh/\pi}\sin(2\pi(x-x_0))$。这个单模态同时检验了上壁符号与 $\sqrt h$ 尺度。
 
-设 $a=\Delta z/\sigma_h$，作代换 $\eta=a\cosh t$。水平高斯宽度 $\rho(t)=\sigma_h/\cosh t$ 与目标高度无关，同叶八个高度可共用水平矩。Stage 4 将积分区间分段，每段用 17 点 Clenshaw–Curtis 求积，按相对几何复用积分表。
+### 3.4 首步保留平方根，后续步匹配中点 {#zh-sec-3-4}
 
-### 4.3 实空间分裂右预条件与历史亏损热启动 GMRES {#zh-sec-4-3}
+令 $s=\tau/h\in[0,1]$，已知左端值为 $g^n$，右端值为 $g_*$。主项在本步为 $B\sqrt{n+s}$。先扣除主项，对剩余函数作端点线性插值，再把主项加回，得到
 
-求解离散闭合方程 $A_h \boldsymbol{x}^{(n)} = \boldsymbol{b}^{(n)}$（右端项 $\boldsymbol{b}^{(n)} = -C_h K_h \omega_{\text{known},h}^{n+1}$）时，程序将精确残差算子 $A_h$ 与实空间快速右预条件子 $P_h \approx A_h$ 严格分离：
+<div id="zh-eq-3-5" markdown="1">
+$$
+\begin{aligned}
+p_n(s)&=(1-s)(g^n-B\sqrt n)+s(g_*-B\sqrt{n+1})+B\sqrt{n+s}\\
+&=(1-s)g^n+s g_*+B\rho_n(s),\\
+\rho_n(s)&=\sqrt{n+s}-(1-s)\sqrt n-s\sqrt{n+1}.
+\end{aligned}
+\tag{3.5}
+$$
+</div>
 
-- **实空间周期条带核快速组装**：连续泊松逆 $K = (-\Delta_D)^{-1}$ 在固壁处的内法向导数等于周期条带 $[0,1)\times[0,1]$ 的解析泊松边界核 $K_{\text{strip}}(d,\eta)$。将其拆分出主奇异项 $P(\eta) = \frac{1}{2}\sinh(2\pi\eta)/(\sinh^2(\pi\eta) + \sin^2(\pi d))$ 后，其余跨壁镜像级数关于 $D = \sin^2(\pi d)$ 呈几何级数收敛，公比不超过 $1/\sinh^2(\pi) < 0.0075$，取 7 阶多项式展开即可达到双精度，避免了内层循环的大规模超越函数求值。同壁净距超过源团极径 2 倍的远场面板对通过 $6\text{--}28$ 阶复余切调和矩合成单次矩阵乘法计算，近场块则按相对二进几何复用。
+首步 $g^0=0$，直接保留 $\widetilde g_0=s g_*+B(\sqrt s-s)$。其中 $-Bs$ 扣除了端点连线里已经包含的贡献，否则在 $s=1$ 会得到 $g_*+B$。若 $g_*=B$，整步恰好重现 $B\sqrt s$。
 
-同壁对角块先装配再分层分解。块阶数超过 176 时尝试 ACA，三个确定性探针检查残余行，容差为 $5\times10^{-11}$，秩上限 64。若压缩失败则改用带主元 LU。设热源支撑至对壁的最小间隔为 $\delta$。当 $\delta\ge0.16$ 时，用 $r=\lceil31/\operatorname{asinh}(2\delta)\rceil$ 个节点近似跨壁块，再作低秩修正。更小间隔采用双壁稠密分解。低秩近似仅用于构造右预条件，原离散系统决定最终残差。
+当 $n\ge1$ 时，$\rho_n$ 光滑且两端为零。为让后续各步共用一张曲率修正表，取 $\phi_3(s)=s(s-1)/2$，令 $c_n\phi_3(1/2)=\rho_n(1/2)$，得到
 
-- **历史亏损热启动**：利用相邻时间步壁面涡量的连续性，右预条件 GMRES 采用如下热启动初值：
+<div id="zh-eq-3-6" markdown="1">
+$$
+c_n=8\left(\frac{\sqrt n+\sqrt{n+1}}{2}-\sqrt{n+\tfrac12}\right),
+\qquad \widetilde g_n(s)=(1-s)g^n+s g_*+c_nB\phi_3(s).
+\tag{3.6}
+$$
+</div>
+
+平方根是凹函数，故 $c_n<0$，与区间内部为负的 $\phi_3$ 相乘，恰好向上补偿弦线的偏差。由三点插值余项，$\rho_n-c_n\phi_3=O(n^{-5/2})$，这个估计只针对平方根形状的近似，不能用来判定完整算法的时间阶。
+
+### 3.5 四张积分表与一个未知壁值 {#zh-sec-3-5}
+
+对仅依赖壁面位置的函数 $v$，定义 $R^{(i)}v=R_h[\phi_i(\tau/h)v]$。时间形函数在热核积分内部，选取
+
+$$
+\phi_1=1-s,\quad \phi_2=s,\quad \phi_3=s(s-1)/2,\quad \phi_4=\sqrt s-s .
+$$
+
+只有第二张表乘未知量。记 $R_*=R^{(2)}$，把其余项归入已知涡量，式 (3.1) 化为
+
+<div id="zh-eq-3-7" markdown="1">
+$$
+\begin{aligned}
+W_n&=\begin{cases}
+ R^{(4)}B,& n=0,\\
+ R^{(1)}g^n+c_nR^{(3)}B,& n\ge1 ,
+\end{cases}
+&\omega_{\mathrm{known}}&=\omega_{\mathrm{vol}}^{n+1}+W_n,\\
+\mathcal CKR_*g_*&=-\mathcal CK\omega_{\mathrm{known}},
+&\omega^{n+1}&=\omega_{\mathrm{known}}+R_*g_* .
+\end{aligned}
+\tag{3.7}
+$$
+</div>
+
+### 3.6 限制历史以后，步末值是否唯一 {#zh-sec-3-6}
+
+固定步长和已知项。两个候选历史之差只能是 $(\tau/h)v$。从对应的热响应中减去 $(\tau/h)Ev$，余项满足零边值、零初值、体源为 $-Ev/h$ 的热方程，故
+
+$$
+R_*v=\left(I-\frac1h\int_0^h H_d(a)\,da\right)Ev .
+$$
+
+由式 (3.2) 和 $A$ 的最小特征值 $\pi^2$，对 $v\ne0$ 有
+
+<div id="zh-eq-3-8" markdown="1">
+$$
+\langle v,\mathcal CKR_*v\rangle_{\partial D}
+\ge\left(1-\frac{1-e^{-d\pi^2h}}{d\pi^2h}\right)\|Ev\|_{L^2(D)}^2>0 .
+\tag{3.8}
+$$
+</div>
+
+因此，空间连续时若式 (3.7) 有解，步末壁值就唯一。空间离散还涉及面板求积、叶盒投影和截断，式 (3.8) 不能保证最终矩阵对称正定。下面分别构造右端所需的体积解和左端的壁面响应。
+
+## 4. 三阶体积时间推进与近壁修正 {#zh-sec-4}
+
+### 4.1 两个正扩散滞后 {#zh-sec-4-1}
+
+以 $q$ 代表 $\theta$、$\omega$ 的体积更新或 $\bar u$，相应扩散系数 $\kappa$ 依次为 $1,d,d$。对 Duhamel 积分取二节点左 Radau 公式。固定节点 0，由常数、一次和二次矩得到另一节点 $c=2/3$ 以及权重 $1/4,3/4$。将同一滞后的数据合并，记 $S_{q,c}\approx S_q(t_n+ch)$，则
 
 <div id="zh-eq-4-1" markdown="1">
 $$
-\boldsymbol{x}_0^{(n)} := P_n^{-1}\boldsymbol{b}^{(n)} + \Pi_{n\leftarrow n-1}\Big(\boldsymbol{x}^{(n-1)} - P_{n-1}^{-1}\boldsymbol{b}^{(n-1)}\Big),
+V_q=H_\kappa(h)\left(q^n+\tfrac h4 S_{q,n}\right)
++\tfrac{3h}{4}H_\kappa(h/3)S_{q,c}.
 \tag{4.1}
 $$
 </div>
 
-式 (4.1) 中的历史差值经面板物理投影转移，再逐壁消去常数方向。当前右端为零时跳过热启动和 Krylov 步。非零右端的递推停止条件为 $|g_{k+1}|\le2\times10^{-13}\|b\|_2$，到达迭代上限仍须通过该条件。最后还会用全树解独立复核投影壁迹。
+两次热传播的滞后都是正数。若被积函数前三阶时间导数一致有界，求积局部误差为 $O(h^4)$，中间源的 $O(h^3)$ 误差乘以步长后也为 $O(h^4)$。近壁区域可能破坏这一致性，需另作处理。
 
-全树复核在施加速度边界修正前进行。若投影壁迹二范数 $e>2\times10^{-8}\|b\|_2+10^{-13}$，程序停止。在标准算例的非零右端中，$e/\|b\|_2$ 最大为 5.37e-13。这是全树重算值，GMRES 递推停止条件约束的是旋转后的最小二乘残差。
+### 4.2 三通道源项的预测与校正 {#zh-sec-4-2}
 
-`staggered_triple` 末帧共有 148 个下壁面板和 77 个上壁面板。853 个叶盒中，506 个属于源掩码，225 个属于目标掩码。七个消融算例中，Stage 4 单次闭合最多迭代 2 步。
+把浮力扭矩单独提出，记 $L=(S_\theta,-\mathcal Q_x(\boldsymbol u\cdot\nabla\zeta),S_{\bar u})$。在 $s=2/3$ 处，预测使用步初及过去的源。一次预测完成壁面闭合和速度恢复后，已可计算暂定步末源 $L_{\mathrm{trial}}$，校正时改用包含该点的插值。各分量共用下表。
 
-![图 2：三羽流壁面迹和面板端点。右上为末帧叶盒数，右下为迭代分布，柱顶为闭合总次数。](../../../assets/tree-vs/figures/fig02_wall_closure_mechanics_cn.svg){width="8749" height="4995"}
+| 步初 | 预测 $L_c$ | 校正 $L_c$ |
+| --- | --- | --- |
+| $n=0$ | $L_0$ | $(L_0+2L_{\mathrm{trial}})/3$ |
+| $n=1$ | $(5L_1-2L_0)/3$ | $[5(L_1+L_{\mathrm{trial}})-L_0]/9$ |
+| $n\ge2$ | $(20L_n-16L_{n-1}+5L_{n-2})/9$ | $[5(L_n+L_{\mathrm{trial}})-L_{n-1}]/9$ |
 
-### 4.4 单步时间推进流程与复杂度账本 {#zh-sec-4-4}
+水平非匀质算例的前两步至少做一次 Picard 校正。每轮固定步初场与壁面历史，替换上轮的暂定源，重新计算整步。只有最后一轮进入时间历史。
 
-在被积函数足够光滑时，二节点左 Radau 公式的单步求积余项为 $O(h^4)$。取节点 $0,2/3$，权重 $1/4,3/4$。将左端点源合并到初值可得
+### 4.3 浮力扭矩所需的中间温度 {#zh-sec-4-3}
+
+窄羽流的水平温度梯度在一步内就可能显著扩散。三层外推的权重绝对值之和为 $41/9$，所得梯度误差还要乘 $\mathrm{Ra}\,d$。因此在 $[0,2h/3]$ 上另作一次中点求积，以两端源的平均近似子区间中点源，得到
 
 <div id="zh-eq-4-2" markdown="1">
 $$
-q^{n+1} = H_d(h)\!\left(q^n + \frac{h}{4}g(t_n)\right) + \frac{3h}{4}\,H_d\!\left(\frac{h}{3}\right)g\!\left(t_n + \frac{2}{3}h\right).
+\theta_c=H_1(2h/3)\theta^n+
+\frac{2h}{3}H_1(h/3)\frac{S_{\theta,n}+S_{\theta,c}}2,\qquad
+S_{\omega,c}=L_{\omega,c}+\mathrm{Ra}\,d\,\partial_x\theta_c.
 \tag{4.2}
 $$
 </div>
 
-二次平流源按历史外推到 $2h/3$，浮力扭矩则直接使用该时刻的温度子步。非水平匀质问题的前两步至少校正一次。一次接受步的调用数取决于校正和换树次数。
+求积点在 $h/3$，$\theta_c$ 对应的时刻为 $2h/3$。先把 $\theta_c$ 的壁迹校正为零，再取水平导数。光滑条件下该子步温度误差为 $O(h^3)$，扭矩还要求相应的导数精度。步末温度由式 (4.1) 独立计算。
 
-| 操作 | 调用规则 | 实现 |
+### 4.4 奇延拓造成的近壁求积误差 {#zh-sec-4-4}
+
+即使每次热卷积都精确，式 (4.1) 仍会漏掉一部分近壁贡献。设 $y$ 为向内法向坐标，源 $S$ 在壁上为零。Dirichlet 奇延拓将二次项 $y^2 S_{rr}/2$ 变为 $y|y| S_{rr}/2$。两者在负半轴相差 $-y^2S_{rr}$，卷积后在离壁 $r$ 处给出 $-\kappa W(a)J(a)$，其中
+
+$$
+\begin{aligned}
+I_m(\xi)&=\frac{2}{\sqrt\pi\,m!}\int_\xi^\infty(v-\xi)^m e^{-v^2}\,dv,
+& W(a)&=4aI_2\!\left(\frac{r}{\sqrt{4\kappa a}}\right),\\
+J(a)&=H^x_\kappa(a)\big[S_{rr}(\cdot,0,t_{n+1}-a)\big] .
+\end{aligned}
+$$
+
+$H_\kappa^x$ 只沿周期方向扩散。壁上有 $w_z=-u_x=0$，但 $w_{zz}=-u_{xz}$ 一般不为零。对式 (2.4) 的源求两次法向导数，保留壁上非零项，可得
+
+$$
+\begin{aligned}
+S_{\theta,zz}|_\Gamma&=[(1-\theta_z)w_{zz}-2u_z\theta_{xz}]_\Gamma,\\
+S_{\omega,zz}|_\Gamma&=\mathcal Q_x[-u_{zz}\zeta_x-2u_z\zeta_{xz}-w_{zz}\zeta_z
++\mathrm{Ra}\,d\,\theta_{xzz}]_\Gamma .
+\end{aligned}
+$$
+
+这里 $\Gamma$ 表示任一固壁。实现中直接从阶段源场估计二阶法向导数，再沿壁扩散。为减轻过细叶上二次求导的舍入误差，八点求导使用的物理跨度取 $\max\{h_b,\min(1/2,2\sqrt{4\kappa h})\}$，$h_b$ 为贴壁叶边长。
+
+令 $\mathcal E[f]=\int_0^h f(a)\,da-h[f(h)+3f(h/3)]/4$，$D_0=\kappa\mathcal E[W]$，$D_1=\kappa\mathcal E[aW]/h$。在 $h,h/3$ 间线性插值 $J$，则需要加回的修正为
+
+<div id="zh-eq-4-3" markdown="1">
+$$
+\delta q=\left(\tfrac12D_0-\tfrac32D_1\right)J(h)
+-\tfrac32(D_0-D_1)J(h/3).
+\tag{4.3}
+$$
+</div>
+
+取 $U_m(a)=(4a)^m I_{2m}(r/\sqrt{4\kappa a})$，则 $\int_0^h W\,da=U_2(h)$，$\int_0^h aW\,da=hU_2(h)-U_3(h)$。两壁分别按距离 $2j+r$ 和 $2(j+1)-r$ 作正负镜像求和，$j\ge0$，截断在 $6.8\sqrt{4\kappa h}$。最终 $\theta^{n+1}=V_\theta+\delta\theta$，$\omega_{\mathrm{vol}}^{n+1}=V_\omega+\delta\omega$。式 (4.2) 的中间温度不加此项。至此式 (3.7) 中的体积解已经确定，未知的壁面涡量仍待求解。
+
+## 5. 自适应四叉树上的不可压离散 {#zh-sec-5}
+
+### 5.1 热传播与泊松求解使用的多项式空间 {#zh-sec-5-1}
+
+在 2:1 平衡四叉树 $\mathcal T$ 上，边长 $h_b$ 的叶盒 $b$ 以半宽 $a_b=h_b/2$ 映到 $[-1,1]^2$。两个方向各取八个 Chebyshev 根节点，基数多项式记为 $\ell_i$。热传播使用每方向至多七次的 $\mathbb Q_7$ 叶场。泊松源使用总次数至多七次的 $\mathbb P_7$，共 36 个模态。令 $V$ 为这些模态在 64 个节点上的取值矩阵，$M_{ij}=\tfrac12\int_{-1}^1\ell_i\ell_j\,d\xi$，$W=M\otimes M$。物理 $L^2$ 投影的系数和节点值分别为
+
+<div id="zh-eq-5-1" markdown="1">
+$$
+Q=(V^\top W V)^{-1}V^\top W,\qquad c=Qf,\qquad \Pi_7 f=Vc .
+\tag{5.1}
+$$
+</div>
+
+这一投影逐高度保留叶内的水平积分。事实上 $e(z)=\int_b(f-\Pi_7f)\,dx$ 是至多七次的竖直多项式，故本身就是合法检验函数。正交性给出 $\int e(z)^2\,dz=0$。因此热传播与泊松接口可以共用下述水平平均。
+
+### 5.2 非条带对齐树上的零均值投影 {#zh-sec-5-2}
+
+若一个粗叶的右边与两个细叶相接，则右侧对水平积分的贡献在分界上下可为两条不同的七次多项式。把全域平均写回左侧粗叶只容得下一条多项式，再取平均时就会留下残差。
+
+将所有叶盒的竖直端点去重并排序，得到 $S$ 个区间 $I_s$。每个叶盒先用八点 Fejér 求积求出水平积分多项式，再限制到它覆盖的各段，逐段累加。以 $F$ 保存二维涡量代表场，在每段的八个根节点上另存 $\chi$，令
+
+<div id="zh-eq-5-2" markdown="1">
+$$
+\chi=-\mathcal M_{x,h}F,\qquad
+\omega_h=F+\chi,\qquad
+\zeta_h=F+\chi-\bar u_h' .
+\tag{5.2}
+$$
+</div>
+
+这样投影不改动 $F$。在十个标准算例中，重复投影的最大幂等性缺陷为 6.94e-18，六个局部算例的峰值分段数为 20 至 33。由于水平常数经齐次热传播后仍为水平常数，连续算子满足 $\mathcal Q_xH_d\mathcal Q_x=\mathcal Q_xH_d$。体积热传播可先用代表场，合成涡量后再取均值。计算非线性项时却必须用 $\partial_z\zeta_h=F_z+\chi'-\bar u_h''$，因为乘以 $w$ 后一维项也会产生水平波动。
+
+### 5.3 一维平均流与流函数补偿 {#zh-sec-5-3}
+
+平均流在同一组 $I_s$ 上推进。记 $p_\sigma(y)=e^{-y^2/\sigma^2}/(\sqrt\pi\sigma)$，$\ell_{sk}$ 为第 $s$ 段基函数。对滞后 $\lambda=h,h/3$ 各预组装一张 $8S\times8S$ 的矩阵，$\sigma=\sqrt{4d\lambda}$，
+
+$$
+G_{\lambda;i,sk}=\sum_{j=-J}^{J}\int_{I_s}
+[p_\sigma(z_i+2j-y)-p_\sigma(-z_i+2j-y)]\ell_{sk}(y)\,dy,\quad
+J=\lfloor(2+6.8\sigma)/2\rfloor .
+$$
+
+将两张矩阵代入式 (4.1)，再消去两端残差。恢复总流函数时，二维泊松逆只作用于 $F$。一维部分用分段积分补回，
+
+<div id="zh-eq-5-3" markdown="1">
+$$
+-b_h''=\chi,\quad b_h(0)=b_h(1)=0,\qquad
+\Psi_h=K_h F+b_h(z)+\int_0^z\bar u_h(y)\,dy .
+\tag{5.3}
+$$
+</div>
+
+两壁的流函数常数分别是 0 和 $\int_0^1\bar u_h\,dz$，其差正是第 2.2 节保留的流量。
+
+### 5.4 由分片 $C^1$ 流函数恢复速度 {#zh-sec-5-4}
+
+对每叶独立取旋度只能保证叶内无散。跨边法向速度取决于流函数的切向导数，悬挂边两侧若各自插值，便可能产生质量通量跳跃。为使整条边共享同一多项式，每方向改用六个 Lobatto 点的函数值和两端导数，张量积仍有 64 个自由度。
+
+共形边和角点的数据由指定的一侧提供。2:1 悬挂边以粗边的函数迹与法向导数为准，先将参考导数换到物理坐标，限制到两个半边，再按细叶半宽换回参考导数。固壁上保留式 (5.3) 的常数并置法向导数为零。对拼接后的 $\widetilde\Psi_h$ 取 $(u_h,w_h)=(\partial_z\widetilde\Psi_h,-\partial_x\widetilde\Psi_h)$，混合导数相消，跨边法向速度连续。已检查的悬挂边法向跳跃界最大为 6.21e-12。
+
+### 5.5 非线性源的回投与壁迹 {#zh-sec-5-5}
+
+将叶值插到 $16\times16$ 节点后计算乘积，先求导再截回七次。两个七次多项式的积每方向至多十四次，若先截断就会丢失高阶模态导数中的低阶分量。跨多个 $I_s$ 的 $\chi'$ 与 $\bar u_h''$ 仍须分段取值。平均流源先对 $uw$ 作水平积分，叶宽 $h_b$ 与物理微分因子 $2/h_b$ 相乘，故参考微分矩阵前的系数为 $-2$。
+
+对需要零迹的温度和体源，设参考竖直坐标为 $\eta$，端点 $\lambda=\pm1$ 处的回投残差为 $r_\lambda$。减去 $r_\lambda[T_6(\eta)+\lambda T_7(\eta)]/2$ 即可消去本端残差并保留对端。闭合后的涡量带有物理壁值，不作这项处理。
+
+## 6. 热双层势的去奇异与快速求值 {#zh-sec-6-dlp}
+
+### 6.1 从壁面历史到近壁叶盒 {#zh-sec-6-1}
+
+每个贴壁叶的水平边构成一个面板，复用八个水平根节点。取宽度 $w_\alpha$ 的源面板 $\alpha$ 上的密度 $v$，定义水平卷积 $I_\alpha(x,\rho;v)=\int_\alpha p_\rho(x-y)v(y)\,dy$。令 $\delta$ 为目标到源壁的距离，$\lambda=h-\tau$，$\rho=\sqrt{4d\lambda}$，$\sigma=\sqrt{4dh}$。对每个水平周期像，式 (3.7) 所需的第 $i$ 个响应的最近竖直像为
+
+<div id="zh-eq-6-1" markdown="1">
+$$
+\int_0^h L(\delta,\lambda)\,\phi_i(1-\lambda/h)\, I_\alpha(x,\rho;v)\,d\lambda .
+\tag{6.1}
+$$
+</div>
+
+法向核峰值位于 $\lambda=\delta^2/(6d)$，随目标贴近壁面而逼近零。此处用固定时间节点很难分辨尖峰。短时实现要求 $6.8\sigma<1$，只保留可能相交的 $-1,0,1$ 三个水平周期像，两壁独立筛选。法向尾部由 $\operatorname{erfc}(\delta/\sigma)$ 控制，$e^{-6.8^2}\approx8.3\times10^{-21}$ 仅表示截断位置的高斯因子。
+
+### 6.2 两次换元与水平卷积复用 {#zh-sec-6-2}
+
+令 $a=\delta/\sigma$，$\eta=\delta/\sqrt{4d\lambda}$。积分换向后，$L\,d\lambda$ 化为 $(2/\sqrt\pi)e^{-\eta^2}\,d\eta$，下限为 $a$。此时水平核宽 $\delta/\eta$ 仍随高度而变。再令 $\eta=a\cosh t$，则 $\lambda=h/\cosh^2t$，$s=\tanh^2t$，得到
+
+<div id="zh-eq-6-2" markdown="1">
+$$
+\frac{2}{\sqrt\pi}\int_0^\infty
+a\sinh t\,e^{-a^2\cosh^2t}\,\phi_i(\tanh^2t)\,
+I_\alpha(x,\sigma/\cosh t;v)\,dt .
+\tag{6.2}
+$$
+</div>
+
+现在 $\rho=\sigma/\cosh t$ 与高度无关。固定 $t$ 时，只需计算一次八个水平目标与八个源基函数之间的 $8\times8$ 矩阵，八个高度和四个时间形函数共用。首步的 $\sqrt s-s$ 直接用 $\tanh t-\tanh^2t$。
+
+### 6.3 水平高斯矩与分段求积 {#zh-sec-6-3}
+
+设面板中心为 $c_\alpha$，取 $Y=2(x-c_\alpha)/w_\alpha$，$q=2\rho/w_\alpha$，$G(\xi)=p_q(\xi-Y)$。窄核 $q\le0.84$ 时计算 $M_j=\int_{-1}^1T_jG\,d\xi$。令 $a_\pm=(\pm1-Y)/q$，$E_\pm=e^{-a_\pm^2}/(2\sqrt\pi)$。由 $\xi G=YG-q^2G'/2$ 得
+
+$$
+\begin{aligned}
+M_0&=[\operatorname{erfc}(a_-)-\operatorname{erfc}(a_+)]/2,\qquad M_1=YM_0+q(E_--E_+),\\
+M_{j+1}&=2YM_j-M_{j-1}+jq^2 V_j+2q[(-1)^j E_--E_+],\\
+V_0&=0,\quad V_1=M_0,\quad V_{j+1}=2M_j+V_{j-1},\qquad 1\le j\le6 .
+\end{aligned}
+$$
+
+将矩行乘以节点值到模态系数的变换即得基函数积分。宽核改用 25 点 Clenshaw–Curtis 求积。设 $b$ 是水平目标节点到面板的最小间隙下界除以 $\sigma$，$a_{\min}$ 是盒内最小的 $a$。若 $l=\sqrt{a_{\min}^2+b^2}\ge6.8$ 则跳过整块，否则取 $t_{\max}=\operatorname{arcosh}(6.8/l)$。把积分区间均分成 $\lceil t_{\max}\rceil$ 段，每段用 17 点 Clenshaw–Curtis 求积。
+
+### 6.4 四张面板到叶盒的响应矩阵 {#zh-sec-6-4}
+
+把式 (6.2) 依次作用于八个源基函数，得到四张 $64\times8$ 矩阵 $D_{b\alpha}^{(i)}$。固定 $\sigma$ 后，只需按水平中心距的绝对值、盒心到源壁的距离、叶宽和面板宽度存表。水平反射同时反排源节点和目标横坐标，上壁反排目标高度。第 2.6 节已统一两壁的核符号，反射时涡量无需变号。按面板与叶盒的连接关系累加，便可分别得到 $W_n$ 和 $R_*g_*$。
+
+## 7. 壁面线性系统与双掩码 Poisson 求解 {#zh-sec-7}
+
+### 7.1 从面板节点到逐壁零均值坐标 {#zh-sec-7-1}
+
+每壁按 $x$ 递增排列面板，合计 $N_{\mathrm{wall}}=N_{\mathrm{bot}}+N_{\mathrm{top}}$ 个。$\omega$ 在每个高度水平平均为零，故上下壁各有一个独立的积分约束。面板宽度不等，直接从节点列删除两个数不能保证这一点。
+
+将第 5.1 节的质量矩阵分解为 $M=U^\top U$，令 $\mathsf B=\operatorname{diag}_\alpha(\sqrt{w_\alpha}U)$。变换后欧氏内积就是面板函数的物理 $L^2$ 内积。对每壁，$c=\mathsf B\boldsymbol1$ 为单位向量。用 $q=c+e_1$ 构造 Householder 反射 $J=I-2qq^\top/(q^\top q)$，则 $Jc=-e_1$，首坐标正好是壁面积分的相反数。以 $J$ 统记两次反射，$D_0$ 删除两壁首坐标，得到
+
+<div id="zh-eq-7-1" markdown="1">
+$$
+\mathsf T=D_0J\mathsf B,\qquad
+\mathsf E=\mathsf B^{-1}JD_0^\top,\qquad
+\mathsf T\mathsf E=I_m,\qquad m=8N_{\mathrm{wall}}-2 .
+\tag{7.1}
+$$
+</div>
+
+$\mathsf E x$ 将未知向量还原为面板值，$\mathsf E\mathsf T$ 按物理质量逐壁减均值。这里的 $\mathsf B$ 是坐标变换，启动系数 $B$ 仍由式 (3.4) 给出。
+
+### 7.2 壁面求导与闭合残差 {#zh-sec-7-2}
+
+对下、上壁分别取 $\epsilon=-1,1$。从贴壁叶的泊松解直接提取内法向导数，再按式 (7.1) 投影，
+
+$$
+v_{\alpha i}=-\epsilon\,\frac{2}{w_\alpha}
+\sum_{k=1}^8(\Psi_{ik}-\Psi_{11})\ell_k'(\epsilon),\qquad C_h\Psi=\mathsf T v .
+$$
+
+减去常数不改变导数。式 (5.3) 的一维项在每壁的导数都是常数，经 $\mathsf T$ 消去。因此迭代中只需二维代表场。记 $F_{\mathrm{known}}$ 为体积解加已知壁面响应的叶数组，$R_{*,h}x$ 为第 2 张表作用于 $\mathsf E x$ 的结果。$K_h$ 包含式 (5.1) 的投影和 MOI-FMM 求值。于是
+
+<div id="zh-eq-7-2" markdown="1">
+$$
+A_hx=b,\qquad A_h=C_hK_hR_{*,h},\qquad b=-C_hK_hF_{\mathrm{known}},
+\qquad b-A_hx=-C_hK_h(F_{\mathrm{known}}+R_{*,h}x).
+\tag{7.2}
+$$
+</div>
+
+残差的二范数就是合成场的投影滑移量。若先按第 5.4 节强制壁面无滑移，再读出这个量，就无法判断壁面方程实际解到了什么精度。
+
+### 7.3 三种泊松调用各需哪些源和目标 {#zh-sec-7-3}
+
+记 $\mathcal S$ 为热双层势连接到的近壁源叶，$\mathcal W$ 为直接贴壁的目标叶。$R_{*,h}x$ 在 $\mathcal S$ 外为零，$C_h$ 只读取 $\mathcal W$。
+
+| 所求量 | 泊松源 | 泊松目标 | 用途 |
+| --- | --- | --- | --- |
+| $b$ | $\mathcal T$ | $\mathcal W$ | 已知场的滑移 |
+| $A_hx$ | $\mathcal S$ | $\mathcal W$ | 初始残差与 Krylov 乘积 |
+| $K_h(F_{\mathrm{known}}+R_{*,h}x)$ | $\mathcal T$ | $\mathcal T$ | 独立复核与速度恢复 |
+
+双掩码只筛选源叶和目标叶。每个目标仍接收所有保留源的全局泊松贡献，包含异壁作用。以 `staggered_triple` 末帧为例，853 个叶中有 506 个近壁源叶，148 个下壁面板和 77 个上壁面板对应 225 个目标叶，共 $8\times225-2=1798$ 个未知量。若逐列构造 $A_h$，仍需 1798 次双掩码求值。下一节改用解析核组装近似矩阵，迭代残差始终由式 (7.2) 计算。
+
+## 8. 周期条带核与预条件矩阵快速组装 {#zh-sec-8}
+
+### 8.1 把泊松逆和壁面求导合并 {#zh-sec-8-1}
+
+式 (3.2) 表明，$\mathcal CK$ 的积分核就是把壁面数据调和延拓到条带内部的 Poisson 核。记水平差为 $X=x-y$，源点到目标壁的距离为 $t$。将半平面核 $t/[\pi(X^2+t^2)]$ 沿水平方向周期化，得到
+
+$$
+P(X,t)=\operatorname{Im}\cot\!\big(\pi(X-\mathrm i t)\big)
+=\frac{\sinh(2\pi t)}{2[\sinh^2(\pi t)+\sin^2(\pi X)]}.
+$$
+
+为使对壁取值为零，按竖直周期 2 添加正负镜像，得到条带核
+
+<div id="zh-eq-8-1" markdown="1">
+$$
+K_{\mathrm{strip}}(X,t)=P(X,t)-t+
+\sum_{j=1}^{\infty}[P(X,2j+t)-P(X,2j-t)] .
+\tag{8.1}
+$$
+</div>
+
+在 $t=1$ 处，主项与前 $J$ 对镜像相消至 $P(X,2J+1)\to1$，故必须减去 $t$。该项也将核的水平平均从 1 改为 $1-t$。对源点 $(y,z)$，下壁取 $t=z$，上壁取 $t=1-z$。
+
+### 8.2 直接项与光滑镜像分开计算 {#zh-sec-8-2}
+
+保留 $P(X,t)$ 的原式。对镜像距离 $a=2j\pm t\ge1$，令 $D_x=\sin^2(\pi X)$，$r_a=-1/\sinh^2(\pi a)$，则
+
+$$
+P(X,a)=\coth(\pi a)\left[\sum_{k=0}^{7}(r_aD_x)^k+
+\frac{(r_aD_x)^8}{1-r_aD_x}\right].
+$$
+
+因 $|r_aD_x|<0.0075$，保留前八个系数。固定高度先对 $j=1,\ldots,4$ 的正负镜像合并同次幂，再用 Horner 法对不同水平距离求值。由 $|P(X,a)-1|\le2e^{-2\pi a}/(1-e^{-2\pi a})$，从第五对开始的尾项总和小于 $1.11\times10^{-24}$。这一界只针对被略去的镜像对。
+
+### 8.3 近场块与接触奇异项 {#zh-sec-8-3}
+
+先在质量坐标下组装，最后施加式 (7.1) 的反射和删行、删列。对源面板 $\alpha$，沿第 2 张热响应表找到相连的叶盒 $b$。将八个质量坐标还原为面板值，生成 64 个叶值，再经式 (5.1) 变成 36 个源系数。若 $G_{ib}$ 将源系数映到目标面板 $i$ 的八个导数值，则
+
+<div id="zh-eq-8-2" markdown="1">
+$$
+Z_{b\alpha}=Q D_{b\alpha}^{(2)}U^{-1}/\sqrt{w_\alpha},
+\qquad
+P^{\mathrm{raw}}_{i\alpha}=\sqrt{w_i}\,U
+\sum_{b\leftarrow\alpha}G_{ib} Z_{b\alpha}.
+\tag{8.2}
+$$
+</div>
+
+对光滑部分，以 $\lambda_k$ 和 $p_\ell$ 分别表示叶节点基和总次数基，预存 $J^b_{k\ell}=h_b^{-2}\int_b\lambda_k p_\ell\,dX$。在源节点插值核，得到
+
+$$
+G_{ib}(j,\ell)\simeq h_b^2\sum_{k=1}^{64}
+ K_{\mathrm{strip}}(x_j-y_k,t_k)J^b_{k\ell}.
+$$
+
+若源叶接触目标叶，直接插值会漏掉尖峰。由 $-\log r/(2\pi)$ 在壁面求导，每个接触的真实源贡献 $t/[2\pi(X^2+t^2)]$。反射源的强度和高度同时变号，导数同号。因此真实叶接触就扣去一份，反射叶也接触再扣一份，只对余核作节点积分，随后加回对应的 MOI-FMM 局部泊松表。近场块按相对二进几何复用。仅组装预条件时略去 $\max|D_{b\alpha}^{(2)}|\le10^{-12}$ 的连接。
+
+### 8.4 同壁远场的复余切矩 {#zh-sec-8-4}
+
+以源面板中心为原点，令 $v=\xi+\mathrm i\eta$，$\eta$ 向内为正，$R$ 为所有相连源叶角点的最大半径。设两面板中心的最短周期差为 $\Delta$，$d_{\min}=|\Delta|-w_i/2$。当 $d_{\min}/R>2$，全体源点都落在最近极点距离的一半内，可合并源叶。对目标相对源中心的水平差 $X$，展开
+
+$$
+f_a(v)=\cot\!\big(\pi(X+\mathrm i a-v)\big)=\sum_{k\ge0}c_k(a)v^k,\qquad
+c_k(a)=\frac{\pi}{k}\left[\mathbf1_{k=1}+
+\sum_{j=0}^{k-1}c_j(a)c_{k-1-j}(a)\right],\quad k\ge1 .
+$$
+
+初值 $c_0(a)=f_a(0)$，递推来自 $f_a'=\pi(1+f_a^2)$。镜像系数互为共轭，式 (8.1) 的 $-t$ 只在一次项减 1。因此可将目标系数与源矩分离，
+
+<div id="zh-eq-8-3" markdown="1">
+$$
+\begin{aligned}
+H_k(X)&=c_k(0)-\mathbf1_{k=1}+2\sum_{j\ge1}\operatorname{Re} c_k(2j),\\
+M_{k\ell}^{(\alpha)}&=\sum_{b\leftarrow\alpha}\sum_{p=1}^{64}
+\operatorname{Im}(v_{bp}^{k})[h_b^2 J^b Z_{b\alpha}]_{p\ell},\\
+P_{i\alpha}^{\mathrm{raw}}&\simeq\sqrt{w_i}\,U[H_k(X_j)] [M_{k\ell}^{(\alpha)}].
+\end{aligned}
+\tag{8.3}
+$$
+</div>
+
+源矩只需按面板计算一次。按 $d_{\min}/R$ 依次跨过 $2,2.8,4,6,12,24,42$，主项截断阶依次为 $28,20,16,12,9,7,6$。远场只取高度 2、4 的镜像对，阶数分别再限于 13、6。高阶矩在叶节点上离散求和，这些近似均只进入右预条件子 $P_h$。
+
+## 9. 分层低秩分解与右预条件 GMRES {#zh-sec-9}
+
+### 9.1 同壁分层分解与异壁插值 {#zh-sec-9-1}
+
+同壁块 $D_i$ 在相邻面板间变化最快。按水平位置排好自由度后，先组装完整同壁块，再对阶数超过 176 的方块二分。对两个非对角块分别作自适应交叉近似（ACA）。若剩余矩阵为 $F$，选行 $i$ 并在该行取绝对值最大的主元 $F_{ij}$，一次更新为
+
+$$
+u=F_{:j}/F_{ij},\quad w=F_{i:},\qquad F\leftarrow F-uw .
+$$
+
+用三个确定性探针 $\Omega$ 跟踪 $F\Omega$，按行绝对值和的最大值选行。该值降至初始最大元素绝对值的 $5\times10^{-11}$ 倍时停止。此判据测量探针残差。若任一块达到秩 64 仍不满足判据，或方块阶数不超过 176，就对当前方块作带部分主元的 LU 分解。否则递归处理两个对角子块。
+
+对异壁作用，源点距源壁 $\eta$，距目标壁 $1-\eta$。在式 (8.1) 中合并同一奇数高度的镜像，得到
+
+$$
+K_{\mathrm{strip}}(X,1-\eta)=\eta+
+\sum_{j\ge0}[P(X,2j+1-\eta)-P(X,2j+1+\eta)] .
+$$
+
+因此式 (8.3) 的目标系数换成 $\mathbf1_{k=1}-2\sum_{j\ge0}\operatorname{Re}c_k(2j+1)$，源矩仍可复用。$R<0.55$ 时按源矩计算异壁采样值。高度 1 的镜像按 $R\le0.11$、$0.11 < R \le 0.26$、$0.26 < R < 0.55$ 分别取 12、18、28 阶，高度 3、5 分别取 10、3 阶。$R\ge0.55$ 时直接逐叶积分。
+
+异壁核的光滑程度由保留源叶边缘到对壁的最小间隙 $\delta$ 决定。将水平区间缩放到 $[-1,1]$ 后，最近复奇点距实轴至少 $2\delta$，相应的 Chebyshev 衰减因子约为 $\exp[-r\operatorname{asinh}(2\delta)]$。当 $\delta\ge0.16$，取 $r=\lceil31/\operatorname{asinh}(2\delta)\rceil$。令 $V_i$ 将第 $i$ 壁的源映到对壁的 $r$ 个 Chebyshev 根节点，$U_i$ 在本壁将采样值重心插值到所有目标并转入正交坐标，得到
+
+<div id="zh-eq-9-1" markdown="1">
+$$
+P_h=\begin{pmatrix}D_1&U_1V_2\\ U_2V_1&D_2\end{pmatrix}.
+\tag{9.1}
+$$
+</div>
+
+间隙小于 0.16 时直接对双壁耦合矩阵作稠密 LU。取阶与切换阈值是实现参数。
+
+### 9.2 一次预条件求解 {#zh-sec-9-2}
+
+解 $P_hz=v$ 时，预存 $W_i=D_i^{-1}U_i$，每次只需计算 $q_i=D_i^{-1}v_i$。令 $y_1=V_2z_2$、$y_2=V_1z_1$，则 $z_i=q_i-W_i y_i$。回代后只余一个 $2r$ 阶系统，
+
+<div id="zh-eq-9-2" markdown="1">
+$$
+\begin{pmatrix}I&V_2W_2\\ V_1W_1&I\end{pmatrix}
+\binom{y_1}{y_2}=\binom{V_2q_2}{V_1q_1}.
+\tag{9.2}
+$$
+</div>
+
+同壁递归分解的各层也可按这个公式合并，两个非对角秩可以不同。
+
+### 9.3 历史亏损热启动与右预条件迭代 {#zh-sec-9-3}
+
+用 $j$ 标记闭合调用。同一物理步的预测、校正和换树重解都可能产生新的右端。先计算当前预条件解，再沿用上次解中预条件未能给出的部分，
+
+<div id="zh-eq-9-3" markdown="1">
+$$
+x_0^{(j)}=P_j^{-1}b_j+
+\Pi_{j\leftarrow j-1}\big(x^{(j-1)}-P_{j-1}^{-1}b_{j-1}\big).
+\tag{9.3}
+$$
+</div>
+
+无历史时第二项为零。面板改变时按物理质量投影并逐壁去均值。固定树和步长时，$\Pi=I$，$P_j=P_{j-1}=P_h$，直接代入可得
+
+$$
+b_j-A_h x_0^{(j)}=(b_{j-1}-A_hx^{(j-1)})
++(I-A_hP_h^{-1})(b_j-b_{j-1}).
+$$
+
+上次已收敛时，初始残差主要取决于预条件子对右端增量的逼近精度。右端变化剧烈时，热启动未必减少迭代。这个历史差值只提供迭代初值，与式 (3.7) 中的 $g^n,B$ 分开保存。取 $r_0=b-A_hx_0$，令
+
+$$
+A_hP_h^{-1}y=r_0,\qquad x=x_0+P_h^{-1}y,\qquad
+r_0-A_hP_h^{-1}y=b-A_hx .
+$$
+
+右端为零时直接取 $x=0$。否则每步保存 $z_j=P_h^{-1}v_j$，对 Arnoldi 向量的像 $A_hz_j$ 做两遍修正 Gram–Schmidt 正交化，用 Givens 旋转更新最小二乘残差。停止阈值为 $2\times10^{-13}\|b\|_2$，即使停滞或达到 48 步上限也必须满足，否则报错。
+
+### 9.4 全树独立复核 {#zh-sec-9-4}
+
+合成 $F^{n+1}=F_{\mathrm{known}}+R_{*,h}x$ 后，在全树重新求解泊松方程。对尚未施加速度边界修正的结果，要求
+
+<div id="zh-eq-9-4" markdown="1">
+$$
+e_{\mathrm{check}}=\|C_h K_h^{\mathcal T\to\mathcal T}F^{n+1}\|_2
+\le 2\times10^{-8}\|b\|_2+10^{-13}.
+\tag{9.4}
+$$
+</div>
+
+通过后复用这次求解的流函数恢复速度。标准算例非零右端中，$e_{\mathrm{check}}/\|b\|_2$ 最大为 5.37e-13。它来自全树复算，与旋转更新的递推残差有不同的误差来源。图 2 中七个消融算例的 Stage 4 每次闭合最多迭代 2 步。
+
+![图 2：三羽流壁面迹和面板端点。右上为末帧叶盒数，右下为迭代分布，柱顶为闭合总次数。](../../../assets/tree-vs/figures/fig02_wall_closure_mechanics_cn.svg){width="8749" height="4995"}
+
+## 10. 动态换树、完整算法与复杂度 {#zh-sec-10}
+
+### 10.1 初温与启动热层的分辨率 {#zh-sec-10-1}
+
+给定 $h=T_f/N_t$，先在每叶采样 $16\times16$ 个初温值，截到 $\mathbb Q_7$ 并校正壁迹。除尾模态和回代误差外，还在高斯包中心及其周围一个包宽内的九点检查，避免窄包落在采样点之间。每次细化后恢复 2:1 平衡。
+
+初温已解析时，启动热层仍可能比贴壁叶细。用 $K_h F_0$ 的壁面响应检查 $\operatorname{erfc}(\delta/\sigma)$ 的分辨率。只要存在非零响应，每个壁叶均须满足 $h_b(1-\cos(\pi/16))/2\le\sigma$。将十六点剖面截到七次，检查八点、十六点和壁面端点的最大误差，再乘本叶壁面导数峰值与全树一阶导数峰值之比，要求不超过树容差。若树改变，重算初始响应，直至分辨率达标，再按式 (3.4) 保存 $B$。
+
+### 10.2 演化期的细化与合并 {#zh-sec-10-2}
+
+水平非匀质问题在接受第 $k=1,5,9,\ldots$ 步后检查网格，末步除外。对二维涡量代表场和温度分别计算全局峰值 $A_j$。以 $c_{pq}^{(r)}$ 表示当前多项式在 $r$ 点网格上的系数，$E_8$ 将八点值延拓到十六点。若任一通道满足下式，则标记叶盒细化，
+
+<div id="zh-eq-10-1" markdown="1">
+$$
+\max\left\{\sum_{p+q\ge8}|c_{pq}^{(16)}|,
+\ 0.02\sum_{p+q\ge6}|c_{pq}^{(8)}|,
+\ h\|S_{16}-E_8 S_8 E_8^\top\|_{\max}\right\}
+>\mathrm{tol}_{\mathrm{tree}} A_j .
+\tag{10.1}
+$$
+</div>
+
+前两项衡量场的高阶模态，末项估计源截断对一步更新的影响。细化时直接限制父多项式。合并四个兄弟叶时，设 $T_i$ 为父区间到第 $i$ 个半区间的限制，$P_i=\tfrac12M^{-1}T_i^\top M$，则父盒的物理质量投影为 $\sum_{i,j=1}^2P_i F_{ij}P_j^\top$。
+
+候选父盒需满足层级、热层分辨率与平衡约束。将投影值回代到全部旧节点，检查温度、涡量、体积解、源历史、一维剖面和两套壁面历史。父盒指标及相应回代误差须低于各自峰值的 $0.035\,\mathrm{tol}_{\mathrm{tree}}$ 倍。任一量不通过就保留子盒。
+
+### 10.3 换树后在同一时刻重新闭合 {#zh-sec-10-3}
+
+记旧树、新树为 $o,p$，场转移为 $T$，壁面转移为 $\Pi_w$。源投影、泊松迹和热层表均随树改变，一般有
+
+$$
+C_p K_p T\ne\Pi_w C_o K_o,\qquad TR_{*,o}\ne R_{*,p}\Pi_w .
+$$
+
+旧树无滑移并不能保证新树无滑移。转移本步尚未叠加热层的体积涡量、温度、平均流及所需历史，在新面板上重建 $W_n$ 和未知列，仍以原来的 $n,h$ 求解式 (7.2)。若转移了完整涡量再加一次热层，就会重复计算壁面贡献。重解后重新构造速度和源。
+
+即使没有换树，$g_*$ 也不一定等于叶内八个竖直根节点外推到壁面的迹。薄层未被七次多项式精确表示时，二者会有差异。因此下一步采用最终接受场的多项式迹，
+
+<div id="zh-eq-10-2" markdown="1">
+$$
+g^{n+1}=\mathsf E\mathsf T\,\gamma_{\mathrm{poly}}F_{\mathrm{accepted}}^{n+1}.
+\tag{10.2}
+$$
+</div>
+
+两套壁面历史分别是这个逐步更新的迹与固定步长的启动系数 $B$。换树时两者都要转移。
+
+### 10.4 一次接受步的执行顺序 {#zh-sec-10-4}
+
+1. **步初传播。** 计算当前扭矩。缓存式 (4.1) 中温度和涡量的第一项，以及式 (4.2) 的 $H_1(2h/3)\theta^n$。
+2. **预测。** 给出 $L_c$，计算步末温度和 $\theta_c$，由后者求浮力扭矩。完成体积涡量与平均流推进，按式 (4.3) 修正两个二维通道的步末值。
+3. **闭合。** 加入 $W_n$，构造 $b$，求解式 (7.2)。叠加未知热层，全树复核后按式 (5.3) 恢复速度，重算 $L_{\mathrm{trial}}$。
+4. **校正与接受。** 若还需校正，用第 4.2 节的校正式替换预测值，重复第 2、3 步。仅在最后一轮后移动源历史并接受状态。
+5. **换树和保存。** 若网格改变，按第 10.3 节在同一物理时刻重解。最后更新式 (10.2)，计算诊断量，输出检查点。
+
+若输入温度沿水平方向恒定且初始静止，则浮力扭矩为零。该分支跳过中间温度、扭矩和非线性求值，无需强制前两步校正，也不在演化期换树。
+
+### 10.5 算子调用次数与复杂度 {#zh-sec-10-5}
+
+对 Stage 4 的水平非匀质算例，记一次接受步的校正次数为 $c$，实际换树指示量为 $I_{\mathrm{mesh}}$。每次闭合内，$I_{\mathrm{init}}$ 表示是否计算初始残差，$k$ 为 Krylov 步数。
+
+| 操作 | 调用数 | 实现 |
 | --- | --- | --- |
-| 步初传播 | 温度 2 次，涡量 1 次 | `rb_vs_heat` |
-| 每轮预测或校正 | 温度 2 次，涡量 1 次，闭合 1 次 | `rb_vs_solver` |
-| 每次闭合 | 稀疏 $1+I_{init}+k$ 次，全树 1 次 | `rb_vs_wall` |
-| 换树 | 转移体积涡量与历史，在同一时刻追加一次闭合 | `rb_vs_mesh` |
+| 每步二维热传播 | $3+3(1+c)$ | `rb_vs_heat` |
+| 每步壁面闭合 | $1+c+I_{\mathrm{mesh}}$ | `rb_vs_solver`、`rb_vs_mesh` |
+| 每次闭合的掩码泊松求值 | $1+I_{\mathrm{init}}+k$ | `rb_vs_wall` |
+| 每次闭合的全树泊松求值 | 1 | `rb_vs_wall` |
 
-上表针对 Stage 4 的水平非匀质问题，$I_{init}$ 指是否计算初始残差，$k$ 为 GMRES 步数。另计初始壁面检查。固定阶树算子的线性代价不等于完整步的无条件复杂度。若有 $S$ 个竖直分段，一维热矩阵的存储与作用为 $O(S^2)$。单壁 $m$ 个自由度的预条件装配先占用 $O(m^2)$ 存储，重建频率和压缩秩均影响总成本。
+以 `focus_quarter` 的 12 步记录为例，前两步各校正一次，第 1、5、9 步换树。热传播共 $12\times6+2\times3=78$ 次，闭合共 $12+2+3=17$ 次。17 个右端均非零，累计 32 个 Krylov 步，故掩码求值 $17+17+32=66$ 次。计入一次初始检查，全树求值 18 次。末帧有 304 个叶盒、66 个下壁面板和 8 个上壁面板，壁面系统维数为 590。
 
-## 5. 对比基准与实验评测口径 {#zh-sec-5}
+固定阶树算子的代价只占完整步的一部分。$S$ 个竖直分段上的一维热矩阵存储与作用为 $O(S^2)$，单壁 $m_i$ 个自由度的预条件矩阵在分层压缩前占用 $O(m_i^2)$ 存储。完整耗时还取决于热层连接数、低秩因子、迭代次数及换树重建频率。后面的消融实验分别测量这些操作对总耗时的影响。
 
-### 5.1 三类纯双 Chebyshev 对比求解器 {#zh-sec-5-1}
+## 11. 对比基准与实验评测口径 {#zh-sec-11}
+
+### 11.1 三类纯双 Chebyshev 对比求解器 {#zh-sec-11-1}
 
 四个程序均在 AMD Ryzen 9 7940H、Windows 上单线程运行。现代 Fortran 模块用 GNU Fortran 16.1.0 编译，主要选项为 `-O3 -ffp-contract=off -std=f2018`。水平和竖直离散均采用实数 Chebyshev 多项式。
 
@@ -263,11 +825,11 @@ $$
 
 固定网格与局部细化的差别要结合具体初值及容差评估。下面使用相同误差门槛，分别比较达标时间和内存。
 
-### 5.2 标准测试算例与误差、计时评测口径 {#zh-sec-5-2}
+### 11.2 标准测试算例与误差、计时评测口径 {#zh-sec-11-2}
 
-全部评测算例均从静止初值 $\boldsymbol{u}_0 = \boldsymbol{0}$ 启动，划分为低 $\mathrm{Ra}$ 全域光滑流动（4 个）与高 $\mathrm{Ra}$ 局部窄羽流及多尺度演化（6 个标准算例 + 2 个附加非二进平移算例）两组，具体物理参数列于表 5.1。四个可执行程序仅读取纯数值参数文件，不含任何算例名称分支或掩码硬编码。
+全部评测算例均从静止初值 $\boldsymbol{u}_0 = \boldsymbol{0}$ 启动，划分为低 $\mathrm{Ra}$ 全域光滑流动（4 个）与高 $\mathrm{Ra}$ 局部窄羽流及多尺度演化（6 个标准算例 + 2 个附加非二进平移算例）两组，具体物理参数列于表 11.1。四个可执行程序仅读取纯数值参数文件，不含任何算例名称分支或掩码硬编码。
 
-**表 5.1** 十个标准算例与两个补充平移位置
+**表 11.1** 十个标准算例与两个补充平移位置
 
 | 算例组别 | 算例代号 | $\mathrm{Ra}$ | $\mathrm{Pr}$ | 演化时长 $T$ | 初始温度扰动 $\theta_0(x,z)$ 空间特征 | 测试目的 |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
@@ -278,7 +840,7 @@ $$
 | **第二组**<br>高 $\mathrm{Ra}$ 窄羽流 | `focus` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | 底壁超窄热羽流 $(0.999, 0.007)$，$\sigma=0.003$ | 周期边界接缝 $x\approx 1$ 聚密区 |
 | | `focus_moved` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | 底壁超窄热羽流 $(0.499, 0.007)$，$\sigma=0.003$ | 双面板中缝 $x\approx 0.5$ 聚密区 |
 | | `focus_quarter` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | 底壁超窄热羽流 $(0.250, 0.007)$，$\sigma=0.003$ | 双面板半周期腹地（四分点） |
-| | `shift_0371` / `shift_0137` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | 同上羽流平移至 $x_0 = 0.371$ 与 $x_0 = 0.137$（用于 6.3 节） | 非二进一般面板腹地位置敏感性 |
+| | `shift_0371` / `shift_0137` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | 同上羽流平移至 $x_0 = 0.371$ 与 $x_0 = 0.137$（用于 12.3 节） | 非二进一般面板腹地位置敏感性 |
 | | `dual_plume` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | 底壁 $(0.25, 0.007)$ 热羽流 + 顶壁 $(0.73, 0.993)$ 冷羽流（$\sigma=0.003$） | 上下固壁双羽流并发耦合 |
 | | `staggered_triple` | $2.0\times 10^8$ | $1.0$ | $10^{-5}$ | 底壁 $(0.18, 0.007), (0.82, 0.007)$ 双热 + 顶壁 $(0.63, 0.993)$ 单冷（$\sigma=0.0024$） | 三股超窄羽流交错并发 |
 | | `plume_ascend` | $3.2\times 10^8$ | $1.0$ | $6\times 10^{-5}$ | 底壁 $(0.31, 0.012)$ 强浮力热羽流（中心值 $+0.32,\ \sigma=0.0035$） | 蘑菇头加速抬升与动态分裂/粗化 |
@@ -294,13 +856,15 @@ $$\theta_{0,j}=A\sin^p(\pi z)\cos(2\pi k d)\exp\left(-\frac{d^2+(z-z_0)^2}{2\sig
 - **全路径相对误差**：在演化区间 $[0, T]$ 内取 $6$ 个等距检查点 $t_m = mT/6$（$m=1,\dots,6$），分别按复合 Clenshaw–Curtis 求积计算速度与温度的相对 $L^2(D)$ 误差 $e_{\boldsymbol{u}}(t_m),\ e_\theta(t_m)$（`hydro` 静水速度为零，改取绝对 $L^2$ 范数）。定义全路径误差为 $E_{\text{path}} := \max_{1\le m\le 6}\max\{e_{\boldsymbol{u}}(t_m), e_\theta(t_m)\}$，步末误差为 $E_{\text{final}} := \max\{e_{\boldsymbol{u}}(T), e_\theta(T)\}$，正式达标门槛统一取 $E_{\text{path}} \le 10^{-3}$。
 - **纯净墙钟耗时与峰值内存**：每个参数配置独立运行 1 次带诊断输出的观测进程与 3 次关闭一切场输出的纯净计时进程。汇报耗时取 Fortran 内部 64 位墙钟的三次中位数，峰值内存取三次计时进程操作系统工作集峰值（`PeakWorkingSetSize`）的最大值。
 
-正文和插图中的 Single、Uniform 和 Mapped 分别指上述三种基准。`moved`、`quarter`、`dual`、`triple`、`ascend` 对应表 5.1 中的五个长名称。计时取各配置独立进程的中位数，不包含离线参考场生成和作图。
+正文和插图中的 Single、Uniform 和 Mapped 分别指上述三种基准。`moved`、`quarter`、`dual`、`triple`、`ascend` 对应表 11.1 中的五个长名称。计时取各配置独立进程的中位数，不包含离线参考场生成和作图。
 
 共计 152 个不同配置，其中 68 个传统方法配置沿用原始测量缓存。本次重测 84 个 Tree-VS 配置，包括 84 次观测和 252 次单独计时。本轮首末进程跨 2.01 小时，含进程间隙。`summary.json` 的 `archive_span_seconds` 跨越两轮测量。部分重测期间，其他处理器核运行精度测试或编译，系统负载可能影响计时。
 
-## 6. 数值实验与结果分析 {#zh-sec-6}
+## 12. 数值实验与结果分析 {#zh-sec-12}
 
-### 6.1 四阶段消融与换树耗时 {#zh-sec-6-1}
+<div id="zh-sec-6"></div>
+
+### 12.1 四阶段消融与换树耗时 {#zh-sec-12-1}
 
 七个算例各运行四个阶段。S1 使用旧泊松算子、全树求值与冷启动。S2 更换为缓存计划的泊松算子。S3 启用稀疏求值与历史热启动。S4 再加入分裂壁面预条件、压缩存储和工作区复用。每个阶段沿用同一算例的求解参数，表中各列为总秒数。
 
@@ -331,9 +895,9 @@ $$\theta_{0,j}=A\sin^p(\pi z)\cos(2\pi k d)\exp\left(-\frac{d^2+(z-z_0)^2}{2\sig
 
 ![图 4：上升羽流逐步耗时及壁面建表分项。其余项为建表总计减去四个分项。](../../../assets/tree-vs/figures/fig04_step_amortization_cn.svg){width="8580" height="3256"}
 
-### 6.2 十个标准算例的误差、时间与内存 {#zh-sec-6-2}
+### 12.2 十个标准算例的误差、时间与内存 {#zh-sec-12-2}
 
-**表 6.1** 标准配置。每个单元格依次给出秒数和路径误差。
+**表 12.1** 标准配置。每个单元格依次给出秒数和路径误差。
 
 | 算例 | Tree-VS | Single | Uniform | Mapped |
 | --- | --- | --- | --- | --- |
@@ -358,7 +922,7 @@ $$\theta_{0,j}=A\sin^p(\pi z)\cos(2\pi k d)\exp\left(-\frac{d^2+(z-z_0)^2}{2\sig
 
 ![图 6：同一门槛下的耗时范围与中位数。右图为 Mapped 与 Tree-VS 计时中位数之比。](../../../assets/tree-vs/figures/fig06_benchmark_watershed_cn.svg){width="8382" height="3671"}
 
-**表 6.2** 峰值工作集（MiB）与 Tree-VS 峰值规模
+**表 12.2** 峰值工作集（MiB）与 Tree-VS 峰值规模
 
 | 算例 | Tree-VS | Single | Uniform | Mapped | 叶盒数 | 壁自由度 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -377,7 +941,7 @@ Tree-VS 的内存优势受几何位置影响。与 Mapped 相比，峰值较低�
 
 ![图 7：标准峰值内存及误差–内存关系。每种方法的实心点为非支配样本，空心点被其他样本支配。虚线为常规门槛。](../../../assets/tree-vs/figures/fig07_memory_pareto_cn.svg){width="8549" height="3456"}
 
-### 6.3 同一底壁羽流的五位置平移 {#zh-sec-6-3}
+### 12.3 同一底壁羽流的五位置平移 {#zh-sec-12-3}
 
 保持 `focus` 的网格、步数和容差不变，只改变初温包中心。每个锁参位置单独记录路径误差。失败时，传统方法直接使用对应的恢复配置，同位置未执行中间网格阶梯。Tree-VS 另用统一的 `tol_tree=2e-4` 在五个位置运行。
 
@@ -395,7 +959,7 @@ Tree-VS 的内存优势受几何位置影响。与 Mapped 相比，峰值较低�
 
 ![图 8：五个离散位置分组显示，组内水平错开放置。右两图保留锁参通过点，失败时改用同位置恢复配置。](../../../assets/tree-vs/figures/fig08_position_mechanism_cn.svg){width="8621" height="3465"}
 
-### 6.4 精度扫描与六个检查点 {#zh-sec-6-4}
+### 12.4 精度扫描与六个检查点 {#zh-sec-12-4}
 
 光滑算例 `roll` 保留四种方法的完整精度扫描。下表在各方法已测样本内，选出满足指定门槛的最短运行时间。未在样本之间插值。
 
@@ -410,7 +974,7 @@ Tree-VS 的内存优势受几何位置影响。与 Mapped 相比，峰值较低�
 
 ![图 9：局部羽流的 42 个实测点。虚线为常规门槛，底部标注各算例最小路径误差及其耗时。](../../../assets/tree-vs/figures/fig09_precision_scaling_cn.svg){width="8645" height="3470"}
 
-**表 6.3** Tree-VS 路径误差最低的实测配置
+**表 12.3** Tree-VS 路径误差最低的实测配置
 
 | 算例 | 步数 | 容差 | 路径误差 | 末端误差 | 秒 | MiB | 叶盒 | 壁自由度 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -418,7 +982,7 @@ Tree-VS 的内存优势受几何位置影响。与 Mapped 相比，峰值较低�
 | `dual_plume` | 48 | 1e-05 | 1.18e-05 | 7.42e-06 | 24.4 | 126 | 2212 | 5390 |
 | `staggered_triple` | 48 | 1e-05 | 1.04e-05 | 5.66e-06 | 33.8 | 135 | 2548 | 5942 |
 
-表 6.3 中的耗时对应更严格的误差。三个局部算例在 $10^{-3}$ 以下没有传统方法的同档扫描，故不能把不同精度的计时比解释成同精度加速。24 组高精度数据见 `tree_vs_high_precision.csv`。
+表 12.3 中的耗时对应更严格的误差。三个局部算例在 $10^{-3}$ 以下没有传统方法的同档扫描，故不能把不同精度的计时比解释成同精度加速。24 组高精度数据见 `tree_vs_high_precision.csv`。
 
 **标准配置的末端观测量与最差检查点**
 
@@ -430,7 +994,7 @@ Tree-VS 的内存优势受几何位置影响。与 Mapped 相比，峰值较低�
 
 ![图 10：上排为 Tree-VS 的 Re（绿）与下壁 Nu（红），空心点为参考值。下排为速度和温度误差的较大者。各方法在同一检查点略作水平错位。](../../../assets/tree-vs/figures/fig10_observables_checkpoints_cn.svg){width="8580" height="4522"}
 
-### 6.5 时间阶、空间容差与交叉控制 {#zh-sec-6-5}
+### 12.5 时间阶、空间容差与交叉控制 {#zh-sec-12-5}
 
 在光滑算例 `center` 上使用 `iprec_fmm=4` 和 `eps_fgt=1e-11`。时间扫描固定树容差为 2.56e-08。连续二分步长后，末端联合误差的观测阶为 2.931–2.962。空间扫描固定 384 步，将树容差从 0.01 收紧至 5.12e-09。容差与网格宽度之间没有固定比例，因此不把对容差的对数斜率解释为网格阶。
 
@@ -445,7 +1009,7 @@ Tree-VS 的内存优势受几何位置影响。与 Mapped 相比，峰值较低�
 
 ![图 11：步长与容差扫描。右图的 Δ 为收紧树容差或减半步数带来的路径误差绝对变化。](../../../assets/tree-vs/figures/fig11_convergence_cn.svg){width="8474" height="3298"}
 
-### 6.6 上升羽流、动态网格与守恒收支 {#zh-sec-6-6}
+### 12.6 上升羽流、动态网格与守恒收支 {#zh-sec-12-6}
 
 `plume_ascend` 用 54 步推进至 $6\times10^{-5}$。初始叶盒 223 个，峰值 514 个出现在第 29 步，最终保留 475 个。换树 14 次，共分裂 135 个父盒、合并 51 组子盒，满足 $N_f=N_0+3(N_s-N_m)$。温度扰动平方的竖直重心由 0.01298 升至 0.02162。
 
@@ -482,9 +1046,9 @@ $$
 
 ![图 13：上升羽流的网格与收支。右下图给出双步收支残差绝对值和逐步速度界，纵轴在零附近线性。第 0 步速度界为零，收支由第 2 步起每两步计算一次。](../../../assets/tree-vs/figures/fig13_plume_dynamics_cn.svg){width="8370" height="4459"}
 
-### 6.7 旧版复核与当前版本的一致性 {#zh-sec-6-7}
+### 12.7 旧版复核与当前版本的一致性 {#zh-sec-12-7}
 
-`legacy_crosscheck.csv` 的 37 行覆盖八个旧算例。原始验收将修复前缓存与 `rb_forced_benchmark` 比较，路径误差最大差为 9.68e-12，满足 $10^{-9}$ 要求。新版加强了初温分辨率和粗化历史检查，可能改变起始树、启动次数和误差。新版 S4 与旧基准的最大路径误差变化为 9.41e-06。下表单独报告这一变化，当前算法的阶段一致性见第 6.1 节。
+`legacy_crosscheck.csv` 的 37 行覆盖八个旧算例。原始验收将修复前缓存与 `rb_forced_benchmark` 比较，路径误差最大差为 9.68e-12，满足 $10^{-9}$ 要求。新版加强了初温分辨率和粗化历史检查，可能改变起始树、启动次数和误差。新版 S4 与旧基准的最大路径误差变化为 9.41e-06。下表单独报告这一变化，当前算法的阶段一致性见第 12.1 节。
 
 | 算例 | 旧控叶数 | 当前叶数 | 旧路径误差 | 当前 S4 | 绝对变化 |
 | --- | --- | --- | --- | --- | --- |
@@ -507,39 +1071,36 @@ $$
 | `focus_quarter` | -1 | -1 | 0 | 0 | 0 |
 | `dual_plume` | -1 | -1 | 0 | 0 | 0 |
 
-## 7. 结论与选型建议 {#zh-sec-7}
+## 13. 结论与选型建议 {#zh-sec-13}
 
-全域光滑且存在显著速度的三个算例中，Mapped 适合追求短耗时。高 Ra 窄羽流分布在面板内部或多个位置时，Tree-VS 能把自由度集中在随时间变化的局部区域。若内存受限，仍应查看表 6.2，因为接缝附近的映射网格可能更省内存。
+全域光滑且存在显著速度的三个算例中，Mapped 适合追求短耗时。高 Ra 窄羽流分布在面板内部或多个位置时，Tree-VS 能把自由度集中在随时间变化的局部区域。若内存受限，仍应查看表 12.2，因为接缝附近的映射网格可能更省内存。
 
 对新初值，先检查初温、扩散层和两套壁面历史的分辨率，再比较最差检查点与末端误差。时间与空间容差应分别控制。本文的性能结论限于所测参数、单线程平台与有限时间区间。
-
-相关笔记　[求解流程简述](tree-vs-brief.md) · [算法推导与实现](tree-vs-notes.md)
 
 <!-- zdd-lang:en -->
 
 ## Abstract {#en-abstract}
 
 For two-dimensional Rayleigh–Bénard convection with horizontal periodicity and two stationary walls, the wall velocity is prescribed while the wall vorticity evolves with the flow. Tree-VS advances temperature and volume vorticity on a balanced quadtree. A one-dimensional partition induced by the leaves carries the mean flow. Each wall leaf supplies an eight-node panel, and the no-slip condition determines its density. Closure combines a local heat double layer, masked Poisson evaluations and right-preconditioned GMRES. Velocity follows from the curl of a piecewise $C^1$ streamfunction.
+{#en-abstract-method}
 
 All four solvers met the six-checkpoint tolerance $E_{path}\le 10^{-3}$ on all ten standard cases. The largest of the 40 errors was 9.12e-04. The mapped method had the lowest median time for `center`, `pair` and `roll`. Tree-VS had the lowest median on the six localized high-Ra cases, with a speedup of 1.28–24.13× over the mapped solver. Eight Tree-VS configurations per case on three plume problems yielded best path errors between 9.86e-06 and 1.18e-05. The high-accuracy extension covers Tree-VS alone, so a four-solver ranking at that tolerance remains open.
 
 ## 1. Introduction {#en-sec-1}
 
-Narrow plumes may occur near a periodic seam, inside a fixed panel or at several locations on both walls. With real Chebyshev discretizations in both coordinates, the highest resolution of a single domain occurs near the endpoints. In a panel method it depends on panel placement. Translating the same initial condition isolates this geometric sensitivity from the physical length scales.
+Suppose the temperature and velocity are known at the start of a step. MOI-FGT advances heat with horizontal periodicity and homogeneous Dirichlet data on the plates. MOI-FMM recovers a streamfunction with zero wall values from a vorticity field. Applying the two solvers in succession enforces impermeability but generally leaves tangential slip. How much vorticity must enter the fluid over the step to cancel that slip?
 
-Local refinement follows temperature and vorticity gradients and introduces three numerical problems.
+Figure 1 outlines one Tree-VS step. The volume update determines the slip to cancel. A solve on the two walls supplies the vorticity correction, after which the velocity is recovered on the full tree. Short-time diffusion confines the correction to thin layers, whereas the Poisson inverse couples those layers to every point on both walls. The first property determines which leaves receive vorticity. The second determines the structure of the wall system.
 
-- **Horizontal averaging on non-strip-aligned trees**: channel vorticity–streamfunction formulations repeatedly extract horizontal means. At any height $z$, a locally refined quadtree contains deep fine leaves inside plumes alongside wide coarse leaves in the quiescent far field. Splitting coarse leaves to match the finest vertical level destroys 2D sparsity, whereas interpolating the piecewise mean profile back into a single coarse-leaf polynomial breaks projection idempotence.
-- **Divergence-free velocity recovery across 2:1 hanging faces**: leafwise Poisson values differentiated independently produce mismatched tangential derivatives across 1-to-2 hanging interfaces, introducing normal mass-flux jumps.
-- **Wall vorticity closure without prescribed Dirichlet data**: physical walls prescribe velocity no-slip rather than wall vorticity. Explicitly assembling the dense coupling matrix between wall unknowns and the global Poisson operator would demand thousands of elliptic solves per step.
+![Figure 1: One update and a schematic 2:1 balanced tree.](../../../assets/tree-vs/figures/fig01_workflow_en.svg){width="10000" height="4860"}
 
-We first derive the closure and the tree discretization. Four-stage ablations, a common-error comparison, translations, accuracy sweeps and convergence tests then examine their behavior. The timings refer to the modern Fortran solvers. Independent fixed-form ports are checked separately.
+Local plumes can lie on the periodic seam, inside a fixed panel or at several positions on both walls. All four solvers use real Chebyshev polynomials in both directions. A four-stage ablation isolates the cost of closure before comparison with three spectral methods. Translating an unchanged initial profile isolates the effect of node placement. Timings come from the modern Fortran solvers. An independent fixed-form version serves as a numerical check.
 
-## 2. Governing Equations, Three-Channel Decomposition, and Wall Closure {#en-sec-2}
+## 2. Governing Equations and Three-Channel Decomposition {#en-sec-2}
 
-### 2.1 Dimensionless Governing System and Three-Channel Reformulation {#en-sec-2-1}
+### 2.1 Removing the conductive state {#en-sec-2-1}
 
-Consider the dimensionless channel $D := [0,1)\times[0,1]$, periodic of period $1$ in $x$, bounded by a hot no-slip bottom wall $z=0$ ($T=1$) and a cold no-slip top wall $z=1$ ($T=0$). Scaling length by the plate gap, time by thermal diffusion, and temperature by the imposed wall difference, the velocity $\boldsymbol{u} = (u,w)^\top$, total temperature $T$, and total pressure $P_{\text{tot}}$ satisfy the Oberbeck–Boussinesq system:
+Scale length, time and temperature by the plate separation, thermal diffusion time and imposed temperature difference. The domain $D=[0,1)\times[0,1]$ is periodic in $x$, with vertical coordinate $z$. The bottom and top temperatures are 1 and 0, respectively, and $\boldsymbol u=(u,w)^\top=\boldsymbol 0$ on both walls. The total temperature $T$, total pressure $P_{\mathrm{tot}}$ and velocity satisfy the Oberbeck–Boussinesq equations
 
 <div id="en-eq-2-1" markdown="1">
 $$
@@ -551,9 +1112,7 @@ $$
 $$
 </div>
 
-subject to $\boldsymbol{u}(x,0,t) = \boldsymbol{u}(x,1,t) = \boldsymbol{0}$, $T(x,0,t)=1$, and $T(x,1,t)=0$.
-
-Subtracting the quiescent conductive profile $T_{\text{cond}}(z) = 1 - z$ and its hydrostatic pressure $P_{\text{cond}}(z) = \mathrm{Ra}\,\mathrm{Pr}(z - z^2/2)$ via
+In Sections 2–10 write $d=\mathrm{Pr}$. The hydrostatic pressure $P_{\mathrm{cond}}=\mathrm{Ra}\,d(z-z^2/2)$ balances the buoyancy of the linear temperature profile $1-z$. Set
 
 <div id="en-eq-2-2" markdown="1">
 $$
@@ -563,9 +1122,11 @@ P_{\text{tot}}(x,z,t) = P_{\text{cond}}(z) + p(x,z,t),
 $$
 </div>
 
-converts all wall conditions on $(u, w, \theta)$ to homogeneous Dirichlet data $u = w = \theta = 0$ at $z\in\{0,1\}$.
+so that $\theta$ vanishes on both walls. Advection of the conductive profile gives $\boldsymbol u\cdot\nabla(1-z)=-w$, hence the source $+w$ in the perturbation equation.
 
-Define the horizontal average $\mathcal{M}_x q(z) := \int_0^1 q(x,z)\,dx$ and zero-horizontal-mean projector $\mathcal{Q}_x := I - \mathcal{M}_x$. Incompressibility and wall impermeability imply $\bar{w} := \mathcal{M}_x w \equiv 0$. Letting $\zeta := \partial_x w - \partial_z u$ denote total scalar vorticity, we decompose the kinematics into zero-mean fluctuating vorticity $\omega$, fluctuating streamfunction $\psi$, and 1D horizontal-mean shear velocity $\bar{u}(z,t) := (\mathcal{M}_x u)(z,t)$:
+### 2.2 Mean flow and fluctuating vorticity {#en-sec-2-2}
+
+Let $\mathcal M_x q=\int_0^1q(x,z)\,dx$, $\mathcal Q_x=I-\mathcal M_x$ and $\bar u=\mathcal M_xu$. Incompressibility gives $\partial_z\mathcal M_xw=0$, and impermeability gives $\mathcal M_xw=0$. The horizontal flux $\int_0^1u\,dz$ can vary in time. Representing the entire horizontal velocity by the vertical derivative of a streamfunction vanishing at both walls would force this flux to zero. We therefore evolve $\bar u$ separately and use a streamfunction for the remaining velocity. For total vorticity $\zeta=w_x-u_z$, we have $\mathcal M_x\zeta=-\partial_z\bar u$ and
 
 <div id="en-eq-2-3" markdown="1">
 $$
@@ -578,22 +1139,29 @@ u(x,z,t) &= \bar{u}(z,t) + \partial_z\psi(x,z,t), \qquad w(x,z,t) = -\partial_x\
 $$
 </div>
 
-This transformation eliminates pressure from the evolution and recasts (2.1) into three coupled parabolic channels for $(\omega, \bar{u}, \theta)$:
+### 2.3 Three diffusion equations and their sources {#en-sec-2-3}
+
+Average the horizontal momentum equation and project the curl of the momentum equations onto the zero-mean subspace. Periodicity of the pressure and incompressibility give
 
 <div id="en-eq-2-4" markdown="1">
 $$
-\begin{cases}
-\partial_t\omega - \mathrm{Pr}\,\Delta\omega = S_\omega(\boldsymbol{u},\theta) := \mathcal{Q}_x\Big[\partial_z\nabla\cdot(\boldsymbol{u}u) - \partial_x\nabla\cdot(\boldsymbol{u}w) + \mathrm{Ra}\,\mathrm{Pr}\,\partial_x\theta\Big], \\[5pt]
-\partial_t\bar{u} - \mathrm{Pr}\,\partial_{zz}\bar{u} = S_{\bar{u}}(\boldsymbol{u}) := -\partial_z\mathcal{M}_x(u w), \qquad \bar{u}(0,t) = \bar{u}(1,t) = 0, \\[5pt]
-\partial_t\theta - \Delta\theta = S_\theta(\boldsymbol{u},\theta) := -\nabla\cdot(\boldsymbol{u}\theta) + w, \qquad \theta(x,0,t) = \theta(x,1,t) = 0.
-\end{cases}
+\begin{aligned}
+\partial_t\theta-\Delta\theta &= S_\theta
+  =w-\nabla\cdot(\boldsymbol u\theta),\\
+\partial_t\omega-d\Delta\omega &= S_\omega
+  =\mathcal Q_x[-\boldsymbol u\cdot\nabla\zeta+\mathrm{Ra}\,d\,\partial_x\theta],\\
+\partial_t\bar u-d\partial_{zz}\bar u &= S_{\bar u}
+  =-\partial_z\mathcal M_x(uw).
+\end{aligned}
 \tag{2.4}
 $$
 </div>
 
-### 2.2 Tangential No-Slip Constraint and 1D Thermal Double-Layer Closure {#en-sec-2-2}
+Here $\theta|_{\partial D}=\bar u|_{\partial D}=0$. The vorticity equation advances $\omega$ but advects $\zeta=\omega-\partial_z\bar u$. Substituting $\omega$ for $\zeta$ in the advection term would omit $w\,\partial_{zz}\bar u$.
 
-In (2.4), both $\bar{u}$ and $\theta$ carry known homogeneous Dirichlet wall conditions. Let $A := -\Delta_D$ denote the negative Laplacian on $D$ with horizontal periodicity and homogeneous Dirichlet wall data, $K := A^{-1} = (-\Delta_D)^{-1}$ its positive-definite Poisson inverse, and $H_d(s) := e^{-dsA}$ the homogeneous channel heat semigroup of diffusivity $d$. Over a time step $[t_n, t_{n+1}]$ of size $h := t_{n+1} - t_n$, temperature advances directly by Duhamel's formula:
+### 2.4 Which boundary condition remains to be imposed? {#en-sec-2-4}
+
+Let $A=-\Delta_D$ be the negative Laplacian with horizontal periodicity and zero Dirichlet wall data, $K=A^{-1}$ and $H_\kappa(a)=\exp(-\kappa a A)$. With $t_n=nh$, the temperature satisfies
 
 <div id="en-eq-2-5" markdown="1">
 $$
@@ -602,7 +1170,7 @@ $$
 $$
 </div>
 
-Only the fluctuating vorticity $\omega$ requires boundary closure. Rather than prescribing $\omega|_{z=0,1}$, the solid walls require the streamfunction to satisfy impermeability $\psi|_{z=0,1}=0$ (built into $\psi = K\omega$) together with the homogeneous Neumann trace enforcing tangential no-slip:
+The mean flow uses the one-dimensional heat semigroup and $S_{\bar u}$. For vorticity, $\psi=K\omega$ already gives $\psi|_{\partial D}=0$ and hence $w|_{\partial D}=0$. Since $\bar u|_{\partial D}=0$, tangential no slip also requires
 
 <div id="en-eq-2-6" markdown="1">
 $$
@@ -612,20 +1180,27 @@ $$
 $$
 </div>
 
-By parabolic potential theory, the end-of-step fluctuating vorticity decomposes uniquely into a homogeneous-wall volume forced component $\omega_{\text{vol}}^{n+1}$ plus a short-time thermal double-layer potential (Thermal DLP) $\mathcal{R}_h\boldsymbol{\mu}$ generated by unknown wall densities $\boldsymbol{\mu} = (\mu_{\text{bot}}, \mu_{\text{top}})^\top$:
+Define the inward normal trace $\mathcal C\psi=(\psi_z|_0,-\psi_z|_1)^\top$. Equation (2.6) constrains $\mathcal CK\omega$. On the wall $w_x=0$ but $u_z$ is unknown, so zero vorticity cannot be prescribed for the heat equation.
+
+### 2.5 From the volume solution to wall closure {#en-sec-2-5}
+
+First advance vorticity with zero wall data to obtain $\omega_{\mathrm{vol}}^{n+1}$. The missing contribution solves a heat equation with zero initial data and no volume forcing. Let $\mathcal G_d$ be the homogeneous Dirichlet heat kernel, $\nu_\eta$ the outward source normal, $z_{\mathrm{bot}}=0$ and $z_{\mathrm{top}}=1$. With the double-layer density $\boldsymbol\mu$ defined using this outward derivative,
 
 <div id="en-eq-2-7" markdown="1">
 $$
 \begin{aligned}
-\omega(x,z,t_{n+1}) &= \omega_{\text{vol}}^{n+1}(x,z) + (\mathcal{R}_h\boldsymbol{\mu})(x,z), \\[4pt]
-\omega_{\text{vol}}^{n+1} &:= H_{\mathrm{Pr}}(h)\omega(t_n) + \int_0^h H_{\mathrm{Pr}}(h-\tau)\,S_\omega(t_n+\tau)\,d\tau, \\[4pt]
-(\mathcal{R}_h\boldsymbol{\mu})(x,z) &:= \mathrm{Pr}\int_0^h \sum_{w\in\{\text{bot},\text{top}\}} \int_0^1 \frac{\partial \mathcal{G}_{\mathrm{Pr}}(x-y, z, z_w;\, h-\tau)}{\partial\nu_\eta}\,\mu_w(y,\tau)\,dy\,d\tau,
+\omega^{n+1}&=\omega_{\mathrm{vol}}^{n+1}+\mathcal R_h\boldsymbol\mu,\\
+\omega_{\mathrm{vol}}^{n+1}
+ &=H_d(h)\omega^n+\int_0^hH_d(h-\tau)S_\omega(t_n+\tau)\,d\tau,\\
+(\mathcal R_h\boldsymbol\mu)(x,z)
+ &=d\int_0^h\sum_{j\in\{\mathrm{bot},\mathrm{top}\}}\int_0^1
+ \partial_{\nu_\eta}\mathcal G_d(x-y,z,z_j;h-\tau)\,\mu_j(y,\tau)\,dy\,d\tau .
 \end{aligned}
 \tag{2.7}
 $$
 </div>
 
-where $\mathcal{G}_{\mathrm{Pr}}$ is the homogeneous Dirichlet channel heat Green's function and $\partial/\partial\nu_\eta$ is the outward wall normal derivative. Defining the inward normal-derivative trace $\mathcal{C}\psi := (\partial_z\psi|_{z=0},\, -\partial_z\psi|_{z=1})^\top$, applying $\psi^{n+1} = K\omega^{n+1}$ to (2.7), and enforcing $\mathcal{C}\psi^{n+1} = \boldsymbol{0}$ yields the 1D boundary closure equation for $\boldsymbol{\mu}$:
+Imposing (2.6) at the end of the step gives
 
 <div id="en-eq-2-8" markdown="1">
 $$
@@ -634,113 +1209,662 @@ $$
 $$
 </div>
 
-## 3. Quadtree Discretization and Incompressible Adaptations {#en-sec-3}
+### 2.6 Sign of the density and the physical trace {#en-sec-2-6}
 
-The domain uses a periodic 2:1 balanced quadtree $\mathcal{T}$. Each leaf of width $h_b=2^{-\ell_b}$ carries a tensor polynomial in $\mathbb Q_7$ at $8\times8$ first-kind Chebyshev roots. Quadratic transport uses $16\times16$ oversampling. Two-dimensional evolution takes place on the tree, with a separate observation grid used only for error evaluation. Subscript $h$ denotes discrete operators.
+Write $\gamma$ for restriction to both walls and $g(\tau)=\gamma\omega(t_n+\tau)$. In Green's formula the boundary term is $d(\mathcal G_d\partial_\nu\omega-\omega\partial_\nu\mathcal G_d)$. The first term vanishes on the wall, so $\boldsymbol\mu=-g$ in (2.7). In what follows we use the positive kernel $-d\,\partial_{\nu_\eta}\mathcal G_d$ as in the implementation, with $R_hg=\mathcal R_h(-g)$.
 
-Initial refinement checks the oversampled field, center, corners and nine probes around each Gaussian, together with bounds on envelope width, frequency and vertical power. A nonzero wall load also requires a normal node inside the diffusion length. Unresolved data at the level limit trigger an error. Dynamic refinement monitors modal tails and source truncation. Coarsening projects four children in physical $L^2$ and checks the loss on the original nodes. Separate tests cover volume vorticity, temperature, historical loads, mean profiles and both wall histories, so a large field cannot mask a small one.
+At distance $r$ from the emitting wall and lag $a>0$, the source and its reflection add after differentiation. The normal factor is
 
-The volume heat step in `rb_vs_heat` and `rb_compact_heat` uses tree Gaussian convolution and a correction for the second normal derivative. For diffusivity $d$ and step $h$, the correction includes horizontal periodic copies and odd normal images inside radius $6.8\sqrt{4dh}$. If $z$ is the distance to the source wall, the normal distances are $2j+z$ and $2(j+1)-z$ with opposite signs. The wall-vorticity double layer separately requires $6.8\sqrt{4\mathrm{Pr}h}<1$.
+$$
+L(r,a)=\frac{r\,e^{-r^2/(4da)}}{\sqrt{4\pi d}\,a^{3/2}},\qquad
+\int_0^h L(r,a)\,da=\operatorname{erfc}\!\left(\frac{r}{\sqrt{4dh}}\right).
+$$
 
-- **Channel Poisson solver `MOI-FMM` ($K_h$)**: projects leaf $\mathbb{Q}_7$ sources onto the 36-term total-degree-7 space $\mathbb{P}_7$ via local $64\times 64$ mass-orthogonal projection and solves $-\Delta\psi = f$ with horizontal periodicity and $\psi|_{z=0,1}=0$. Only two entry points are used: full-tree evaluation `moi_fmm_apply`, which returns $\psi_h$ on all leaves, and dual-masked sparse evaluation `moi_fmm_apply_sparse`, which aggregates multipoles solely from active source leaves and evaluates potentials solely on active target leaves.
+As $r\downarrow0$ the integral tends to 1. The interior trace for continuous data is therefore $\gamma R_hg=g(h)$, with no additional jump factor. A full wall history now determines the final vorticity. Does no slip at the endpoint determine that history?
 
-Beyond standard scalar heat transport on a quadtree, the incompressible channel system (2.3)–(2.4) requires only two specialized adaptations.
+## 3. Wall Vorticity Closure and Approximation of the Time History {#en-sec-3}
 
-### 3.1 Strip-Free Horizontal-Mean Pairing {#en-sec-3-1}
+### 3.1 Why endpoint no slip leaves the history undetermined {#en-sec-3-1}
 
-Evaluating $\mathcal{Q}_x[\cdots]$ in $S_\omega$ and $\mathcal{M}_x(uw)$ in $S_{\bar{u}}$ requires horizontal integration $\bar{F}(z) = \int_0^1 F_h(x,z)\,dx$. On a locally refined quadtree, narrow plumes contain deep fine leaves while the far field at the same height $z$ is covered by large coarse leaves. Splitting every coarse leaf across the channel width would destroy 2D locality, whereas interpolating the piecewise degree-7 profile $\bar{F}(z)$ back into a single degree-7 polynomial on an unsplit coarse leaf introduces truncation error and breaks projection idempotence.
+Fix the volume forcing for the current update. In terms of the physical wall data, (2.8) reads
 
-Sorting the distinct vertical leaf endpoints defines intervals $I_s$ with eight root values each. An eight-point Fejér rule integrates each leaf horizontally. Restricting the resulting degree-seven polynomial to every covered interval yields $g_h=-\mathcal{M}_{x,h}F_h$. The peak interval count ranged from 20 to 33 across the six localized benchmarks.
+<div id="en-eq-3-1" markdown="1">
+$$
+\mathcal CK\omega_{\mathrm{vol}}^{n+1}=-\mathcal CKR_hg .
+\tag{3.1}
+$$
+</div>
 
-Storing every zero-horizontal-mean field as the pair $(F_h, g_h)$—an unmodified 2D leaf field $F_h$ plus its 1D segment correction $g_h$—provides two direct benefits:
+The left side specifies one function of $x$ on each wall. The unknown $g$ on the right also depends on the time $\tau$ within the step. Even prescribed endpoint vorticities leave freedom in the interior. Perturb only the lower wall by
 
-1. Repeating the same deterministic sum gave a maximum projection idempotence defect of 6.94e-18 over ten cases.
-2. The two-dimensional Poisson step acts on $F_h$. The one-dimensional correction satisfies $-b_h^{\prime\prime}=g_h$ with homogeneous Dirichlet data. It and $\overline\Psi_h(z)=\int_0^z\bar u_h(\zeta)d\zeta$ follow by integrating the piecewise polynomials.
+$$
+\delta g_0(y,\tau)=\tau(h-\tau)(a_0+a_1\tau+a_2\tau^2)\cos(2\pi y),
+\qquad \delta g_1=0 .
+$$
 
-### 3.2 Piecewise $C^1$ Hermite–Chebyshev Curl Reconstruction Across 2:1 Hanging Faces {#en-sec-3-2}
+Both endpoint values are unchanged. The heat and Poisson kernels are even and translation invariant in the horizontal direction, so the slip retains this single cosine mode. Setting its two wall amplitudes to zero imposes only two homogeneous linear constraints on three coefficients. A nonzero perturbation therefore exists with no effect on endpoint slip. We restrict the time dependence so that only one endpoint value $g_*$ remains unknown at each wall position.
 
-Given the composite streamfunction $\Psi_h = K_h F_h + b_h + \overline{\Psi}_h$, recovering velocity via $(u,w) = (\partial_z\Psi, -\partial_x\Psi)$ leaf-by-leaf would create mismatched tangential derivatives across 2:1 hanging faces $E = e_1 \cup e_2$ where one coarse leaf meets two fine leaves, causing normal velocity jumps $\boldsymbol{u}\cdot\boldsymbol{n} = -\partial_{\boldsymbol{\tau}}\Psi$.
+### 3.2 Slip generated by a start from rest {#en-sec-3-2}
 
-Each $\mathbb Q_7$ leaf polynomial can be expressed through vertex values, first and mixed derivatives, remaining trace and normal-derivative data on the edges, and interior degrees of freedom. Equal-level edges share traces. At a 2:1 interface the coarse degree-seven trace and its normal derivative restrict to both half edges. On a wall the streamfunction is constant and its normal derivative vanishes.
+Measure $t$ from the start of the flow. At rest $\omega^0=0$ and the advective terms vanish, so $F_0=S_\omega(0)=\mathrm{Ra}\,d\,\partial_x\theta_0$. Strong continuity of the heat semigroup and continuity of the forcing at zero give
 
-Because coarse and fine sides share the exact same continuously differentiable degree-7 streamfunction trace along every interface, differentiating the stitched streamfunction $\widetilde{\Psi}_{h,b} \in \mathbb{Q}_7(\Omega_b)$ locally via $\boldsymbol{u}_{h,b} = (\partial_z\widetilde{\Psi}_{h,b},\, -\partial_x\widetilde{\Psi}_{h,b})^\top$ simultaneously guarantees:
+$$
+\frac{\omega_{\mathrm{vol}}(t)}{t}
+=\int_0^1 H_d(t(1-v))S_\omega(tv)\,dv\longrightarrow F_0,
+\qquad
+\mathcal CK\omega_{\mathrm{vol}}(t)=tA_0+o(t),\quad A_0=\mathcal CKF_0 .
+$$
 
-1. Pointwise algebraic incompressibility $\nabla\cdot\boldsymbol{u}_{h,b} = \partial_{xz}\widetilde{\Psi}_{h,b} - \partial_{zx}\widetilde{\Psi}_{h,b} \equiv 0$ at all quadrature points inside every leaf;
-2. Normal velocity is continuous across conforming and 2:1 interfaces. The largest measured jump bound over all tested hanging segments was 6.21e-12.
-3. Exact wall no-slip and impermeability $u_h|_{z=0,1} = w_h|_{z=0,1} = 0$.
+The pair of functions $A_0$ measures the initial slip rate. To evaluate the contribution of a thin vorticity layer to the same order, let $Eq$ be the periodic harmonic extension of smooth wall data $q$, with $\Delta Eq=0$ and $\gamma Eq=q$. Green's identity for $\psi=Kf$ gives
 
-## 4. 1D Wall No-Slip Closure, Split Preconditioning, and Step Pipeline {#en-sec-4}
+<div id="en-eq-3-2" markdown="1">
+$$
+\langle q,\mathcal CKf\rangle_{\partial D}
+=-\int_{\partial D} q\,\partial_\nu\psi\,dS
+=\int_D(Eq)f\,dX .
+\tag{3.2}
+$$
+</div>
 
-### 4.1 Physical Locality and Fast Iterative Architecture {#en-sec-4-1}
+Near wall $j$, $Eq=q_j+O(r)$ and horizontal heat convolution changes smooth $q_j$ by $O(a)$. The normal kernel of Section 2.6 satisfies
 
-$\mathcal R_h$ in (2.7) uses the outward source normal. The implementation and Figs. 1 and 2 use the positive heat kernel $-\mathrm{Pr}\,\partial_{\nu_\eta}\mathcal G_{\mathrm{Pr}}$ and wall vorticity $g=-\mu$. This wall field is distinct from the one-dimensional correction $g_h(z)$. The known temporal history enters $\omega_{\mathrm{known},h}$. Let $R_h$ denote the discrete response to the unknown end-of-step wall density in panel coordinates $\boldsymbol x$. The closure becomes
+$$
+\int_0^\infty L(r,a)\,dr=\sqrt{\frac d{\pi a}},
+\qquad \int_0^\infty rL(r,a)\,dr=d .
+$$
 
-$$A_h\boldsymbol x=-C_h K_h\omega_{\mathrm{known},h},\qquad A_h=C_h K_h R_h.$$
+The first integral supplies the leading kernel, while the second bounds the error from the harmonic extension. Other vertical images are exponentially small. For $g$ continuous from zero, the resulting Abel integral in the weak sense of (3.2) is
 
-Set $\sigma_h=\sqrt{4\mathrm{Pr}\,h}$. The heat double layer deposits vorticity only inside the cutoff band. At $6.8\sigma_h$ the Gaussian factor is about $8.3\times10^{-21}$. Each GMRES product $C_h K_h R_h z$ uses a near-wall source mask and a wall target mask. The known right-hand side uses all sources and wall targets. One full solve after convergence supplies an independent residual check and the velocity reconstruction.
+<div id="en-eq-3-3" markdown="1">
+$$
+\mathcal CKR_tg=\sqrt{\frac d\pi}\int_0^t\frac{g(\tau)}{\sqrt{t-\tau}}\,d\tau+o(t).
+\tag{3.3}
+$$
+</div>
 
-![Figure 1: One update and a schematic 2:1 balanced tree.](../../../assets/tree-vs/figures/fig01_workflow_en.svg){width="10000" height="4860"}
+### 3.3 Computing the square-root coefficient $B$ {#en-sec-3-3}
 
-### 4.2 Orthonormal 1D Wall-Panel Basis and Desingularized Thermal DLP $R_h$ {#en-sec-4-2}
+A leading term $\beta t^\alpha$ in $g(t)$ contributes at order $t^{\alpha+1/2}$ in (3.3). Cancellation of a nonzero component of $tA_0$ requires $\alpha=1/2$. Since $\int_0^1\sqrt{v/(1-v)}\,dv=\pi/2$, matching coefficients gives
 
-Extracting the $N_{\text{bot}}$ leaves touching $z=0$ and $N_{\text{top}}$ leaves touching $z=1$, ordered by increasing $x$, defines $N_{\text{wall}} = N_{\text{bot}} + N_{\text{top}}$ 1D wall panels that directly reuse each leaf's $8$ horizontal Chebyshev root nodes.
+<div id="en-eq-3-4" markdown="1">
+$$
+A_0+\frac{\sqrt{\pi d}}2\beta=0,\qquad
+\boxed{B=\sqrt h\,\beta=-2\sqrt{\frac h{\pi d}}\,\mathcal CKF_0 .}
+\tag{3.4}
+$$
+</div>
 
-A Cholesky factorization of the physical mass matrix orthonormalizes the eight panel coordinates. Fluctuating vorticity has zero mean on each wall. Two Householder reflections remove the constant directions, leaving $8N_{\mathrm{wall}}-2$ coordinates. Restricting the inward derivative of the streamfunction to the wall and projecting onto these coordinates defines $C_h$.
+For a fixed step size, solve one Poisson problem with the initial torque $F_0$, take inward derivatives on both walls and apply the factor in (3.4). The initial streamfunction itself is zero and would lose the entire startup term. Components with $A_0=0$ have $B=0$.
 
-The wall density has a leading $\sqrt t$ term at rest. For normalized within-step time $s$, the four columns of the double-layer table carry $1-s$, $s$, $s(s-1)/2$ and $\sqrt{s}-s$. The second column multiplies the unknown endpoint density. The remaining columns contribute to the right-hand side.
+For example, with $\theta_0=A_T\sin(\pi z)\cos(2\pi(x-x_0))$, one has $KF_0=F_0/(5\pi^2)$. Both inward derivatives have the same sign, giving $B=(4/5)A_T\mathrm{Ra}\sqrt{dh/\pi}\sin(2\pi(x-x_0))$ on both walls. This mode checks the upper-wall sign and the $\sqrt h$ scaling.
 
-With $a=\Delta z/\sigma_h$, the substitution $\eta=a\cosh t$ yields a common horizontal Gaussian width $\rho(t)=\sigma_h/\cosh t$ at all eight heights. Stage 4 subdivides the transformed interval and applies a 17-point Clenshaw–Curtis rule on each part. Tables are reused by relative geometry.
+### 3.4 Exact startup shape and midpoint matching on later steps {#en-sec-3-4}
 
-### 4.3 Real-Space Split Right Preconditioner and History-Defect Warm-Started GMRES {#en-sec-4-3}
+Set $s=\tau/h\in[0,1]$, with known left endpoint $g^n$ and unknown right endpoint $g_*$. The leading term on this step is $B\sqrt{n+s}$. Subtract it, interpolate the remainder linearly at the endpoints, then restore it to obtain
 
-To solve $A_h \boldsymbol{x}^{(n)} = \boldsymbol{b}^{(n)}$ ($\boldsymbol{b}^{(n)} = -C_h K_h \omega_{\text{known},h}^{n+1}$), the exact residual operator $A_h$ is separated strictly from the real-space right preconditioner $P_h \approx A_h$:
+<div id="en-eq-3-5" markdown="1">
+$$
+\begin{aligned}
+p_n(s)&=(1-s)(g^n-B\sqrt n)+s(g_*-B\sqrt{n+1})+B\sqrt{n+s}\\
+&=(1-s)g^n+s g_*+B\rho_n(s),\\
+\rho_n(s)&=\sqrt{n+s}-(1-s)\sqrt n-s\sqrt{n+1}.
+\end{aligned}
+\tag{3.5}
+$$
+</div>
 
-- **Periodic-strip kernel polynomial expansion**: the inward wall-normal derivative of $K = (-\Delta_D)^{-1}$ equals the analytical periodic-strip Poisson boundary kernel $K_{\text{strip}}(d,\eta)$ on $[0,1)\times[0,1]$. Isolating its primary singular term $P(\eta) = \frac{1}{2}\sinh(2\pi\eta)/(\sinh^2(\pi\eta) + \sin^2(\pi d))$ leaves a shifted cross-wall image series that converges geometrically in $D = \sin^2(\pi d)$ with ratio $\le 1/\sinh^2(\pi) < 0.0075$, reaching double precision at degree 7 without inner-loop hyperbolic calls. Well-separated same-wall panel pairs (gap $> 2\times$ source radius) are evaluated via $6\text{--}28$-term complex cotangent harmonic moments in a single matrix product, while near-field blocks are hashed by dyadic geometry.
+With $g^0=0$ the first step uses $\widetilde g_0=s g_*+B(\sqrt s-s)$ directly. The subtraction $-Bs$ removes the contribution already present in the endpoint line. Omitting it would give $g_*+B$ at $s=1$. For $g_*=B$ the full curve is exactly $B\sqrt s$.
 
-Same-wall blocks are assembled before hierarchical factorization. Blocks larger than 176 use ACA with three deterministic residual probes, tolerance $5\times10^{-11}$ and rank cap 64. Failed compression falls back to pivoted LU. If the clearance $\delta$ from heat support to the opposite wall is at least 0.16, cross-wall blocks use $r=\lceil31/\operatorname{asinh}(2\delta)\rceil$ interpolation points and a low-rank correction. A smaller gap triggers a dense two-wall factorization. Only the right preconditioner uses this compression. The discrete operator defines the final residual.
+For $n\ge1$, $\rho_n$ is smooth and vanishes at both ends. To reuse one curvature table on every later step, take $\phi_3(s)=s(s-1)/2$ and impose $c_n\phi_3(1/2)=\rho_n(1/2)$. This gives
 
-- **History-defect warm start**: exploiting temporal continuity of wall vorticity, right-preconditioned GMRES starts from
+<div id="en-eq-3-6" markdown="1">
+$$
+c_n=8\left(\frac{\sqrt n+\sqrt{n+1}}{2}-\sqrt{n+\tfrac12}\right),
+\qquad \widetilde g_n(s)=(1-s)g^n+s g_*+c_nB\phi_3(s).
+\tag{3.6}
+$$
+</div>
+
+Concavity gives $c_n<0$. Since $\phi_3$ is negative inside the interval, the correction raises the chord toward the square root. The three-point interpolation remainder gives $\rho_n-c_n\phi_3=O(n^{-5/2})$. This estimate concerns only the shape approximation and does not determine the temporal order of the full scheme.
+
+### 3.5 Four response tables and one unknown trace {#en-sec-3-5}
+
+For a spatial wall function $v$, define $R^{(i)}v=R_h[\phi_i(\tau/h)v]$. The four weights inside the heat integral are
+
+$$
+\phi_1=1-s,\quad \phi_2=s,\quad \phi_3=s(s-1)/2,\quad \phi_4=\sqrt s-s .
+$$
+
+Only the second table multiplies the unknown. Set $R_*=R^{(2)}$ and collect the other terms with the known vorticity. Equation (3.1) becomes
+
+<div id="en-eq-3-7" markdown="1">
+$$
+\begin{aligned}
+W_n&=\begin{cases}
+ R^{(4)}B,& n=0,\\
+ R^{(1)}g^n+c_nR^{(3)}B,& n\ge1 ,
+\end{cases}
+&\omega_{\mathrm{known}}&=\omega_{\mathrm{vol}}^{n+1}+W_n,\\
+\mathcal CKR_*g_*&=-\mathcal CK\omega_{\mathrm{known}},
+&\omega^{n+1}&=\omega_{\mathrm{known}}+R_*g_* .
+\end{aligned}
+\tag{3.7}
+$$
+</div>
+
+### 3.6 Uniqueness after restricting the history {#en-sec-3-6}
+
+For fixed step size and known data, two candidate histories differ by $(\tau/h)v$. Subtract $(\tau/h)Ev$ from the corresponding heat response. The remainder has zero boundary and initial values and forcing $-Ev/h$, so
+
+$$
+R_*v=\left(I-\frac1h\int_0^h H_d(a)\,da\right)Ev .
+$$
+
+By (3.2) and the lowest eigenvalue $\pi^2$ of $A$, every $v\ne0$ satisfies
+
+<div id="en-eq-3-8" markdown="1">
+$$
+\langle v,\mathcal CKR_*v\rangle_{\partial D}
+\ge\left(1-\frac{1-e^{-d\pi^2h}}{d\pi^2h}\right)\|Ev\|_{L^2(D)}^2>0 .
+\tag{3.8}
+$$
+</div>
+
+Thus a solution of (3.7), if it exists, has a unique trace in continuous space. Panel quadrature, leaf projection and truncation enter the spatial discretization, so (3.8) does not establish symmetry or positive definiteness of the final matrix. We next construct the volume update for the right side and the wall response for the left.
+
+## 4. Third-Order Volume Integration and Near-Wall Correction {#en-sec-4}
+
+### 4.1 Two positive diffusion lags {#en-sec-4-1}
+
+Let $q$ denote the volume update of $\theta$, $\omega$ or $\bar u$, with diffusivity $\kappa=1,d,d$, respectively. Apply the two-node left Radau rule to the Duhamel integral. With the first node fixed at zero, matching moments through degree two gives $c=2/3$ and weights $1/4,3/4$. Combining terms with equal lag and writing $S_{q,c}\approx S_q(t_n+ch)$ yields
 
 <div id="en-eq-4-1" markdown="1">
 $$
-\boldsymbol{x}_0^{(n)} := P_n^{-1}\boldsymbol{b}^{(n)} + \Pi_{n\leftarrow n-1}\Big(\boldsymbol{x}^{(n-1)} - P_{n-1}^{-1}\boldsymbol{b}^{(n-1)}\Big),
+V_q=H_\kappa(h)\left(q^n+\tfrac h4 S_{q,n}\right)
++\tfrac{3h}{4}H_\kappa(h/3)S_{q,c}.
 \tag{4.1}
 $$
 </div>
 
-The history correction in (4.1) transfers by physical panel projection followed by removal of the constant on each wall. A zero right-hand side bypasses the warm start and Krylov steps. For a nonzero right-hand side the recurrence must satisfy $|g_{k+1}|\le2\times10^{-13}\|b\|_2$, including at the iteration limit. An independent projected trace check follows the full-tree solve.
+Both heat propagations have positive lags. Uniform bounds on the first three time derivatives of the integrand give a local quadrature error of $O(h^4)$. An $O(h^3)$ error in the stage source also contributes $O(h^4)$ after multiplication by the step size. Uniformity can fail near a wall.
 
-The independent full-tree check precedes velocity reconstruction. It rejects a projected trace norm $e>2\times10^{-8}\|b\|_2+10^{-13}$. On nonzero benchmark right-hand sides, the maximum recomputed ratio $e/\|b\|_2$ was 5.37e-13. The GMRES stopping test applies to the rotated least-squares residual.
+### 4.2 Prediction and correction of the three sources {#en-sec-4-2}
 
-The last `staggered_triple` frame contains 148 bottom panels and 77 top panels. Of the 853 leaves, 506 enter the source mask and 225 the target mask. The largest Stage 4 iteration count per closure was 2 across the seven ablation cases.
+Separate the buoyancy torque and set $L=(S_\theta,-\mathcal Q_x(\boldsymbol u\cdot\nabla\zeta),S_{\bar u})$. Prediction at $s=2/3$ uses present and earlier sources. Once wall closure and velocity recovery give the trial endpoint source $L_{\mathrm{trial}}$, correction interpolates through that endpoint. All components use the same coefficients.
 
-![Figure 2: Wall traces and panel ends for the triple plume. Right, final leaf counts and iteration shares with total closures above each bar.](../../../assets/tree-vs/figures/fig02_wall_closure_mechanics_en.svg){width="8708" height="4976"}
+| Start | Predictor $L_c$ | Corrector $L_c$ |
+| --- | --- | --- |
+| $n=0$ | $L_0$ | $(L_0+2L_{\mathrm{trial}})/3$ |
+| $n=1$ | $(5L_1-2L_0)/3$ | $[5(L_1+L_{\mathrm{trial}})-L_0]/9$ |
+| $n\ge2$ | $(20L_n-16L_{n-1}+5L_{n-2})/9$ | $[5(L_n+L_{\mathrm{trial}})-L_{n-1}]/9$ |
 
-### 4.4 Single-Step Time-Marching Pipeline and Complexity Ledger {#en-sec-4-4}
+Horizontally varying cases use at least one Picard correction in each of the first two steps. Each pass holds the starting fields and wall history fixed and repeats the step with the latest trial source. Only the final pass enters the time history.
 
-For a smooth integrand, the two-node left Radau rule has local quadrature error $O(h^4)$. Its nodes are $0,2/3$ and its weights are $1/4,3/4$. Grouping the left-end load with the initial value gives
+### 4.3 Stage temperature for the buoyancy torque {#en-sec-4-3}
+
+Horizontal temperature gradients in a narrow plume may diffuse appreciably within a step. The absolute extrapolation weights sum to $41/9$, and the torque multiplies gradient errors by $\mathrm{Ra}\,d$. We integrate over $[0,2h/3]$ by the midpoint rule, using the average of the two endpoint sources at its midpoint,
 
 <div id="en-eq-4-2" markdown="1">
 $$
-q^{n+1} = H_d(h)\!\left(q^n + \frac{h}{4}g(t_n)\right) + \frac{3h}{4}\,H_d\!\left(\frac{h}{3}\right)g\!\left(t_n + \frac{2}{3}h\right).
+\theta_c=H_1(2h/3)\theta^n+
+\frac{2h}{3}H_1(h/3)\frac{S_{\theta,n}+S_{\theta,c}}2,\qquad
+S_{\omega,c}=L_{\omega,c}+\mathrm{Ra}\,d\,\partial_x\theta_c.
 \tag{4.2}
 $$
 </div>
 
-Transport loads are extrapolated to $2h/3$, while buoyancy uses a thermal substep evaluated there. The first two horizontally varying steps include at least one correction. Calls per accepted step therefore depend on corrections and changes of mesh.
+The quadrature point is at $h/3$, whereas $\theta_c$ is the value at $2h/3$. Its trace is set to zero before horizontal differentiation. Smooth data give an $O(h^3)$ stage temperature error. The torque also requires corresponding derivative accuracy. Equation (4.1) advances the final temperature independently.
 
-| Work | Call count | Implementation |
+### 4.4 Near-wall quadrature error from odd extension {#en-sec-4-4}
+
+Even exact heat convolutions leave a near-wall quadrature error in (4.1). Let $y$ be the inward normal coordinate and let $S$ vanish on the wall. Odd Dirichlet extension replaces $y^2 S_{rr}/2$ by $y|y|S_{rr}/2$. Their difference on the negative half-line is $-y^2S_{rr}$. At wall distance $r$, its convolution is $-\kappa W(a)J(a)$, where
+
+$$
+\begin{aligned}
+I_m(\xi)&=\frac{2}{\sqrt\pi\,m!}\int_\xi^\infty(v-\xi)^m e^{-v^2}\,dv,
+& W(a)&=4aI_2\!\left(\frac{r}{\sqrt{4\kappa a}}\right),\\
+J(a)&=H^x_\kappa(a)\big[S_{rr}(\cdot,0,t_{n+1}-a)\big] .
+\end{aligned}
+$$
+
+Here $H_\kappa^x$ diffuses only along the periodic direction. On the wall $w_z=-u_x=0$, whereas $w_{zz}=-u_{xz}$ need not vanish. Taking two normal derivatives of the sources in (2.4) leaves the following terms on either wall $\Gamma$,
+
+$$
+\begin{aligned}
+S_{\theta,zz}|_\Gamma&=[(1-\theta_z)w_{zz}-2u_z\theta_{xz}]_\Gamma,\\
+S_{\omega,zz}|_\Gamma&=\mathcal Q_x[-u_{zz}\zeta_x-2u_z\zeta_{xz}-w_{zz}\zeta_z
++\mathrm{Ra}\,d\,\theta_{xzz}]_\Gamma .
+\end{aligned}
+$$
+
+The implementation estimates the second normal derivative from each stage source before tangential diffusion. To limit roundoff on fine leaves, the eight-point differentiation uses a physical span of $\max\{h_b,\min(1/2,2\sqrt{4\kappa h})\}$, where $h_b$ is the wall leaf width.
+
+Set $\mathcal E[f]=\int_0^h f(a)\,da-h[f(h)+3f(h/3)]/4$, $D_0=\kappa\mathcal E[W]$ and $D_1=\kappa\mathcal E[aW]/h$. Linear interpolation of $J$ at $h,h/3$ gives the additive correction
+
+<div id="en-eq-4-3" markdown="1">
+$$
+\delta q=\left(\tfrac12D_0-\tfrac32D_1\right)J(h)
+-\tfrac32(D_0-D_1)J(h/3).
+\tag{4.3}
+$$
+</div>
+
+With $U_m(a)=(4a)^m I_{2m}(r/\sqrt{4\kappa a})$, the moments are $\int_0^h W\,da=U_2(h)$ and $\int_0^h aW\,da=hU_2(h)-U_3(h)$. For each wall sum positive and negative images at distances $2j+r$ and $2(j+1)-r$, respectively, for $j\ge0$, up to $6.8\sqrt{4\kappa h}$. This gives $\theta^{n+1}=V_\theta+\delta\theta$ and $\omega_{\mathrm{vol}}^{n+1}=V_\omega+\delta\omega$. The stage temperature in (4.2) receives no such correction. The volume solution in (3.7) is now specified, leaving the wall vorticity to determine.
+
+## 5. Incompressible Discretization on an Adaptive Quadtree {#en-sec-5}
+
+### 5.1 Polynomial spaces for heat and Poisson solves {#en-sec-5-1}
+
+Each leaf $b$ of side $h_b$ in the 2:1 balanced quadtree $\mathcal T$ maps to $[-1,1]^2$ using half-width $a_b=h_b/2$. Eight Chebyshev roots per direction define cardinal polynomials $\ell_i$. Heat propagation uses $\mathbb Q_7$, of degree at most seven in each variable. Poisson sources use the 36 modes of total degree at most seven in $\mathbb P_7$. Let $V$ evaluate those modes on the 64 nodes, $M_{ij}=\tfrac12\int_{-1}^1\ell_i\ell_j\,d\xi$ and $W=M\otimes M$. The coefficients and nodal values of the physical $L^2$ projection are
+
+<div id="en-eq-5-1" markdown="1">
+$$
+Q=(V^\top W V)^{-1}V^\top W,\qquad c=Qf,\qquad \Pi_7 f=Vc .
+\tag{5.1}
+$$
+</div>
+
+This projection preserves the horizontal integral of each leaf at every height. The error integral $e(z)=\int_b(f-\Pi_7f)\,dx$ is itself a vertical polynomial of degree at most seven and hence an admissible test function. Orthogonality gives $\int e(z)^2\,dz=0$. Both interfaces can therefore use the same horizontal mean.
+
+### 5.2 Zero-mean projection without strip alignment {#en-sec-5-2}
+
+Consider a coarse leaf facing two smaller leaves across its right edge. The right-hand contribution to the horizontal integral can be a different seventh-degree polynomial above and below the split. Interpolating this mean back into the single coarse polynomial leaves a residual on taking the mean again.
+
+Sort the distinct vertical endpoints of all leaves into $S$ intervals $I_s$. Eight-point Fejér quadrature gives the horizontal integral polynomial of each leaf. Restrict it to each covered interval and sum there. Store the two-dimensional vorticity representative $F$ and a separate correction $\chi$ at the eight roots of each interval,
+
+<div id="en-eq-5-2" markdown="1">
+$$
+\chi=-\mathcal M_{x,h}F,\qquad
+\omega_h=F+\chi,\qquad
+\zeta_h=F+\chi-\bar u_h' .
+\tag{5.2}
+$$
+</div>
+
+The projection leaves $F$ intact. The worst idempotence defect over ten benchmarks is 6.94e-18. Peak interval counts range from 20 to 33 in the six local cases. Homogeneous heat propagation preserves horizontal constants, so $\mathcal Q_xH_d\mathcal Q_x=\mathcal Q_xH_d$ in continuous space. The volume update can propagate representatives and remove the mean after combining contributions. Nonlinear evaluation needs $\partial_z\zeta_h=F_z+\chi'-\bar u_h''$, since multiplication by $w$ generates horizontal fluctuations even from one-dimensional terms.
+
+### 5.3 Mean flow and the streamfunction correction {#en-sec-5-3}
+
+The mean flow advances on the same intervals. Let $p_\sigma(y)=e^{-y^2/\sigma^2}/(\sqrt\pi\sigma)$ and let $\ell_{sk}$ denote a cardinal function on interval $s$. Preassemble an $8S\times8S$ matrix for each lag $\lambda=h,h/3$ with $\sigma=\sqrt{4d\lambda}$,
+
+$$
+G_{\lambda;i,sk}=\sum_{j=-J}^{J}\int_{I_s}
+[p_\sigma(z_i+2j-y)-p_\sigma(-z_i+2j-y)]\ell_{sk}(y)\,dy,\quad
+J=\lfloor(2+6.8\sigma)/2\rfloor .
+$$
+
+Use these matrices in (4.1) and remove the endpoint residuals. In recovering the total streamfunction the two-dimensional Poisson inverse acts on $F$ alone. Piecewise integration supplies the remaining terms,
+
+<div id="en-eq-5-3" markdown="1">
+$$
+-b_h''=\chi,\quad b_h(0)=b_h(1)=0,\qquad
+\Psi_h=K_h F+b_h(z)+\int_0^z\bar u_h(y)\,dy .
+\tag{5.3}
+$$
+</div>
+
+The two wall constants are 0 and $\int_0^1\bar u_h\,dz$. Their difference is precisely the flux retained in Section 2.2.
+
+### 5.4 Velocity from a piecewise $C^1$ streamfunction {#en-sec-5-4}
+
+Independent curls enforce divergence freedom inside each leaf. Normal velocity across a face depends on the tangential derivative of the streamfunction, so separate traces can produce a flux jump. To share a single polynomial along the face, use six Lobatto values and two endpoint derivatives per direction, retaining 64 tensor degrees of freedom.
+
+A designated owner supplies each conforming face and corner. At a 2:1 interface, convert coarse derivatives to physical units, restrict the coarse trace and its normal derivative to the two half-faces, then rescale derivatives by the fine half-width. Preserve the constants in (5.3) and impose zero normal derivative on the plates. With $(u_h,w_h)=(\partial_z\widetilde\Psi_h,-\partial_x\widetilde\Psi_h)$, mixed derivatives cancel and the normal velocity is continuous across faces. The largest measured bound on the hanging-face normal jump is 6.21e-12.
+
+### 5.5 Nonlinear products and wall traces {#en-sec-5-5}
+
+Evaluate products on $16\times16$ nodes and differentiate before truncating to degree seven. Products of two degree-seven polynomials have degree at most fourteen per direction. Early truncation loses low modes of their derivatives. Evaluate $\chi'$ and $\bar u_h''$ by interval when a leaf spans several $I_s$. For the mean source, horizontal integration of $uw$ contributes $h_b$ and physical differentiation contributes $2/h_b$, giving a factor $-2$ on the reference differentiation matrix.
+
+For temperature and volume sources requiring zero trace, let $r_\lambda$ be the residual at reference endpoint $\eta=\lambda=\pm1$. Subtracting $r_\lambda[T_6(\eta)+\lambda T_7(\eta)]/2$ removes this residual while preserving the other endpoint. The closed vorticity retains its physical wall data.
+
+## 6. Desingularization and Fast Evaluation of the Heat Double Layer {#en-sec-6-dlp}
+
+### 6.1 From wall history to near-wall leaves {#en-sec-6-1}
+
+Each wall leaf supplies one panel with its eight horizontal roots. For density $v$ on a source panel $\alpha$ of width $w_\alpha$, write $I_\alpha(x,\rho;v)=\int_\alpha p_\rho(x-y)v(y)\,dy$. Let $\delta$ be the distance to the source wall, $\lambda=h-\tau$, $\rho=\sqrt{4d\lambda}$ and $\sigma=\sqrt{4dh}$. For each horizontal image, the nearest vertical image of response $i$ in (3.7) contributes
+
+<div id="en-eq-6-1" markdown="1">
+$$
+\int_0^h L(\delta,\lambda)\,\phi_i(1-\lambda/h)\, I_\alpha(x,\rho;v)\,d\lambda .
+\tag{6.1}
+$$
+</div>
+
+The normal kernel peaks at $\lambda=\delta^2/(6d)$, tending to zero with the wall distance. Fixed time nodes miss this narrowing peak. The short-time implementation requires $6.8\sigma<1$ and tests the three horizontal images $-1,0,1$ independently for each wall. The normal tail is controlled by $\operatorname{erfc}(\delta/\sigma)$. The value $e^{-6.8^2}\approx8.3\times10^{-21}$ describes only the Gaussian factor at the cutoff.
+
+### 6.2 Two changes of variable and reuse of the horizontal convolution {#en-sec-6-2}
+
+Put $a=\delta/\sigma$ and $\eta=\delta/\sqrt{4d\lambda}$. After reversing the limits, $L\,d\lambda$ becomes $(2/\sqrt\pi)e^{-\eta^2}\,d\eta$ with lower limit $a$. The horizontal width $\delta/\eta$ still depends on height. Setting $\eta=a\cosh t$ gives $\lambda=h/\cosh^2t$, $s=\tanh^2t$ and
+
+<div id="en-eq-6-2" markdown="1">
+$$
+\frac{2}{\sqrt\pi}\int_0^\infty
+a\sinh t\,e^{-a^2\cosh^2t}\,\phi_i(\tanh^2t)\,
+I_\alpha(x,\sigma/\cosh t;v)\,dt .
+\tag{6.2}
+$$
+</div>
+
+The width $\rho=\sigma/\cosh t$ is now independent of height. At each $t$ a single $8\times8$ matrix between eight horizontal targets and eight source basis functions serves all eight heights and four time shapes. The startup weight becomes $\tanh t-\tanh^2t$.
+
+### 6.3 Horizontal Gaussian moments and composite quadrature {#en-sec-6-3}
+
+For panel center $c_\alpha$, set $Y=2(x-c_\alpha)/w_\alpha$, $q=2\rho/w_\alpha$ and $G(\xi)=p_q(\xi-Y)$. For narrow kernels $q\le0.84$ evaluate $M_j=\int_{-1}^1T_jG\,d\xi$. With $a_\pm=(\pm1-Y)/q$ and $E_\pm=e^{-a_\pm^2}/(2\sqrt\pi)$, the identity $\xi G=YG-q^2G'/2$ gives
+
+$$
+\begin{aligned}
+M_0&=[\operatorname{erfc}(a_-)-\operatorname{erfc}(a_+)]/2,\qquad M_1=YM_0+q(E_--E_+),\\
+M_{j+1}&=2YM_j-M_{j-1}+jq^2 V_j+2q[(-1)^j E_--E_+],\\
+V_0&=0,\quad V_1=M_0,\quad V_{j+1}=2M_j+V_{j-1},\qquad 1\le j\le6 .
+\end{aligned}
+$$
+
+Multiplying the moment row by the nodal-to-modal transform gives the cardinal integrals. Wider kernels use 25-point Clenshaw–Curtis quadrature. Let $b$ be a lower bound on the horizontal gap from target nodes to the panel divided by $\sigma$ and $a_{\min}$ the smallest $a$ in the box. Skip the block if $l=\sqrt{a_{\min}^2+b^2}\ge6.8$. Otherwise take $t_{\max}=\operatorname{arcosh}(6.8/l)$ and use 17-point Clenshaw–Curtis quadrature on each of $\lceil t_{\max}\rceil$ equal subintervals.
+
+### 6.4 Four panel-to-leaf response matrices {#en-sec-6-4}
+
+Applying (6.2) to the eight source cardinal functions gives four $64\times8$ matrices $D_{b\alpha}^{(i)}$. At fixed $\sigma$, the table key consists of the absolute horizontal center offset, box-center distance to the wall, leaf width and panel width. Horizontal reflection reverses both source and target horizontal indices. The upper wall reverses target heights. Section 2.6 already accounts for the normal signs, so scalar vorticity keeps its sign. Accumulating over panel-to-leaf links gives $W_n$ and $R_*g_*$ separately.
+
+## 7. Wall System and Dual-Mask Poisson Solves {#en-sec-7}
+
+### 7.1 Zero-mean coordinates on each wall {#en-sec-7-1}
+
+Order panels by increasing $x$ on each wall, giving $N_{\mathrm{wall}}=N_{\mathrm{bot}}+N_{\mathrm{top}}$ panels. Since $\omega$ has zero horizontal mean at every height, each wall has an independent integral constraint. With unequal widths, deleting two nodal entries would not enforce these constraints.
+
+Factor the mass matrix of Section 5.1 as $M=U^\top U$ and set $\mathsf B=\operatorname{diag}_\alpha(\sqrt{w_\alpha}U)$. Euclidean products now equal physical panel $L^2$ products. On each wall $c=\mathsf B\boldsymbol1$ is a unit vector. With $q=c+e_1$, the Householder reflection $J=I-2qq^\top/(q^\top q)$ sends $c$ to $-e_1$, so the first coordinate is the negative wall integral. Denote the two reflections together by $J$ and delete both first coordinates with $D_0$. Then
+
+<div id="en-eq-7-1" markdown="1">
+$$
+\mathsf T=D_0J\mathsf B,\qquad
+\mathsf E=\mathsf B^{-1}JD_0^\top,\qquad
+\mathsf T\mathsf E=I_m,\qquad m=8N_{\mathrm{wall}}-2 .
+\tag{7.1}
+$$
+</div>
+
+The map $\mathsf E x$ restores panel values, and $\mathsf E\mathsf T$ removes the physical mean on each wall. The transformation $\mathsf B$ is distinct from the startup coefficient $B$ in (3.4).
+
+### 7.2 Wall derivatives and the closure residual {#en-sec-7-2}
+
+Take $\epsilon=-1,1$ at the lower and upper walls, respectively. Extract the inward derivative directly from the Poisson solution on each touching leaf and project by (7.1),
+
+$$
+v_{\alpha i}=-\epsilon\,\frac{2}{w_\alpha}
+\sum_{k=1}^8(\Psi_{ik}-\Psi_{11})\ell_k'(\epsilon),\qquad C_h\Psi=\mathsf T v .
+$$
+
+Subtracting a constant leaves the derivative unchanged. Derivatives of the one-dimensional terms in (5.3) are constant on each wall and vanish under $\mathsf T$. Iteration therefore needs only the two-dimensional representative. Let $F_{\mathrm{known}}$ contain the volume update plus the known wall response, and let $R_{*,h}x$ apply the second table to $\mathsf E x$. The map $K_h$ includes projection (5.1) and MOI-FMM evaluation. Thus
+
+<div id="en-eq-7-2" markdown="1">
+$$
+A_hx=b,\qquad A_h=C_hK_hR_{*,h},\qquad b=-C_hK_hF_{\mathrm{known}},
+\qquad b-A_hx=-C_hK_h(F_{\mathrm{known}}+R_{*,h}x).
+\tag{7.2}
+$$
+</div>
+
+The residual norm measures the projected slip of the combined field. Imposing the wall values of Section 5.4 before taking this trace would erase the quantity used to assess closure.
+
+### 7.3 Source and target sets for three Poisson calls {#en-sec-7-3}
+
+Let $\mathcal S$ contain the near-wall leaves reached by the heat double layer and $\mathcal W$ the target leaves touching a wall. The response $R_{*,h}x$ vanishes outside $\mathcal S$, and $C_h$ reads only $\mathcal W$.
+
+| Quantity | Poisson sources | Poisson targets | Purpose |
+| --- | --- | --- | --- |
+| $b$ | $\mathcal T$ | $\mathcal W$ | Slip from the known field |
+| $A_hx$ | $\mathcal S$ | $\mathcal W$ | Initial residual and Krylov products |
+| $K_h(F_{\mathrm{known}}+R_{*,h}x)$ | $\mathcal T$ | $\mathcal T$ | Independent check and velocity recovery |
+
+The two masks select sources and targets only. Every target receives the global Poisson contribution of all retained sources, including the opposite wall. In the last `staggered_triple` frame, 506 of 853 leaves are active sources. The 148 bottom and 77 top panels give 225 targets and $8\times225-2=1798$ unknowns. Forming $A_h$ column by column would still require 1798 dual-mask calls. The next section assembles an approximation from an analytic kernel, while (7.2) continues to define the residual.
+
+## 8. Periodic Strip Kernel and Fast Preconditioner Assembly {#en-sec-8}
+
+### 8.1 Combining the Poisson inverse and the wall derivative {#en-sec-8-1}
+
+By (3.2), the kernel of $\mathcal CK$ is the Poisson kernel for harmonic extension from the walls into the strip. Write $X=x-y$ for horizontal separation and $t$ for the distance from the source to the target wall. Periodizing the half-plane kernel $t/[\pi(X^2+t^2)]$ horizontally gives
+
+$$
+P(X,t)=\operatorname{Im}\cot\!\big(\pi(X-\mathrm i t)\big)
+=\frac{\sinh(2\pi t)}{2[\sinh^2(\pi t)+\sin^2(\pi X)]}.
+$$
+
+Adding signed vertical images with period two and imposing zero data on the opposite wall gives the strip kernel
+
+<div id="en-eq-8-1" markdown="1">
+$$
+K_{\mathrm{strip}}(X,t)=P(X,t)-t+
+\sum_{j=1}^{\infty}[P(X,2j+t)-P(X,2j-t)] .
+\tag{8.1}
+$$
+</div>
+
+At $t=1$ the principal term and the first $J$ pairs telescope to $P(X,2J+1)\to1$, explaining the subtraction of $t$. This also changes the horizontal mean from 1 to $1-t$. For a source $(y,z)$, use $t=z$ at the bottom and $t=1-z$ at the top.
+
+### 8.2 Principal term and smooth images {#en-sec-8-2}
+
+Evaluate $P(X,t)$ directly. For image distances $a=2j\pm t\ge1$, set $D_x=\sin^2(\pi X)$ and $r_a=-1/\sinh^2(\pi a)$. Then
+
+$$
+P(X,a)=\coth(\pi a)\left[\sum_{k=0}^{7}(r_aD_x)^k+
+\frac{(r_aD_x)^8}{1-r_aD_x}\right].
+$$
+
+Since $|r_aD_x|<0.0075$, keep eight coefficients. At fixed height combine the signed coefficients of the first four image pairs by degree, then use Horner evaluation at each horizontal distance. The bound $|P(X,a)-1|\le2e^{-2\pi a}/(1-e^{-2\pi a})$ puts the tail from the fifth pair onward below $1.11\times10^{-24}$. This bounds only the omitted image pairs.
+
+### 8.3 Near blocks and contact singularities {#en-sec-8-3}
+
+Assemble in mass coordinates before applying the reflections and coordinate deletions in (7.1). For source panel $\alpha$, follow the second heat table to connected leaves $b$. Restore eight nodal values from the mass coordinates, generate 64 leaf values and project them to 36 coefficients by (5.1). If $G_{ib}$ maps these coefficients to eight derivatives on target panel $i$, then
+
+<div id="en-eq-8-2" markdown="1">
+$$
+Z_{b\alpha}=Q D_{b\alpha}^{(2)}U^{-1}/\sqrt{w_\alpha},
+\qquad
+P^{\mathrm{raw}}_{i\alpha}=\sqrt{w_i}\,U
+\sum_{b\leftarrow\alpha}G_{ib} Z_{b\alpha}.
+\tag{8.2}
+$$
+</div>
+
+For the smooth part let $\lambda_k$ and $p_\ell$ denote leaf cardinal and total-degree bases. Precompute $J^b_{k\ell}=h_b^{-2}\int_b\lambda_k p_\ell\,dX$. Interpolating the kernel at source nodes gives
+
+$$
+G_{ib}(j,\ell)\simeq h_b^2\sum_{k=1}^{64}
+ K_{\mathrm{strip}}(x_j-y_k,t_k)J^b_{k\ell}.
+$$
+
+When a source leaf touches the target leaf, nodal interpolation misses the peak. Differentiating $-\log r/(2\pi)$ at the wall gives $t/[2\pi(X^2+t^2)]$ per touching real source. Reflection changes both sign and height, leaving the derivative unchanged. Subtract one copy for a touching real leaf and another if the reflected leaf touches. Integrate only the remainder by interpolation, then add the corresponding local MOI-FMM Poisson tables. Near blocks reuse relative dyadic geometry. Only preconditioner assembly skips links with $\max|D_{b\alpha}^{(2)}|\le10^{-12}$.
+
+### 8.4 Complex cotangent moments for same-wall far blocks {#en-sec-8-4}
+
+Center the coordinates at the source panel and put $v=\xi+\mathrm i\eta$ with $\eta$ positive inward. Let $R$ be the maximum corner radius of all connected source leaves. For shortest periodic center separation $\Delta$, set $d_{\min}=|\Delta|-w_i/2$. If $d_{\min}/R>2$, all sources lie within half the distance to the nearest pole and can be combined. For target offset $X$ from the source center, expand
+
+$$
+f_a(v)=\cot\!\big(\pi(X+\mathrm i a-v)\big)=\sum_{k\ge0}c_k(a)v^k,\qquad
+c_k(a)=\frac{\pi}{k}\left[\mathbf1_{k=1}+
+\sum_{j=0}^{k-1}c_j(a)c_{k-1-j}(a)\right],\quad k\ge1 .
+$$
+
+Start with $c_0(a)=f_a(0)$. The recurrence follows from $f_a'=\pi(1+f_a^2)$. Image coefficients occur in conjugate pairs, and the $-t$ in (8.1) subtracts one from the linear coefficient. Separate target coefficients and source moments as
+
+<div id="en-eq-8-3" markdown="1">
+$$
+\begin{aligned}
+H_k(X)&=c_k(0)-\mathbf1_{k=1}+2\sum_{j\ge1}\operatorname{Re} c_k(2j),\\
+M_{k\ell}^{(\alpha)}&=\sum_{b\leftarrow\alpha}\sum_{p=1}^{64}
+\operatorname{Im}(v_{bp}^{k})[h_b^2 J^b Z_{b\alpha}]_{p\ell},\\
+P_{i\alpha}^{\mathrm{raw}}&\simeq\sqrt{w_i}\,U[H_k(X_j)] [M_{k\ell}^{(\alpha)}].
+\end{aligned}
+\tag{8.3}
+$$
+</div>
+
+Compute the source moments once per panel. As $d_{\min}/R$ passes $2,2.8,4,6,12,24,42$, the principal truncation order is $28,20,16,12,9,7,6$, respectively. The far expansion keeps images at heights 2 and 4 with orders capped at 13 and 6. Higher moments are discrete nodal sums. These approximations enter only the right preconditioner $P_h$.
+
+## 9. Hierarchical Low-Rank Factorization and Right-Preconditioned GMRES {#en-sec-9}
+
+### 9.1 Hierarchical same-wall factors and cross-wall interpolation {#en-sec-9-1}
+
+Same-wall blocks $D_i$ vary most rapidly between neighboring panels. Order the degrees of freedom horizontally, assemble each full block, then bisect square blocks larger than 176. Apply adaptive cross approximation (ACA) separately to both off-diagonal blocks. For residual matrix $F$, choose row $i$ and its largest pivot in magnitude $F_{ij}$. One update is
+
+$$
+u=F_{:j}/F_{ij},\quad w=F_{i:},\qquad F\leftarrow F-uw .
+$$
+
+Track $F\Omega$ with three deterministic probes and select the largest absolute row sum. Stop when this sum falls to $5\times10^{-11}$ times the largest absolute entry of the initial probe response. This criterion measures the probe residual. If either block fails at rank 64, or the square block has size at most 176, use dense LU with partial pivoting on the current block. Otherwise recurse on the diagonal subblocks.
+
+For cross-wall interaction, a source at distance $\eta$ from its own wall is $1-\eta$ from the target wall. Grouping images at equal odd heights in (8.1) gives
+
+$$
+K_{\mathrm{strip}}(X,1-\eta)=\eta+
+\sum_{j\ge0}[P(X,2j+1-\eta)-P(X,2j+1+\eta)] .
+$$
+
+Replace the target coefficients of (8.3) by $\mathbf1_{k=1}-2\sum_{j\ge0}\operatorname{Re}c_k(2j+1)$ and reuse the source moments. For $R<0.55$, evaluate opposite-wall samples by moments. Images at height 1 use orders 12, 18 and 28 for $R\le0.11$, $0.11 < R \le 0.26$ and $0.26 < R < 0.55$, respectively. Heights 3 and 5 use orders 10 and 3. For $R\ge0.55$ integrate leaf by leaf.
+
+Smoothness across the channel depends on the minimum clearance $\delta$ from retained source-leaf edges to the opposite wall. Scaling to $[-1,1]$ places the nearest complex pole at least $2\delta$ from the real axis, suggesting Chebyshev decay of order $\exp[-r\operatorname{asinh}(2\delta)]$. For $\delta\ge0.16$ use $r=\lceil31/\operatorname{asinh}(2\delta)\rceil$. Let $V_i$ map sources on wall $i$ to $r$ Chebyshev roots on the opposite wall, and let $U_i$ interpolate samples on wall $i$ barycentrically to all its targets and convert to orthonormal coordinates. Then
+
+<div id="en-eq-9-1" markdown="1">
+$$
+P_h=\begin{pmatrix}D_1&U_1V_2\\ U_2V_1&D_2\end{pmatrix}.
+\tag{9.1}
+$$
+</div>
+
+For gaps below 0.16 the full two-wall system uses dense LU. The order and switching threshold are implementation choices.
+
+### 9.2 Applying the inverse preconditioner {#en-sec-9-2}
+
+To solve $P_hz=v$, precompute $W_i=D_i^{-1}U_i$ and evaluate $q_i=D_i^{-1}v_i$ for each input. Set $y_1=V_2z_2$ and $y_2=V_1z_1$. Then $z_i=q_i-W_i y_i$, leaving a system of size $2r$,
+
+<div id="en-eq-9-2" markdown="1">
+$$
+\begin{pmatrix}I&V_2W_2\\ V_1W_1&I\end{pmatrix}
+\binom{y_1}{y_2}=\binom{V_2q_2}{V_1q_1}.
+\tag{9.2}
+$$
+</div>
+
+Each level of the same-wall hierarchy uses the same elimination, allowing different ranks on the two sides.
+
+### 9.3 History-defect warm start and right preconditioning {#en-sec-9-3}
+
+Index closure calls by $j$. Prediction, correction and remeshing within one physical step can all change the right side. Start from the current preconditioner solve and carry forward the part of the previous solution that its preconditioner missed,
+
+<div id="en-eq-9-3" markdown="1">
+$$
+x_0^{(j)}=P_j^{-1}b_j+
+\Pi_{j\leftarrow j-1}\big(x^{(j-1)}-P_{j-1}^{-1}b_{j-1}\big).
+\tag{9.3}
+$$
+</div>
+
+Without history the second term vanishes. When panels change, project in physical mass and remove the mean separately on each wall. On a fixed tree at constant step size, $\Pi=I$ and $P_j=P_{j-1}=P_h$. Substitution gives
+
+$$
+b_j-A_h x_0^{(j)}=(b_{j-1}-A_hx^{(j-1)})
++(I-A_hP_h^{-1})(b_j-b_{j-1}).
+$$
+
+After convergence of the previous solve, the initial residual depends mainly on how accurately the preconditioner handles the right-side increment. Rapid changes can eliminate the benefit of a warm start. This defect supplies only the initial iterate and is stored separately from $g^n,B$ in (3.7). With $r_0=b-A_hx_0$, solve
+
+$$
+A_hP_h^{-1}y=r_0,\qquad x=x_0+P_h^{-1}y,\qquad
+r_0-A_hP_h^{-1}y=b-A_hx .
+$$
+
+For zero right side take $x=0$ directly. Otherwise store $z_j=P_h^{-1}v_j$ at each iteration, orthogonalize $A_hz_j$ by two passes of modified Gram–Schmidt and update the least-squares residual with Givens rotations. The tolerance is $2\times10^{-13}\|b\|_2$. Stagnation or reaching the limit of 48 iterations without satisfying it is an error.
+
+### 9.4 Independent full-tree check {#en-sec-9-4}
+
+After forming $F^{n+1}=F_{\mathrm{known}}+R_{*,h}x$, repeat the Poisson solve on the full tree. Before imposing velocity boundary values, require
+
+<div id="en-eq-9-4" markdown="1">
+$$
+e_{\mathrm{check}}=\|C_h K_h^{\mathcal T\to\mathcal T}F^{n+1}\|_2
+\le 2\times10^{-8}\|b\|_2+10^{-13}.
+\tag{9.4}
+$$
+</div>
+
+Once the check passes, reuse this streamfunction for velocity recovery. Across nonzero right sides in the standard cases, the maximum $e_{\mathrm{check}}/\|b\|_2$ is 5.37e-13. Full-tree recomputation and the recursive residual from rotations have different error sources. In the seven ablation cases of Figure 2, Stage 4 needed at most two iterations per closure.
+
+![Figure 2: Wall traces and panel ends for the triple plume. Right, final leaf counts and iteration shares with total closures above each bar.](../../../assets/tree-vs/figures/fig02_wall_closure_mechanics_en.svg){width="8708" height="4976"}
+
+## 10. Remeshing, Complete Algorithm and Cost {#en-sec-10}
+
+### 10.1 Resolving the initial temperature and startup layer {#en-sec-10-1}
+
+With $h=T_f/N_t$, sample the initial temperature on $16\times16$ nodes per leaf, truncate to $\mathbb Q_7$ and correct the wall trace. In addition to tail modes and interpolation errors, check a nine-point stencil spanning one width around each Gaussian center so that a narrow peak cannot hide between nodes. Restore 2:1 balance after refinement.
+
+The startup layer may remain thinner than the wall leaves even when the temperature is resolved. Use the wall response of $K_h F_0$ to test the profile $\operatorname{erfc}(\delta/\sigma)$. For any nonzero response, every wall leaf must satisfy $h_b(1-\cos(\pi/16))/2\le\sigma$. Truncate the 16-point profile to degree seven and check the largest error on the eight and sixteen roots and at the wall. Weight it by the ratio of the local peak wall derivative to the global peak first derivative and compare with the tree tolerance. After any change of tree, recompute the response until resolved, then store $B$ from (3.4).
+
+### 10.2 Refinement and coarsening during evolution {#en-sec-10-2}
+
+For horizontally varying cases, check the mesh after accepted steps $k=1,5,9,\ldots$, excluding the final step. Compute a global peak $A_j$ separately for the vorticity representative and temperature. Let $c_{pq}^{(r)}$ denote the current polynomial's coefficients on an $r$-point grid and let $E_8$ extend eight values to sixteen. Mark a leaf for refinement if either channel satisfies
+
+<div id="en-eq-10-1" markdown="1">
+$$
+\max\left\{\sum_{p+q\ge8}|c_{pq}^{(16)}|,
+\ 0.02\sum_{p+q\ge6}|c_{pq}^{(8)}|,
+\ h\|S_{16}-E_8 S_8 E_8^\top\|_{\max}\right\}
+>\mathrm{tol}_{\mathrm{tree}} A_j .
+\tag{10.1}
+$$
+</div>
+
+The first two terms measure high modes of the field. The last estimates the effect of source truncation on one step. Refinement restricts the parent polynomial. For coarsening four siblings, let $T_i$ restrict the parent to half-interval $i$ and set $P_i=\tfrac12M^{-1}T_i^\top M$. The physical mass projection to the parent is $\sum_{i,j=1}^2P_i F_{ij}P_j^\top$.
+
+Candidate parents must respect level, layer resolution and balance constraints. Transfer projected values back to all old nodes and test temperature, vorticity, volume solution, source histories, one-dimensional profiles and both wall histories. Parent indicators and reconstruction errors must fit within $0.035\,\mathrm{tol}_{\mathrm{tree}}$ times the corresponding peak. A failed test retains the children.
+
+### 10.3 Reclosing at the same physical time {#en-sec-10-3}
+
+Denote the old and new trees by $o,p$, the field transfer by $T$ and the wall transfer by $\Pi_w$. Source projection, Poisson traces and layer tables change with the tree, so in general
+
+$$
+C_p K_p T\ne\Pi_w C_o K_o,\qquad TR_{*,o}\ne R_{*,p}\Pi_w .
+$$
+
+No slip on the old tree does not ensure no slip on the new one. Transfer the volume vorticity before adding wall layers, along with temperature, mean flow and the required histories. Rebuild $W_n$ and the unknown response on the new panels and solve (7.2) with the same $n,h$. Adding the layer after transferring the full vorticity would count it twice. Recompute velocity and sources after this solve.
+
+Even on a fixed tree, $g_*$ can differ from extrapolation of the eight interior vertical roots to the wall. A seventh-degree polynomial need not represent a thin layer exactly. The next step therefore uses the polynomial trace of the final accepted field,
+
+<div id="en-eq-10-2" markdown="1">
+$$
+g^{n+1}=\mathsf E\mathsf T\,\gamma_{\mathrm{poly}}F_{\mathrm{accepted}}^{n+1}.
+\tag{10.2}
+$$
+</div>
+
+The two wall histories are this evolving trace and the startup coefficient $B$ for the fixed step size. Both transfer to new panels.
+
+### 10.4 Order of operations in one accepted step {#en-sec-10-4}
+
+1. **Initial propagation.** Compute the current torque. Cache the first terms of (4.1) for temperature and vorticity and the term $H_1(2h/3)\theta^n$ in (4.2).
+2. **Prediction.** Estimate $L_c$, compute the endpoint temperature and $\theta_c$, and form the stage torque from the latter. Advance volume vorticity and mean flow and apply (4.3) to both two-dimensional endpoint fields.
+3. **Closure.** Add $W_n$, form $b$ and solve (7.2). Add the unknown layer, check the full-tree result, recover velocity using (5.3) and recompute $L_{\mathrm{trial}}$.
+4. **Correction and acceptance.** If another correction is needed, replace the prediction by the corrected stage source of Section 4.2 and repeat steps 2 and 3. Shift source histories and accept the state only after the final pass.
+5. **Remeshing and storage.** If the mesh changes, repeat closure at the same time as in Section 10.3. Finally update (10.2), compute diagnostics and record checkpoints.
+
+For horizontally invariant temperature and a start from rest, the buoyancy torque vanishes. This branch skips the stage temperature, torque and nonlinear evaluations. It requires neither mandatory startup corrections nor remeshing during evolution.
+
+### 10.5 Operator counts and complexity {#en-sec-10-5}
+
+For horizontally varying Stage 4 cases let $c$ count corrections in an accepted step and let $I_{\mathrm{mesh}}$ indicate a mesh change. Within each closure, $I_{\mathrm{init}}$ indicates an initial residual evaluation and $k$ counts Krylov iterations.
+
+| Operation | Calls | Implementation |
 | --- | --- | --- |
-| Initial propagation | 2 thermal and 1 vorticity | `rb_vs_heat` |
-| Each predictor or correction | 2 thermal, 1 vorticity, 1 closure | `rb_vs_solver` |
-| Each closure | Sparse $1+I_{init}+k$, full 1 | `rb_vs_wall` |
-| Remesh | Transfer volume and histories, repeat closure | `rb_vs_mesh` |
+| 2D heat propagations per step | $3+3(1+c)$ | `rb_vs_heat` |
+| Wall closures per step | $1+c+I_{\mathrm{mesh}}$ | `rb_vs_solver`, `rb_vs_mesh` |
+| Masked Poisson calls per closure | $1+I_{\mathrm{init}}+k$ | `rb_vs_wall` |
+| Full-tree Poisson calls per closure | 1 | `rb_vs_wall` |
 
-These counts apply to horizontally varying Stage 4 problems. $I_{init}$ indicates an initial residual evaluation and $k$ counts GMRES steps. Startup checks are separate. Fixed-order tree operations alone do not establish linear complexity for a full step. With $S$ vertical intervals, dense mean-flow heat matrices use $O(S^2)$ storage and work. A wall with $m$ degrees of freedom requires $O(m^2)$ initial assembly space. Rebuild frequency and compression rank affect total cost.
+In the 12-step `focus_quarter` run, the first two steps each used one correction and the mesh changed at steps 1, 5 and 9. This gives $12\times6+2\times3=78$ heat propagations and $12+2+3=17$ closures. All 17 right sides were nonzero. The 32 Krylov iterations brought the masked count to $17+17+32=66$. Including one initial check, there were 18 full-tree solves. The final 304 leaves included 66 bottom and 8 top panels, giving a wall system of dimension 590.
 
-## 5. Baseline Solvers and Benchmark Protocol {#en-sec-5}
+Fixed-order tree operations account for only part of the step. One-dimensional heat matrices on $S$ intervals require $O(S^2)$ storage and work per application. A wall with $m_i$ coordinates needs $O(m_i^2)$ storage before hierarchical compression. Total cost also depends on layer links, ranks, iterations and rebuild frequency. The ablation experiments below measure the resulting changes in run time.
 
-### 5.1 Three Pure Double-Chebyshev Baseline Solvers {#en-sec-5-1}
+## 11. Baseline Solvers and Benchmark Protocol {#en-sec-11}
+
+### 11.1 Three Pure Double-Chebyshev Baseline Solvers {#en-sec-11-1}
 
 All four programs run single-threaded on AMD Ryzen 9 7940H under Windows. Modern modules use GNU Fortran 16.1.0 with `-O3 -ffp-contract=off -std=f2018`. Both horizontal and vertical discretizations use real Chebyshev polynomials.
 
@@ -750,11 +1874,11 @@ All four programs run single-threaded on AMD Ryzen 9 7940H under Windows. Modern
 
 Grid placement and tolerance both affect these comparisons. We therefore report time and memory at a common error threshold.
 
-### 5.2 Benchmark Case Suite and Evaluation Metrics {#en-sec-5-2}
+### 11.2 Benchmark Case Suite and Evaluation Metrics {#en-sec-11-2}
 
-All test cases start from rest ($\boldsymbol{u}_0 = \boldsymbol{0}$) and fall into two physical groups: 4 low-$\mathrm{Ra}$ domain-filling smooth flows and 6 high-$\mathrm{Ra}$ localized narrow-plume / multiscale benchmarks (plus 2 non-dyadic translation points), summarized in Table 5.1. All executables read purely numerical input files without case-name branches or hardcoded masks.
+All test cases start from rest ($\boldsymbol{u}_0 = \boldsymbol{0}$) and fall into two physical groups: 4 low-$\mathrm{Ra}$ domain-filling smooth flows and 6 high-$\mathrm{Ra}$ localized narrow-plume / multiscale benchmarks (plus 2 non-dyadic translation points), summarized in Table 11.1. All executables read purely numerical input files without case-name branches or hardcoded masks.
 
-**Table 5.1** Ten standard cases and two additional translations
+**Table 11.1** Ten standard cases and two additional translations
 
 | Regime Group | Case ID | $\mathrm{Ra}$ | $\mathrm{Pr}$ | Horizon $T$ | Initial Temperature Perturbation $\theta_0(x,z)$ | Primary Test Target |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
@@ -765,7 +1889,7 @@ All test cases start from rest ($\boldsymbol{u}_0 = \boldsymbol{0}$) and fall in
 | **Group II**<br>High-$\mathrm{Ra}$ Plumes | `focus` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | Bottom narrow hot plume at $(0.999, 0.007)$, $\sigma=0.003$ | Periodic boundary seam $x\approx 1$ |
 | | `focus_moved` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | Bottom narrow hot plume at $(0.499, 0.007)$, $\sigma=0.003$ | Two-panel mid-seam $x\approx 0.5$ |
 | | `focus_quarter` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | Bottom narrow hot plume at $(0.250, 0.007)$, $\sigma=0.003$ | Half-period panel interior (quarter point) |
-| | `shift_0371` / `shift_0137` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | Same plume shifted to $x_0 = 0.371$ and $x_0 = 0.137$ (Sec. 6.3) | Non-dyadic panel-interior sensitivity to shifts |
+| | `shift_0371` / `shift_0137` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | Same plume shifted to $x_0 = 0.371$ and $x_0 = 0.137$ (Sec. 12.3) | Non-dyadic panel-interior sensitivity to shifts |
 | | `dual_plume` | $1.28\times 10^8$ | $1.2$ | $10^{-5}$ | Bottom hot $(0.25, 0.007)$ + top cold $(0.73, 0.993)$ ($\sigma=0.003$) | Concurrent opposing-wall plumes |
 | | `staggered_triple` | $2.0\times 10^8$ | $1.0$ | $10^{-5}$ | Bottom hot $(0.18, 0.007), (0.82, 0.007)$ + top cold $(0.63, 0.993)$ ($\sigma=0.0024$) | Three staggered ultra-narrow plumes |
 | | `plume_ascend` | $3.2\times 10^8$ | $1.0$ | $6\times 10^{-5}$ | Strong hot plume at $(0.31, 0.012)$ (center value $+0.32,\ \sigma=0.0035$) | Mushroom-cap ascent & dynamic split/merge |
@@ -774,20 +1898,22 @@ The initial disturbance is a sum of terms. Each uses the signed periodic distanc
 
 $$\theta_{0,j}=A\sin^p(\pi z)\cos(2\pi k d)\exp\left(-\frac{d^2+(z-z_0)^2}{2\sigma^2}\right).$$
 
-The `hydro` and `roll` cases have no envelope. The former is given in Table 5.1 and the latter uses $(A,p,k,x_0)=(0.03,1,1,0.19)$. Both `center` and `pair` have $p=2$ and $k=0$, with $A=0.04$ for `center` and $0.04,-0.032$ for the two terms in `pair`. The localized cases have $p=1$, $k=0$ and $A\sin(\pi z_0)=\pm0.16$ at each Gaussian center, except `plume_ascend` with $+0.32$.
+The `hydro` and `roll` cases have no envelope. The former is given in Table 11.1 and the latter uses $(A,p,k,x_0)=(0.03,1,1,0.19)$. Both `center` and `pair` have $p=2$ and $k=0$, with $A=0.04$ for `center` and $0.04,-0.032$ for the two terms in `pair`. The localized cases have $p=1$, $k=0$ and $A\sin(\pi z_0)=\pm0.16$ at each Gaussian center, except `plume_ascend` with $+0.32$.
 
 The independent reference uses high-order Chebyshev discretization and ETDRK4 time integration. Separate spatial and temporal refinements changed sampled fields by at most 1.89e-10 across standard and translated cases. This self-convergence check does not certify an absolute bound against the exact solution.
 
 - **Full-path relative error**: at $6$ equally spaced checkpoints $t_m = mT/6$ ($m=1,\dots,6$), relative $L^2(D)$ velocity and temperature errors $e_{\boldsymbol{u}}(t_m),\ e_\theta(t_m)$ are integrated by composite Clenshaw–Curtis quadrature (`hydro` uses absolute velocity $L^2$ norm since $\boldsymbol{u}_* \equiv \boldsymbol{0}$). Full-path error is $E_{\text{path}} := \max_{1\le m\le 6}\max\{e_{\boldsymbol{u}}(t_m), e_\theta(t_m)\}$, end-of-step error is $E_{\text{final}} := \max\{e_{\boldsymbol{u}}(T), e_\theta(T)\}$, and the uniform feasibility threshold is $E_{\text{path}} \le 10^{-3}$.
 - **Clean wall-clock runtime and peak memory**: each configuration executes 1 diagnostic observation pass plus 3 I/O-free timing processes. Reported runtime is the median of three internal 64-bit wall-clock measurements, and peak memory is the maximum OS working-set peak (`PeakWorkingSetSize`) across the three timing processes.
 
-Single, Uniform and Mapped denote the three baselines above. The abbreviated case names `moved`, `quarter`, `dual`, `triple` and `ascend` refer to the corresponding entries in Table 5.1. Timings exclude offline reference generation and plotting.
+Single, Uniform and Mapped denote the three baselines above. The abbreviated case names `moved`, `quarter`, `dual`, `triple` and `ascend` refer to the corresponding entries in Table 11.1. Timings exclude offline reference generation and plotting.
 
 The 152 distinct configurations include 68 cached baseline measurements. The new campaign covered 84 Tree-VS configurations with 84 observations and 252 timing processes. The first and last new processes spanned 2.01 hours, including gaps. The separate `archive_span_seconds` field in `summary.json` spans both campaigns. During part of the run other cores handled accuracy tests or compilation, which may affect timings.
 
-## 6. Numerical Experiments and Results {#en-sec-6}
+## 12. Numerical Experiments and Results {#en-sec-12}
 
-### 6.1 Four-stage ablation and remeshing costs {#en-sec-6-1}
+<div id="en-sec-6"></div>
+
+### 12.1 Four-stage ablation and remeshing costs {#en-sec-12-1}
 
 Each of seven cases runs through four stages with the same case parameters. S1 uses the legacy Poisson kernel with full solves and cold starts. S2 switches to cached Poisson plans. S3 enables masked evaluations and warm starts. S4 adds split wall preconditioning, compact storage and workspace reuse. The four time columns are in seconds.
 
@@ -818,9 +1944,9 @@ The largest absolute change in path error from S1 to later stages was 3.77e-14. 
 
 ![Figure 4: Step times and setup costs for the rising plume. Other is total setup less the four timed parts.](../../../assets/tree-vs/figures/fig04_step_amortization_en.svg){width="8552" height="3226"}
 
-### 6.2 Accuracy, time and memory on ten benchmarks {#en-sec-6-2}
+### 12.2 Accuracy, time and memory on ten benchmarks {#en-sec-12-2}
 
-**Table 6.1** Standard configurations. Each cell lists seconds and path error.
+**Table 12.1** Standard configurations. Each cell lists seconds and path error.
 
 | Case | Tree-VS | Single | Uniform | Mapped |
 | --- | --- | --- | --- | --- |
@@ -845,7 +1971,7 @@ The whiskers in Fig. 6 span three timings. For `roll`, Tree-VS took 1.004–1.35
 
 ![Figure 6: Times and sample ranges at the common threshold. Right, Mapped median divided by Tree-VS median.](../../../assets/tree-vs/figures/fig06_benchmark_watershed_en.svg){width="8353" height="3661"}
 
-**Table 6.2** Peak working set (MiB) and maximum Tree-VS sizes
+**Table 12.2** Peak working set (MiB) and maximum Tree-VS sizes
 
 | Case | Tree-VS | Single | Uniform | Mapped | Leaves | Wall DOFs |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -864,7 +1990,7 @@ The memory comparison depends on geometry. Tree-VS used less peak memory than Ma
 
 ![Figure 7: Peak memory and error versus memory. In the two right panels, connected filled markers are nondominated within each method. Open markers are dominated. The dashed line marks the standard threshold.](../../../assets/tree-vs/figures/fig07_memory_pareto_en.svg){width="8521" height="3440"}
 
-### 6.3 Translation of the same bottom plume {#en-sec-6-3}
+### 12.3 Translation of the same bottom plume {#en-sec-12-3}
 
 The locked scan changes only the initial center while retaining the grid, step count and tolerances of `focus`. On failure a baseline goes directly to its recovery configuration, without intermediate grid trials. A separate Tree-VS scan uses `tol_tree=2e-4` at all five positions.
 
@@ -882,7 +2008,7 @@ Figure 8 uses each solver’s state size. Tree-VS reports the peak of $128N_{\rm
 
 ![Figure 8: Five distinct positions with horizontal offsets within each group. The two right panels use passing locked runs or a recovery run at the same position.](../../../assets/tree-vs/figures/fig08_position_mechanism_en.svg){width="8601" height="3453"}
 
-### 6.4 Accuracy sweeps and six checkpoints {#en-sec-6-4}
+### 12.4 Accuracy sweeps and six checkpoints {#en-sec-12-4}
 
 All four solvers were swept over accuracy on `roll`. Each entry below is the fastest measured time, in seconds, satisfying the threshold within that method. No interpolation was used.
 
@@ -897,7 +2023,7 @@ On each of the three localized cases, every baseline has a coarse point and its 
 
 ![Figure 9: All 42 localized samples. The dashed line marks the standard threshold. Labels pair time and the smallest measured error.](../../../assets/tree-vs/figures/fig09_precision_scaling_en.svg){width="8619" height="3460"}
 
-**Table 6.3** Measured Tree-VS configurations with the smallest path errors
+**Table 12.3** Measured Tree-VS configurations with the smallest path errors
 
 | Case | Steps | Tol. | Path | Final | s | MiB | Leaves | Wall DOFs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -905,7 +2031,7 @@ On each of the three localized cases, every baseline has a coarse point and its 
 | `dual_plume` | 48 | 1e-05 | 1.18e-05 | 7.42e-06 | 24.4 | 126 | 2212 | 5390 |
 | `staggered_triple` | 48 | 1e-05 | 1.04e-05 | 5.66e-06 | 33.8 | 135 | 2548 | 5942 |
 
-The times in Table 6.3 apply to tighter errors. The localized baseline sweeps do not cover targets below $10^{-3}$. A ratio across these different accuracies is therefore unsuitable as a matched-accuracy speedup. All 24 Tree-VS points appear in `tree_vs_high_precision.csv`.
+The times in Table 12.3 apply to tighter errors. The localized baseline sweeps do not cover targets below $10^{-3}$. A ratio across these different accuracies is therefore unsuitable as a matched-accuracy speedup. All 24 Tree-VS points appear in `tree_vs_high_precision.csv`.
 
 **Final observables and worst checkpoints at standard settings**
 
@@ -917,7 +2043,7 @@ The times in Table 6.3 apply to tighter errors. The localized baseline sweeps do
 
 ![Figure 10: Top, Tree-VS Re in green and bottom Nu in red, with open reference markers. Bottom, larger field error at each checkpoint, offset slightly by method.](../../../assets/tree-vs/figures/fig10_observables_checkpoints_en.svg){width="8529" height="4506"}
 
-### 6.5 Temporal order, spatial tolerance and cross-checks {#en-sec-6-5}
+### 12.5 Temporal order, spatial tolerance and cross-checks {#en-sec-12-5}
 
 The smooth `center` test uses `iprec_fmm=4` and `eps_fgt=1e-11`. At a fixed tree tolerance of 2.56e-08, successive step halvings gave observed orders 2.931–2.962 in the combined final error. The space scan holds 384 steps and tightens the tree tolerance from 0.01 to 5.12e-09. The tolerance has no fixed relation to mesh width, so its logarithmic slope is not a grid order.
 
@@ -932,7 +2058,7 @@ Tightening the last time-scan tolerance to 5.12e-09 changed path error by 7.88e-
 
 ![Figure 11: Time and space scans. At right, Δ is the absolute change in path error after tightening the tree tolerance or halving the step count.](../../../assets/tree-vs/figures/fig11_convergence_en.svg){width="8460" height="3267"}
 
-### 6.6 Rising plume, remeshing and balance checks {#en-sec-6-6}
+### 12.6 Rising plume, remeshing and balance checks {#en-sec-12-6}
 
 `plume_ascend` used 54 steps to reach $6\times10^{-5}$. The leaf count started at 223, peaked at 514 on step 29 and ended at 475. The 14 remeshes involved 135 parent splits and 51 sibling merges, satisfying $N_f=N_0+3(N_s-N_m)$. The vertical centroid of squared temperature anomaly rose from 0.01298 to 0.02162.
 
@@ -969,9 +2095,9 @@ In `roll`, storage changes by 1.12e-09 while net wall input is -4.63e-08. Their 
 
 ![Figure 13: Mesh and balances for the rising plume. Lower right, absolute two-step defects and velocity bounds on a scale linear near zero. Velocity bounds start at zero. Disjoint windows end at steps 2, 4 and so on.](../../../assets/tree-vs/figures/fig13_plume_dynamics_en.svg){width="8346" height="4427"}
 
-### 6.7 Historical controls and consistency within this version {#en-sec-6-7}
+### 12.7 Historical controls and consistency within this version {#en-sec-12-7}
 
-The 37 rows of `legacy_crosscheck.csv` cover eight historical cases. The archived pre-fix control differs from `rb_forced_benchmark` by at most 9.68e-12 in path error, within the $10^{-9}$ compatibility threshold. Strengthened initialization and history checks may alter the tree, startup count and error. Current S4 differs from the historical benchmark by up to 9.41e-06. The table separates this change from the within-version stage test in Section 6.1.
+The 37 rows of `legacy_crosscheck.csv` cover eight historical cases. The archived pre-fix control differs from `rb_forced_benchmark` by at most 9.68e-12 in path error, within the $10^{-9}$ compatibility threshold. Strengthened initialization and history checks may alter the tree, startup count and error. Current S4 differs from the historical benchmark by up to 9.41e-06. The table separates this change from the within-version stage test in Section 12.1.
 
 | Case | Old leaves | Now | Old path | Current S4 | Abs. change |
 | --- | --- | --- | --- | --- | --- |
@@ -994,10 +2120,8 @@ The 27 baseline and unchanged-peak-leaf rows retain the $10^{-9}$ threshold on p
 | `focus_quarter` | -1 | -1 | 0 | 0 | 0 |
 | `dual_plume` | -1 | -1 | 0 | 0 | 0 |
 
-## 7. Conclusions and solver selection {#en-sec-7}
+## 13. Conclusions and solver selection {#en-sec-13}
 
-Mapped is an efficient choice for the three smooth cases with nonzero velocity. For high-Ra plumes inside panels or at multiple sites, Tree-VS concentrates resolution in moving local regions. Table 6.2 matters when memory is limited because mapped grids can use less memory near a panel seam.
+Mapped is an efficient choice for the three smooth cases with nonzero velocity. For high-Ra plumes inside panels or at multiple sites, Tree-VS concentrates resolution in moving local regions. Table 12.2 matters when memory is limited because mapped grids can use less memory near a panel seam.
 
 For new inputs, check the initial field, diffusion layer and both wall histories before comparing worst-checkpoint and endpoint errors. Control temporal and spatial errors separately. Performance conclusions apply to the measured parameters, single-thread platform and finite time intervals.
-
-Related notes in Chinese　[Solver walkthrough](tree-vs-brief.md) · [Derivations and implementation](tree-vs-notes.md)
