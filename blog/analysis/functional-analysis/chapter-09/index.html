@@ -1,0 +1,1331 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从不定矩问题理解 Hahn–Banach 与有限逼近，证明凸集的弱闭包性质、Goldstine 定理及自反性的紧性刻画。">
+      
+      
+        <meta name="author" content="zdd">
+      
+      
+        <link rel="canonical" href="https://zdd14990.github.io/blog/analysis/functional-analysis/chapter-09/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+  <style>html { background: #f4f1ea !important; color-scheme: light; }</style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('zdd-js');
+      var scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'default';
+      try {
+        var scope = new URL("../../../..", location);
+        var saved = JSON.parse(localStorage.getItem(scope.pathname + '.__palette'));
+        if (saved && saved.color && saved.color.media !== '(prefers-color-scheme)') {
+          scheme = saved.color.scheme === 'slate' ? 'slate' : 'default';
+        }
+      } catch (error) {}
+      root.dataset.zddScheme = scheme;
+      root.style.setProperty('background', scheme === 'slate' ? '#151412' : '#f4f1ea', 'important');
+      root.style.colorScheme = scheme === 'slate' ? 'dark' : 'light';
+      // Remove data left by the retired reading controls without touching other settings.
+      try {
+        localStorage.removeItem('zdd.readingRecords');
+        localStorage.removeItem('zdd.readingPreferences');
+      } catch (error) {}
+    })();
+  </script>
+
+    
+      
+        <title>第九章：弱拓扑、凸集分离与自反空间 - zdd14990</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/theme-tokens.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/solid-background.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/site-layout.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/article-toc.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/pages.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/knowledge.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/polish.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/editorial.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading-aids.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/console.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/zdd-story.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/blog-shelf.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/print.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+
+  <script src="../../../../javascripts/page-transitions.js"></script>
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/400.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/700.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/900.css">
+  <link rel="alternate" type="application/rss+xml" title="zdd14990" href="../../../../feed.xml">
+
+
+  <script>
+    window.zddContentCatalogUrl = "../../../../assets/zdd-content-catalog.json";
+    window.zddPublicSearchIndexUrl = "../../../../assets/zdd-public-search-index.json";
+    window.zddStatementsUrl = "../../../../assets/zdd-statements.json";
+    window.zddQuizUrl = "../../../../assets/zdd-quiz.json";
+    window.zddMathJaxConfigUrl = "../../../../javascripts/mathjax.js";
+    window.zddMathJaxUrl = "../../../../assets/vendor/mathjax/tex-mml-chtml.js";
+  </script>
+
+  <meta property="og:site_name" content="zdd14990">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://zdd14990.github.io/blog/analysis/functional-analysis/chapter-09/">
+  <meta property="og:title" content="第九章：弱拓扑、凸集分离与自反空间 - zdd14990">
+  <meta property="og:description" content="从不定矩问题理解 Hahn–Banach 与有限逼近，证明凸集的弱闭包性质、Goldstine 定理及自反性的紧性刻画。">
+  <meta property="og:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <meta property="article:published_time" content="2026-10-04">
+
+<meta property="article:modified_time" content="2026-12-20">
+
+
+  <meta property="article:tag" content="functional-analysis">
+
+  <meta property="article:tag" content="weak-topology">
+
+  <meta property="article:tag" content="convexity">
+
+  <meta property="article:tag" content="course">
+
+
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="zdd14990.github.io">
+  <meta property="twitter:url" content="https://zdd14990.github.io/blog/analysis/functional-analysis/chapter-09/">
+  <meta name="twitter:title" content="第九章：弱拓扑、凸集分离与自反空间 - zdd14990">
+  <meta name="twitter:description" content="从不定矩问题理解 Hahn–Banach 与有限逼近，证明凸集的弱闭包性质、Goldstine 定理及自反性的紧性刻画。">
+  <meta name="twitter:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "\u7b2c\u4e5d\u7ae0\uff1a\u5f31\u62d3\u6251\u3001\u51f8\u96c6\u5206\u79bb\u4e0e\u81ea\u53cd\u7a7a\u95f4",
+    "description": "\u4ece\u4e0d\u5b9a\u77e9\u95ee\u9898\u7406\u89e3 Hahn\u2013Banach \u4e0e\u6709\u9650\u903c\u8fd1\uff0c\u8bc1\u660e\u51f8\u96c6\u7684\u5f31\u95ed\u5305\u6027\u8d28\u3001Goldstine \u5b9a\u7406\u53ca\u81ea\u53cd\u6027\u7684\u7d27\u6027\u523b\u753b\u3002",
+    "url": "https://zdd14990.github.io/blog/analysis/functional-analysis/chapter-09/",
+    "mainEntityOfPage": "https://zdd14990.github.io/blog/analysis/functional-analysis/chapter-09/",
+    "image": "https://zdd14990.github.io/assets/cover.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "zdd"
+    },
+    "datePublished": "2026-10-04",
+    "dateModified": "2026-12-20",
+    "keywords": ["functional-analysis", "weak-topology", "convexity", "course"]
+  }
+  </script>
+
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-09" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  <script>
+    document.body.setAttribute('data-md-color-scheme', document.documentElement.dataset.zddScheme);
+    document.body.classList.add('zdd-minimal-layout', "article-layout");
+  </script>
+  
+      
+
+
+<header class="md-header md-header--shadow" data-md-component="header" data-zdd-place='[["\u5206\u6790", "analysis"], ["\u6cdb\u51fd\u5206\u6790", "functional-analysis"]]'>
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          
+          <a class="md-ellipsis zdd-wordmark" href="../../../.." title="zdd14990">zdd14990</a>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    <div class="zdd-header-nav" aria-label="Primary navigation">
+      <a href="../../../../index.html" data-zdd-nav="home">Home</a>
+      <a href="../../../" data-zdd-nav="blog" aria-current="true">Blog</a>
+      <a href="../../../../tags/" data-zdd-nav="tags">Tags</a>
+      <a href="../../../../friends/friends/" data-zdd-nav="friends">Friends</a>
+      <button type="button" class="zdd-header-search" data-zdd-open-search>Search</button>
+    </div>
+  </nav>
+</header>
+    
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="zdd14990" class="md-nav__button md-logo" aria-label="zdd14990" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 8-1.33.09C9.81 7.07 7.4 4.5 5 4.5c0 0-1.97 2.96-.04 6.91-.55.83-.89 1.26-.96 2.25l-1.93.29.21.98 1.76-.26.14.71-1.57.94.47.89 1.45-.89C5.68 18.76 8.59 20 12 20s6.32-1.24 7.47-3.68l1.45.89.47-.89-1.57-.94.14-.71 1.76.26.21-.98-1.93-.29c-.07-.99-.41-1.42-.96-2.25C20.97 7.46 19 4.5 19 4.5c-2.4 0-4.81 2.57-5.67 3.59zm-3 3a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-4 3h2l-.7 1.39c.2.64.76 1.11 1.45 1.11a1.5 1.5 0 0 0 1.5-1.5h.5a2 2 0 0 1-2 2c-.75 0-1.4-.41-1.75-1-.35.59-1 1-1.75 1a2 2 0 0 1-2-2h.5a1.5 1.5 0 0 0 1.5 1.5c.69 0 1.25-.47 1.45-1.11z"/></svg>
+
+    </a>
+    zdd14990
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../friends/friends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Friends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#topic-9-1-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 部分测试数据的延拓与 Hahn–Banach 定理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#topic-9-2-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 商空间、湮灭子与对偶范数
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#section-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 凸集分离：从有限维到一般赋范空间
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 凸集分离：从有限维到一般赋范空间">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#topic-9-3-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 先在有限维理解分离
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topic-9-4-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 从局部分离到全空间
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#section-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 弱拓扑、凸闭包与双对偶
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 弱拓扑、凸闭包与双对偶">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#topic-9-5-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 凸性连接弱极限和范数极限
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topic-9-6-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 双对偶、Goldstine 定理与自反性
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#topic-9-7-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 自反性的失效与非自反空间
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. 自反性的失效与非自反空间">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#section-5-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 典型非自反空间：序列空间、可积函数空间与连续函数空间
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#topic-9-8-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 紧算子的转置与 Fredholm 核余维
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#section-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 一个真正不唯一的正矩问题
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#section-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 练习
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+
+
+
+
+
+
+<header class="book-opener">
+  <div class="book-runhead">
+    
+    <a href="../../../#functional-analysis">泛函分析学习笔记</a>
+    <span>Part 10 of 12</span>
+    
+  </div>
+  <div class="book-title-row has-numeral">
+    <div class="book-numeral" aria-hidden="true">09</div>
+    <h1 id="chapter-09"><span class="book-visually-hidden">第 9 章：</span>弱拓扑、凸集分离与自反空间</h1>
+  </div>
+  <p class="book-standfirst">本章从部分测试数据的延拓出发，建立 Hahn–Banach 定理、凸集分离、弱闭包性质、Goldstine 定理与自反性刻画，并讨论非自反空间及不定矩反例。</p>
+  
+  <div class="book-meta">
+    <span>发布于 <time datetime="2026-10-04">2026-10-04</time></span>
+    <span>更新于 <time datetime="2026-12-20">2026-12-20</time></span>
+    <span>3,339 字 · 约 10 分钟</span>
+  </div>
+  
+</header>
+
+<h2 id="topic-9-1-1"><span class="book-secnum">§ 01</span>部分测试数据的延拓与 Hahn–Banach 定理</h2>
+<div class="admonition note">
+<p class="admonition-title">考纲范围说明</p>
+<p>本课程期末考试范围为讲义第 2–8 章，<strong>本章不在期末考试范围内</strong>，作为课程后半段关于一般赋范空间凸集分离、弱拓扑与自反性的完整收束与博资考参考保留。它与前面各章的核心呼应包括：</p>
+<ul>
+<li><strong>第二章</strong>：将稠密子空间上的唯一连续扩张与弱-* 紧性，推进到非稠密子空间上的 Hahn–Banach 保范延拓与一般赋范空间的弱拓扑、双对偶结构；</li>
+<li><strong>第三章</strong>：在一般赋范空间用 Minkowski 泛函与凸集分离替代内积正交投影与最近点，并用对偶湮灭子与转置 <span class="arithmatex zdd-mml" data-tex="$T&#x27;$"><math><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup></math></span> 区分于 Hilbert 空间的正交补与伴随 <span class="arithmatex zdd-mml" data-tex="$T^*$"><math><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup></math></span>；</li>
+<li><strong>第六章</strong>：与无界伴随及闭算子结构呼应，明确一般 Banach 对偶转置与 Hilbert 空间伴随（及 Riesz 共轭线性同构）的界线；</li>
+<li><strong>第八章</strong>：将 Hilbert 空间中的 Fredholm 二择一与紧性结果，通过商空间、湮灭子、紧转置与自反定义域推广到一般 Banach 空间。</li>
+</ul>
+</div>
+<p>第二章中，稠密测试函数上的有界数据唯一决定泛函。若测试子空间 <span class="arithmatex zdd-mml" data-tex="$U\subset V$"><math><mrow><mi>U</mi><mo>⊂</mo></mrow><mrow><mi>V</mi></mrow></math></span> 不稠密，泛函在其闭包上仍唯一，但在整个空间 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 上可能有不同延拓。给定 <span class="arithmatex zdd-mml" data-tex="$v_j\in V$"><math><mrow><msub><mi>v</mi><mi>j</mi></msub><mo>∈</mo></mrow><mrow><mi>V</mi></mrow></math></span> 与标量 <span class="arithmatex zdd-mml" data-tex="$c_j$"><math><msub><mi>c</mi><mi>j</mi></msub></math></span>，寻找 <span class="arithmatex zdd-mml" data-tex="$\phi\in V^*$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 使 <span class="arithmatex zdd-mml" data-tex="$\phi(v_j)=c_j$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mi>c</mi><mi>j</mi></msub></mrow></math></span> 的必要条件是：对所有有限系数族，</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\left|\sum_ja_jc_j\right|\le C\left\|\sum_ja_jv_j\right\|.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mrow><mo fence="true" form="prefix">|</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>j</mi></munder></mrow><msub><mi>a</mi><mi>j</mi></msub><msub><mi>c</mi><mi>j</mi></msub><mo fence="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>C</mi><mrow><mo fence="true" form="prefix">‖</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>j</mi></munder></mrow><msub><mi>a</mi><mi>j</mi></msub><msub><mi>v</mi><mi>j</mi></msub><mo fence="true" form="postfix">‖</mo></mrow><mi>.</mi></mrow></math></div>
+<p>它已经保证数据在 <span class="arithmatex zdd-mml" data-tex="$U=\operatorname{span}\{v_j\}$"><math><mrow><mi>U</mi><mo>=</mo></mrow><mrow><mi>span</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>v</mi><mi>j</mi></msub><mo form="postfix" stretchy="false">}</mo></mrow></math></span> 上定义一个有界泛函。剩下的问题是怎样将它延拓到全空间而不增加范数。这就是 Hahn–Banach 的具体动机。</p>
+<p>以下约定 <span class="arithmatex zdd-mml" data-tex="$V,W$"><math><mrow><mi>V</mi><mo separator="true">,</mo></mrow><mrow><mi>W</mi></mrow></math></span> 为实或复赋范空间，标量域记为 <span class="arithmatex zdd-mml" data-tex="$\mathbb F\in\{\mathbb R,\mathbb C\}$"><math><mrow><mi>𝔽</mi><mo>∈</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><mi>ℝ</mi><mo separator="true">,</mo><mi>ℂ</mi><mo form="postfix" stretchy="false">}</mo></mrow></math></span>。复空间中的凸性与分离使用其底层实向量空间及泛函的实部；伴随记号 <span class="arithmatex zdd-mml" data-tex="$T^*$"><math><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup></math></span> 仍留给第一变量共轭线性、第二变量线性的 Hilbert 空间，连续对偶之间的映射记为转置 <span class="arithmatex zdd-mml" data-tex="$T&#x27;$"><math><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup></math></span>。</p>
+<div id="thm-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.1.1</span><span class="book-name">Hahn–Banach 定理</span></p>
+<p>任意线性子空间 <span class="arithmatex zdd-mml" data-tex="$U\subset V$"><math><mrow><mi>U</mi><mo>⊂</mo></mrow><mrow><mi>V</mi></mrow></math></span> 上的有界线性泛函 <span class="arithmatex zdd-mml" data-tex="$\phi$"><math><mi>ϕ</mi></math></span> 都可延拓为 <span class="arithmatex zdd-mml" data-tex="$\Phi\in V^*$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Φ</mi></mpadded><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>，且 <span class="arithmatex zdd-mml" data-tex="$\|\Phi\|=\|\phi\|$"><math><mrow><mi>‖</mi><mpadded lspace="0"><mi mathvariant="normal">Φ</mi></mpadded><mi>‖</mi><mo>=</mo></mrow><mrow><mi>‖</mi><mi>ϕ</mi><mi>‖</mi></mrow></math></span>。子空间 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 不必闭，原空间 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 不必完备。</p>
+</div>
+<details class="proof">
+<summary>证明 9.1.1</summary>
+<p>实情形先用引理 9.1.2 每次扩张一个方向。把所有保持范数界的延拓按定义域包含关系排序，链的并仍为良定义的同界泛函；Zorn 引理给出极大延拓。如果定义域尚未穷尽整个空间，一维扩张会违反极大性，故得到全空间延拓。限制到 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 使延拓范数不小于原范数，与保界合起来等号成立。</p>
+<p>复情形将实部 <span class="arithmatex zdd-mml" data-tex="$\operatorname{Re}\phi$"><math><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi></mrow></math></span> 作为实泛函等范数延拓为 <span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span>，再用命题 9.1.5 的逆式 <span class="arithmatex zdd-mml" data-tex="$\Phi(v)=f(v)-if(iv)$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Φ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo></mrow><mrow><mi>i</mi><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 复线性化。它在原复子空间上还原 <span class="arithmatex zdd-mml" data-tex="$\phi$"><math><mi>ϕ</mi></math></span>，且保持范数（单独延拓实部与虚部再随意拼接，未必保持所需范数）。</p>
+</details>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 可分，可取可数个稠密方向，逐次作一维扩张，再连续延伸到闭包；不必使用一般形式的 Zorn 引理。可分性使极大扩张的存在构造转化为可数方向上的逐步延拓。</p>
+<div id="lem-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 9.1.2</span><span class="book-name">Helly 的一维扩张</span></p>
+<p>实赋范空间中，<span class="arithmatex zdd-mml" data-tex="$\|\phi\|\leq1$"><math><mrow><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mn>1</mn></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$e\notin U$"><math><mrow><mi>e</mi><mo>∉</mo></mrow><mrow><mi>U</mi></mrow></math></span> 时，可将 <span class="arithmatex zdd-mml" data-tex="$\phi$"><math><mi>ϕ</mi></math></span> 延拓到 <span class="arithmatex zdd-mml" data-tex="$U+\mathbb Re$"><math><mrow><mi>U</mi><mo>+</mo></mrow><mrow><mi>ℝ</mi><mi>e</mi></mrow></math></span> 并保持范数至多为一。允许的 <span class="arithmatex zdd-mml" data-tex="$\Phi(e)$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Φ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>e</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 构成非空闭区间。</p>
+</div>
+<details class="proof">
+<summary>证明 9.1.2</summary>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$\Phi(u+te)=\phi(u)+tc$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Φ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo>+</mo><mi>t</mi><mi>e</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo></mrow><mrow><mi>t</mi><mi>c</mi></mrow></math></span>。更一般地，若实次线性函数 <span class="arithmatex zdd-mml" data-tex="$p$"><math><mi>p</mi></math></span> 满足正齐次性与次可加性且 <span class="arithmatex zdd-mml" data-tex="$\phi(u)\le p(u)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，保支配关系要求 <span class="arithmatex zdd-mml" data-tex="$\phi(u)-p(u-e)\le c\le p(w+e)-\phi(w)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo></mrow><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo>−</mo><mi>e</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>c</mi><mo>≤</mo></mrow><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo>+</mo><mi>e</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>；当取 <span class="arithmatex zdd-mml" data-tex="$p(v)=\|v\|$"><math><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi></mrow></math></span> 时，正负 <span class="arithmatex zdd-mml" data-tex="$t$"><math><mi>t</mi></math></span> 的范数限制经缩放等价于对全部 <span class="arithmatex zdd-mml" data-tex="$u,w\in U$"><math><mrow><mi>u</mi><mo separator="true">,</mo></mrow><mrow><mi>w</mi><mo>∈</mo></mrow><mrow><mi>U</mi></mrow></math></span>，</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\phi(u)-\|u-e\|\leq c\leq\|w+e\|-\phi(w).
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>‖</mi><mi>u</mi><mo>−</mo><mi>e</mi><mi>‖</mi><mo>≤</mo><mi>c</mi><mo>≤</mo><mi>‖</mi><mi>w</mi><mo>+</mo><mi>e</mi><mi>‖</mi><mo>−</mo><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow></math></div>
+<p>任意左端与任意右端的比较由 <span class="arithmatex zdd-mml" data-tex="$\phi(u)+\phi(w)=\phi(u+w)\leq\|u+w\|\leq\|u-e\|+\|w+e\|$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo>+</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>u</mi><mo>+</mo></mrow><mrow><mi>w</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>u</mi><mo>−</mo></mrow><mrow><mi>e</mi><mi>‖</mi><mo>+</mo></mrow><mrow><mi>‖</mi><mi>w</mi><mo>+</mo></mrow><mrow><mi>e</mi><mi>‖</mi></mrow></math></span> 得到。因此左端上确界不超过右端下确界；取 <span class="arithmatex zdd-mml" data-tex="$u=w=0$"><math><mrow><mi>u</mi><mo>=</mo></mrow><mrow><mi>w</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 可知两端夹在 <span class="arithmatex zdd-mml" data-tex="$[-\|e\|,\|e\|]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">−</mo><mi>‖</mi><mi>e</mi><mi>‖</mi><mo separator="true">,</mo><mi>‖</mi><mi>e</mi><mi>‖</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 内，构成非空闭区间。在其中选 <span class="arithmatex zdd-mml" data-tex="$c$"><math><mi>c</mi></math></span>，全部范数限制成立。</p>
+</details>
+<div id="prop-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 9.1.5</span><span class="book-name">复泛函与实部</span></p>
+<p>复线性泛函到实线性泛函的 <span class="arithmatex zdd-mml" data-tex="$\phi\mapsto\operatorname{Re}\phi$"><math><mrow><mi>ϕ</mi><mo>↦</mo></mrow><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi></mrow></math></span> 为实线性双射，逆式为 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=f(v)-if(iv)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo></mrow><mrow><mi>i</mi><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>；有界时 <span class="arithmatex zdd-mml" data-tex="$\|\phi\|=\|f\|$"><math><mrow><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>=</mo></mrow><mrow><mi>‖</mi><mi>f</mi><mi>‖</mi></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明 9.1.5</summary>
+<p>给实线性 <span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span>，令 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=f(v)-if(iv)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo></mrow><mrow><mi>i</mi><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$\phi(iv)=i\phi(v)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>i</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，配合实线性给复线性，且实部正是 <span class="arithmatex zdd-mml" data-tex="$f$"><math><mi>f</mi></math></span>。逆式唯一。显然 <span class="arithmatex zdd-mml" data-tex="$\|f\|\leq\|\phi\|$"><math><mrow><mi>‖</mi><mi>f</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>ϕ</mi><mi>‖</mi></mrow></math></span>；对任意 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span>，若 <span class="arithmatex zdd-mml" data-tex="$\phi(v)\ne0$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>≠</mo></mrow><mrow><mn>0</mn></mrow></math></span>，选模为一的 <span class="arithmatex zdd-mml" data-tex="$a$"><math><mi>a</mi></math></span> 使 <span class="arithmatex zdd-mml" data-tex="$a\phi(v)=|\phi(v)|$"><math><mrow><mi>a</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$|\phi(v)|=f(av)\leq\|f\|\|v\|$"><math><mrow><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo>=</mo></mrow><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>f</mi><mi>‖</mi><mi>‖</mi><mi>v</mi><mi>‖</mi></mrow></math></span>，给出反向范数界。</p>
+</details>
+<h2 id="topic-9-2-1"><span class="book-secnum">§ 02</span>商空间、湮灭子与对偶范数</h2>
+<p>商范数测量离子空间的距离，湮灭子记录所有忽略该子空间的测试。有限维测试的值域与范数公式将这两种描述精确对应起来，并说明泛函足以测量向量范数与到闭子空间的距离。</p>
+<div id="def-1" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.2.1</span><span class="book-name">典范双对偶映射与范数公式</span></p>
+<p>定义 <span class="arithmatex zdd-mml" data-tex="$J_V:V\to V^{**}$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo>→</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$J_V(v)(\phi)=\phi(v)$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mi>ϕ</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，它线性且 <span class="arithmatex zdd-mml" data-tex="$\|J_V\|\leq1$"><math><mrow><mi>‖</mi><msub><mi>J</mi><mi>V</mi></msub><mi>‖</mi><mo>≤</mo></mrow><mrow><mn>1</mn></mrow></math></span>。Hahn–Banach 将该估计加强为等距性：</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\|v\|=\sup_{\|\phi\|\le1}|\phi(v)|.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi><mo>=</mo><munder><mi>sup</mi><mrow><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>≤</mo><mn>1</mn></mrow></munder><mo>⁡</mo><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mi>.</mi></mrow></math></div>
+</div>
+<details class="proof">
+<summary>证明 9.2.1</summary>
+<p>上界由 <span class="arithmatex zdd-mml" data-tex="$|\phi(v)|\leq\|\phi\|\|v\|$"><math><mrow><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mi>‖</mi><mi>v</mi><mi>‖</mi></mrow></math></span> 得到。若 <span class="arithmatex zdd-mml" data-tex="$v\ne0$"><math><mrow><mi>v</mi><mo>≠</mo></mrow><mrow><mn>0</mn></mrow></math></span>，在一维张成 <span class="arithmatex zdd-mml" data-tex="$\mathbb Fv$"><math><mrow><mi>𝔽</mi><mi>v</mi></mrow></math></span> 上定义 <span class="arithmatex zdd-mml" data-tex="$\phi(av)=a\|v\|$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>a</mi><mi>‖</mi><mi>v</mi><mi>‖</mi></mrow></math></span>，它范数为一；Hahn–Banach 延拓后仍范数为一且在 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 处取值 <span class="arithmatex zdd-mml" data-tex="$\|v\|$"><math><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi></mrow></math></span>，所以 <span class="arithmatex zdd-mml" data-tex="$\|J_Vv\|\geq\|v\|$"><math><mrow><mi>‖</mi><msub><mi>J</mi><mi>V</mi></msub><mi>v</mi><mi>‖</mi><mo>≥</mo></mrow><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi></mrow></math></span>，得到等距与范数公式。</p>
+</details>
+<div id="prop-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 9.2.3</span><span class="book-name">商范数</span></p>
+<p>闭子空间 <span class="arithmatex zdd-mml" data-tex="$U\subset V$"><math><mrow><mi>U</mi><mo>⊂</mo></mrow><mrow><mi>V</mi></mrow></math></span> 的商空间取 <span class="arithmatex zdd-mml" data-tex="$\|v+U\|=\operatorname{dist}(v,U)=\inf_{u\in U}\|v+u\|$"><math><mrow><mi>‖</mi><mi>v</mi><mo>+</mo></mrow><mrow><mi>U</mi><mi>‖</mi><mo>=</mo></mrow><mrow><mi>dist</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>U</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mi>inf</mi><mrow><mi>u</mi><mo>∈</mo><mi>U</mi></mrow></msub><mo>⁡</mo></mrow><mrow><mi>‖</mi><mi>v</mi><mo>+</mo></mrow><mrow><mi>u</mi><mi>‖</mi></mrow></math></span>。闭性保证零范数仅对应零陪集。</p>
+</div>
+<details class="proof">
+<summary>证明 9.2.3</summary>
+<p>变换代表元不改变到 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 的距离。分别取近乎达到下确界的 <span class="arithmatex zdd-mml" data-tex="$u,w\in U$"><math><mrow><mi>u</mi><mo separator="true">,</mo></mrow><mrow><mi>w</mi><mo>∈</mo></mrow><mrow><mi>U</mi></mrow></math></span>，三角不等式给商范数的三角不等式；非零标量通过 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 的缩放不变性给齐次性。零范数意味着 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 位于 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 的闭包，闭性使 <span class="arithmatex zdd-mml" data-tex="$v\in U$"><math><mrow><mi>v</mi><mo>∈</mo></mrow><mrow><mi>U</mi></mrow></math></span>，故确为范数。</p>
+</details>
+<div id="thm-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.2.4</span><span class="book-name">通过商空间因子化</span></p>
+<p>商映射 <span class="arithmatex zdd-mml" data-tex="$\pi_U:V\to V/U$"><math><mrow><msub><mi>π</mi><mi>U</mi></msub><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo>→</mo></mrow><mrow><mi>V</mi><mi>/</mi><mi>U</mi></mrow></math></span> 诱导线性等距嵌入 <span class="arithmatex zdd-mml" data-tex="$\mathcal L(V/U,W)\to\mathcal L(V,W)$"><math><mrow><mi class="mathcal">ℒ</mi><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mi>/</mi><mi>U</mi><mo separator="true">,</mo><mi>W</mi><mo form="postfix" stretchy="false">)</mo><mo>→</mo></mrow><mrow><mi class="mathcal">ℒ</mi><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo separator="true">,</mo><mi>W</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$T\mapsto T\pi_U$"><math><mrow><mi>T</mi><mo>↦</mo></mrow><mrow><mi>T</mi><msub><mi>π</mi><mi>U</mi></msub></mrow></math></span>，像恰为在 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 上为零的算子。</p>
+</div>
+<details class="proof">
+<summary>证明 9.2.4</summary>
+<p>商映射范数至多为一，所以 <span class="arithmatex zdd-mml" data-tex="$\|T\pi_U\|\leq\|T\|$"><math><mrow><mi>‖</mi><mi>T</mi><msub><mi>π</mi><mi>U</mi></msub><mi>‖</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>T</mi><mi>‖</mi></mrow></math></span>。反向任意陪集 <span class="arithmatex zdd-mml" data-tex="$q$"><math><mi>q</mi></math></span> 可取代表 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 使 <span class="arithmatex zdd-mml" data-tex="$\|v\|&lt;\|q\|+\varepsilon$"><math><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi><mo>&lt;</mo></mrow><mrow><mi>‖</mi><mi>q</mi><mi>‖</mi><mo>+</mo></mrow><mrow><mi>ε</mi></mrow></math></span>，于是 <span class="arithmatex zdd-mml" data-tex="$\|Tq\|\leq\|T\pi_U\|(\|q\|+\varepsilon)$"><math><mrow><mi>‖</mi><mi>T</mi><mi>q</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>T</mi><msub><mi>π</mi><mi>U</mi></msub><mi>‖</mi><mo form="prefix" stretchy="false">(</mo><mi>‖</mi><mi>q</mi><mi>‖</mi><mo>+</mo><mi>ε</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>；令 <span class="arithmatex zdd-mml" data-tex="$\varepsilon\downarrow0$"><math><mrow><mi>ε</mi><mo stretchy="false">↓</mo></mrow><mrow><mn>0</mn></mrow></math></span> 得等范数。若算子在 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 上为零，其值不依赖代表元，恰可因子化，并由相同估计保证因子有界。</p>
+</details>
+<div id="def-2" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.2.5</span><span class="book-name">湮灭子与预湮灭子</span></p>
+<p>对 <span class="arithmatex zdd-mml" data-tex="$E\subset V^*$"><math><mrow><mi>E</mi><mo>⊂</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$F\subset V$"><math><mrow><mi>F</mi><mo>⊂</mo></mrow><mrow><mi>V</mi></mrow></math></span>，定义</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+{}^\perp E=\{v\in V:\phi(v)=0\ \forall\phi\in E\},\qquad
+F^\perp=\{\phi\in V^*:\phi(v)=0\ \forall v\in F\}.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mrow></mrow><mo>⟂</mo></msup><mi>E</mi><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mi>v</mi><mo>∈</mo><mi>V</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mtext> </mtext><mi>∀</mi><mi>ϕ</mi><mo>∈</mo><mi>E</mi><mo form="postfix" stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"></mspace><msup><mi>F</mi><mo class="tml-med-pad">⟂</mo></msup><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mi>ϕ</mi><mo>∈</mo><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mtext> </mtext><mi>∀</mi><mi>v</mi><mo>∈</mo><mi>F</mi><mo form="postfix" stretchy="false">}</mo><mi>.</mi></mrow></math></div>
+<p>二者均为闭线性子空间，后者还弱-* 闭。注意这里的 <span class="arithmatex zdd-mml" data-tex="$F^\perp$"><math><msup><mi>F</mi><mo class="tml-med-pad">⟂</mo></msup></math></span> 是对偶湮灭子，不是第三章中的 Hilbert 内积正交补。</p>
+</div>
+<div id="cor-1" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.2.6</span><span class="book-name">商空间的对偶与距离公式</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$(V/U)^*$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mi>/</mi><mi>U</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>∗</mo></msup></mrow></math></span> 等距同构于 <span class="arithmatex zdd-mml" data-tex="$U^\perp$"><math><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup></math></span>，同构为 <span class="arithmatex zdd-mml" data-tex="$\psi\mapsto\psi\pi_U$"><math><mrow><mi>ψ</mi><mo>↦</mo></mrow><mrow><mi>ψ</mi><msub><mi>π</mi><mi>U</mi></msub></mrow></math></span>。由此对闭子空间 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 与任意 <span class="arithmatex zdd-mml" data-tex="$v\in V$"><math><mrow><mi>v</mi><mo>∈</mo></mrow><mrow><mi>V</mi></mrow></math></span>，</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\operatorname{dist}(v,U)=\sup\{|\phi(v)|:\phi\in U^\perp,\ \|\phi\|\le1\}.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>dist</mi><mo>⁡</mo><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>U</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi>sup</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">{</mo><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>ϕ</mi><mo>∈</mo><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup><mo separator="true">,</mo><mtext> </mtext><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>≤</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo><mi>.</mi></mrow></math></div>
+</div>
+<details class="proof">
+<summary>证明 9.2.6</summary>
+<p>将定理 9.2.4 取 <span class="arithmatex zdd-mml" data-tex="$W=\mathbb F$"><math><mrow><mi>W</mi><mo>=</mo></mrow><mrow><mi>𝔽</mi></mrow></math></span>，像条件正是泛函消去 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span>，即属于 <span class="arithmatex zdd-mml" data-tex="$U^\perp$"><math><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup></math></span>。等距及满射到该像直接给出对偶同构 <span class="arithmatex zdd-mml" data-tex="$(V/U)^*\cong U^\perp$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mi>/</mi><mi>U</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>∗</mo></msup><mo>≅</mo><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup></mrow></math></span>。再对商元素 <span class="arithmatex zdd-mml" data-tex="$v+U$"><math><mrow><mi>v</mi><mo>+</mo></mrow><mrow><mi>U</mi></mrow></math></span> 应用定义 9.2.1 的范数公式，即得 <span class="arithmatex zdd-mml" data-tex="$\operatorname{dist}(v,U)=\|v+U\|=\sup\{|\phi(v)|:\|\phi\|\le1,\ \phi|_U=0\}$"><math><mrow><mi>dist</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>U</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>‖</mi><mi>v</mi><mo>+</mo></mrow><mrow><mi>U</mi><mi>‖</mi><mo>=</mo></mrow><mrow><mrow><mi>sup</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">{</mo><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>≤</mo><mn>1</mn><mo separator="true">,</mo><mtext> </mtext><mi>ϕ</mi><msub><mi>|</mi><mi>U</mi></msub><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">}</mo></mrow></math></span>（也可直接在 <span class="arithmatex zdd-mml" data-tex="$U+\mathbb Fv$"><math><mrow><mi>U</mi><mo>+</mo></mrow><mrow><mi>𝔽</mi><mi>v</mi></mrow></math></span> 上定义 <span class="arithmatex zdd-mml" data-tex="$\phi(u+av)=a\operatorname{dist}(v,U)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo>+</mo><mi>a</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>a</mi><mspace width="0.1667em"></mspace><mi>dist</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>U</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 并保范数延拓）。</p>
+</details>
+<div id="cor-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.2.7</span><span class="book-name">预湮灭子的商</span></p>
+<p>对线性子空间 <span class="arithmatex zdd-mml" data-tex="$X\subset V^*$"><math><mrow><mi>X</mi><mo>⊂</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$(V/{}^\perp X)^*\cong({}^\perp X)^\perp$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mi>/</mi><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>∗</mo></msup><mo>≅</mo><mo form="prefix" stretchy="false">(</mo><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>⟂</mo></msup></mrow></math></span>。若 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 有限维，右侧等于 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span>；一般应取 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 的弱-* 闭包。</p>
+</div>
+<details class="proof">
+<summary>证明 9.2.7</summary>
+<p>前一同构由推论 9.2.6 得到。若某个泛函不在 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 的弱-* 闭包，弱-* 分离只需有限个原空间求值坐标：在有限维坐标像中分离，得到某个 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 消去 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 却不消去该泛函。因此 <span class="arithmatex zdd-mml" data-tex="$({}^\perp X)^\perp$"><math><mrow><mo form="prefix" stretchy="false">(</mo><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>⟂</mo></msup></mrow></math></span> 恰是弱-* 闭包。有限维子空间在此 Hausdorff 拓扑中闭，可直接由有限个独立测试坐标验证，故有限维时就是 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span>。</p>
+</details>
+<div id="thm-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.2.9</span><span class="book-name">有限维测试的值域</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$X\subset V^*$"><math><mrow><mi>X</mi><mo>⊂</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 有限维，则 <span class="arithmatex zdd-mml" data-tex="$v+{}^\perp X\mapsto J_V(v)|_X$"><math><mrow><mi>v</mi><mo>+</mo></mrow><mrow><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi><mo>↦</mo></mrow><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>|</mi><mi>X</mi></msub></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$V/{}^\perp X$"><math><mrow><mi>V</mi><mi>/</mi><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi></mrow></math></span> 到 <span class="arithmatex zdd-mml" data-tex="$X^*$"><math><msup><mi>X</mi><mo class="tml-med-pad">∗</mo></msup></math></span> 的线性双射。</p>
+</div>
+<details class="proof">
+<summary>证明 9.2.9</summary>
+<p>核正是 <span class="arithmatex zdd-mml" data-tex="${}^\perp X$"><math><mrow><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi></mrow></math></span>，所以诱导映射单射。若其有限维值域是 <span class="arithmatex zdd-mml" data-tex="$X^*$"><math><msup><mi>X</mi><mo class="tml-med-pad">∗</mo></msup></math></span> 的真子空间，有限维代数对偶中存在非零 <span class="arithmatex zdd-mml" data-tex="$\phi\in X$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><mi>X</mi></mrow></math></span> 消去全部求值，即 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=0$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 对全部 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 成立，矛盾。故满射。</p>
+</details>
+<div id="lem-2" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 9.2.10</span><span class="book-name">有限维测试的范数</span></p>
+<p>上述双射为等距同构，即 <span class="arithmatex zdd-mml" data-tex="$\operatorname{dist}(v,{}^\perp X)=\sup_{\phi\in X,\,\|\phi\|\leq1}|\phi(v)|$"><math><mrow><mi>dist</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mi>sup</mi><mrow><mi>ϕ</mi><mo>∈</mo><mi>X</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>≤</mo><mn>1</mn></mrow></msub><mo>⁡</mo></mrow><mrow><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi></mrow></math></span>。商范数的下确界不必由某个代表元达到。</p>
+</div>
+<details class="proof">
+<summary>证明 9.2.10</summary>
+<p>商空间 <span class="arithmatex zdd-mml" data-tex="$Q=V/{}^\perp X$"><math><mrow><mi>Q</mi><mo>=</mo></mrow><mrow><mi>V</mi><mi>/</mi><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi></mrow></math></span> 的对偶由推论 9.2.7 等距识别为 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span>。定义 9.2.1 的等距求值性质给出 <span class="arithmatex zdd-mml" data-tex="$\|q\|=\sup_{\phi\in X,\,\|\phi\|\leq1}|\phi(q)|$"><math><mrow><mi>‖</mi><mi>q</mi><mi>‖</mi><mo>=</mo></mrow><mrow><msub><mi>sup</mi><mrow><mi>ϕ</mi><mo>∈</mo><mi>X</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>≤</mo><mn>1</mn></mrow></msub><mo>⁡</mo></mrow><mrow><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi></mrow></math></span>。代入 <span class="arithmatex zdd-mml" data-tex="$q=v+{}^\perp X$"><math><mrow><mi>q</mi><mo>=</mo></mrow><mrow><mi>v</mi><mo>+</mo></mrow><mrow><msup><mrow></mrow><mo>⟂</mo></msup><mi>X</mi></mrow></math></span> 即得公式；它只确定下确界，没有宣称存在最小范数代表。</p>
+</details>
+<div id="thm-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.2.11</span><span class="book-name">有限维自反性</span></p>
+<p>有限维赋范空间的典范映射 <span class="arithmatex zdd-mml" data-tex="$J_V:V\to V^{**}$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo>→</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span> 为线性等距同构。</p>
+</div>
+<details class="proof">
+<summary>证明 9.2.11</summary>
+<p>也可直接由定义 9.2.1 知 <span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 等距、单射；若通过有限维凸分离来证明，则对单位向量用定理 9.3.5 分离开单位球与该点，引理 9.3.1 给出分离泛函范数至多一且该点求值为一，复情形用命题 9.1.5 恢复复泛函，同样得到等距单射。有限维下 <span class="arithmatex zdd-mml" data-tex="$\dim V=\dim V^{**}$"><math><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>V</mi><mo>=</mo></mrow><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span>，所以满射。</p>
+</details>
+<h2 id="section-3"><span class="book-secnum">§ 03</span>凸集分离：从有限维到一般赋范空间</h2>
+<h3 id="topic-9-3-1">3.1 先在有限维理解分离</h3>
+<p>在欧氏空间中，若闭凸集 <span class="arithmatex zdd-mml" data-tex="$C$"><math><mi>C</mi></math></span> 不含 <span class="arithmatex zdd-mml" data-tex="$x_0$"><math><msub><mi>x</mi><mn>0</mn></msub></math></span>，选离 <span class="arithmatex zdd-mml" data-tex="$x_0$"><math><msub><mi>x</mi><mn>0</mn></msub></math></span> 最近的点 <span class="arithmatex zdd-mml" data-tex="$y$"><math><mi>y</mi></math></span>。沿 <span class="arithmatex zdd-mml" data-tex="$y+t(c-y)$"><math><mrow><mi>y</mi><mo>+</mo></mrow><mrow><mi>t</mi><mo form="prefix" stretchy="false">(</mo><mi>c</mi><mo>−</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>（<span class="arithmatex zdd-mml" data-tex="$t\in[0,1]$"><math><mrow><mi>t</mi><mo>∈</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span>）变分距离平方，得到</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\langle x_0-y,c-y\rangle\le0,\qquad c\in C.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mo form="prefix" stretchy="false">⟨</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><mi>y</mi><mo separator="true">,</mo><mi>c</mi><mo>−</mo><mi>y</mi><mo form="postfix" stretchy="false">⟩</mo><mo>≤</mo><mn>0</mn><mo separator="true">,</mo><mspace width="2em"></mspace><mi>c</mi><mo>∈</mo><mi>C</mi><mi>.</mi></mrow></math></div>
+<p>因此向量 <span class="arithmatex zdd-mml" data-tex="$x_0-y$"><math><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo></mrow><mrow><mi>y</mi></mrow></math></span> 定义一个把 <span class="arithmatex zdd-mml" data-tex="$C$"><math><mi>C</mi></math></span> 与 <span class="arithmatex zdd-mml" data-tex="$x_0$"><math><msub><mi>x</mi><mn>0</mn></msub></math></span> 严格分开的超平面。以下先在有限维将这种几何构造和射线退出点写成严密引理；在无限维一般范数下，最近点未必存在，但下一小节将用 Minkowski 泛函保留同样的分离结构。</p>
+<div id="lem-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 9.3.1</span><span class="book-name">范数与半空间</span></p>
+<p>对实线性 <span class="arithmatex zdd-mml" data-tex="$\phi$"><math><mi>ϕ</mi></math></span> 和 <span class="arithmatex zdd-mml" data-tex="$a,b&gt;0$"><math><mrow><mi>a</mi><mo separator="true">,</mo></mrow><mrow><mi>b</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$\|\phi\|\leq b/a$"><math><mrow><mi>‖</mi><mi>ϕ</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mi>b</mi><mi>/</mi><mi>a</mi></mrow></math></span> 当且仅当半径 <span class="arithmatex zdd-mml" data-tex="$a$"><math><mi>a</mi></math></span> 的球包含于 <span class="arithmatex zdd-mml" data-tex="$\{v:\phi(v)\leq b\}$"><math><mrow><mo form="prefix" stretchy="false">{</mo><mi>v</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><mi>b</mi><mo form="postfix" stretchy="false">}</mo></mrow></math></span>。开球或闭球给出相同判据。</p>
+</div>
+<details class="proof">
+<summary>证明 9.3.1</summary>
+<p>范数上界立即使半径 <span class="arithmatex zdd-mml" data-tex="$a$"><math><mi>a</mi></math></span> 的球落在半空间内。反向对单位向量 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 及 <span class="arithmatex zdd-mml" data-tex="$a&#x27;&lt;a$"><math><mrow><msup><mi>a</mi><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mo>&lt;</mo></mrow><mrow><mi>a</mi></mrow></math></span>，有 <span class="arithmatex zdd-mml" data-tex="$\phi(a&#x27;v)\leq b$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>a</mi><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>b</mi></mrow></math></span>，对 <span class="arithmatex zdd-mml" data-tex="$-v$"><math><mrow><mo>−</mo></mrow><mrow><mi>v</mi></mrow></math></span> 也成立，故 <span class="arithmatex zdd-mml" data-tex="$|\phi(v)|\leq b/a&#x27;$"><math><mrow><mi>|</mi><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo>≤</mo></mrow><mrow><mi>b</mi><mi>/</mi><msup><mi>a</mi><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></mrow></math></span>。令 <span class="arithmatex zdd-mml" data-tex="$a&#x27;\uparrow a$"><math><mrow><msup><mi>a</mi><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mo stretchy="false">↑</mo></mrow><mrow><mi>a</mi></mrow></math></span> 得范数界，因而开球和闭球版本一致。</p>
+</details>
+<div id="def-3" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.3.2</span><span class="book-name">线段与凸集</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$[p,q]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>p</mi><mo separator="true">,</mo><mi>q</mi><mo form="postfix" stretchy="false">]</mo></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$(p,q)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>p</mi><mo separator="true">,</mo><mi>q</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 等为仿射映射 <span class="arithmatex zdd-mml" data-tex="$t\mapsto(1-t)p+tq$"><math><mrow><mi>t</mi><mo>↦</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mi>p</mi><mo>+</mo></mrow><mrow><mi>t</mi><mi>q</mi></mrow></math></span> 对相应实区间的像；射线 <span class="arithmatex zdd-mml" data-tex="$[p,\infty q)$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mi>p</mi><mo separator="true">,</mo><mi>∞</mi><mi>q</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 使用 <span class="arithmatex zdd-mml" data-tex="$t\geq0$"><math><mrow><mi>t</mi><mo>≥</mo></mrow><mrow><mn>0</mn></mrow></math></span>。集合凸指包含任意两点间的闭线段。</p>
+</div>
+<div id="lem-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 9.3.3</span><span class="book-name">射线的退出点</span></p>
+<p>若开凸集 <span class="arithmatex zdd-mml" data-tex="$\Omega$"><math><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></math></span> 包含 <span class="arithmatex zdd-mml" data-tex="$p$"><math><mi>p</mi></math></span>，而从 <span class="arithmatex zdd-mml" data-tex="$p$"><math><mi>p</mi></math></span> 指向 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 的射线与 <span class="arithmatex zdd-mml" data-tex="$\Omega$"><math><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></math></span> 的交在 <span class="arithmatex zdd-mml" data-tex="$p+r(v-p)$"><math><mrow><mi>p</mi><mo>+</mo></mrow><mrow><mi>r</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 之前结束，其中 <span class="arithmatex zdd-mml" data-tex="$0&lt;r&lt;1$"><math><mrow><mn>0</mn><mo>&lt;</mo></mrow><mrow><mi>r</mi><mo>&lt;</mo></mrow><mrow><mn>1</mn></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$v\notin\Omega$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span>。凸性保证射线上位于集合内的参数形成区间。</p>
+</div>
+<details class="proof">
+<summary>证明 9.3.3</summary>
+<p>射线与凸集的交在参数上为凸子集，开性使它为含零的相对开区间。若退出参数为 <span class="arithmatex zdd-mml" data-tex="$r&lt;1$"><math><mrow><mi>r</mi><mo>&lt;</mo></mrow><mrow><mn>1</mn></mrow></math></span>，参数 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span> 不在该区间，所以 <span class="arithmatex zdd-mml" data-tex="$v\notin\Omega$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span>。特别当退出点是边界点时，更远的射线点也在闭包外：否则用含零的小球与该闭包点作凸组合，会把退出点推进到内部。</p>
+</details>
+<div id="lem-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 9.3.4</span><span class="book-name">非零实泛函是开映射</span></p>
+<p>非零有界实线性泛函 <span class="arithmatex zdd-mml" data-tex="$\phi:W\to\mathbb R$"><math><mrow><mi>ϕ</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>W</mi><mo>→</mo></mrow><mrow><mi>ℝ</mi></mrow></math></span> 将开集映为开集；在一个 <span class="arithmatex zdd-mml" data-tex="$\phi(e)\ne0$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>e</mi><mo form="postfix" stretchy="false">)</mo><mo>≠</mo></mrow><mrow><mn>0</mn></mrow></math></span> 的方向上移动即可在像中得到开区间。</p>
+</div>
+<details class="proof">
+<summary>证明 9.3.4</summary>
+<p>取 <span class="arithmatex zdd-mml" data-tex="$\phi(e)\ne0$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>e</mi><mo form="postfix" stretchy="false">)</mo><mo>≠</mo></mrow><mrow><mn>0</mn></mrow></math></span>。若 <span class="arithmatex zdd-mml" data-tex="$B(w,\delta)$"><math><mrow><mi>B</mi><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo separator="true">,</mo><mi>δ</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 包含于给定开集，那么 <span class="arithmatex zdd-mml" data-tex="$w+te$"><math><mrow><mi>w</mi><mo>+</mo></mrow><mrow><mi>t</mi><mi>e</mi></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$|t|&lt;\delta/\|e\|$"><math><mrow><mi>|</mi><mi>t</mi><mi>|</mi><mo>&lt;</mo></mrow><mrow><mi>δ</mi><mi>/</mi><mi>‖</mi><mi>e</mi><mi>‖</mi></mrow></math></span> 时仍在其中，其像覆盖以 <span class="arithmatex zdd-mml" data-tex="$\phi(w)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 为中心的开区间。每个像点都有这种邻域，所以像开。</p>
+</details>
+<div id="thm-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.3.5</span><span class="book-name">有限维开凸集分离</span></p>
+<p>有限维实空间中，若开凸 <span class="arithmatex zdd-mml" data-tex="$\Omega$"><math><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></math></span> 包含零，<span class="arithmatex zdd-mml" data-tex="$v\notin\Omega$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span>，则有 <span class="arithmatex zdd-mml" data-tex="$\phi\in V^*$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=1$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span> 且 <span class="arithmatex zdd-mml" data-tex="$\phi(x)&lt;1$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo></mrow><mrow><mn>1</mn></mrow></math></span> 对所有 <span class="arithmatex zdd-mml" data-tex="$x\in\Omega$"><math><mrow><mi>x</mi><mo>∈</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span> 成立。</p>
+</div>
+<details class="proof">
+<summary>证明 9.3.5</summary>
+<p>换成等价欧氏范数。先假设 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$\overline\Omega$"><math><menclose notation="top" class="tml-overline"><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></menclose></math></span> 外，闭凸集的距离由有界最小化序列取得于 <span class="arithmatex zdd-mml" data-tex="$p\in\overline\Omega$"><math><mrow><mi>p</mi><mo>∈</mo></mrow><mrow><menclose notation="top" class="tml-overline"><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></menclose></mrow></math></span>。沿 <span class="arithmatex zdd-mml" data-tex="$p$"><math><mi>p</mi></math></span> 指向任意 <span class="arithmatex zdd-mml" data-tex="$x\in\overline\Omega$"><math><mrow><mi>x</mi><mo>∈</mo></mrow><mrow><menclose notation="top" class="tml-overline"><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></menclose></mrow></math></span> 的线段求距离平方的右导数，得 <span class="arithmatex zdd-mml" data-tex="$\langle v-p,x-p\rangle\leq0$"><math><mrow><mo form="prefix" stretchy="false">⟨</mo><mi>v</mi><mo>−</mo><mi>p</mi><mo separator="true">,</mo><mi>x</mi><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="false">⟩</mo><mo>≤</mo></mrow><mrow><mn>0</mn></mrow></math></span>。因零在内部，<span class="arithmatex zdd-mml" data-tex="$\langle v-p,v\rangle&gt;0$"><math><mrow><mo form="prefix" stretchy="false">⟨</mo><mi>v</mi><mo>−</mo><mi>p</mi><mo separator="true">,</mo><mi>v</mi><mo form="postfix" stretchy="false">⟩</mo><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span>，故用该分母归一化的泛函满足 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=1$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$\phi(\Omega)\leq1$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mn>1</mn></mrow></math></span>。</p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 在边界，沿从零出发的射线取外点 <span class="arithmatex zdd-mml" data-tex="$v_k=(1+1/k)v$"><math><mrow><msub><mi>v</mi><mi>k</mi></msub><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mi>/</mi><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mi>v</mi></mrow></math></span>；凸性与零的内部性保证这些点在闭包外。各分离泛函因 <span class="arithmatex zdd-mml" data-tex="$\Omega$"><math><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></math></span> 包含固定小球而具有统一范数界，有限维紧性给收敛子列，极限满足弱分离和 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=1$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>。最后非零泛函是开映射，若内部点取值为一，附近必有取值大于一的点，矛盾；故不等式严格。</p>
+</details>
+<h3 id="topic-9-4-1">3.2 从局部分离到全空间</h3>
+<p>在一般赋范空间中，可以通过两条路径得到分离定理：一条将有限维分离与弱-* 紧性结合；另一条直接使用开凸集 <span class="arithmatex zdd-mml" data-tex="$\Omega\ni0$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo>∋</mo></mrow><mrow><mn>0</mn></mrow></math></span> 的 <strong>Minkowski 泛函</strong></p>
+<div class="arithmatex zdd-mml" data-tex="$$
+p_\Omega(x)=\inf\{t&gt;0:x\in t\Omega\}.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>p</mi><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi>inf</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">{</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>x</mi><mo>∈</mo><mi>t</mi><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo form="postfix" stretchy="false">}</mo><mi>.</mi></mrow></math></div>
+<p>它有限、正齐次且次可加，并满足 <span class="arithmatex zdd-mml" data-tex="$\Omega=\{p_\Omega&lt;1\}$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>p</mi><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></msub><mo>&lt;</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow></math></span>；若 <span class="arithmatex zdd-mml" data-tex="$B(0,a)\subset\Omega$"><math><mrow><mi>B</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo><mo>⊂</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$p_\Omega(x)\le\|x\|/a$"><math><mrow><msub><mi>p</mi><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>x</mi><mi>‖</mi><mi>/</mi><mi>a</mi></mrow></math></span>，从而保证由它支配的线性泛函连续。进一步地，闭集与紧集不相交提供了正距离，使严格分离出现正间隙。</p>
+<div id="thm-6" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.4.1</span><span class="book-name">开凸集分离</span></p>
+<p>任意赋范空间中，开凸集 <span class="arithmatex zdd-mml" data-tex="$\Omega$"><math><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></math></span> 包含零且 <span class="arithmatex zdd-mml" data-tex="$v\notin\Omega$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span> 时，有 <span class="arithmatex zdd-mml" data-tex="$\phi\in V^*$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>，使 <span class="arithmatex zdd-mml" data-tex="$\operatorname{Re}\phi(v)=1$"><math><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$\operatorname{Re}\phi(x)&lt;1$"><math><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo></mrow><mrow><mn>1</mn></mrow></math></span> 对全部 <span class="arithmatex zdd-mml" data-tex="$x\in\Omega$"><math><mrow><mi>x</mi><mo>∈</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span> 成立。</p>
+</div>
+<details class="proof">
+<summary>证明 9.4.1</summary>
+<p>第一种证明用有限逼近。先在实空间处理：对包含 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 的每个有限维子空间 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span>，定理 9.3.5 给出分离泛函；<span class="arithmatex zdd-mml" data-tex="$\Omega$"><math><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></math></span> 包含半径 <span class="arithmatex zdd-mml" data-tex="$a$"><math><mi>a</mi></math></span> 的球，使这些泛函的范数至多为 <span class="arithmatex zdd-mml" data-tex="$1/a$"><math><mrow><mn>1</mn><mi>/</mi><mi>a</mi></mrow></math></span>。Hahn–Banach 将其同界延拓到 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span>，Banach–Alaoglu 给弱-* 收敛子网。任何固定点最终包含于这些测试空间，故极限满足 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=1$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$\phi(\Omega)\leq1$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mn>1</mn></mrow></math></span>；引理 9.3.4 的开映射性质使后者严格。</p>
+<p>第二种证明使用 Minkowski 泛函 <span class="arithmatex zdd-mml" data-tex="$p(x)=\inf\{r&gt;0:x\in r\Omega\}$"><math><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mrow><mi>inf</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">{</mo><mi>r</mi><mo>&gt;</mo><mn>0</mn><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>x</mi><mo>∈</mo><mi>r</mi><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo form="postfix" stretchy="false">}</mo></mrow></math></span>。球的包含给出 <span class="arithmatex zdd-mml" data-tex="$p(x)\leq\|x\|/a$"><math><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>x</mi><mi>‖</mi><mi>/</mi><mi>a</mi></mrow></math></span>，凸性给出次可加性，正缩放给出正齐次性。由于 <span class="arithmatex zdd-mml" data-tex="$v\notin\Omega$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded></mrow></math></span>，有 <span class="arithmatex zdd-mml" data-tex="$p(v)\geq1$"><math><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>≥</mo></mrow><mrow><mn>1</mn></mrow></math></span>，而 <span class="arithmatex zdd-mml" data-tex="$\Omega=\{p&lt;1\}$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><mi>p</mi><mo>&lt;</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow></math></span>。在 <span class="arithmatex zdd-mml" data-tex="$\mathbb Rv$"><math><mrow><mi>ℝ</mi><mi>v</mi></mrow></math></span> 上定义 <span class="arithmatex zdd-mml" data-tex="$f(tv)=t$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>t</mi></mrow></math></span>，对 <span class="arithmatex zdd-mml" data-tex="$t\geq0$"><math><mrow><mi>t</mi><mo>≥</mo></mrow><mrow><mn>0</mn></mrow></math></span> 有 <span class="arithmatex zdd-mml" data-tex="$f\leq p$"><math><mrow><mi>f</mi><mo>≤</mo></mrow><mrow><mi>p</mi></mrow></math></span>，对 <span class="arithmatex zdd-mml" data-tex="$t&lt;0$"><math><mrow><mi>t</mi><mo>&lt;</mo></mrow><mrow><mn>0</mn></mrow></math></span> 因 <span class="arithmatex zdd-mml" data-tex="$p\geq0$"><math><mrow><mi>p</mi><mo>≥</mo></mrow><mrow><mn>0</mn></mrow></math></span> 也成立。使用次线性版本的一维扩张（见证明 9.1.2）及 Zorn 引理延拓 <span class="arithmatex zdd-mml" data-tex="$f\leq p$"><math><mrow><mi>f</mi><mo>≤</mo></mrow><mrow><mi>p</mi></mrow></math></span>，便有 <span class="arithmatex zdd-mml" data-tex="$f(v)=1$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$f(\Omega)&lt;1$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mpadded lspace="0"><mi mathvariant="normal">Ω</mi></mpadded><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo></mrow><mrow><mn>1</mn></mrow></math></span>；同时 <span class="arithmatex zdd-mml" data-tex="$|f(x)|\leq\|x\|/a$"><math><mrow><mi>|</mi><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>x</mi><mi>‖</mi><mi>/</mi><mi>a</mi></mrow></math></span>，故连续。复情形通过命题 9.1.5 写成复泛函的实部即可。</p>
+</details>
+<div id="thm-7" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.4.3</span><span class="book-name">闭集与紧集的严格分离</span></p>
+<p>非空不交凸集 <span class="arithmatex zdd-mml" data-tex="$A,B$"><math><mrow><mi>A</mi><mo separator="true">,</mo></mrow><mrow><mi>B</mi></mrow></math></span>，其中一个闭、另一个紧，则存在 <span class="arithmatex zdd-mml" data-tex="$\phi\in V^*$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 及实数 <span class="arithmatex zdd-mml" data-tex="$a&lt;b$"><math><mrow><mi>a</mi><mo>&lt;</mo></mrow><mrow><mi>b</mi></mrow></math></span>，使 <span class="arithmatex zdd-mml" data-tex="$\operatorname{Re}\phi(A)\leq a&lt;b\leq\operatorname{Re}\phi(B)$"><math><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo></mrow><mrow><mi>a</mi><mo>&lt;</mo></mrow><mrow><mi>b</mi><mo>≤</mo></mrow><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。特别地，若非空闭凸集 <span class="arithmatex zdd-mml" data-tex="$C\subset V$"><math><mrow><mi>C</mi><mo>⊂</mo></mrow><mrow><mi>V</mi></mrow></math></span> 不含 <span class="arithmatex zdd-mml" data-tex="$v_0$"><math><msub><mi>v</mi><mn>0</mn></msub></math></span>，则可将 <span class="arithmatex zdd-mml" data-tex="$C$"><math><mi>C</mi></math></span> 与 <span class="arithmatex zdd-mml" data-tex="$\{v_0\}$"><math><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>v</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">}</mo></mrow></math></span> 严格分离。</p>
+</div>
+<details class="proof">
+<summary>证明 9.4.3</summary>
+<p>紧集与不交闭集的距离为正：在紧集上，到闭集的连续正距离取得正最小值。令 <span class="arithmatex zdd-mml" data-tex="$C=A-B$"><math><mrow><mi>C</mi><mo>=</mo></mrow><mrow><mi>A</mi><mo>−</mo></mrow><mrow><mi>B</mi></mrow></math></span>，则零不在其闭包；取小球厚化 <span class="arithmatex zdd-mml" data-tex="$C$"><math><mi>C</mi></math></span>（即选 <span class="arithmatex zdd-mml" data-tex="$0&lt;r&lt;\operatorname{dist}(0,\overline C)$"><math><mrow><mn>0</mn><mo>&lt;</mo></mrow><mrow><mi>r</mi><mo>&lt;</mo></mrow><mrow><mi>dist</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><menclose notation="top" class="tml-overline"><mi>C</mi></menclose><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 并平移至含零，或直接对含零开凸集平移）得分离的开凸集。对该集与零使用定理 9.4.1，得到非零实泛函，厚化的小球使原两集间出现固定正间隙（例如当 <span class="arithmatex zdd-mml" data-tex="$B=\{v_0\}$"><math><mrow><mi>B</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>v</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">}</mo></mrow></math></span>、取 <span class="arithmatex zdd-mml" data-tex="$a_0\in A$"><math><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>∈</mo></mrow><mrow><mi>A</mi></mrow></math></span> 时，令 <span class="arithmatex zdd-mml" data-tex="$V_0=A+B(0,r)-a_0$"><math><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo></mrow><mrow><mi>A</mi><mo>+</mo></mrow><mrow><mi>B</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo></mrow><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></math></span>，它在 <span class="arithmatex zdd-mml" data-tex="$a-a_0+B(0,r)\subset V_0$"><math><mrow><mi>a</mi><mo>−</mo></mrow><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo></mrow><mrow><mi>B</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo><mo>⊂</mo></mrow><mrow><msub><mi>V</mi><mn>0</mn></msub></mrow></math></span> 上界出间隙 <span class="arithmatex zdd-mml" data-tex="$r\|\phi\|$"><math><mrow><mi>r</mi><mi>‖</mi><mi>ϕ</mi><mi>‖</mi></mrow></math></span>）。调整符号后可取 <span class="arithmatex zdd-mml" data-tex="$\sup\operatorname{Re}\phi(A)&lt;\inf\operatorname{Re}\phi(B)$"><math><mrow><mrow><mi>sup</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo></mrow><mrow><mrow><mi>inf</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，在间隙中选 <span class="arithmatex zdd-mml" data-tex="$a&lt;b$"><math><mrow><mi>a</mi><mo>&lt;</mo></mrow><mrow><mi>b</mi></mrow></math></span> 即得结果。</p>
+</details>
+<div id="thm-8" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.4.5</span><span class="book-name">闭凸集的最佳逼近</span></p>
+<p>Hilbert 空间中，每个非空闭凸集 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 和 <span class="arithmatex zdd-mml" data-tex="$v\notin A$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><mi>A</mi></mrow></math></span> 有唯一 <span class="arithmatex zdd-mml" data-tex="$\xi\in A$"><math><mrow><mi>ξ</mi><mo>∈</mo></mrow><mrow><mi>A</mi></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$\|v-\xi\|=\operatorname{dist}(v,A)$"><math><mrow><mi>‖</mi><mi>v</mi><mo>−</mo></mrow><mrow><mi>ξ</mi><mi>‖</mi><mo>=</mo></mrow><mrow><mi>dist</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。它由 <span class="arithmatex zdd-mml" data-tex="$\operatorname{Re}\langle v-\xi,y-\xi\rangle\leq0$"><math><mrow><mi>Re</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">⟨</mo><mi>v</mi><mo>−</mo><mi>ξ</mi><mo separator="true">,</mo><mi>y</mi><mo>−</mo><mi>ξ</mi><mo form="postfix" stretchy="false">⟩</mo><mo>≤</mo></mrow><mrow><mn>0</mn></mrow></math></span>（<span class="arithmatex zdd-mml" data-tex="$y\in A$"><math><mrow><mi>y</mi><mo>∈</mo></mrow><mrow><mi>A</mi></mrow></math></span>）刻画。</p>
+</div>
+<details class="proof">
+<summary>证明 9.4.5</summary>
+<p>取距离最小化序列 <span class="arithmatex zdd-mml" data-tex="$x_n\in A$"><math><mrow><msub><mi>x</mi><mi>n</mi></msub><mo>∈</mo></mrow><mrow><mi>A</mi></mrow></math></span>。中点仍在 <span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span>，平行四边形恒等式给出</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\|x_n-x_m\|^2
+\leq2\|v-x_n\|^2+2\|v-x_m\|^2-4d^2\to0.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>‖</mi><msub><mi>x</mi><mi>n</mi></msub><mo>−</mo><msub><mi>x</mi><mi>m</mi></msub><msup><mi>‖</mi><mn>2</mn></msup><mo>≤</mo><mn>2</mn><mi>‖</mi><mi>v</mi><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><msup><mi>‖</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>‖</mi><mi>v</mi><mo>−</mo><msub><mi>x</mi><mi>m</mi></msub><msup><mi>‖</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><msup><mi>d</mi><mn class="tml-lrg-pad">2</mn></msup><mo>→</mo><mn>0.</mn></mrow></math></div>
+<p>完备性及闭性给出极限 <span class="arithmatex zdd-mml" data-tex="$\xi\in A$"><math><mrow><mi>ξ</mi><mo>∈</mo></mrow><mrow><mi>A</mi></mrow></math></span>，达到距离。沿 <span class="arithmatex zdd-mml" data-tex="$\xi+t(y-\xi)$"><math><mrow><mi>ξ</mi><mo>+</mo></mrow><mrow><mi>t</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>ξ</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 的距离平方右导数非负，得到刻画不等式 <span class="arithmatex zdd-mml" data-tex="$\operatorname{Re}\langle v-\xi,y-\xi\rangle\leq0$"><math><mrow><mi>Re</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">⟨</mo><mi>v</mi><mo>−</mo><mi>ξ</mi><mo separator="true">,</mo><mi>y</mi><mo>−</mo><mi>ξ</mi><mo form="postfix" stretchy="false">⟩</mo><mo>≤</mo></mrow><mrow><mn>0</mn></mrow></math></span>。反向展开 <span class="arithmatex zdd-mml" data-tex="$\|v-y\|^2$"><math><mrow><mi>‖</mi><mi>v</mi><mo>−</mo></mrow><mrow><mi>y</mi><msup><mi>‖</mi><mn>2</mn></msup></mrow></math></span>，该不等式使它至少为 <span class="arithmatex zdd-mml" data-tex="$\|v-\xi\|^2+\|y-\xi\|^2$"><math><mrow><mi>‖</mi><mi>v</mi><mo>−</mo></mrow><mrow><mi>ξ</mi><msup><mi>‖</mi><mn>2</mn></msup><mo>+</mo></mrow><mrow><mi>‖</mi><mi>y</mi><mo>−</mo></mrow><mrow><mi>ξ</mi><msup><mi>‖</mi><mn>2</mn></msup></mrow></math></span>，因此既保证最小性也保证唯一。</p>
+</details>
+<h2 id="section-4"><span class="book-secnum">§ 04</span>弱拓扑、凸闭包与双对偶</h2>
+<h3 id="topic-9-5-1">4.1 凸性连接弱极限和范数极限</h3>
+<p>弱拓扑只要求泛函测试连续，通常比范数拓扑粗。凸集可由连续泛函分离，因此两种闭包在凸集上相同，弱极限也能用有限凸组合恢复为范数极限。</p>
+<div id="def-4" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.5.1</span><span class="book-name">一般赋范空间的弱拓扑</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$\sigma(V,V^*)$"><math><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo separator="true">,</mo><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是使全部 <span class="arithmatex zdd-mml" data-tex="$\phi\in V^*$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 连续的最弱拓扑，等价于经 <span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 拉回 <span class="arithmatex zdd-mml" data-tex="$V^{**}$"><math><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></math></span> 的弱-* 拓扑。网弱收敛 <span class="arithmatex zdd-mml" data-tex="$v_\alpha\rightharpoonup v$"><math><mrow><msub><mi>v</mi><mi>α</mi></msub><mo stretchy="false">⇀</mo></mrow><mrow><mi>v</mi></mrow></math></span> 当且仅当对所有 <span class="arithmatex zdd-mml" data-tex="$\phi\in V^*$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 都有 <span class="arithmatex zdd-mml" data-tex="$\phi(v_\alpha)\to\phi(v)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mi>α</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>→</mo></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+<p>若空间本身是一个对偶 <span class="arithmatex zdd-mml" data-tex="$Y^*$"><math><msup><mi>Y</mi><mo>∗</mo></msup></math></span>，它的弱-* 拓扑 <span class="arithmatex zdd-mml" data-tex="$\sigma(Y^*,Y)$"><math><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>Y</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo separator="true">,</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 只测试来自 <span class="arithmatex zdd-mml" data-tex="$Y$"><math><mi>Y</mi></math></span> 的泛函；弱拓扑 <span class="arithmatex zdd-mml" data-tex="$\sigma(Y^*,Y^{**})$"><math><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>Y</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo separator="true">,</mo><msup><mi>Y</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 测试更多对象。二者不能只按名称互换。</p>
+</div>
+<div id="cor-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.5.3</span><span class="book-name">凸集的两种闭包</span></p>
+<p>凸集 <span class="arithmatex zdd-mml" data-tex="$C$"><math><mi>C</mi></math></span> 的范数闭包与弱闭包相同，即 <span class="arithmatex zdd-mml" data-tex="$\overline C^{\,w}=\overline C^{\,\|\cdot\|}$"><math><mrow><msup><menclose notation="top" class="tml-overline"><mi>C</mi></menclose><mrow><mspace width="0.1667em"></mspace><mi>w</mi></mrow></msup><mo>=</mo></mrow><mrow><msup><menclose notation="top" class="tml-overline"><mi>C</mi></menclose><mrow><mspace width="0.1667em"></mspace><mi>‖</mi><mo>⋅</mo><mi>‖</mi></mrow></msup></mrow></math></span>。因此范数闭凸集弱闭。</p>
+</div>
+<details class="proof">
+<summary>证明 9.5.3</summary>
+<p>弱拓扑较粗，范数闭包包含于弱闭包。若点在范数闭凸包外，定理 9.4.3 将该点与闭凸包严格分离；分离泛函弱连续，提供一个弱开邻域不碰凸包，所以该点也不在弱闭包。这给出反向包含。</p>
+</details>
+<p>非凸集不能这样断言。例如无限维 Hilbert 空间的单位球面范数闭，却以标准正交向量列弱逼近 <span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span>。</p>
+<div id="cor-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.5.5</span><span class="book-name">凸组合恢复范数极限（Mazur 引理）</span></p>
+<p>定义 <span class="arithmatex zdd-mml" data-tex="$\operatorname{conv}E$"><math><mrow><mi>conv</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>E</mi></mrow></math></span> 为有限非负系数、系数和为一的组合。若 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 中有网弱趋于 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span>，则存在 <span class="arithmatex zdd-mml" data-tex="$\operatorname{conv}E$"><math><mrow><mi>conv</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>E</mi></mrow></math></span> 中的序列范数趋于 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span>；对弱收敛序列 <span class="arithmatex zdd-mml" data-tex="$v_n\rightharpoonup v$"><math><mrow><msub><mi>v</mi><mi>n</mi></msub><mo stretchy="false">⇀</mo></mrow><mrow><mi>v</mi></mrow></math></span> 的每个尾部 <span class="arithmatex zdd-mml" data-tex="$\{v_n,v_{n+1},\ldots\}$"><math><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>v</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><mo>…</mo><mo form="postfix" stretchy="false">}</mo></mrow></math></span> 分别应用，得到 Mazur 型尾部有限凸组合 <span class="arithmatex zdd-mml" data-tex="$y_n$"><math><msub><mi>y</mi><mi>n</mi></msub></math></span>，使 <span class="arithmatex zdd-mml" data-tex="$\|y_n-v\|\to0$"><math><mrow><mi>‖</mi><msub><mi>y</mi><mi>n</mi></msub><mo>−</mo></mrow><mrow><mi>v</mi><mi>‖</mi><mo>→</mo></mrow><mrow><mn>0</mn></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明 9.5.5</summary>
+<p>弱极限 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 属于 <span class="arithmatex zdd-mml" data-tex="$E$"><math><mi>E</mi></math></span> 的弱闭包，从而属于 <span class="arithmatex zdd-mml" data-tex="$\operatorname{conv}E$"><math><mrow><mi>conv</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>E</mi></mrow></math></span> 的弱闭包。推论 9.5.3 将其转成范数闭包，每个半径 <span class="arithmatex zdd-mml" data-tex="$1/n$"><math><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></math></span> 的球于是含一个有限凸组合，得到范数收敛序列。若原序列弱收敛，<span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 属于每个尾集的弱闭包，对第 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span> 个尾集选误差小于 <span class="arithmatex zdd-mml" data-tex="$1/n$"><math><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></math></span> 的凸组合，便得 Mazur 结论。</p>
+</details>
+<p>Hilbert 空间还有更具体的 Banach–Saks 结论：弱收敛列有子列，其算术平均强收敛。对弱零列递归取子列，使后取向量与已有向量的内积小于 <span class="arithmatex zdd-mml" data-tex="$2^{-j}$"><math><msup><mn>2</mn><mrow><mo lspace="0em" rspace="0em">−</mo><mi>j</mi></mrow></msup></math></span>；平均范数平方由对角项 <span class="arithmatex zdd-mml" data-tex="$O(1/k)$"><math><mrow><mi>O</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 和交叉项 <span class="arithmatex zdd-mml" data-tex="$O(1/k^2)$"><math><mrow><mi>O</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><msup><mi>k</mi><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 控制，故趋于零。一般 Mazur 组合的权重则未必相等。</p>
+<div id="cor-5" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.5.7</span><span class="book-name">双湮灭子与稠密性判据</span></p>
+<p>任意线性子空间 <span class="arithmatex zdd-mml" data-tex="$U\subset V$"><math><mrow><mi>U</mi><mo>⊂</mo></mrow><mrow><mi>V</mi></mrow></math></span> 满足 <span class="arithmatex zdd-mml" data-tex="$\overline U={}^\perp(U^\perp)$"><math><mrow><menclose notation="top" class="tml-overline"><mi>U</mi></menclose><mo>=</mo></mrow><mrow><msup><mrow></mrow><mo>⟂</mo></msup><mo form="prefix" stretchy="false">(</mo><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，所以 <span class="arithmatex zdd-mml" data-tex="$U$"><math><mi>U</mi></math></span> 稠密当且仅当 <span class="arithmatex zdd-mml" data-tex="$U^\perp=\{0\}$"><math><mrow><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo form="postfix" stretchy="false">}</mo></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明 9.5.7</summary>
+<p>闭包内的向量当然被 <span class="arithmatex zdd-mml" data-tex="$U^\perp$"><math><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup></math></span> 消去。反向若 <span class="arithmatex zdd-mml" data-tex="$v\notin\overline U$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><menclose notation="top" class="tml-overline"><mi>U</mi></menclose></mrow></math></span>，闭子空间与点的严格分离（定理 9.4.3）给出泛函 <span class="arithmatex zdd-mml" data-tex="$\phi$"><math><mi>ϕ</mi></math></span>；由于 <span class="arithmatex zdd-mml" data-tex="$\overline U$"><math><menclose notation="top" class="tml-overline"><mi>U</mi></menclose></math></span> 是线性空间，<span class="arithmatex zdd-mml" data-tex="$\phi$"><math><mi>ϕ</mi></math></span> 必须在其上为零，否则缩放会使值无界。该泛函却不消去 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span>，所以 <span class="arithmatex zdd-mml" data-tex="$v\notin{}^\perp(U^\perp)$"><math><mrow><mi>v</mi><mo>∉</mo></mrow><mrow><msup><mrow></mrow><mo>⟂</mo></msup><mo form="prefix" stretchy="false">(</mo><msup><mi>U</mi><mo class="tml-sml-pad">⟂</mo></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+</details>
+<p>因此证明测试函数稠密，可以转化为证明“与全部测试函数配对为零的泛函只能为零”。第七章 Fourier 唯一性正是这种思路。</p>
+<h3 id="topic-9-6-1">4.2 双对偶、Goldstine 定理与自反性</h3>
+<p>典范映射保留范数，转置把算子作用拉回测试泛函。Goldstine 定理说明有限测试无法区分单位球与其双对偶单位球中的点；自反性则要求这些双对偶点确实来自原空间。</p>
+<div id="prop-3" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 9.6.1</span><span class="book-name">有界映射的弱连续性</span></p>
+<p>任意有界线性 <span class="arithmatex zdd-mml" data-tex="$T:V\to W$"><math><mrow><mi>T</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo>→</mo></mrow><mrow><mi>W</mi></mrow></math></span> 对两侧弱拓扑连续，因为每个 <span class="arithmatex zdd-mml" data-tex="$\psi\in W^*$"><math><mrow><mi>ψ</mi><mo>∈</mo></mrow><mrow><msup><mi>W</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 的复合 <span class="arithmatex zdd-mml" data-tex="$\psi T$"><math><mrow><mi>ψ</mi><mi>T</mi></mrow></math></span> 属于 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.1</summary>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$v_\alpha\rightharpoonup v$"><math><mrow><msub><mi>v</mi><mi>α</mi></msub><mo stretchy="false">⇀</mo></mrow><mrow><mi>v</mi></mrow></math></span>，对每个 <span class="arithmatex zdd-mml" data-tex="$\psi\in W^*$"><math><mrow><mi>ψ</mi><mo>∈</mo></mrow><mrow><msup><mi>W</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>，有 <span class="arithmatex zdd-mml" data-tex="$\psi(Tv_\alpha)=(\psi T)(v_\alpha)\to(\psi T)(v)$"><math><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><msub><mi>v</mi><mi>α</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>ψ</mi><mi>T</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>v</mi><mi>α</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>→</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>ψ</mi><mi>T</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，因为 <span class="arithmatex zdd-mml" data-tex="$\psi T\in V^*$"><math><mrow><mi>ψ</mi><mi>T</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>。这正是 <span class="arithmatex zdd-mml" data-tex="$Tv_\alpha\rightharpoonup Tv$"><math><mrow><mi>T</mi><msub><mi>v</mi><mi>α</mi></msub><mo stretchy="false">⇀</mo></mrow><mrow><mi>T</mi><mi>v</mi></mrow></math></span> 的定义。</p>
+</details>
+<div id="def-5" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.6.2</span><span class="book-name">转置</span></p>
+<p>对 <span class="arithmatex zdd-mml" data-tex="$T\in\mathcal L(V,W)$"><math><mrow><mi>T</mi><mo>∈</mo></mrow><mrow><mi class="mathcal">ℒ</mi><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo separator="true">,</mo><mi>W</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，定义转置 <span class="arithmatex zdd-mml" data-tex="$T&#x27;:W^*\to V^*$"><math><mrow><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>W</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo>→</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 为 <span class="arithmatex zdd-mml" data-tex="$T&#x27;\psi=\psi\circ T$"><math><mrow><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mi>ψ</mi><mo>=</mo></mrow><mrow><mi>ψ</mi><mo>∘</mo></mrow><mrow><mi>T</mi></mrow></math></span>；它线性有界，且满足 <span class="arithmatex zdd-mml" data-tex="$T&#x27;&#x27;J_V=J_WT$"><math><mrow><msup><mi>T</mi><mrow class="tml-med-pad"><mo lspace="0em" rspace="0em" class="tml-prime">′</mo><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></mrow></msup><msub><mi>J</mi><mi>V</mi></msub><mo>=</mo></mrow><mrow><msub><mi>J</mi><mi>W</mi></msub><mi>T</mi></mrow></math></span>。它与 Hilbert 伴随 <span class="arithmatex zdd-mml" data-tex="$T^*$"><math><msup><mi>T</mi><mo class="tml-med-pad">∗</mo></msup></math></span> 通过共轭线性的 Riesz 表示联系，但两者作用的空间与共轭结构不同，不能只因文献常共用星号就认为相同。</p>
+</div>
+<div id="thm-9" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.6.3</span><span class="book-name">双对偶与转置等距</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 是线性等距嵌入；更一般地 <span class="arithmatex zdd-mml" data-tex="$T\mapsto T&#x27;$"><math><mrow><mi>T</mi><mo>↦</mo></mrow><mrow><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup></mrow></math></span> 为算子空间间的线性等距嵌入，<span class="arithmatex zdd-mml" data-tex="$\|T&#x27;\|=\|T\|$"><math><mrow><mi>‖</mi><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mi>‖</mi><mo>=</mo></mrow><mrow><mi>‖</mi><mi>T</mi><mi>‖</mi></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.3</summary>
+<p><span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 等距已由定义 9.2.1 证明。对 <span class="arithmatex zdd-mml" data-tex="$T$"><math><mi>T</mi></math></span>，有 <span class="arithmatex zdd-mml" data-tex="$\|T&#x27;\|\leq\|T\|$"><math><mrow><mi>‖</mi><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mi>‖</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mi>T</mi><mi>‖</mi></mrow></math></span>；反向对每个单位向量 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span>，<span class="arithmatex zdd-mml" data-tex="$W$"><math><mi>W</mi></math></span> 的等距求值给出 <span class="arithmatex zdd-mml" data-tex="$\|Tv\|=\sup_{\|\psi\|\leq1}|\psi(Tv)|\leq\|T&#x27;\|$"><math><mrow><mi>‖</mi><mi>T</mi><mi>v</mi><mi>‖</mi><mo>=</mo></mrow><mrow><msub><mi>sup</mi><mrow><mi>‖</mi><mi>ψ</mi><mi>‖</mi><mo>≤</mo><mn>1</mn></mrow></msub><mo>⁡</mo></mrow><mrow><mi>|</mi><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mi>‖</mi></mrow></math></span>。再对 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 取上确界得到等号。线性显然，等距也保证单射。</p>
+</details>
+<div id="cor-6" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.6.5</span><span class="book-name">对偶分离点</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 分离 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 的点，故弱拓扑为 Hausdorff 拓扑。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.5</summary>
+<p>对不同 <span class="arithmatex zdd-mml" data-tex="$v,w$"><math><mrow><mi>v</mi><mo separator="true">,</mo></mrow><mrow><mi>w</mi></mrow></math></span>，等距 <span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 使 <span class="arithmatex zdd-mml" data-tex="$J_V(v-w)\ne0$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo>−</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo><mo>≠</mo></mrow><mrow><mn>0</mn></mrow></math></span>，故存在 <span class="arithmatex zdd-mml" data-tex="$\phi\in V^*$"><math><mrow><mi>ϕ</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 取不同值。分离两个标量值的小开邻域拉回便给弱拓扑中的不交邻域，因此 Hausdorff。这说明弱拓扑的 Hausdorff 性由 Hahn–Banach 保证，不是对偶定义本身自动送出的结论。</p>
+</details>
+<div id="def-6" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.6.6</span><span class="book-name">自反空间</span></p>
+<p>若自然嵌入 <span class="arithmatex zdd-mml" data-tex="$J_V:V\to V^{**}$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo>→</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span> 满射，称 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 自反，即全部 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 上的有界泛函都来自某个 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 的求值。这里要求的是这个具体嵌入满射，而不仅是与双对偶存在某个抽象同构。自反空间自动完备，因为双对偶完备。</p>
+</div>
+<p>Hilbert 空间自反；在 <span class="arithmatex zdd-mml" data-tex="$\sigma$"><math><mi>σ</mi></math></span>-有限测度下，<span class="arithmatex zdd-mml" data-tex="$1&lt;p&lt;\infty$"><math><mrow><mn>1</mn><mo>&lt;</mo></mrow><mrow><mi>p</mi><mo>&lt;</mo></mrow><mrow><mi>∞</mi></mrow></math></span> 的 <span class="arithmatex zdd-mml" data-tex="$L^p$"><math><msup><mi>L</mi><mi class="tml-sml-pad">p</mi></msup></math></span> 由两次对偶表示得到自反，<span class="arithmatex zdd-mml" data-tex="$\ell^p$"><math><msup><mi>ℓ</mi><mi>p</mi></msup></math></span> 同理。自反空间的闭子空间自反，因为其单位球是原弱紧球中的弱闭子集。当 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 自反时，<strong>在 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 上</strong>，弱拓扑 <span class="arithmatex zdd-mml" data-tex="$\sigma(V^*,V^{**})$"><math><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo separator="true">,</mo><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 与弱-* 拓扑 <span class="arithmatex zdd-mml" data-tex="$\sigma(V^*,V)$"><math><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo separator="true">,</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 相同；讨论任何弱-* 拓扑时仍须说明前对偶。</p>
+<div id="def-7" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.6.11</span><span class="book-name">一般全连续映射</span></p>
+<p>有界线性 <span class="arithmatex zdd-mml" data-tex="$T:V\to W$"><math><mrow><mi>T</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo>→</mo></mrow><mrow><mi>W</mi></mrow></math></span> 全连续，指其闭单位球的限制由弱拓扑到值域范数拓扑连续。</p>
+</div>
+<div id="thm-10" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.6.13</span><span class="book-name">自反定义域上的紧性</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 自反，则以下等价：<span class="arithmatex zdd-mml" data-tex="$T$"><math><mi>T</mi></math></span> 紧；<span class="arithmatex zdd-mml" data-tex="$T$"><math><mi>T</mi></math></span> 全连续；双线性配对 <span class="arithmatex zdd-mml" data-tex="$(\psi,v)\mapsto\psi(Tv)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>ψ</mi><mo separator="true">,</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>↦</mo></mrow><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$W^*$"><math><msup><mi>W</mi><mo>∗</mo></msup></math></span> 的弱-* 单位球与 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 的弱单位球的乘积上联合连续。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.13</summary>
+<p>自反性使弱单位球经 <span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 同构于双对偶的弱-* 单位球，后者由 Banach–Alaoglu 紧。故全连续推出紧。紧映射把弱收敛网的像任何范数聚点都识别为弱极限，反证子网论证便给全连续。</p>
+<p>若像强收敛，与可变弱-* 单位球测试的配对误差由范数差和固定向量测试差控制，得到联合连续。反向用引理 9.6.14 将联合配对连续性恢复成像的范数收敛。三个条件遂等价。</p>
+</details>
+<div id="lem-6" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">引理 9.6.14</span><span class="book-name">联合对偶测试判定范数</span></p>
+<p>单位球中 <span class="arithmatex zdd-mml" data-tex="$\eta_\alpha\rightharpoonup\eta$"><math><mrow><msub><mi>η</mi><mi>α</mi></msub><mo stretchy="false">⇀</mo></mrow><mrow><mi>η</mi></mrow></math></span>，则 <span class="arithmatex zdd-mml" data-tex="$\eta_\alpha$"><math><msub><mi>η</mi><mi>α</mi></msub></math></span> 在范数下收敛到 <span class="arithmatex zdd-mml" data-tex="$\eta$"><math><mi>η</mi></math></span> 当且仅当对每个独立指标的弱-* 收敛单位球网 <span class="arithmatex zdd-mml" data-tex="$\psi_\nu\to\psi$"><math><mrow><msub><mi>ψ</mi><mi>ν</mi></msub><mo>→</mo></mrow><mrow><mi>ψ</mi></mrow></math></span>，乘积网 <span class="arithmatex zdd-mml" data-tex="$\psi_\nu(\eta_\alpha)\to\psi(\eta)$"><math><mrow><msub><mi>ψ</mi><mi>ν</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>η</mi><mi>α</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>→</mo></mrow><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><mi>η</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.14</summary>
+<p>若范数收敛，配对误差至多为 <span class="arithmatex zdd-mml" data-tex="$\|\eta_\alpha-\eta\|+|\psi_\nu(\eta)-\psi(\eta)|$"><math><mrow><mi>‖</mi><msub><mi>η</mi><mi>α</mi></msub><mo>−</mo></mrow><mrow><mi>η</mi><mi>‖</mi><mo>+</mo></mrow><mrow><mi>|</mi><msub><mi>ψ</mi><mi>ν</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>η</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo></mrow><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><mi>η</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi></mrow></math></span>，在乘积指标上趋零。反向若范数不收敛，取子网使距离至少为 <span class="arithmatex zdd-mml" data-tex="$\varepsilon$"><math><mi>ε</mi></math></span>，Hahn–Banach 选单位泛函 <span class="arithmatex zdd-mml" data-tex="$\psi_\alpha$"><math><msub><mi>ψ</mi><mi>α</mi></msub></math></span> 使 <span class="arithmatex zdd-mml" data-tex="$|\psi_\alpha(\eta_\alpha-\eta)|\geq\varepsilon/2$"><math><mrow><mi>|</mi><msub><mi>ψ</mi><mi>α</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>η</mi><mi>α</mi></msub><mo>−</mo><mi>η</mi><mo form="postfix" stretchy="false">)</mo><mi>|</mi><mo>≥</mo></mrow><mrow><mi>ε</mi><mi>/</mi><mn>2</mn></mrow></math></span>。Banach–Alaoglu 再给弱-* 收敛子网。对固定 <span class="arithmatex zdd-mml" data-tex="$\eta$"><math><mi>η</mi></math></span> 的测试已收敛，上述正下界遂使配对沿对角子网不能趋于要求值，与乘积网收敛矛盾。</p>
+</details>
+<div id="cor-7" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.6.15</span><span class="book-name">自反空间中的紧转置</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$V,W$"><math><mrow><mi>V</mi><mo separator="true">,</mo></mrow><mrow><mi>W</mi></mrow></math></span> 自反，则 <span class="arithmatex zdd-mml" data-tex="$T:V\to W$"><math><mrow><mi>T</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><mi>V</mi><mo>→</mo></mrow><mrow><mi>W</mi></mrow></math></span> 紧当且仅当 <span class="arithmatex zdd-mml" data-tex="$T&#x27;:W^*\to V^*$"><math><mrow><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo lspace="0.2222em" rspace="0.2222em">:</mo></mrow><mrow><msup><mi>W</mi><mo form="prefix" stretchy="false">∗</mo></msup><mo>→</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 紧。更一般的 Banach 空间结论为 Schauder 定理。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.15</summary>
+<p>自反时 <span class="arithmatex zdd-mml" data-tex="$W^*$"><math><msup><mi>W</mi><mo>∗</mo></msup></math></span> 的弱拓扑等于由 <span class="arithmatex zdd-mml" data-tex="$W$"><math><mi>W</mi></math></span> 求值的弱-* 拓扑。于是 <span class="arithmatex zdd-mml" data-tex="$T$"><math><mi>T</mi></math></span> 的联合连续配对 <span class="arithmatex zdd-mml" data-tex="$(\psi,v)\mapsto\psi(Tv)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>ψ</mi><mo separator="true">,</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>↦</mo></mrow><mrow><mi>ψ</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，交换两变量后就是 <span class="arithmatex zdd-mml" data-tex="$T&#x27;$"><math><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup></math></span> 的相同判据，因为 <span class="arithmatex zdd-mml" data-tex="$V^{**}=J_V(V)$"><math><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup><mo>=</mo></mrow><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。定理 9.6.13 两次应用得到紧性等价。</p>
+</details>
+<div id="thm-11" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.6.16</span><span class="book-name">Goldstine 定理</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$J_V(B_V)$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>B</mi><mi>V</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$B_{V^{**}}$"><math><msub><mi>B</mi><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></msub></math></span> 中弱-* 稠密，故 <span class="arithmatex zdd-mml" data-tex="$J_V(V)$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 在双对偶中弱-* 稠密。也就是说，每个范数至多为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span> 的 <span class="arithmatex zdd-mml" data-tex="$F\in V^{**}$"><math><mrow><mi>F</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span>，对有限个 <span class="arithmatex zdd-mml" data-tex="$\phi_j\in V^*$"><math><mrow><msub><mi>ϕ</mi><mi>j</mi></msub><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 的取值，都能由某个 <span class="arithmatex zdd-mml" data-tex="$\|v\|\le1$"><math><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mn>1</mn></mrow></math></span> 任意逼近。这里不要求原空间完备。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.16</summary>
+<p>固定有限个测试 <span class="arithmatex zdd-mml" data-tex="$\phi_1,\ldots,\phi_m$"><math><mrow><msub><mi>ϕ</mi><mn>1</mn></msub><mo separator="true">,</mo></mrow><mrow><mo>…</mo></mrow><mrow><mo separator="true">,</mo></mrow><mrow><msub><mi>ϕ</mi><mi>m</mi></msub></mrow></math></span>，其张成记为 <span class="arithmatex zdd-mml" data-tex="$X\subset V^*$"><math><mrow><mi>X</mi><mo>⊂</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>，并取 <span class="arithmatex zdd-mml" data-tex="$F\in B_{V^{**}}$"><math><mrow><mi>F</mi><mo>∈</mo></mrow><mrow><msub><mi>B</mi><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></msub></mrow></math></span>。限制 <span class="arithmatex zdd-mml" data-tex="$F|_X$"><math><mrow><mi>F</mi><msub><mi>|</mi><mi>X</mi></msub></mrow></math></span> 的范数至多为一，定理 9.2.9 与引理 9.2.10 给一个陪集代表，能以 <span class="arithmatex zdd-mml" data-tex="$\|v\|\leq1+\delta$"><math><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mn>1</mn><mo>+</mo></mrow><mrow><mi>δ</mi></mrow></math></span> 精确实现这些测试值。将 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 除以 <span class="arithmatex zdd-mml" data-tex="$1+\delta$"><math><mrow><mn>1</mn><mo>+</mo></mrow><mrow><mi>δ</mi></mrow></math></span> 使它落在单位球，有限个测试误差随 <span class="arithmatex zdd-mml" data-tex="$\delta\downarrow0$"><math><mrow><mi>δ</mi><mo stretchy="false">↓</mo></mrow><mrow><mn>0</mn></mrow></math></span> 消失。因此每个弱-* 基本邻域均碰到 <span class="arithmatex zdd-mml" data-tex="$J_V(B_V)$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>B</mi><mi>V</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，证明稠密。</p>
+<p>这一步也可直接看成有限维凸集分离：令 <span class="arithmatex zdd-mml" data-tex="$\Phi(v)=(\phi_1(v),\ldots,\phi_m(v))$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Φ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>ϕ</mi><mi>m</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，若 <span class="arithmatex zdd-mml" data-tex="$(F(\phi_1),\ldots,F(\phi_m))$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>ϕ</mi><mi>m</mi></msub><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 不在 <span class="arithmatex zdd-mml" data-tex="$\Phi(B_V)$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Φ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><msub><mi>B</mi><mi>V</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 闭包中，有限维分离给出复系数 <span class="arithmatex zdd-mml" data-tex="$a_j$"><math><msub><mi>a</mi><mi>j</mi></msub></math></span> 使 <span class="arithmatex zdd-mml" data-tex="$\operatorname{Re}F(\sum_ja_j\phi_j)&gt;\sup_{\|v\|\le1}\operatorname{Re}\sum_ja_j\phi_j(v)=\|\sum_ja_j\phi_j\|$"><math><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mo movablelimits="false">∑</mo><mi>j</mi></msub><msub><mi>a</mi><mi>j</mi></msub><msub><mi>ϕ</mi><mi>j</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>&gt;</mo></mrow><mrow><msub><mi>sup</mi><mrow><mi>‖</mi><mi>v</mi><mi>‖</mi><mo>≤</mo><mn>1</mn></mrow></msub><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>Re</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><msub><mo movablelimits="false">∑</mo><mi>j</mi></msub><msub><mi>a</mi><mi>j</mi></msub><msub><mi>ϕ</mi><mi>j</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>‖</mi><msub><mo movablelimits="false">∑</mo><mi>j</mi></msub><msub><mi>a</mi><mi>j</mi></msub><msub><mi>ϕ</mi><mi>j</mi></msub><mi>‖</mi></mrow></math></span>，与 <span class="arithmatex zdd-mml" data-tex="$\|F\|\le1$"><math><mrow><mi>‖</mi><mi>F</mi><mi>‖</mi><mo>≤</mo></mrow><mrow><mn>1</mn></mrow></math></span> 矛盾。按有限测试集增大和误差缩小排序，即得弱-* 逼近网。</p>
+</details>
+<p>有限逼近的做法是：先解决有限个矩约束，再利用统一范数界取得极限。但极限可能只属于双对偶，未必仍在原空间。</p>
+<div id="eg-1" class="admonition example">
+<p class="admonition-title"><span class="book-label">例 4.2.1</span><span class="book-name">有限问题都有解，无限问题却离开原空间</span></p>
+<p>在 <span class="arithmatex zdd-mml" data-tex="$c_0$"><math><msub><mi>c</mi><mn>0</mn></msub></math></span> 中要求全部坐标为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span>。前 <span class="arithmatex zdd-mml" data-tex="$N$"><math><mi>N</mi></math></span> 个约束有解 <span class="arithmatex zdd-mml" data-tex="$(1,\ldots,1,0,\ldots)$"><math><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mn>1,0</mn><mo separator="true">,</mo><mo>…</mo><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，范数始终为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span>，但没有 <span class="arithmatex zdd-mml" data-tex="$c_0$"><math><msub><mi>c</mi><mn>0</mn></msub></math></span> 元素满足全部约束。它们在 <span class="arithmatex zdd-mml" data-tex="$c_0^{**}=\ell^\infty$"><math><mrow><msubsup><mi>c</mi><mn>0</mn><mrow class="tml-sml-pad"><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msubsup><mo>=</mo></mrow><mrow><msup><mi>ℓ</mi><mi>∞</mi></msup></mrow></math></span> 的弱-* 极限是全为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span> 的数列。</p>
+</div>
+<div id="cor-8" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.6.17</span><span class="book-name">自反性的弱紧判据</span></p>
+<p>Banach 空间 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 自反，当且仅当其闭单位球 <span class="arithmatex zdd-mml" data-tex="$B_V$"><math><msub><mi>B</mi><mi>V</mi></msub></math></span> 弱紧（若只假定赋范空间，自反性本身已蕴含完备性）。</p>
+</div>
+<details class="proof">
+<summary>证明 9.6.17</summary>
+<p>自反方向下，<span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 将 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 的弱拓扑对应到 <span class="arithmatex zdd-mml" data-tex="$V^{**}$"><math><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></math></span> 的弱-* 拓扑，闭单位球对应整个双对偶闭单位球，Banach–Alaoglu 给出紧性。反向，弱紧单位球经 <span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 映为弱-* 紧集，在 Hausdorff 的弱-* 双对偶中闭；Goldstine 定理又使它在双对偶单位球稠密，故两球相同。缩放后 <span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 满射，即自反。</p>
+</details>
+<div id="eg-2" class="admonition example">
+<p class="admonition-title"><span class="book-label">例 4.2.2</span><span class="book-name">变分法的直接方法</span></p>
+<p>在自反空间上，若非空约束集 <span class="arithmatex zdd-mml" data-tex="$C$"><math><mi>C</mi></math></span> 凸且范数闭，能量 <span class="arithmatex zdd-mml" data-tex="$J$"><math><mi>J</mi></math></span> 弱下半连续且强制，即 <span class="arithmatex zdd-mml" data-tex="$\|u\|\to\infty$"><math><mrow><mi>‖</mi><mi>u</mi><mi>‖</mi><mo>→</mo></mrow><mrow><mi>∞</mi></mrow></math></span> 时 <span class="arithmatex zdd-mml" data-tex="$J(u)\to\infty$"><math><mrow><mi>J</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>→</mo></mrow><mrow><mi>∞</mi></mrow></math></span>，则存在最小值。</p>
+<p>取最小化序列，强制性保证有界；弱紧性给出收敛子网，凸闭集弱闭保证极限可行，弱下半连续保证能量不增加。若 <span class="arithmatex zdd-mml" data-tex="$J$"><math><mi>J</mi></math></span> 严格凸，极小点唯一。</p>
+</div>
+<h2 id="topic-9-7-1"><span class="book-secnum">§ 05</span>自反性的失效与非自反空间</h2>
+<p>点分离只要求测试族没有共同消去的非零向量，范数稠密则更强。非自反空间会出现分离点却不范数稠密的测试族，说明双对偶中仍有原空间外的信息。</p>
+<div id="prop-4" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">命题 9.7.1</span><span class="book-name">离散 <span class="arithmatex zdd-mml" data-tex="$C_0$"><math><msub><mi>C</mi><mn>0</mn></msub></math></span> 的对偶</span></p>
+<p>对任意离散集合 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span>，<span class="arithmatex zdd-mml" data-tex="$C_0(X,\mathbb F)^*\cong\ell^1(X,\mathbb F)$"><math><mrow><msub><mi>C</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo separator="true">,</mo><mi>𝔽</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>∗</mo></msup><mo>≅</mo><msup><mi>ℓ</mi><mn>1</mn></msup><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo separator="true">,</mo><mi>𝔽</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 等距，同构为 <span class="arithmatex zdd-mml" data-tex="$a\mapsto\big[g\mapsto\sum_{x\in X}a_xg(x)\big]$"><math><mrow><mi>a</mi><mo>↦</mo></mrow><mrow><mo fence="false" symmetric="true" minsize="1.2em" maxsize="1.2em">[</mo><mi>g</mi><mo>↦</mo><msub><mo movablelimits="false">∑</mo><mrow><mi>x</mi><mo>∈</mo><mi>X</mi></mrow></msub><msub><mi>a</mi><mi>x</mi></msub><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo fence="false" symmetric="true" minsize="1.2em" maxsize="1.2em">]</mo></mrow></math></span>。</p>
+</div>
+<details class="proof">
+<summary>证明 9.7.1</summary>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$a\in\ell^1(X)$"><math><mrow><mi>a</mi><mo>∈</mo></mrow><mrow><msup><mi>ℓ</mi><mn>1</mn></msup><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，求和泛函范数至多 <span class="arithmatex zdd-mml" data-tex="$\|a\|_1$"><math><mrow><mi>‖</mi><mi>a</mi><msub><mi>‖</mi><mn>1</mn></msub></mrow></math></span>；用有限集上的相位测试得到反向界。反过来对 <span class="arithmatex zdd-mml" data-tex="$\Lambda\in C_0(X)^*$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Λ</mi></mpadded><mo>∈</mo></mrow><mrow><msub><mi>C</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>X</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>∗</mo></msup></mrow></math></span>，令 <span class="arithmatex zdd-mml" data-tex="$a_x=\Lambda(\mathbf1_{\{x\}})$"><math><mrow><msub><mi>a</mi><mi>x</mi></msub><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi mathvariant="normal">Λ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><msub><mn>𝟏</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">{</mo><mi>x</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">}</mo></mrow></msub><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。在任意有限集 <span class="arithmatex zdd-mml" data-tex="$F\subset X$"><math><mrow><mi>F</mi><mo>⊂</mo></mrow><mrow><mi>X</mi></mrow></math></span> 上取相位，得 <span class="arithmatex zdd-mml" data-tex="$\sum_{x\in F}|a_x|\leq\|\Lambda\|$"><math><mrow><msub><mo movablelimits="false">∑</mo><mrow><mi>x</mi><mo>∈</mo><mi>F</mi></mrow></msub><mi>|</mi><msub><mi>a</mi><mi>x</mi></msub><mi>|</mi><mo>≤</mo></mrow><mrow><mi>‖</mi><mpadded lspace="0"><mi mathvariant="normal">Λ</mi></mpadded><mi>‖</mi></mrow></math></span>，所以 <span class="arithmatex zdd-mml" data-tex="$a\in\ell^1(X)$"><math><mrow><mi>a</mi><mo>∈</mo></mrow><mrow><msup><mi>ℓ</mi><mn>1</mn></msup><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。有限支集函数在 <span class="arithmatex zdd-mml" data-tex="$C_0(X)$"><math><mrow><msub><mi>C</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 一致稠密，故 <span class="arithmatex zdd-mml" data-tex="$\Lambda(g)=\sum_X a_xg(x)$"><math><mrow><mpadded lspace="0"><mi mathvariant="normal">Λ</mi></mpadded><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mo movablelimits="false">∑</mo><mi>X</mi></msub><msub><mi>a</mi><mi>x</mi></msub><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，得到全部表示及等距性。</p>
+</details>
+<div id="thm-12" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.7.4</span><span class="book-name">非自反的测试族判据</span></p>
+<p><span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 非自反，当且仅当存在分离 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 的点的 <span class="arithmatex zdd-mml" data-tex="$X\subset V^*$"><math><mrow><mi>X</mi><mo>⊂</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>，使 <span class="arithmatex zdd-mml" data-tex="$\overline{\operatorname{span}X}$"><math><menclose notation="top" class="tml-overline"><mrow><mi>span</mi><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>X</mi></mrow></menclose></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 中为真子空间。</p>
+</div>
+<details class="proof">
+<summary>证明 9.7.4</summary>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 非自反，取 <span class="arithmatex zdd-mml" data-tex="$F\in V^{**}\setminus J_V(V)$"><math><mrow><mi>F</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup><mo>∖</mo></mrow><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，令 <span class="arithmatex zdd-mml" data-tex="$X=\ker F$"><math><mrow><mi>X</mi><mo>=</mo></mrow><mrow><mrow><mi>ker</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>F</mi></mrow></math></span>。它是范数闭真子空间。若 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 被 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 全部消去，则 <span class="arithmatex zdd-mml" data-tex="$J_Vv$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mi>v</mi></mrow></math></span> 与 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 有相同核包含，代数线性关系使 <span class="arithmatex zdd-mml" data-tex="$J_Vv=cF$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mi>v</mi><mo>=</mo></mrow><mrow><mi>c</mi><mi>F</mi></mrow></math></span>；除 <span class="arithmatex zdd-mml" data-tex="$v=0$"><math><mrow><mi>v</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 外这会迫使 <span class="arithmatex zdd-mml" data-tex="$F\in J_V(V)$"><math><mrow><mi>F</mi><mo>∈</mo></mrow><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，矛盾。因此 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 分离点。</p>
+<p>反向若 <span class="arithmatex zdd-mml" data-tex="$X$"><math><mi>X</mi></math></span> 分离点而 <span class="arithmatex zdd-mml" data-tex="$Y=\overline{\operatorname{span}X}$"><math><mrow><mi>Y</mi><mo>=</mo></mrow><mrow><menclose notation="top" class="tml-overline"><mrow><mi>span</mi><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>X</mi></mrow></menclose></mrow></math></span> 真，Hahn–Banach 在 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 上给非零 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span> 消去 <span class="arithmatex zdd-mml" data-tex="$Y$"><math><mi>Y</mi></math></span>。若 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 自反，<span class="arithmatex zdd-mml" data-tex="$F=J_Vv$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msub><mi>J</mi><mi>V</mi></msub><mi>v</mi></mrow></math></span>，点分离使 <span class="arithmatex zdd-mml" data-tex="$v=0$"><math><mrow><mi>v</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>，与 <span class="arithmatex zdd-mml" data-tex="$F\ne0$"><math><mrow><mi>F</mi><mo>≠</mo></mrow><mrow><mn>0</mn></mrow></math></span> 矛盾。</p>
+</details>
+<div id="cor-9" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">推论 9.7.7</span><span class="book-name">对偶的自反性</span></p>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 是 Banach 空间，则 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 自反当且仅当 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 自反。</p>
+</div>
+<details class="proof">
+<summary>证明 9.7.7</summary>
+<p>若 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 自反，对任意 <span class="arithmatex zdd-mml" data-tex="$F\in V^{***}$"><math><mrow><mi>F</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span>，定义 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=F(J_Vv)$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>J</mi><mi>V</mi></msub><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。全部 <span class="arithmatex zdd-mml" data-tex="$G\in V^{**}$"><math><mrow><mi>G</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span> 都为 <span class="arithmatex zdd-mml" data-tex="$J_Vv$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mi>v</mi></mrow></math></span>，于是 <span class="arithmatex zdd-mml" data-tex="$F(G)=\phi(v)=G(\phi)$"><math><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>G</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>G</mi><mo form="prefix" stretchy="false">(</mo><mi>ϕ</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，所以 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 自反。反向若 <span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 自反而 <span class="arithmatex zdd-mml" data-tex="$J_V(V)$"><math><mrow><msub><mi>J</mi><mi>V</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 是真子空间，Banach 性使等距像闭；Hahn–Banach 给非零 <span class="arithmatex zdd-mml" data-tex="$F\in V^{***}$"><math><mrow><mi>F</mi><mo>∈</mo></mrow><mrow><msup><mi>V</mi><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span> 消去此像。但 <span class="arithmatex zdd-mml" data-tex="$F=J_{V^*}\phi$"><math><mrow><mi>F</mi><mo>=</mo></mrow><mrow><msub><mi>J</mi><msup><mi>V</mi><mo>∗</mo></msup></msub><mi>ϕ</mi></mrow></math></span>，消去条件就是 <span class="arithmatex zdd-mml" data-tex="$\phi(v)=0$"><math><mrow><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 对全部 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span>，矛盾。所以 <span class="arithmatex zdd-mml" data-tex="$J_V$"><math><msub><mi>J</mi><mi>V</mi></msub></math></span> 满射。</p>
+</details>
+<h3 id="section-5-1">5.1 典型非自反空间：序列空间、可积函数空间与连续函数空间</h3>
+<ol>
+<li><strong><span class="arithmatex zdd-mml" data-tex="$c_0$"><math><msub><mi>c</mi><mn>0</mn></msub></math></span>、<span class="arithmatex zdd-mml" data-tex="$\ell^1$"><math><msup><mi>ℓ</mi><mn>1</mn></msup></math></span> 与 <span class="arithmatex zdd-mml" data-tex="$\ell^\infty$"><math><msup><mi>ℓ</mi><mi>∞</mi></msup></math></span></strong>：由命题 9.7.1，<span class="arithmatex zdd-mml" data-tex="$c_0^*=\ell^1$"><math><mrow><msubsup><mi>c</mi><mn>0</mn><mo class="tml-sml-pad">∗</mo></msubsup><mo>=</mo></mrow><mrow><msup><mi>ℓ</mi><mn>1</mn></msup></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$c_0^{**}=\ell^\infty$"><math><mrow><msubsup><mi>c</mi><mn>0</mn><mrow class="tml-sml-pad"><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msubsup><mo>=</mo></mrow><mrow><msup><mi>ℓ</mi><mi>∞</mi></msup></mrow></math></span>。自然嵌入只得到趋于零的数列，所以 <span class="arithmatex zdd-mml" data-tex="$c_0$"><math><msub><mi>c</mi><mn>0</mn></msub></math></span> 不自反。在收敛数列空间 <span class="arithmatex zdd-mml" data-tex="$c\subset\ell^\infty$"><math><mrow><mi>c</mi><mo>⊂</mo></mrow><mrow><msup><mi>ℓ</mi><mi>∞</mi></msup></mrow></math></span> 上，极限泛函 <span class="arithmatex zdd-mml" data-tex="$L(x)=\lim_n x_n$"><math><mrow><mi>L</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msub><mi>lim</mi><mi>n</mi></msub><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><msub><mi>x</mi><mi>n</mi></msub></mrow></math></span> 的范数为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span>；Hahn–Banach 将它延拓到整个 <span class="arithmatex zdd-mml" data-tex="$\ell^\infty$"><math><msup><mi>ℓ</mi><mi>∞</mi></msup></math></span>。它消去每个坐标基向量 <span class="arithmatex zdd-mml" data-tex="$e_n$"><math><msub><mi>e</mi><mi>n</mi></msub></math></span>，却在常数 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span> 上取值 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span>，因此不可能由任何 <span class="arithmatex zdd-mml" data-tex="$\ell^1$"><math><msup><mi>ℓ</mi><mn>1</mn></msup></math></span> 数列的坐标配对表示。这给出 <span class="arithmatex zdd-mml" data-tex="$\ell^1{}^{**}$"><math><mrow><msup><mi>ℓ</mi><mn>1</mn></msup><msup><mrow></mrow><mrow><mo lspace="0em" rspace="0em">∗</mo><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></mrow></msup></mrow></math></span> 中不来自 <span class="arithmatex zdd-mml" data-tex="$\ell^1$"><math><msup><mi>ℓ</mi><mn>1</mn></msup></math></span> 的元素，所以 <span class="arithmatex zdd-mml" data-tex="$\ell^1$"><math><msup><mi>ℓ</mi><mn>1</mn></msup></math></span> 不自反（也可以直接看到 <span class="arithmatex zdd-mml" data-tex="$c_0\subset(\ell^1)^*=\ell^\infty$"><math><mrow><msub><mi>c</mi><mn>0</mn></msub><mo>⊂</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>ℓ</mi><mn>1</mn></msup><msup><mo form="postfix" stretchy="false">)</mo><mo>∗</mo></msup><mo>=</mo><msup><mi>ℓ</mi><mi>∞</mi></msup></mrow></math></span> 分离 <span class="arithmatex zdd-mml" data-tex="$\ell^1$"><math><msup><mi>ℓ</mi><mn>1</mn></msup></math></span> 的点却不是 <span class="arithmatex zdd-mml" data-tex="$\ell^\infty$"><math><msup><mi>ℓ</mi><mi>∞</mi></msup></math></span> 的稠密子空间，符合定理 9.7.4）。<span class="arithmatex zdd-mml" data-tex="$\ell^\infty$"><math><msup><mi>ℓ</mi><mi>∞</mi></msup></math></span> 也不自反，因为它包含闭的非自反子空间 <span class="arithmatex zdd-mml" data-tex="$c_0$"><math><msub><mi>c</mi><mn>0</mn></msub></math></span>。</li>
+<li><strong><span class="arithmatex zdd-mml" data-tex="$L^1(0,1)$"><math><mrow><msup><mi>L</mi><mn class="tml-sml-pad">1</mn></msup><mo form="prefix" stretchy="false">(</mo><mn>0,1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span></strong>：集中列 <span class="arithmatex zdd-mml" data-tex="$n\mathbf1_{(0,1/n)}$"><math><mrow><mi>n</mi><msub><mn>𝟏</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">(</mo><mn>0,1</mn><mi>/</mi><mi>n</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msub></mrow></math></span> 没有弱收敛子网：任何可能极限都由远离零点的示性函数测试迫为零，但常数 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span> 的测试值始终为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span>。因此其闭单位球不弱紧，<span class="arithmatex zdd-mml" data-tex="$L^1(0,1)$"><math><mrow><msup><mi>L</mi><mn class="tml-sml-pad">1</mn></msup><mo form="prefix" stretchy="false">(</mo><mn>0,1</mn><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 不自反。</li>
+<li><strong><span class="arithmatex zdd-mml" data-tex="$C[0,1]$"><math><mrow><mi>C</mi><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span></strong>：在一列互不相交、向 <span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span> 聚集的小区间上取高度为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span> 的连续帐篷函数 <span class="arithmatex zdd-mml" data-tex="$\phi_n$"><math><msub><mi>ϕ</mi><mi>n</mi></msub></math></span>。映射</li>
+</ol>
+<p>$$
+   (a_n)\in c_0\longmapsto\sum_na_n\phi_n
+   $$</p>
+<p>等距嵌入 <span class="arithmatex zdd-mml" data-tex="$C[0,1]$"><math><mrow><mi>C</mi><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span>：支撑不交给出一致范数等式，<span class="arithmatex zdd-mml" data-tex="$a_n\to0$"><math><mrow><msub><mi>a</mi><mi>n</mi></msub><mo>→</mo></mrow><mrow><mn>0</mn></mrow></math></span> 保证在聚点 <span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span> 处连续。像闭，因此 <span class="arithmatex zdd-mml" data-tex="$C[0,1]$"><math><mrow><mi>C</mi><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 含闭非自反子空间，也不自反。</p>
+<h2 id="topic-9-8-1"><span class="book-secnum">§ 06</span>紧算子的转置与 Fredholm 核余维</h2>
+<p>闭像的湮灭子就是转置的核。对紧算子的非零参数，核和像的稳定分解把这些空间缩到有限维，秩零度公式遂给四个维数的相等。</p>
+<div id="def-8" class="admonition definition">
+<p class="admonition-title"><span class="book-label">定义 9.8.1</span><span class="book-name">指定测试族的弱拓扑</span></p>
+<p>对 <span class="arithmatex zdd-mml" data-tex="$X\subset V^*$"><math><mrow><mi>X</mi><mo>⊂</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span>，<span class="arithmatex zdd-mml" data-tex="$\sigma(V,X)$"><math><mrow><mi>σ</mi><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo separator="true">,</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 由 <span class="arithmatex zdd-mml" data-tex="$v\mapsto(\phi(v))_{\phi\in X}$"><math><mrow><mi>v</mi><mo>↦</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>ϕ</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><msub><mo form="postfix" stretchy="false">)</mo><mrow><mi>ϕ</mi><mo>∈</mo><mi>X</mi></mrow></msub></mrow></math></span> 的乘积拉回拓扑定义。<span class="arithmatex zdd-mml" data-tex="$X=V^*$"><math><mrow><mi>X</mi><mo>=</mo></mrow><mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup></mrow></math></span> 给通常弱拓扑；对偶空间上由原空间求值给弱-* 拓扑。</p>
+</div>
+<div id="thm-13" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 9.8.6</span><span class="book-name">Fredholm 的核与余维</span></p>
+<p>Banach 空间 <span class="arithmatex zdd-mml" data-tex="$V$"><math><mi>V</mi></math></span> 上的紧算子 <span class="arithmatex zdd-mml" data-tex="$T$"><math><mi>T</mi></math></span> 和 <span class="arithmatex zdd-mml" data-tex="$\lambda\ne0$"><math><mrow><mi>λ</mi><mo>≠</mo></mrow><mrow><mn>0</mn></mrow></math></span> 满足</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\dim\ker(T-\lambda)=\dim V/\operatorname{ran}(T-\lambda)=\dim\ker(T&#x27;-\lambda)=\dim V^*/\operatorname{ran}(T&#x27;-\lambda)&lt;\infty.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ker</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>V</mi><mi>/</mi><mspace width="0.1667em"></mspace><mi>ran</mi><mo>⁡</mo><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ker</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo>−</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msup><mi>V</mi><mo form="prefix" stretchy="false">∗</mo></msup><mi>/</mi><mspace width="0.1667em"></mspace><mi>ran</mi><mo>⁡</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo>−</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo><mi>∞</mi><mi>.</mi></mrow></math></div>
+<p>像闭，故商空间为赋范空间。</p>
+</div>
+<details class="proof">
+<summary>证明 9.8.6</summary>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$A=T-\lambda$"><math><mrow><mi>A</mi><mo>=</mo></mrow><mrow><mi>T</mi><mo>−</mo></mrow><mrow><mi>λ</mi></mrow></math></span>。先说明像闭：若没有 <span class="arithmatex zdd-mml" data-tex="$\|Av\|\geq c\,\operatorname{dist}(v,\ker A)$"><math><mrow><mi>‖</mi><mi>A</mi><mi>v</mi><mi>‖</mi><mo>≥</mo></mrow><mrow><mi>c</mi><mspace width="0.1667em"></mspace><mspace width="0.1667em"></mspace><mi>dist</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mrow><mi>ker</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>A</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，利用有限维核选距核归一化的有界代表，再用紧性和 <span class="arithmatex zdd-mml" data-tex="$Av_n\to0$"><math><mrow><mi>A</mi><msub><mi>v</mi><mi>n</mi></msub><mo>→</mo></mrow><mrow><mn>0</mn></mrow></math></span>，会得到距核为一的向量却趋于核的矛盾。该下界及商空间完备性使像闭；<span class="arithmatex zdd-mml" data-tex="$A^n$"><math><msup><mi>A</mi><mi class="tml-lrg-pad">n</mi></msup></math></span> 是非零标量加紧算子，同理其像闭。</p>
+<p>核链和像链由第八章的三角链判据最终稳定。取共同稳定次数 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span>，令 <span class="arithmatex zdd-mml" data-tex="$N=\ker A^n$"><math><mrow><mi>N</mi><mo>=</mo></mrow><mrow><mrow><mi>ker</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msup><mi>A</mi><mi class="tml-lrg-pad">n</mi></msup></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$R=A^nV$"><math><mrow><mi>R</mi><mo>=</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">n</mi></msup><mi>V</mi></mrow></math></span>。<span class="arithmatex zdd-mml" data-tex="$N$"><math><mi>N</mi></math></span> 有限维，且 <span class="arithmatex zdd-mml" data-tex="$N\cap R=0$"><math><mrow><mi>N</mi><mo>∩</mo></mrow><mrow><mi>R</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>：若 <span class="arithmatex zdd-mml" data-tex="$A^ny\in N$"><math><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">n</mi></msup><mi>y</mi><mo>∈</mo></mrow><mrow><mi>N</mi></mrow></math></span>，稳定性使 <span class="arithmatex zdd-mml" data-tex="$y\in N$"><math><mrow><mi>y</mi><mo>∈</mo></mrow><mrow><mi>N</mi></mrow></math></span>。又 <span class="arithmatex zdd-mml" data-tex="$A^nV=A^{2n}V$"><math><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">n</mi></msup><mi>V</mi><mo>=</mo></mrow><mrow><msup><mi>A</mi><mrow class="tml-lrg-pad"><mn>2</mn><mi>n</mi></mrow></msup><mi>V</mi></mrow></math></span> 使每个 <span class="arithmatex zdd-mml" data-tex="$v$"><math><mi>v</mi></math></span> 可写成 <span class="arithmatex zdd-mml" data-tex="$v=(v-A^ny)+A^ny$"><math><mrow><mi>v</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo>−</mo><msup><mi>A</mi><mi class="tml-lrg-pad">n</mi></msup><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo></mrow><mrow><msup><mi>A</mi><mi class="tml-lrg-pad">n</mi></msup><mi>y</mi></mrow></math></span>，前项在 <span class="arithmatex zdd-mml" data-tex="$N$"><math><mi>N</mi></math></span>，所以 <span class="arithmatex zdd-mml" data-tex="$V=N\oplus R$"><math><mrow><mi>V</mi><mo>=</mo></mrow><mrow><mi>N</mi><mo>⊕︎</mo></mrow><mrow><mi>R</mi></mrow></math></span>。<span class="arithmatex zdd-mml" data-tex="$A$"><math><mi>A</mi></math></span> 在 <span class="arithmatex zdd-mml" data-tex="$R$"><math><mi>R</mi></math></span> 上可逆，在 <span class="arithmatex zdd-mml" data-tex="$N$"><math><mi>N</mi></math></span> 上为有限维算子。有限维秩零度公式于是给 <span class="arithmatex zdd-mml" data-tex="$\dim\ker A=\dim V/\operatorname{ran}A&lt;\infty$"><math><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>ker</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>A</mi><mo>=</mo></mrow><mrow><mrow><mi>dim</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>V</mi><mi>/</mi><mspace width="0.1667em"></mspace><mi>ran</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mrow><mi>A</mi><mo>&lt;</mo></mrow><mrow><mi>∞</mi></mrow></math></span>。</p>
+<p>紧转置结论可直接证明：<span class="arithmatex zdd-mml" data-tex="$K=\overline{T(B_V)}$"><math><mrow><mi>K</mi><mo>=</mo></mrow><mrow><menclose notation="top" class="tml-overline"><mrow><mi>T</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>B</mi><mi>V</mi></msub><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></menclose></mrow></math></span> 紧，对偶单位球限制到 <span class="arithmatex zdd-mml" data-tex="$K$"><math><mi>K</mi></math></span> 是一致有界且等度连续的标量函数族，有限网论证使它在一致范数下全有界；而此范数差正是 <span class="arithmatex zdd-mml" data-tex="$\|T&#x27;\psi-T&#x27;\chi\|$"><math><mrow><mi>‖</mi><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mi>ψ</mi><mo>−</mo></mrow><mrow><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mi>χ</mi><mi>‖</mi></mrow></math></span>。<span class="arithmatex zdd-mml" data-tex="$V^*$"><math><msup><mi>V</mi><mo>∗</mo></msup></math></span> 完备使 <span class="arithmatex zdd-mml" data-tex="$T&#x27;$"><math><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup></math></span> 紧。因此上述核余维等式也用于 <span class="arithmatex zdd-mml" data-tex="$A&#x27;=T&#x27;-\lambda$"><math><mrow><msup><mi>A</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-lrg-pad">′</mo></msup><mo>=</mo></mrow><mrow><msup><mi>T</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-med-pad">′</mo></msup><mo>−</mo></mrow><mrow><mi>λ</mi></mrow></math></span>。最后 <span class="arithmatex zdd-mml" data-tex="$\ker A&#x27;=(\operatorname{ran}A)^\perp\cong(V/\operatorname{ran}A)^*$"><math><mrow><mrow><mi>ker</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msup><mi>A</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-lrg-pad">′</mo></msup><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>ran</mi><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>A</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>⟂</mo></msup><mo>≅</mo><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mi>/</mi><mspace width="0.1667em"></mspace><mi>ran</mi><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>A</mi><msup><mo form="postfix" stretchy="false">)</mo><mo>∗</mo></msup></mrow></math></span>，且像闭，故中间两个有限维数相等，四个量全部相同。</p>
+</details>
+<h2 id="section-7"><span class="book-secnum">§ 07</span>一个真正不唯一的正矩问题</h2>
+<p>前文看到对偶空间可以区分闭凸集，也看到有限矩逼近未必留在原空间。下面再看一个经典分析反例：在无界区间上，即便全部多项式矩都有限且相等，正测度也未必唯一。</p>
+<p>令 <span class="arithmatex zdd-mml" data-tex="$Y$"><math><mi>Y</mi></math></span> 为标准正态变量，<span class="arithmatex zdd-mml" data-tex="$X=e^Y$"><math><mrow><mi>X</mi><mo>=</mo></mrow><mrow><msup><mi>e</mi><mi class="tml-sml-pad">Y</mi></msup></mrow></math></span>，其 lognormal 测度在 <span class="arithmatex zdd-mml" data-tex="$x&gt;0$"><math><mrow><mi>x</mi><mo>&gt;</mo></mrow><mrow><mn>0</mn></mrow></math></span> 的密度为</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+w(x)=\frac1{x\sqrt{2\pi}}e^{-(\log x)^2/2}.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>w</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>x</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><msup><mi>e</mi><mrow class="tml-sml-pad"><mo lspace="0em" rspace="0em">−</mo><mo form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup><mi>.</mi></mrow></math></div>
+<p>对 <span class="arithmatex zdd-mml" data-tex="$|\varepsilon|\le1$"><math><mrow><mi>|</mi><mi>ε</mi><mi>|</mi><mo>≤</mo></mrow><mrow><mn>1</mn></mrow></math></span>，令 <span class="arithmatex zdd-mml" data-tex="$w_\varepsilon(x)=[1+\varepsilon\sin(2\pi\log x)]w(x)$"><math><mrow><msub><mi>w</mi><mi>ε</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mrow><mspace width="0.1667em"></mspace><mi>sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mi>w</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，仍是非负密度。</p>
+<div id="thm-14" class="admonition theorem">
+<p class="admonition-title"><span class="book-label">定理 7.1</span><span class="book-name">不同测度具有全部相同的矩</span></p>
+<p>对全部非负整数 <span class="arithmatex zdd-mml" data-tex="$n$"><math><mi>n</mi></math></span>，<span class="arithmatex zdd-mml" data-tex="$\int_0^\infty x^nw_\varepsilon(x)\,\mathrm dx=e^{n^2/2}$"><math><mrow><msubsup><mo movablelimits="false">∫</mo><mn>0</mn><mi>∞</mi></msubsup><msup><mi>x</mi><mi class="tml-sml-pad">n</mi></msup><msub><mi>w</mi><mi>ε</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.1667em"></mspace><mpadded lspace="0"><mi mathvariant="normal">d</mi></mpadded><mi>x</mi><mo>=</mo></mrow><mrow><msup><mi>e</mi><mrow class="tml-sml-pad"><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup></mrow></math></span>，与 <span class="arithmatex zdd-mml" data-tex="$\varepsilon$"><math><mi>ε</mi></math></span> 无关。</p>
+</div>
+<details class="proof">
+<summary>证明</summary>
+<p>代换 <span class="arithmatex zdd-mml" data-tex="$y=\log x$"><math><mrow><mi>y</mi><mo>=</mo></mrow><mrow><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>x</mi></mrow></math></span>，新增部分的积分为</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\operatorname{Im}\mathbb E[e^{(n+2\pi i)Y}]
+=e^{(n^2-4\pi^2)/2}\sin(2\pi n)=0.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>Im</mi><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>𝔼</mi><mo form="prefix" stretchy="false">[</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">(</mo><mi>n</mi><mo>+</mo><mn>2</mn><mi>π</mi><mi>i</mi><mo form="postfix" stretchy="false">)</mo><mi>Y</mi></mrow></msup><mo form="postfix" stretchy="false">]</mo><mo>=</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow></msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>n</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0.</mn></mrow></math></div>
+<p><span class="arithmatex zdd-mml" data-tex="$n=0$"><math><mrow><mi>n</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 也表明总质量不变。不同参数的密度并非几乎处处相同，所以确实是不同测度。它们所有矩都有限，却无法由这些矩区分。</p>
+</details>
+<p>此例说明无界区间上多项式的测试能力可能不足，第四章的正性主要保证存在，而不自动保证唯一。矩空间上的对称乘法算子与不同自伴扩张也提供了理解不唯一性的另一条路线。</p>
+<h2 id="section-8"><span class="book-secnum">§ 08</span>练习</h2>
+<div id="ex-1" class="admonition problem">
+<p class="admonition-title"><span class="book-label">习题 1</span><span class="book-name">为什么凸性不可删除</span></p>
+<p>在无限维 Hilbert 空间中，证明单位球面不是弱闭集；但闭单位球是弱闭集。</p>
+</div>
+<details class="proof">
+<summary>解</summary>
+<p>正交单位列弱趋于 <span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span>，而 <span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span> 不在球面。闭单位球可写成 <span class="arithmatex zdd-mml" data-tex="$\bigcap_{\|y\|\le1}\{x:|\langle y,x\rangle|\le1\}$"><math><mrow><msub><mo movablelimits="false">⋂</mo><mrow><mi>‖</mi><mi>y</mi><mi>‖</mi><mo>≤</mo><mn>1</mn></mrow></msub><mo form="prefix" stretchy="false">{</mo><mi>x</mi><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>|</mi><mo form="prefix" stretchy="false">⟨</mo><mi>y</mi><mo separator="true">,</mo><mi>x</mi><mo form="postfix" stretchy="false">⟩</mo><mi>|</mi><mo>≤</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow></math></span>，是弱闭集；也可用推论 9.5.3（凸集的弱闭包等于范数闭包）。</p>
+</details>
+<div id="ex-2" class="admonition problem">
+<p class="admonition-title"><span class="book-label">习题 2</span><span class="book-name">把弱零列变成强零组合</span></p>
+<p>在 <span class="arithmatex zdd-mml" data-tex="$\ell^2$"><math><msup><mi>ℓ</mi><mn>2</mn></msup></math></span> 中计算 <span class="arithmatex zdd-mml" data-tex="$y_N=N^{-1}\sum_{n=1}^Ne_n$"><math><mrow><msub><mi>y</mi><mi>N</mi></msub><mo>=</mo></mrow><mrow><msup><mi>N</mi><mrow class="tml-med-pad"><mo lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><msubsup><mo movablelimits="false">∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><msub><mi>e</mi><mi>n</mi></msub></mrow></math></span> 的范数。</p>
+</div>
+<details class="proof">
+<summary>解</summary>
+<p>正交性给出 <span class="arithmatex zdd-mml" data-tex="$\|y_N\|^2=N/N^2=1/N$"><math><mrow><mi>‖</mi><msub><mi>y</mi><mi>N</mi></msub><msup><mi>‖</mi><mn>2</mn></msup><mo>=</mo></mrow><mrow><mi>N</mi><mi>/</mi><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup><mo>=</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>N</mi></mrow></math></span>。每个 <span class="arithmatex zdd-mml" data-tex="$e_n$"><math><msub><mi>e</mi><mi>n</mi></msub></math></span> 的范数都是 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span>，但平均强趋于零，直观展示 Mazur 引理（推论 9.5.5）与 Banach–Saks 的作用。</p>
+</details>
+<div id="ex-3" class="admonition problem">
+<p class="admonition-title"><span class="book-label">习题 3</span><span class="book-name">矩数据只看到一部分方向</span></p>
+<p>在 <span class="arithmatex zdd-mml" data-tex="$\mathbb R^2$"><math><msup><mi>ℝ</mi><mn>2</mn></msup></math></span> 上给定 <span class="arithmatex zdd-mml" data-tex="$f(1,0)=1$"><math><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mn>1,0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>，使用 Euclidean 范数，描述全部线性扩张，并找范数最小的扩张。</p>
+</div>
+<details class="proof">
+<summary>解</summary>
+<p>扩张为 <span class="arithmatex zdd-mml" data-tex="$f_a(x,y)=x+ay$"><math><mrow><msub><mi>f</mi><mi>a</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><mi>x</mi><mo>+</mo></mrow><mrow><mi>a</mi><mi>y</mi></mrow></math></span>，范数为 <span class="arithmatex zdd-mml" data-tex="$\sqrt{1+a^2}$"><math><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></msqrt></math></span>。全部扩张不唯一，但保持原范数 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span> 的扩张只能取 <span class="arithmatex zdd-mml" data-tex="$a=0$"><math><mrow><mi>a</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span>。Hahn–Banach 保证等范数扩张存在，并不保证所有问题的等范数扩张唯一。</p>
+</details>
+<p><a class="md-button" href="../">返回目录</a></p>
+
+<p class="zdd-colophon" aria-label="正文完"><span>完</span></p>
+
+
+
+
+
+<footer class="zdd-article-end">
+  
+  <nav class="zdd-course-navigation zdd-pager" aria-label="泛函分析学习笔记章节导航">
+    
+    <a class="zdd-pager-link is-prev" href="../chapter-08/" rel="prev">
+      <span class="zdd-pager-label">← 上一章</span>
+      <span class="zdd-pager-title">第八章：紧算子、谱分解与 Fredholm 择一定理</span>
+    </a>
+    
+    
+    <a class="zdd-pager-link is-next" href="../chapter-10/" rel="next">
+      <span class="zdd-pager-label">下一章 →</span>
+      <span class="zdd-pager-title">第十章：完备性与 Banach 空间的基本定理</span>
+    </a>
+    
+    <a class="zdd-pager-catalog" href="../../../#functional-analysis">泛函分析学习笔记 · 第 10 / 12 章 · 系列目录</a>
+  </nav>
+  
+  
+  <div class="zdd-article-taxonomy zdd-end-row">
+    <span class="zdd-end-label">归档</span>
+    <div class="zdd-end-chips">
+      <a class="zdd-end-chip is-category" href="../../../#analysis">分析</a><a class="zdd-end-chip is-category" href="../../../#functional-analysis">泛函分析</a>
+      <a class="zdd-end-chip" href="../../../../tags/?tag=functional-analysis">#functional-analysis</a><a class="zdd-end-chip" href="../../../../tags/?tag=weak-topology">#weak-topology</a><a class="zdd-end-chip" href="../../../../tags/?tag=convexity">#convexity</a><a class="zdd-end-chip" href="../../../../tags/?tag=course">#course</a>
+    </div>
+  </div>
+  
+  
+  <div class="zdd-backlinks zdd-end-row">
+    <span class="zdd-end-label">被引用</span>
+    <ul class="zdd-end-links">
+      <li><a href="../appendix-a/">附录 A：选择公理与存在性方法</a></li>
+    </ul>
+  </div>
+  
+</footer>
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+
+<section class="zdd-comments" aria-labelledby="zdd-comments-title">
+  <h2 id="zdd-comments-title" class="zdd-comments-title">评论</h2>
+  <div class="zdd-comments-frame" data-zdd-giscus>
+    <noscript>
+      <p class="zdd-comments-note">评论由 GitHub Discussions（giscus）提供，需要启用 JavaScript 才能加载与参与讨论。</p>
+    </noscript>
+  </div>
+  <p class="zdd-comments-note">评论由 GitHub Discussions（giscus）提供。</p>
+</section>
+<script>
+  (function () {
+    var holder = document.querySelector("[data-zdd-giscus]");
+    if (!holder) return;
+    var config = {"category": "Announcements", "category_id": "DIC_kwDOQYFCW84CyE0w", "repo": "zdd14990/zdd14990.github.io", "repo_id": "R_kgDOQYFCWw"};
+    var loaded = false;
+
+    function currentTheme() {
+      return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark_dimmed" : "light";
+    }
+
+    function syncTheme() {
+      var frame = holder.querySelector("iframe.giscus-frame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, "https://giscus.app");
+      }
+    }
+
+    function loadGiscus() {
+      if (loaded) return;
+      loaded = true;
+      var script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      var attrs = {
+        "data-repo": config.repo,
+        "data-repo-id": config.repo_id,
+        "data-category": config.category,
+        "data-category-id": config.category_id,
+        "data-mapping": "pathname",
+        "data-strict": "1",
+        "data-reactions-enabled": "1",
+        "data-emit-metadata": "0",
+        "data-input-position": "top",
+        "data-theme": currentTheme(),
+        "data-lang": "zh-CN",
+        "data-loading": "lazy"
+      };
+      Object.keys(attrs).forEach(function (name) { script.setAttribute(name, attrs[name]); });
+      script.addEventListener("load", syncTheme);
+      holder.appendChild(script);
+    }
+
+    // Follow the site light/dark switch without reloading the iframe.
+    new MutationObserver(syncTheme).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-md-color-scheme"]
+    });
+
+    // Load Giscus on demand when the comments container approaches the viewport.
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          observer.disconnect();
+          loadGiscus();
+        }
+      }, { rootMargin: "200px 0px" });
+      observer.observe(holder);
+    } else {
+      loadGiscus();
+    }
+  })();
+</script>
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">Copyright © zdd. All rights reserved.</div>
+  
+  <div class="zdd-footer-credit">Made with <span class="zdd-footer-heart" aria-hidden="true">❤</span><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">love</span> by zdd</div>
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/zdd14990" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.top", "navigation.tracking", "toc.follow", "navigation.indexes", "navigation.expand", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+
+  
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../javascripts/theme-fade.js"></script>
+      
+        <script src="../../../../javascripts/zdd-content-data.js"></script>
+      
+        <script src="../../../../javascripts/zdd-search-core.js"></script>
+      
+        <script src="../../../../javascripts/zdd-command-search.js"></script>
+      
+        <script src="../../../../javascripts/zdd-story.js"></script>
+      
+        <script src="../../../../javascripts/knowledge-preview.js"></script>
+      
+        <script src="../../../../javascripts/math-copy.js"></script>
+      
+        <script src="../../../../javascripts/reading-aids.js"></script>
+      
+        <script src="../../../../javascripts/blog-shelf.js"></script>
+      
+    
+
+  <script defer src="../../../../javascripts/site-shell.js"></script>
+
+  <template id="zdd-icon-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></template>
+<dialog id="zdd-media-dialog" class="zdd-reader-dialog zdd-media-dialog" aria-labelledby="zdd-media-title">
+  <div class="zdd-reader-dialog-header"><strong id="zdd-media-title">查看图表</strong><a class="md-icon" data-media-download title="下载原图" aria-label="下载原图" download><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></a><button type="button" class="md-icon" data-reader-close title="关闭" aria-label="关闭图表"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+  <div class="zdd-media-viewport" tabindex="0"></div>
+</dialog>
+  <script defer src="../../../../javascripts/reading.js"></script>
+
+
+
+  <button type="button" class="zdd-toc-toggle" aria-label="打开本文目录" title="本文目录" aria-haspopup="dialog" aria-controls="zdd-toc-dialog" aria-expanded="false" hidden>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 5h14v2H7zm0 8v-2h14v2zM4 4.5A1.5 1.5 0 0 1 5.5 6 1.5 1.5 0 0 1 4 7.5 1.5 1.5 0 0 1 2.5 6 1.5 1.5 0 0 1 4 4.5m0 6A1.5 1.5 0 0 1 5.5 12 1.5 1.5 0 0 1 4 13.5 1.5 1.5 0 0 1 2.5 12 1.5 1.5 0 0 1 4 10.5M7 19v-2h14v2zm-3-2.5A1.5 1.5 0 0 1 5.5 18 1.5 1.5 0 0 1 4 19.5 1.5 1.5 0 0 1 2.5 18 1.5 1.5 0 0 1 4 16.5"/></svg><span>目录</span>
+  </button>
+  <dialog id="zdd-toc-dialog" class="zdd-toc-dialog" aria-labelledby="zdd-toc-title">
+    <div class="zdd-toc-header">
+      <strong id="zdd-toc-title">本文目录</strong>
+      <button type="button" class="zdd-toc-outline" data-zdd-toc-outline aria-pressed="false" hidden>大纲模式</button>
+      <button type="button" class="md-icon" aria-label="关闭目录" title="关闭目录" data-zdd-toc-close>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <nav aria-label="本文目录"><ol class="zdd-toc-list"></ol></nav>
+  </dialog>
+  <script defer src="../../../../javascripts/article-toc.js"></script>
+
+
+  </body>
+</html>

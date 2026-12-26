@@ -1,0 +1,397 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+  <channel>
+    <title>zdd14990</title>
+    <link>https://zdd14990.github.io/</link>
+    <description>zdd14990 的个人数学与物理学术笔记，涵盖分析、代数、几何、偏微分方程、计算与应用数学等专题。</description>
+    <language>zh-CN</language>
+    <author>zdd</author>
+    <lastBuildDate>Sat, 26 Dec 2026 04:28:34 +0000</lastBuildDate>
+    <atom:link href="https://zdd14990.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>第十一讲：当代神话</title>
+      <link>https://zdd14990.github.io/blog/misc/mythology/chapter-11/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/misc/mythology/chapter-11/</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>神话学课程最后一讲的读书笔记：当代神话。巴特之后，神话不再是他者的东西；谢林与黑格尔关于神话能否被理性消化的分歧，维特根斯坦的「世界图景」；海德格尔、西蒙东、斯蒂格勒和许煜的技术哲学；用《黑豹》和《新神榜：杨戬》看幻想电影怎样用技术讲神话；以及整门课的回顾。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;本文是神话学引论随笔系列的第十一篇，也是最后一篇，对应 2026 年 12 月 15 日的课。&lt;/p&gt;
+&lt;p&gt;这门课的第一讲引过马克思那句话：随着自然力实际上被支配，神话也就消失了。当时我在笔记里写，只要世界变化得比人的认识快，新神话就还会出现（第一讲）。最后一讲正好回答这个问题，副标题是「以幻想类电影的技术想象为例」：今天的神话长在哪里？答案是长在技术上，尤其长在电影里的技术上。&lt;/p&gt;
+&lt;p&gt;前面的课里，神话大多是别人的：初民的、苗族的、特罗布里恩人的、汉代人的。巴特的《神话学》把这个方向扭了过来。第一讲和第七讲都读过他：神话是二级符号系统，它把一个已经有意义的符号整个拿来当能指，指向意识形态。这一讲强调的是他的另一层意思：神话靠「自然化」获得合法性，把历史的、人为建构的东西伪装成不言自明的事实，把特定阶级的利益藏在看似中立的符号后面。&lt;/p&gt;
+&lt;p&gt;这样一来，神话就不是「他者的属性」了。它可以分成两种：一种是 调和式 的，像列维-斯特劳斯说的那样，用故事去调和一个现实里解决不了的矛盾；另一种是 构成式 的，它不是我们想出来的东西，而是我们用来想事情的地基。比如「世界是客观存在的」「因果关系是普遍的」「逻辑规律是必然的」，这些信念没法在逻辑内部得到不循环的证明，可我们每天都站在上面思考。英文 myth 在今天常被译成「迷思」，指一种大家默认但未必成立的看法，这个译法其实挺准。&lt;/p&gt;
+&lt;p&gt;课上放了一张图：桌上三块立方体，一蓝一红一白，问图里有几个对象。&lt;/p&gt;
+&lt;p&gt;第一反应当然是三个。可也可以说是一个，三块放在一起算一组；还可以按颜色或大小，把两块算一个、另一块算一个。数法不同，世界的「样子」就不同。&lt;/p&gt;]]&gt;</content:encoded>
+      <category>mythology</category>
+      <category>anthropology</category>
+      <category>lecture-notes</category>
+    </item>
+    <item>
+      <title>Tree-VS 简介 · 二维 Rayleigh–Bénard 对流的自适应四叉树求解流程</title>
+      <link>https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-brief/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-brief/</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>从初温建树到换树重解，按程序的执行顺序说明温度、涡量和平均流如何推进，并用一次 12 步的计算核对各算子的调用次数。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;窄羽流只占通道的一小部分，却决定了所需的最细网格尺度。Tree-VS 在羽流附近局部加密，在同一棵四叉树上计算温度和涡量的演化。求解的难点在于，固壁给定了速度，涡量的壁值却未知。程序先计算体积涡量引起的切向滑移，再求出抵消滑移所需的壁面涡量。这样，每步额外求解的未知量只分布在上下两条壁面上。&lt;/p&gt;
+&lt;p&gt;程序从静止流体和给定的温度扰动出发。进入时间循环前，需要确定哪些物理量随时间推进，并检查初始网格能否同时分辨温度场和即将产生的近壁涡量层。&lt;/p&gt;
+&lt;p&gt;计算域为 &lt;span class="arithmatex"&gt;\([0,1)\times[0,1]\)&lt;/span&gt; ，水平方向周期，上下壁无滑移，下壁温度为 &lt;span class="arithmatex"&gt;\(1\)&lt;/span&gt; ，上壁为 &lt;span class="arithmatex"&gt;\(0\)&lt;/span&gt; 。记速度为 &lt;span class="arithmatex"&gt;\(\boldsymbol u=(u,w)\)&lt;/span&gt; ，总温度为 &lt;span class="arithmatex"&gt;\(T\)&lt;/span&gt; ，水平平均为 &lt;span class="arithmatex"&gt;\(\bar f(z)=\int_0^1 f(x,z)\,dx\)&lt;/span&gt; 。程序扣除静止传导温度 &lt;span class="arithmatex"&gt;\(1-z\)&lt;/span&gt; ，用涡量消去压力，并单独保存水平平均流。这样，即使通道存在净流量，波动流函数也可以在两壁都取零。&lt;/p&gt;
+&lt;p&gt;演化量 存储位置 每步需要计算的更新 --- --- --- 温度扰动 &lt;span class="arithmatex"&gt;\(\theta=T-(1-z)\)&lt;/span&gt; 二维叶盒 热扩散、温度输运和竖直速度项 &lt;span class="arithmatex"&gt;\(w\)&lt;/span&gt; 平均水平速度 &lt;span class="arithmatex"&gt;\(\bar u\)&lt;/span&gt; 一维竖直分段 黏性扩散和雷诺应力源 &lt;span class="arithmatex"&gt;\(-\partial_z\overline{uw}\)&lt;/span&gt; 波动涡量 &lt;span class="arithmatex"&gt;\(\omega=\zeta-\bar\zeta\)&lt;/span&gt; 二维叶盒与一维修正 黏性扩散、涡量输运、浮力扭矩和壁面涡量输入&lt;/p&gt;
+&lt;p&gt;这里 &lt;span class="arithmatex"&gt;\(\zeta=\partial_xw-\partial_zu\)&lt;/span&gt; 是总涡量。给定 &lt;span class="arithmatex"&gt;\(\omega\)&lt;/span&gt; 和 &lt;span class="arithmatex"&gt;\(\bar u\)&lt;/span&gt; 后，程序通过波动流函数 &lt;span class="arithmatex"&gt;\(\psi\)&lt;/span&gt; 恢复速度，&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[-\Delta\psi=\omega,\qquad \psi|_{z=0,1}=0,\qquad
+u=\bar u+\partial_z\psi,\quad w=-\partial_x\psi .\]&lt;/span&gt;&lt;/p&gt;]]&gt;</content:encoded>
+      <category>tree-vs</category>
+      <category>rayleigh-benard</category>
+      <category>adaptive-mesh</category>
+      <category>vorticity-streamfunction</category>
+    </item>
+    <item>
+      <title>Tree-VS 笔记 · 自适应四叉树上二维 Rayleigh–Bénard 对流的涡量–流函数算法</title>
+      <link>https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-notes/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-notes/</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>固壁给定速度，涡量方程需要壁值。如何由无滑移条件求出壁面涡量？本文从三通道分解推导一维壁面方程，再逐步说明时间推进、速度重构和动态换树的实现。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;固壁给定速度，涡量方程需要壁值。如何由无滑移条件求出壁面涡量？本文从三通道分解推导一维壁面方程，再逐步说明时间推进、速度重构和动态换树的实现。&lt;/p&gt;
+&lt;p&gt;本文以 rb_tree_vs 的 RB_STAGE=4 分支为准。可先读求解流程简述，或对照中英文报告查看数值实验。&lt;/p&gt;
+&lt;p&gt;本章要确定时间推进需要保存的三个量，并解释两个看似矛盾的条件。两壁的流函数为何都能设为零？已经给泊松方程指定了 Dirichlet 条件，为何还要对流函数的法向导数施加约束？&lt;/p&gt;
+&lt;p&gt;取 &lt;span class="arithmatex"&gt;\(D=\mathbb T\times(0,1)\)&lt;/span&gt; ， &lt;span class="arithmatex"&gt;\(\mathbb T=\mathbb R/\mathbb Z\)&lt;/span&gt; 。场点 &lt;span class="arithmatex"&gt;\(X=(x,z)\)&lt;/span&gt; ，源点 &lt;span class="arithmatex"&gt;\(Y=(y,\eta)\)&lt;/span&gt; ，下、上壁为 &lt;span class="arithmatex"&gt;\(\Gamma_j=\mathbb T\times\{j\}\)&lt;/span&gt; ， &lt;span class="arithmatex"&gt;\(j=0,1\)&lt;/span&gt; 。水平长度和板间距都为 1。 &lt;span class="arithmatex"&gt;\(\boldsymbol u=(u,w)^\top\)&lt;/span&gt; ， &lt;span class="arithmatex"&gt;\(T\)&lt;/span&gt; 为总温度， &lt;span class="arithmatex"&gt;\(P\)&lt;/span&gt; 为总压力， &lt;span class="arithmatex"&gt;\(\boldsymbol e_z=(0,1)^\top\)&lt;/span&gt; 。以板间距 &lt;span class="arithmatex"&gt;\(H\)&lt;/span&gt; 、热扩散时间 &lt;span class="arithmatex"&gt;\(H^2/\kappa\)&lt;/span&gt; 和壁面温差 &lt;span class="arithmatex"&gt;\(\Delta T\)&lt;/span&gt; 为尺度，记 &lt;span class="arithmatex"&gt;\(d=\mathrm{Pr}=\nu/\kappa\)&lt;/span&gt; ， &lt;span class="arithmatex"&gt;\(\mathrm{Ra}=g_{\rm grav}\alpha\Delta T H^3/(\nu\kappa)\)&lt;/span&gt; 。这里 &lt;span class="arithmatex"&gt;\(\nu,\kappa,\alpha,g_{\rm grav}\)&lt;/span&gt; 依次为运动黏度、热扩散率、热膨胀系数和重力加速度大小。&lt;/p&gt;
+&lt;p&gt;两壁 &lt;span class="arithmatex"&gt;\(\boldsymbol u=0\)&lt;/span&gt; ，下壁 &lt;span class="arithmatex"&gt;\(T=1\)&lt;/span&gt; ，上壁 &lt;span class="arithmatex"&gt;\(T=0\)&lt;/span&gt; 。所有未知量在 &lt;span class="arithmatex"&gt;\(x\)&lt;/span&gt; 方向周期，压力亦周期，未施加额外水平压降。程序从静止出发，指定初始温度扰动 &lt;span class="arithmatex"&gt;\(\theta_0\)&lt;/span&gt; 。下文的连续推导假定解具有所用空间导数与边界迹，涉及启动时刻的时间极限单独处理。&lt;/p&gt;]]&gt;</content:encoded>
+      <category>tree-vs</category>
+      <category>rayleigh-benard</category>
+      <category>adaptive-mesh</category>
+      <category>vorticity-streamfunction</category>
+      <category>fortran</category>
+      <category>gmres</category>
+    </item>
+    <item>
+      <title>Tree-VS · 二维平行平板 Rayleigh–Bénard 对流的纯双 Chebyshev 自适应四叉树涡量–流函数算法</title>
+      <link>https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-report/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-report/</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Tree-VS 在自适应四叉树上推进温度与涡量，在一维壁面上求解无滑移约束。通过 10 个算例，比较它与三类双 Chebyshev 谱方法的精度、耗时和内存占用。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;在水平周期、上下固壁无滑移的二维 Rayleigh–Bénard 对流中，固壁速度已知，涡量边值却随流动变化。Tree-VS 在一棵 2:1 平衡四叉树上推进温度扰动和体积涡量，用叶盒端点划分的一维区间保存平均流。每个贴壁叶提供一个八节点面板。面板密度通过无滑移条件确定，局部热双层势、双掩码泊松求值和分裂右预条件 GMRES 共同完成闭合。速度由分片 &lt;span class="arithmatex"&gt;\(C^1\)&lt;/span&gt; 流函数旋度恢复。 zh-abstract-method&lt;/p&gt;
+&lt;p&gt;四个求解器在十个标准算例上均达到六检查点误差 &lt;span class="arithmatex"&gt;\(E_{path}\le 10^{-3}\)&lt;/span&gt; ，40 组中最大值为 9.12e-04。在 center 、 pair 与 roll 中，映射谱方法最快。在六个高 Ra 局部羽流算例中，Tree-VS 的计时中位数最小，相对映射法加速 1.28–24.13 倍。三个局部算例各测八个 Tree-VS 配置，最佳路径误差为 9.86e-06 至 1.18e-05。高精度档只测 Tree-VS，无法据此得出四种方法在相同高精度下的速度排序。&lt;/p&gt;
+&lt;p&gt;设某一时刻的温度和速度已经给定。用 MOI-FGT 可以在水平周期、上下齐次 Dirichlet 条件下计算热传播，用 MOI-FMM 可以由涡量求出壁值为零的流函数。若用齐次热传播推进涡量，再解泊松方程，所得速度在壁面没有法向分量，却通常仍有切向滑移。下一步该向流体中补入多少涡量，才能恰好抵消这部分滑移？&lt;/p&gt;
+&lt;p&gt;图 1 给出 Tree-VS 的单步流程。先计算体积源造成的壁面滑移，再求两壁的涡量响应，最后在整棵树上恢复速度。这里有两个尺度不同的过程。短时热传播把壁面涡量限制在薄层内，泊松逆却把这层涡量与两面壁上的所有位置耦合起来。前者决定哪些叶盒需要更新，后者决定壁面线性系统的结构。&lt;/p&gt;
+&lt;p&gt;width=&amp;quot;10000&amp;quot; height=&amp;quot;4860&amp;quot;&lt;/p&gt;]]&gt;</content:encoded>
+      <category>tree-vs</category>
+      <category>rayleigh-benard</category>
+      <category>adaptive-mesh</category>
+      <category>vorticity-streamfunction</category>
+      <category>chebyshev</category>
+      <category>fgt</category>
+      <category>fmm</category>
+    </item>
+    <item>
+      <title>第十讲：神话的原型与母题</title>
+      <link>https://zdd14990.github.io/blog/misc/mythology/chapter-10/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/misc/mythology/chapter-10/</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>神话学课程第十讲读书笔记：神话的原型与母题。弗洛伊德的俄狄浦斯与马林诺夫斯基的反驳，荣格的集体无意识与英雄、阴影、大母神；汤普森的母题索引、睡虎地秦简里的牵牛织女、《搜神记》的毛衣女、董永与白蛇的流变；普洛普的功能项与列维-斯特劳斯的批评，坎贝尔的英雄之旅怎样走进好莱坞，以及哪吒。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;本文是神话学引论随笔系列的第十篇，对应 2026 年 12 月 8 日的课。&lt;/p&gt;
+&lt;p&gt;先讲两个故事。希腊的奥尔弗斯失去了妻子欧律狄刻，他抱着竖琴下到冥府，冥王和冥后被琴声打动，答应放人，条件是走出冥界之前不许回头。快到地面时他忍不住回头，欧律狄刻就永远留在了下面。日本的伊邪那岐，妻子伊邪那美生火神时被烧死，他追到黄泉国，伊邪那美说你等等，不要看我。他还是点起了火把，看见妻子的身体已经腐烂、爬满了蛆，伊邪那美羞愤交加，派黄泉丑女一路追杀出来。&lt;/p&gt;
+&lt;p&gt;再加一个：《创世记》里，天使领罗得一家逃出所多玛，叮嘱「不可回头看」，罗得的妻子回头一看，变成了一根盐柱。&lt;/p&gt;
+&lt;p&gt;三个故事之间几乎不可能有传播关系，可它们都押在同一个动作上： 不许看，偏要看 。汤普森的《民间文学母题索引》专门给这个动作编了号，C331「禁忌：回头看」，奥尔弗斯式的冥府寻妻则是 F81.1。一个编号能把希腊、日本和希伯来的故事收进同一个抽屉，这件事本身就值得想一想：为什么相隔万里的人会讲出几乎一样的故事？&lt;/p&gt;
+&lt;p&gt;神话学对这个问题大致有三种回答。一种往人心深处找，说人类共享同一层无意识，这是 原型 ；一种把故事拆成最小的零件，看零件怎样流转、组合，这是 母题 ；还有一种只看情节的骨架，说故事无论怎么讲，动作的顺序总是那几步，这是 功能 与 英雄之旅 。这一讲就沿着这三条路走一遍。&lt;/p&gt;
+&lt;p&gt;第二讲讲神话的心理起源论时提过弗洛伊德。他在《图腾与禁忌》（1913）里把禁忌比作强迫症，把图腾和外婚制联系到乱伦畏惧，认为图腾动物是儿童转移俄狄浦斯情结的对象。神话在他那里像一场集体的梦：被压抑的愿望改头换面，在故事里得到满足。&lt;/p&gt;
+&lt;p&gt;俄狄浦斯的故事人人知道：不知情地杀了父亲拉伊俄斯，娶了母亲约卡斯塔，真相大白后刺瞎了双眼。女孩一侧的对应物叫厄勒克特拉情结，这个名字其实是荣格起的，弗洛伊德本人并不喜欢。&lt;/p&gt;]]&gt;</content:encoded>
+      <category>mythology</category>
+      <category>anthropology</category>
+      <category>lecture-notes</category>
+    </item>
+    <item>
+      <title>通道受迫与半线性热传导方程的裁剪镜像快速高斯变换及近壁修正</title>
+      <link>https://zdd14990.github.io/blog/applied-math/rayleigh-benard/moi-fgt-forced/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/applied-math/rayleigh-benard/moi-fgt-forced/</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>无需椭圆/FMM 求解的通道受迫与半线性热方程高阶时间推进：分析固壁偶次法向导数跳变引起的降阶机理，给出基于重复积分互补误差函数的一维闭式近壁短时修正、变步长多步指数 Adams 与同核双通道零额外 FGT 时间自适应，并在 Fisher–KPP 方程上恢复完整四阶精度。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;考虑二维平行平板通道 &lt;span class="arithmatex"&gt;\(D := [0,1)\times[0,1]\)&lt;/span&gt; 上的受迫或半线性热传导初边值问题，水平方向 &lt;span class="arithmatex"&gt;\(x\)&lt;/span&gt; 为 &lt;span class="arithmatex"&gt;\(1\)&lt;/span&gt; -周期边界，上下固壁 &lt;span class="arithmatex"&gt;\(z=0,1\)&lt;/span&gt; 为零温（齐次 Dirichlet）边界：&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\begin{cases}
+\partial_t u(x,z,t) = d\,\Delta u(x,z,t) + f, &amp;amp; (x,z)\in D,\; t\in(0,T], \\[4pt]
+u(x+1,z,t) = u(x,z,t), &amp;amp; z\in[0,1],\; t\in[0,T], \\[4pt]
+u(x,0,t) = u(x,1,t) = 0, &amp;amp; x\in[0,1),\; t\in[0,T], \\[4pt]
+u(x,z,0) = u_0(x,z), &amp;amp; (x,z)\in D.
+\end{cases}\]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;其中扩散系数 &lt;span class="arithmatex"&gt;\(d &amp;gt; 0\)&lt;/span&gt; 为常数， &lt;span class="arithmatex"&gt;\(\Delta = \partial_{xx} + \partial_{zz}\)&lt;/span&gt; 。源项 &lt;span class="arithmatex"&gt;\(f\)&lt;/span&gt; 可以是给定的光滑函数 &lt;span class="arithmatex"&gt;\(f(x,z,t)\)&lt;/span&gt; ，也可以是依赖未知解的非线性项 &lt;span class="arithmatex"&gt;\(f = \mathcal{N}(u, x, z, t)\)&lt;/span&gt; ，例如反应项 &lt;span class="arithmatex"&gt;\(\gamma u(1-u) + g(x,z,t)\)&lt;/span&gt; 。不可压 Rayleigh–Bénard 对流中的温度输运项 &lt;span class="arithmatex"&gt;\(-\boldsymbol{u}\cdot\nabla\theta\)&lt;/span&gt; 是后续目标应用，当前代码与实验尚未涉及。&lt;/p&gt;
+&lt;p&gt;在自适应网格上作抛物型方程的高阶时间推进，常见快速算法主要有三类：&lt;/p&gt;]]&gt;</content:encoded>
+      <category>fgt</category>
+      <category>method-of-images</category>
+      <category>heat-equation</category>
+      <category>order-reduction</category>
+      <category>boundary-layer</category>
+      <category>exponential-integrator</category>
+    </item>
+    <item>
+      <title>目标裁剪的自适应镜像快速高斯变换算子（MOI-FGT）</title>
+      <link>https://zdd14990.github.io/blog/applied-math/rayleigh-benard/moi-fgt-operator/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/applied-math/rayleigh-benard/moi-fgt-operator/</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>针对二维通道水平周期、上下固壁零 Dirichlet 混合边界热方程，结合源端四象限奇偶合成、目标象限裁剪、多通道自适应判据与工作区缓冲池，在单次自适应 BoxFGT 内核中完成推进，并记录四项源码缺陷的数学分析与修复验证。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;考虑二维通道区域 &lt;span class="arithmatex"&gt;\(D = [0,1) \times [0,1]\)&lt;/span&gt; 上的无源齐次热方程：&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\begin{cases}
+\partial_t u(x,z,t) = d\,\Delta u(x,z,t), &amp;amp; (x,z)\in D,\; t &amp;gt; 0, \\[4pt]
+u(x+1,z,t) = u(x,z,t), &amp;amp; z\in[0,1],\; t &amp;gt; 0, \\[4pt]
+u(x,0,t) = u(x,1,t) = 0, &amp;amp; x\in[0,1),\; t &amp;gt; 0, \\[4pt]
+u(x,z,0) = v(x,z), &amp;amp; (x,z)\in D,
+\end{cases}\]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;其中 &lt;span class="arithmatex"&gt;\(d &amp;gt; 0\)&lt;/span&gt; 为常数扩散率，水平方向 &lt;span class="arithmatex"&gt;\(x\)&lt;/span&gt; 为 &lt;span class="arithmatex"&gt;\(1\)&lt;/span&gt; -周期边界，上下固壁 &lt;span class="arithmatex"&gt;\(z=0,1\)&lt;/span&gt; 为零温（齐次 Dirichlet）边界。&lt;/p&gt;
+&lt;p&gt;初值场 &lt;span class="arithmatex"&gt;\(v\)&lt;/span&gt; 定义在自适应 2:1 平衡物理四叉树 &lt;span class="arithmatex"&gt;\(T_{\text{in}}\)&lt;/span&gt; 上，每个叶盒存放 &lt;span class="arithmatex"&gt;\(8\times 8\)&lt;/span&gt; 个 Chebyshev 节点的温度值。给定时间步长 &lt;span class="arithmatex"&gt;\(s &amp;gt; 0\)&lt;/span&gt; 与容差参数 &lt;span class="arithmatex"&gt;\(\varepsilon \in [10^{-15},1)\)&lt;/span&gt; ，单步热传播算子&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[u(\cdot, s) = H(s)v := e^{ds\Delta_D} v\]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;生成 &lt;span class="arithmatex"&gt;\(t=s\)&lt;/span&gt; 时刻的平衡四叉树 &lt;span class="arithmatex"&gt;\(T_{\text{out}}\)&lt;/span&gt; 及其叶盒上的节点温度 &lt;span class="arithmatex"&gt;\(u\)&lt;/span&gt; 。程序按通道设置阈值，结合谱尾、壁面、独立探针和合并残差决定网格。第 2.3 节说明这些判据，第 4、6 节给出采样误差。&lt;/p&gt;
+&lt;p&gt;直接套用自由空间或双周期 BoxFGT 1–4 求解这一混合边界问题，主要多出两块开销：&lt;/p&gt;]]&gt;</content:encoded>
+      <category>fgt</category>
+      <category>method-of-images</category>
+      <category>heat-equation</category>
+      <category>adaptive-mesh</category>
+      <category>chebyshev</category>
+    </item>
+    <item>
+      <title>第九讲：巫术与现代化</title>
+      <link>https://zdd14990.github.io/blog/misc/mythology/chapter-09/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/misc/mythology/chapter-09/</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>神话学课程第九讲：巫术与现代化。列维-布留尔的互渗、弗雷泽的交感巫术与莫斯论巫术的社会属性；汉武帝的巫蛊之祸；欧洲猎巫、英国巫术法令与孔飞力《叫魂》；托马斯、麦克法兰的历史人类学，以及拉图尔的「我们从未现代过」。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;本文是神话学引论随笔系列的第九篇，对应 2026 年 12 月 1 日的课。开课时老师重新列了一遍全学期的十一个主题，巫术与现代化排在第九，后面还剩原型与母题和当代神话两讲。&lt;/p&gt;
+&lt;p&gt;先说巫术和神话的关系：巫术可以促使神话发生，神话也可以滋生新的巫术。马林诺夫斯基在《巫术、科学、宗教与神话》里把后一种现象叫作「巫术的当代神话」：&lt;/p&gt;
+&lt;p&gt;术士个人的声望与声望在提高巫术效力的信仰上的重要结果便产生一件很可注意的现象，可以叫作「巫术的当代神话」的现象。关于每一个大术士，都有一套动人听闻的故事，说他怎样会治病，怎样能杀人，怎样渔获丰盛，怎样打仗胜利，怎样调情成功。&lt;/p&gt;
+&lt;p&gt;术士做法，故事传开，名声又让下一次做法更灵。这一讲的问题是：这个循环在现代社会里是被打断了，还是换了一种形式继续运转？课分两半，前一半问什么是巫术，后一半问巫术和现代化是什么关系。&lt;/p&gt;
+&lt;p&gt;第一个概念是列维-布留尔在《原始思维》里提出的 互渗 （participation）：原始人认为，自己、外在世界和事件之间存在一种共同的力量，三者都受它支配。和互渗相对的，是现代人习以为常的「自我」与「外在世界」的划分。第七讲读过列维-布留尔关于雪和树的例子，那里讲的是分类，这里讲的是因果。&lt;/p&gt;
+&lt;p&gt;课上没有展开弗雷泽，我手边正好有《金枝》1922 年的作者节本，第三章「交感巫术」把巫术的原理归成两条：&lt;/p&gt;
+&lt;p&gt;如果分析巫术赖以建立的思想原则，便会发现它们可归结为两个方面：第一是「同类相生」或果必同因；第二是「物体一经互相接触，在中断实体接触后还会继续远距离地互相作用」。前者可称之为「相似律」，后者可称作「接触律」或「触染律」。（据英文本自译）&lt;/p&gt;]]&gt;</content:encoded>
+      <category>mythology</category>
+      <category>anthropology</category>
+      <category>lecture-notes</category>
+    </item>
+    <item>
+      <title>第八讲：神话与图像</title>
+      <link>https://zdd14990.github.io/blog/misc/mythology/chapter-08/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/misc/mythology/chapter-08/</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>神话学课程第八讲：神话与图像。舆图里的写实与程式、青绿山水地图与大一统；壁画里的经变、图文关系与《降魔变》，《天问》与楚国壁画；肖像里的粉本、祖宗容像，以及照相术进入中国之后的慈禧与维多利亚。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;本文是神话学引论随笔系列的第八篇，对应 2026 年 11 月 24 日的课。&lt;/p&gt;
+&lt;p&gt;第一讲读西王母画像砖时，我们已经把图像当成神话的一种存在形态。这一讲把图像本身当作对象，分 舆图、壁画、肖像 三块，追问同一个问题：图像是怎样被建构出来的，它又怎样反过来建构了人们对世界、对神、对祖先的认识。&lt;/p&gt;
+&lt;p&gt;图像可以按建构的层级拆开来看：线条 → 形状 → 图形与图式 → 形象（名物之间的指涉关系） → 图画（不同内容之间的关系） → 幅面与壁面 → 整体单位。越往后，图像就越不是「画了什么」，而是「这些东西怎样被组织在一起」。&lt;/p&gt;
+&lt;p&gt;这一讲的第一张地图是托尔金的中土世界，接着是《桃花源记》：「林尽水源，便得一山，山有小口，仿佛若有光……土地平旷，屋舍俨然。」随后放了一幅青绿山水地图的局部，山峦之间嵌着城池和道路。三样东西放在一起，意思是：地图从来不只是测量的结果。虚构的世界可以有一张精确的地图，真实的县城也可以画得像桃花源。&lt;/p&gt;
+&lt;p&gt;loading=lazy&lt;/p&gt;
+&lt;p&gt;《渝城图》据估计是 1860—1886 年间民间绘制的重庆地图。它用的是古代城池图常见的办法：平面图和建筑立面图结合，城墙和城门画成正面的样子，府学、文庙、魁星楼都立在纸上。地方志里的城门图也是这样，康熙元年、乾隆三年、光绪六年三版《清远县志》画同一座南门，样式大同小异。同类的还有朝鲜的《送朝天客归国诗章图》（约 1451—1600，韩国国立博物馆藏），还有一张网上流传的「任何中国城市的地图」漫画：老城门、人民广场、新火车站、新市中心、高层公寓和工地。后者笑的正是程式：每座城都被画成同一个样子。&lt;/p&gt;
+&lt;p&gt;由此引出这一讲的第一对概念：&lt;/p&gt;]]&gt;</content:encoded>
+      <category>mythology</category>
+      <category>anthropology</category>
+      <category>lecture-notes</category>
+    </item>
+    <item>
+      <title>Chapter 14: Critical Cubic Waves, Stein–Tomas Restriction, and Kakeya Dimension</title>
+      <link>https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-14/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-14/</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Critical small-data cubic waves, weak-limit defects, the Stein–Tomas sphere restriction theorem, far-field radiation and Knapp beams, and the derivation of Kakeya Minkowski dimension from restriction.</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;This closing chapter brings the analytic chain of Chapter 1 and Chapter 6 full circle. Using the inhomogeneous wave Strichartz estimate, we solve the scale-critical three-dimensional cubic wave equation globally for small &lt;span class="arithmatex"&gt;\(\dot H^{1/2}\times\dot H^{-1/2}\)&lt;/span&gt; data and contrast strong contraction limits against weak-convergence defects. Turning to a single wavelength, we prove the Stein–Tomas restriction theorem on &lt;span class="arithmatex"&gt;\(\mathbb S^{d-1}\)&lt;/span&gt; by parallel spatial slicing, examine three geometric and physical manifestations of sphere extension, identify the necessary exponent region of the Restriction Conjecture, and prove via Rademacher randomization that local endpoint restriction implies full Minkowski dimension &lt;span class="arithmatex"&gt;\(d\)&lt;/span&gt; for Kakeya sets.&lt;/p&gt;
+&lt;p&gt;We work in spatial dimension &lt;span class="arithmatex"&gt;\(d\ge2\)&lt;/span&gt; with &lt;span class="arithmatex"&gt;\(\Box=\partial_t^2-\Delta\)&lt;/span&gt; , &lt;span class="arithmatex"&gt;\(D=\sqrt{-\Delta}\)&lt;/span&gt; , and the Fourier normalization&lt;/p&gt;]]&gt;</content:encoded>
+      <category>hyperbolic-pde</category>
+      <category>harmonic-analysis</category>
+      <category>wave-packets</category>
+      <category>scattering</category>
+      <category>course</category>
+    </item>
+    <item>
+      <title>第六讲：神话与历史</title>
+      <link>https://zdd14990.github.io/blog/misc/mythology/chapter-06/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/misc/mythology/chapter-06/</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>神话学课程第六讲：神话与历史。黄芝岗《中国的水神》与传说迁移，《封神》对商周之际的改写和哪吒信仰，亚瑟王传说的层累，《五帝本纪》里的历史神话化与神话历史化。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;本文是神话学引论随笔系列的第六篇，对应 2026 年 11 月 10 日的课。&lt;/p&gt;
+&lt;p&gt;神话和历史是什么关系，大致有三种立场：&lt;/p&gt;
+&lt;p&gt;神话和传说就是历史； 神话传说中包含着历史事实，历史记载中也包含着神话传说； 神话传说并非历史，或者完全与历史无关。&lt;/p&gt;
+&lt;p&gt;这一讲没有直接选边，而是用三个案例去试：中国的 水神 、《 封神 》，以及英国的 亚瑟王 。最后读《史记·五帝本纪》，看中国最早的一篇「正史」怎样处理传说。&lt;/p&gt;
+&lt;p&gt;黄芝岗（1895—1971），原名黄德修，湖南长沙人，1916 年毕业于长沙县立师范学校。他后来以戏曲史家和民俗学家知名，在中国戏曲研究院工作过，早年当过《湖南通俗报》《湖南民报》的编辑。他的另一面是革命者：中国共产党早期党员，和李立三、毛泽东、刘少奇同在湖南小组，从事工人运动；参加过中国自由运动大同盟、左翼戏剧家联盟、左翼作家联盟和田汉的「南国社」；抗战期间在复旦大学和南京国立戏剧专科学校任教，在《抗战文艺》上发表《论民族形式》《再论民族形式》。&lt;/p&gt;
+&lt;p&gt;他研究戏曲，是从神话传说、宗教仪式和民俗传统往上追，田野调查和文献考证并用。著作除了《中国的水神》（1934），还有《论山魈的传说和祀典》《大禹与李冰治水的关系》《论两广人的舞狮》《广西民歌和性爱的探讨》《论神话剧与迷信戏》。从这串题目就能看出，他关心的不是神话的「原貌」，而是神话怎样落到地方、落到戏台上。&lt;/p&gt;
+&lt;p&gt;《中国的水神》用的是一种可以叫「 传说迁移 」的分析法：先举传说例证，再比较归纳，最后得出结论。它用来互证的材料有六种：&lt;/p&gt;
+&lt;p&gt;神迹 ：真迹和遗迹，比如传说中锁龙的铁链； 碑文 ：庙碑上的记载； 传说 ：民间口头流传的故事； 时剧 ：当时舞台上演的戏； 史料 ：正史、方志、笔记； 童话 ：讲给孩子听的故事。&lt;/p&gt;]]&gt;</content:encoded>
+      <category>mythology</category>
+      <category>anthropology</category>
+      <category>lecture-notes</category>
+    </item>
+    <item>
+      <title>第七讲：认知与想象</title>
+      <link>https://zdd14990.github.io/blog/misc/mythology/chapter-07/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/misc/mythology/chapter-07/</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>神话学课程第七讲：语言人类学视角下的神话。从缪勒的语言疾病说追问语言的起源，飞廉与风，拉普人的雪、球体与物自体、四神与月亮，想象与隐喻、巴特与列维-斯特劳斯，以及 AI 时代的神话语言。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;本文是神话学引论随笔系列的第七篇，对应 2026 年 11 月 17 日的课。&lt;/p&gt;
+&lt;p&gt;这一讲的副标题是「语言人类学视角下的神话」，分三部分：先回顾第二讲讲过的神话「语言起源论」，再讨论语言与认知，最后讨论神话思维中的语言与想象。收尾留了一个问题：如果语言可以由人工智能生成，神话会怎样？&lt;/p&gt;
+&lt;p&gt;第二讲讲过马克斯·缪勒的「语言疾病说」。这次补上他的语言发展四阶段： 词的形成期、方言期、神话期、民族语言期 。神话期夹在方言期和民族语言期之间，也就是说，神话是语言发展到某个阶段必然出现的产物。&lt;/p&gt;
+&lt;p&gt;恩底弥翁的故事再讲一遍：他是宙斯和卡吕刻的儿子、厄利斯的国王，一天晚上在山洞里沉睡，被月亮女神塞勒涅看见并爱上了他。宙斯答应满足他一个愿望，他选择永睡不醒，从此不老不死。缪勒的解读是一张对照表：塞勒涅是月亮，宙斯是白昼明亮的天空，恩底弥翁是日落。月亮「爱上」沉睡的日落，原本只是「入夜了」的诗意说法。&lt;/p&gt;
+&lt;p&gt;闻一多的《伏羲考》也属于这条路：训诂、音韵、考据并用，大量引用语音材料，论证伏羲（包戏、匏瓠）和女娲（苞娲、匏瓜）都是「葫芦」的音变。&lt;/p&gt;
+&lt;p&gt;法国学者乔治·杜梅齐尔（Georges Dumézil）则走出了另一条路。他抛弃了词源学的联想，改用一种带社会学色彩的历史方法，比较印欧各民族相似的社会—宗教现象，提出「社会三重功能论」：祭司与君权、武士、生产者三种结构性分工，在印欧神话的神谱里反复出现。杜梅齐尔想说的是：人类童年时代的神话虽然粗糙、朴素，却不是材料的任意堆砌，而是一个有思想、有体系、产生于某种共同意识的完整系统。语言产生于社会实践，也反映社会现实。&lt;/p&gt;
+&lt;p&gt;如果神话起源于语言，下一个问题自然是：语言起源于什么？&lt;/p&gt;
+&lt;p&gt;卢梭 认为，语言最初的建立者无法区分属性和种类，所以最早的词语必然都是专有名词。他接着提出一个两难：一个已经建成的社会对于语言的发明，和已经发明了的语言对于社会的建立，哪个更为必要？&lt;/p&gt;]]&gt;</content:encoded>
+      <category>mythology</category>
+      <category>anthropology</category>
+      <category>lecture-notes</category>
+    </item>
+    <item>
+      <title>Chapter 13: Wave Strichartz Estimates and the TT* Argument</title>
+      <link>https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-13/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-13/</guid>
+      <pubDate>Wed, 18 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Wave admissibility, Littlewood–Paley reduction, spacetime TT* duality, Riesz–Thorin spatial interpolation, and temporal fractional integration for homogeneous Strichartz estimates.</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;A single dyadic band of a free wave conserves its &lt;span class="arithmatex"&gt;\(L^2(\mathbb R^n)\)&lt;/span&gt; norm while its &lt;span class="arithmatex"&gt;\(L^\infty(\mathbb R^n)\)&lt;/span&gt; amplitude decays like &lt;span class="arithmatex"&gt;\((1+N|t|)^{-(n-1)/2}\)&lt;/span&gt; for &lt;span class="arithmatex"&gt;\(L^1(\mathbb R^n)\)&lt;/span&gt; data (Chapter 12). This chapter converts those two fixed-time bounds into global spacetime &lt;span class="arithmatex"&gt;\(L_t^qL_x^r\)&lt;/span&gt; Strichartz estimates via the spacetime &lt;span class="arithmatex"&gt;\(TT^*\)&lt;/span&gt; duality method: passing to &lt;span class="arithmatex"&gt;\(T_NT_N^*\)&lt;/span&gt; makes the propagation kernel depend only on elapsed time &lt;span class="arithmatex"&gt;\(t-\tau\)&lt;/span&gt; , allowing spatial Riesz–Thorin interpolation followed by one-dimensional Young or Hardy–Littlewood–Sobolev integration in time.&lt;/p&gt;
+&lt;p&gt;As in Chapter 12, space-time is &lt;span class="arithmatex"&gt;\(\mathbb R^{1+n}\)&lt;/span&gt; with &lt;span class="arithmatex"&gt;\(n\ge2\)&lt;/span&gt; , &lt;span class="arithmatex"&gt;\(\Box=\partial_t^2-\Delta_x\)&lt;/span&gt; , &lt;span class="arithmatex"&gt;\(D=\sqrt{-\Delta_x}\)&lt;/span&gt; , &lt;span class="arithmatex"&gt;\(\widehat f(\xi)=\int_{\mathbb R^n}e^{-ix\cdot\xi}f(x)\,dx\)&lt;/span&gt; , and mixed norms read&lt;/p&gt;]]&gt;</content:encoded>
+      <category>hyperbolic-pde</category>
+      <category>harmonic-analysis</category>
+      <category>scattering</category>
+      <category>course</category>
+    </item>
+    <item>
+      <title>Chapter 12: Stationary Phase, Light-Cone Geometry, and Wave Dispersion</title>
+      <link>https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-12/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-12/</guid>
+      <pubDate>Fri, 13 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Half-wave propagators, spherical spreading and null forms, non-stationary and stationary phase, and the frequency-localized dispersive bound on the light cone.</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;Unlike the heat multiplier &lt;span class="arithmatex"&gt;\(e^{-t|\xi|^2}\)&lt;/span&gt; , the wave multiplier &lt;span class="arithmatex"&gt;\(e^{\pm it|\xi|}\)&lt;/span&gt; has modulus one at every frequency: a free wave never loses &lt;span class="arithmatex"&gt;\(L^2\)&lt;/span&gt; energy, so any amplitude decay in physical space must come from cancellation among oscillating modes. This chapter connects the half-wave representation to Fourier extension from the characteristic cone, motivates spacetime norms and null forms in nonlinear wave equations, proves non-stationary and stationary phase estimates from scratch, and derives the sharp frequency-localized &lt;span class="arithmatex"&gt;\(L^1\to L^\infty\)&lt;/span&gt; dispersive decay of the wave equation.&lt;/p&gt;
+&lt;p&gt;We work on &lt;span class="arithmatex"&gt;\(\mathbb R^{1+n}\)&lt;/span&gt; with &lt;span class="arithmatex"&gt;\(n\ge2\)&lt;/span&gt; , &lt;span class="arithmatex"&gt;\(\Box=\partial_t^2-\Delta_x\)&lt;/span&gt; , and the spatial Fourier convention of Chapter 5:&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\widehat f(\xi)=\int_{\mathbb R^n}e^{-ix\cdot\xi}f(x)\,dx,
+\qquad
+f(x)=\frac1{(2\pi)^n}\int_{\mathbb R^n}e^{ix\cdot\xi}\widehat f(\xi)\,d\xi.\]&lt;/span&gt;&lt;/p&gt;]]&gt;</content:encoded>
+      <category>hyperbolic-pde</category>
+      <category>harmonic-analysis</category>
+      <category>scattering</category>
+      <category>course</category>
+    </item>
+    <item>
+      <title>Chapter 11: Criticality, Planar Vorticity Interactions, and Incompressibility</title>
+      <link>https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-11/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-11/</guid>
+      <pubDate>Tue, 10 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Critical Sobolev scaling for Navier–Stokes, bounded-congestion packet gains, resonant coplanarity, divergence-free cancellation in aligned regimes, and projected commutator equations.</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;This chapter completes the geometric analysis of the three-dimensional Navier–Stokes vortex-stretching integral initiated in Chapter 8 and Chapter 9. After recording why &lt;span class="arithmatex"&gt;\(\dot H^{1/2}(\mathbb R^3)\)&lt;/span&gt; is the scale-critical space, we close the packet-to-tube step under a bounded-congestion hypothesis, show that Fourier resonance forces high–high–high interacting directions to be nearly coplanar, and resolve all coplanar configurations by balancing translated frequency-plate overlap against divergence-free cancellation at the dividing angle &lt;span class="arithmatex"&gt;\(\theta\simeq\delta^{1/3}\)&lt;/span&gt; .&lt;/p&gt;
+&lt;p&gt;We use the standard Fourier normalization of Chapter 8 on &lt;span class="arithmatex"&gt;\(\mathbb R^3\)&lt;/span&gt; :&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\widehat f(\xi)=\int_{\mathbb R^3}e^{-ix\cdot\xi}f(x)\,dx,
+\qquad
+f(x)=(2\pi)^{-3}\int_{\mathbb R^3}e^{ix\cdot\xi}\widehat f(\xi)\,d\xi,\]&lt;/span&gt;&lt;/p&gt;]]&gt;</content:encoded>
+      <category>hyperbolic-pde</category>
+      <category>harmonic-analysis</category>
+      <category>navier-stokes</category>
+      <category>course</category>
+    </item>
+    <item>
+      <title>MOI Poisson</title>
+      <link>https://zdd14990.github.io/blog/applied-math/rayleigh-benard/moi-poisson/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/applied-math/rayleigh-benard/moi-poisson/</guid>
+      <pubDate>Thu, 05 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>用镜像延拓处理横向周期、两壁零 Dirichlet 的 Poisson 问题，说明周期势与 Chebyshev 体源 FMM 的连接，并验证目标裁剪的正确性与性能。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;求解横向周期、两壁零 Dirichlet 的 Poisson 问题：&lt;/p&gt;
+&lt;p&gt;\ \boxed \Delta u=f\quad\text 于 D=(0,1)\times(0,1),\qquad u(x+1,z)=u(x,z),\qquad u(x,0)=u(x,1)=0. \&lt;/p&gt;
+&lt;p&gt;令 \(\Omega= 0,2)^2\)。将 \(f\) 延拓为&lt;/p&gt;
+&lt;p&gt;\ F(x,z)= \begin cases f(x,z),&amp;amp;(x,z)\in Q_0,\\ f(x-1,z),&amp;amp;(x,z)\in Q_1,\\ -f(x,2-z),&amp;amp;(x,z)\in Q_2,\\ -f(x-1,2-z),&amp;amp;(x,z)\in Q_3, \end cases \&lt;/p&gt;
+&lt;p&gt;其中 \(Q_0,Q_1,Q_2,Q_3\) 分别是左下、右下、左上、右上四个单位正方形。&lt;/p&gt;
+&lt;p&gt;这个延拓满足&lt;/p&gt;
+&lt;p&gt;\ F(x+1,z)=F(x,z),\qquad F(x,2-z)=-F(x,z), \qquad \int_\Omega F=0. \&lt;/p&gt;
+&lt;p&gt;因此可以解零均值周期问题&lt;/p&gt;
+&lt;p&gt;\ \boxed \Delta U=F\quad\text 于 \Omega,\qquad U\text 在两个方向周期 2,\qquad \int_\Omega U=0. \&lt;/p&gt;
+&lt;p&gt;由反射对称性和零均值周期解的唯一性，&lt;/p&gt;
+&lt;p&gt;\ U(x,2-z)=-U(x,z). \&lt;/p&gt;
+&lt;p&gt;于是&lt;/p&gt;
+&lt;p&gt;\ U(x,1)=0,\qquad U(x,0)=-U(x,2)=-U(x,0)=0. \&lt;/p&gt;
+&lt;p&gt;同理，\(U(x+1,z)=U(x,z)\)。所以&lt;/p&gt;
+&lt;p&gt;\ \boxed u=U _D. \&lt;/p&gt;
+&lt;p&gt;定义边长 2 的周期 Green 函数：&lt;/p&gt;
+&lt;p&gt;\ \boxed G_\Omega(x,z)= -\frac1 4\pi^2 \sum_ \substack m,n\in\mathbb Z\\(m,n)\ne(0,0) \frac e^ i\pi(mx+nz) m^2+n^2 . \&lt;/p&gt;]]&gt;</content:encoded>
+      <category>poisson-equation</category>
+      <category>method-of-images</category>
+      <category>fmm</category>
+      <category>adaptive-mesh</category>
+    </item>
+    <item>
+      <title>受迫热方程的高阶指数 Adams 方法学习笔记</title>
+      <link>https://zdd14990.github.io/blog/applied-math/rayleigh-benard/heat-source-learning-notes/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/applied-math/rayleigh-benard/heat-source-learning-notes/</guid>
+      <pubDate>Mon, 02 Nov 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>以 θ_t=Δθ+S（x 周期、两壁零 Dirichlet）为模型问题，从积分因子推出源势公式，用历史源值构造三阶、四阶指数 Adams 格式，比较 EAM 与 EAB，写出收敛与稳定性证明，先用精确算子做模态验证，再在导师 FMM/FGT 自适应树上做数值实验。</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;这是 Rayleigh–Bénard 笔记里温度通道单独拿出来的模型问题：&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\theta_t=\Delta\theta+S,\qquad (x,z)\in\Omega=[0,1)\times[0,1],\]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\theta(x+1,z,t)=\theta(x,z,t),\qquad \theta(x,0,t)=\theta(x,1,t)=0,\qquad \theta(x,z,0)=\theta_0(x,z).\]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;源 &lt;span class="arithmatex"&gt;\(S\)&lt;/span&gt; 有两种情形：&lt;/p&gt;
+&lt;p&gt;已知外源 &lt;span class="arithmatex"&gt;\(S=f(x,z,t)\)&lt;/span&gt; ：任意时刻都能直接取样。 依赖解的源 &lt;span class="arithmatex"&gt;\(S=g(x,z,t)+F(\theta)\)&lt;/span&gt; ：例如 RB 中的对流项，取样必须先知道该时刻的 &lt;span class="arithmatex"&gt;\(\theta\)&lt;/span&gt; 。&lt;/p&gt;
+&lt;p&gt;本文只做一件事：像 ODE 线性多步法那样，只用历史源值构造全局三阶、四阶格式，不在步内增加新节点；给出推导、收敛证明和数值验证。&lt;/p&gt;
+&lt;p&gt;全文只用两个算子，都带零 Dirichlet 壁条件和 &lt;span class="arithmatex"&gt;\(x\)&lt;/span&gt; 周期：&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[K=\Delta^{-1},\qquad H=e^{h\Delta}.\]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;算子 含义 实现 --- --- --- &lt;span class="arithmatex"&gt;\(Kf\)&lt;/span&gt; 解 &lt;span class="arithmatex"&gt;\(\Delta u=f\)&lt;/span&gt; ， &lt;span class="arithmatex"&gt;\(u\)&lt;/span&gt; 两壁为零 adapfmm8 &lt;span class="arithmatex"&gt;\(Hf\)&lt;/span&gt; 以 &lt;span class="arithmatex"&gt;\(f\)&lt;/span&gt; 为初值让 &lt;span class="arithmatex"&gt;\(y_t=\Delta y\)&lt;/span&gt; 扩散时间 &lt;span class="arithmatex"&gt;\(h\)&lt;/span&gt; boxfgt&lt;/p&gt;
+&lt;p&gt;两者都是 &lt;span class="arithmatex"&gt;\(\Delta\)&lt;/span&gt; 的函数，所以 &lt;span class="arithmatex"&gt;\(KH=HK\)&lt;/span&gt; ， &lt;span class="arithmatex"&gt;\(\Delta K=K\Delta=I\)&lt;/span&gt; 。按特征函数 &lt;span class="arithmatex"&gt;\(e^{2\pi ikx}\sin(l\pi z)\)&lt;/span&gt; 展开，特征值为&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\Delta\to-\lambda_{kl},\qquad \lambda_{kl}=4\pi^2k^2+\pi^2l^2\ge\pi^2,\qquad
+K\to-\frac1{\lambda_{kl}},\qquad H\to e^{-\lambda_{kl}h}.\]&lt;/span&gt;&lt;/p&gt;]]&gt;</content:encoded>
+      <category>heat-equation</category>
+      <category>exponential-integrator</category>
+      <category>adams</category>
+      <category>fgt</category>
+      <category>fmm</category>
+      <category>adaptive-mesh</category>
+    </item>
+    <item>
+      <title>Chapter 10: Multilinear Kakeya, Multilinear Restriction, and Characteristic Null Structure</title>
+      <link>https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-10/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-10/</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Loomis–Whitney projections, Guth's multiscale multilinear Kakeya proof, Bennett–Carbery–Tao multilinear restriction, and characteristic null structure in three-dimensional transport.</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;Transversality improves overlap bounds in both physical space and frequency space. This chapter develops three manifestations of that principle: Guth&amp;#x27;s multiscale induction from the Loomis–Whitney inequality to the non-endpoint multilinear Kakeya bound in &lt;span class="arithmatex"&gt;\(\mathbb R^n\)&lt;/span&gt; , the Bennett–Carbery–Tao wave-packet iteration deriving multilinear Fourier restriction from multilinear Kakeya, and a three-dimensional constant-coefficient transport model comparing a mixed quadratic source against a collinear self-interaction.&lt;/p&gt;
+&lt;p&gt;Throughout this chapter, the Fourier transform on &lt;span class="arithmatex"&gt;\(\mathbb R^n\)&lt;/span&gt; uses the &lt;span class="arithmatex"&gt;\(2\pi\)&lt;/span&gt; normalization of Chapter 9:&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\widehat f(\xi)=\int_{\mathbb R^n}e^{-2\pi ix\cdot\xi}f(x)\,dx,
+\qquad
+f(x)=\int_{\mathbb R^n}e^{2\pi ix\cdot\xi}\widehat f(\xi)\,d\xi,\]&lt;/span&gt;&lt;/p&gt;]]&gt;</content:encoded>
+      <category>hyperbolic-pde</category>
+      <category>harmonic-analysis</category>
+      <category>wave-packets</category>
+      <category>course</category>
+    </item>
+    <item>
+      <title>Chapter 9: Vortex Stretching, Analytic Tubes, and Overlap Estimates</title>
+      <link>https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-09/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-09/</guid>
+      <pubDate>Tue, 27 Oct 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Refined frequency boxes, spatial packets, multilinear Kakeya, a Fourier overlap estimate for vortex stretching, and its comparison with viscous dissipation.</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;This chapter studies the vortex-stretching term in the enstrophy identity for three-dimensional Navier–Stokes: resolve a frequency shell into angular sectors and thinner boxes, identify the dual spatial tubes, estimate how differently oriented pieces interact, and compare with viscous dissipation. Elementary estimates are proved; the endpoint multilinear Kakeya theorem is cited, and its weighted and decaying versions are derived. A single-interaction estimate is never treated as a bound for the whole evolution without stating the extra assumptions.&lt;/p&gt;
+&lt;p&gt;The setting is that of Chapter 8, to which we refer for the derivations; we record only what is used. We work on &lt;span class="arithmatex"&gt;\(\mathbb R^3\)&lt;/span&gt; with smooth fields having enough decay to justify integration by parts, &lt;span class="arithmatex"&gt;\(\Delta=\sum_i\partial_i^2\)&lt;/span&gt; , and viscosity &lt;span class="arithmatex"&gt;\(\nu&amp;gt;0\)&lt;/span&gt; . The system&lt;/p&gt;]]&gt;</content:encoded>
+      <category>hyperbolic-pde</category>
+      <category>harmonic-analysis</category>
+      <category>course</category>
+      <category>navier-stokes</category>
+    </item>
+    <item>
+      <title>Chapter 8: Anisotropic Littlewood–Paley Theory and Vortex Stretching</title>
+      <link>https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-08/</link>
+      <guid isPermaLink="true">https://zdd14990.github.io/blog/analysis/hyperbolic-pde/chapter-08/</guid>
+      <pubDate>Thu, 22 Oct 2026 00:00:00 +0800</pubDate>
+      <author>zdd</author>
+      <description>Angular frequency localization on dyadic annuli, anisotropic Bernstein bounds, plate-shaped kernels, and their use on the vortex-stretching term of Navier–Stokes.</description>
+      <content:encoded>&lt;![CDATA[&lt;p&gt;We work on &lt;span class="arithmatex"&gt;\(\mathbb R^3\)&lt;/span&gt; , initially with Schwartz functions, and use the Fourier convention of Chapter 5 with &lt;span class="arithmatex"&gt;\(d=3\)&lt;/span&gt; :&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\widehat f(\xi)=\int_{\mathbb R^3}e^{-ix\cdot\xi}f(x)\,dx,
+\qquad
+f(x)=(2\pi)^{-3}\int_{\mathbb R^3}e^{ix\cdot\xi}\widehat f(\xi)\,d\xi .\]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;Thus &lt;span class="arithmatex"&gt;\(\widehat{f*g}=\widehat f\,\widehat g\)&lt;/span&gt; and &lt;span class="arithmatex"&gt;\(\|f\|_2^2=(2\pi)^{-3}\|\widehat f\|_2^2\)&lt;/span&gt; . Any dependence of constants on the angular parameter &lt;span class="arithmatex"&gt;\(\delta\)&lt;/span&gt; below is stated explicitly.&lt;/p&gt;
+&lt;p&gt;From Chapter 5 we have a smooth radial profile &lt;span class="arithmatex"&gt;\(\psi\ge0\)&lt;/span&gt; supported in &lt;span class="arithmatex"&gt;\([1/2,2]\)&lt;/span&gt; with &lt;span class="arithmatex"&gt;\(\sum_{j\in\mathbb Z}\psi(2^{-j}r)=1\)&lt;/span&gt; for &lt;span class="arithmatex"&gt;\(r&amp;gt;0\)&lt;/span&gt; , and&lt;/p&gt;
+&lt;p&gt;&lt;span class="arithmatex"&gt;\[\widehat{P_jf}(\xi)=\psi\Big(\frac{|\xi|}{2^j}\Big)\widehat f(\xi),
+\qquad
+f=\sum_{j\in\mathbb Z}P_jf\quad\text{in }L^2 .\]&lt;/span&gt;&lt;/p&gt;]]&gt;</content:encoded>
+      <category>hyperbolic-pde</category>
+      <category>harmonic-analysis</category>
+      <category>course</category>
+      <category>navier-stokes</category>
+    </item>
+  </channel>
+</rss>

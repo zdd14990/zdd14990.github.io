@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Print & PDF Stylesheet (docs/stylesheets/print.css)
+   Optimizes academic articles for paper and PDF archival:
+   - Strictly scoped to @media print so screen rendering is never touched
+   - Ink-friendly black-on-white palette across light and dark site themes
+   - Hides site chrome, navigation, progress bars, floating tools, and comments
+   - Prevents clipped math, diagrams, code blocks, and split tables
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm;
+  }
+
+  html,
+  body,
+  body[data-md-color-scheme="slate"],
+  .md-main,
+  .md-content,
+  .md-typeset {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111111 !important;
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Restore readable paper typography and disable decorative animations/fades */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.65;
+  }
+
+  /* Ensure math SSR content is visible even if MathJax has not finished booting */
+  body.article-layout:not(.zdd-math-ready) .md-content__inner .arithmatex:not(.zdd-mml):not(:has(mjx-container)) {
+    visibility: visible !important;
+  }
+
+  /* ---------- Hide non-content chrome & interactive widgets ---------- */
+  .md-header,
+  .md-tabs,
+  .md-sidebar,
+  .md-footer,
+  .md-footer-meta,
+  .md-nav,
+  .md-search,
+  .md-dialog,
+  .md-overlay,
+  .zdd-loadline,
+  .zdd-rail,
+  .zdd-runhead,
+  .zdd-outline-btn,
+  .zdd-toc-toggle,
+  .zdd-toc-dialog,
+  .zdd-lang-switch,
+  .zdd-media-expand,
+  .zdd-reader-dialog,
+  .zdd-code-note,
+  .zdd-knowledge-preview,
+  .zdd-math-copy-toast,
+  .zdd-math-toolbar,
+  .zdd-math-fade-right,
+  .zdd-math-track,
+  .zdd-math-copy-btn,
+  .zdd-lab-crumb,
+  .zdd-global-search,
+  .zdd-kill-screen,
+  .zdd-article-end,
+  .zdd-comments,
+  .md-source-file,
+  .md-content__button,
+  .md-clipboard,
+  .headerlink,
+  .zdd-colophon,
+  embed[type="application/pdf"] {
+    display: none !important;
+  }
+
+  /* ---------- Single-column page flow (undo fixed/overflow containers) ---------- */
+  .md-container,
+  .md-main,
+  .md-main__inner,
+  .md-main__inner.md-grid,
+  .md-content,
+  .md-content__inner,
+  .md-typeset,
+  body.article-layout .md-content__inner,
+  body.article-layout .md-content__inner > * {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    overflow: visible !important;
+    float: none !important;
+    transform: none !important;
+  }
+
+  .md-content__inner {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* ---------- Chapter opener & headings ---------- */
+  .book-opener {
+    margin: 0 0 1.4rem 0;
+    padding-bottom: 0.7rem;
+    border-bottom: 1pt solid #222222;
+  }
+
+  .book-title-row {
+    display: flex !important;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .md-typeset .book-opener h1 {
+    color: #111111 !important;
+    font-size: 20pt;
+    line-height: 1.25;
+  }
+
+  .md-typeset .book-numeral {
+    color: #555555 !important;
+  }
+
+  .md-typeset .book-standfirst,
+  .md-typeset .book-meta,
+  .md-typeset .book-runhead {
+    color: #333333 !important;
+  }
+
+  .md-typeset h1,
+  .md-typeset h2,
+  .md-typeset h3,
+  .md-typeset h4,
+  .md-typeset h5,
+  .md-typeset h6 {
+    color: #111111 !important;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  /* ---------- Paragraphs, lists, blockquotes, links ---------- */
+  p,
+  li,
+  blockquote {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .md-typeset a {
+    color: #111111 !important;
+    text-decoration: underline !important;
+  }
+
+  /* Show destination URL for external links in printed copies */
+  .md-typeset a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #444444;
+    word-break: break-all;
+  }
+
+  .md-typeset a[href^="http"]:has(img)::after {
+    content: "";
+  }
+
+  /* ---------- Equations (Temml MathML, MathJax CHTML & SVG) ---------- */
+  .arithmatex,
+  .zdd-mml,
+  .zdd-math-copy-stage,
+  .zdd-math-viewport,
+  .zdd-math-scroller,
+  .zdd-mml math.tml-display,
+  mjx-container,
+  .mjx-chtml,
+  mjx-container svg,
+  mjx-container svg * {
+    color: #111111 !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  div.zdd-mml,
+  mjx-container[display="true"],
+  .arithmatex:has(> mjx-container[display="true"]) {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  mjx-container[display="true"] {
+    margin: 0.7em 0 !important;
+  }
+
+  /* ---------- Theorems, proofs, admonitions & collapsible notes ---------- */
+  .md-typeset .admonition,
+  .md-typeset details {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 0.75pt solid #666666 !important;
+    border-left: 2pt solid #222222 !important;
+    border-radius: 0 !important;
+    margin: 0.9em 0;
+    padding: 0.5em 0.8em;
+    overflow: visible !important;
+  }
+
+  .md-typeset details:not([open]) > *:not(summary),
+  .md-typeset details[open] > *:not(summary) {
+    display: block !important;
+  }
+
+  .md-typeset details > summary,
+  .md-typeset .admonition-title {
+    background: transparent !important;
+    color: #111111 !important;
+    font-weight: 700;
+    list-style: none;
+    margin: 0 0 0.35em 0;
+    padding: 0 0 0.2em 0 !important;
+    border-bottom: 0.5pt solid #cccccc;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  .md-typeset details > summary::before,
+  .md-typeset details > summary::after,
+  .md-typeset .admonition-title::before {
+    display: none !important;
+  }
+
+  .md-typeset details.zdd-catalog-folder {
+    display: none !important;
+  }
+
+  .md-typeset .zdd-algo-box {
+    border: 0.75pt solid #555555 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0.6em 0.8em;
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  /* ---------- Tables ---------- */
+  .md-typeset__scrollwrap,
+  .md-typeset__table,
+  .md-typeset .md-typeset__scrollwrap,
+  .md-typeset .md-typeset__table {
+    display: block !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .md-typeset table:not([class]) {
+    display: table !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9pt;
+    color: #111111 !important;
+    box-shadow: none !important;
+  }
+
+  .md-typeset table thead {
+    display: table-header-group;
+  }
+
+  .md-typeset table tr {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  .md-typeset table:not([class]) th,
+  .md-typeset table:not([class]) td {
+    border: 0.5pt solid #888888 !important;
+    padding: 4pt 6pt;
+    color: #111111 !important;
+    background: #ffffff !important;
+  }
+
+  .md-typeset table:not([class]) th {
+    background: #f2f2f2 !important;
+    font-weight: 700;
+  }
+
+  /* ---------- Figures, diagrams & code blocks ---------- */
+  .book-figure,
+  figure {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+    margin: 1em 0;
+    text-align: center;
+  }
+
+  .book-figure img,
+  figure img {
+    max-width: 100% !important;
+    height: auto !important;
+    filter: none !important;
+    mix-blend-mode: normal !important;
+  }
+
+  .book-caption {
+    color: #333333 !important;
+    font-size: 9pt;
+    margin-top: 0.35em;
+  }
+
+  .md-typeset .highlight,
+  .md-typeset pre {
+    background: #f7f7f7 !important;
+    color: #111111 !important;
+    border: 0.5pt solid #cccccc !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+  }
+
+  .md-typeset pre > code {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    font-size: 8.5pt;
+    line-height: 1.45;
+  }
+
+  .md-typeset code {
+    color: #111111 !important;
+    background: #f2f2f2 !important;
+  }
+
+  /* ---------- Bilingual articles: print active language cleanly ---------- */
+  body[data-zdd-active-lang="en"] [data-zdd-lang="zh"] {
+    display: none !important;
+  }
+
+  body[data-zdd-active-lang="en"] [data-zdd-lang="en"][hidden] {
+    display: block !important;
+  }
+
+  body:not([data-zdd-active-lang="en"]) [data-zdd-lang="en"] {
+    display: none !important;
+  }
+
+  /* ---------- Print footer attribution ---------- */
+  .zdd-print-footer {
+    display: block !important;
+    margin-top: 1.5rem;
+    padding-top: 0.5rem;
+    border-top: 0.5pt solid #999999;
+    font-size: 8.5pt;
+    color: #444444;
+    text-align: right;
+  }
+}
+
+@media not print {
+  .zdd-print-footer {
+    display: none !important;
+  }
+}

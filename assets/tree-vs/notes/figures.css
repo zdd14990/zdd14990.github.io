@@ -1,0 +1,88 @@
+.md-typeset figure.tree-vs-figure {
+    width: 100%;
+    margin: 2.2em 0;
+    border-top: 1px solid var(--ed-rule);
+    color: var(--ed-ink-soft);
+    font-size: 0.76rem;
+    line-height: 1.7;
+    text-align: left;
+    break-inside: avoid;
+}
+
+.md-typeset .tree-vs-figure figcaption {
+    display: flex;
+    gap: 0.9em;
+    margin: 0.7em 0 1em;
+    max-width: none;
+    font-style: normal;
+}
+
+.tree-vs-figure figcaption b {
+    flex: none;
+    font: inherit;
+    font-family: var(--ed-mono);
+    color: var(--ed-accent);
+}
+
+.tree-vs-figure .tree-vs-graphic {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.tree-vs-figure .tree-vs-graphic svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    font-family: system-ui, sans-serif;
+    fill: var(--ed-ink);
+}
+
+/* These two source diagrams use a fixed light palette. */
+.tree-vs-figure:is(#flow, #edge) svg { fill: #1c1b19; }
+body[data-md-color-scheme="slate"] .tree-vs-figure:is(#flow, #edge) svg {
+    filter: invert(0.9) hue-rotate(180deg);
+}
+
+.tree-vs-figure .slide,
+.tree-vs-figure .legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4em 1em;
+}
+
+.tree-vs-figure .slide input {
+    flex: 1;
+    min-width: 6em;
+    cursor: pointer;
+}
+
+.tree-vs-figure output { font-family: var(--ed-mono); }
+.tree-vs-figure p { margin: 0.6em 0 0; }
+.tree-vs-figure .legend { justify-content: center; }
+.tree-vs-figure .legend span::before {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    width: 1.6em;
+    margin-right: 0.5em;
+    border-top: 3px solid var(--ed-ink);
+}
+.tree-vs-figure .legend span + span::before { border-top: 3px dashed var(--ed-accent); }
+.tree-vs-figure :is(#exact, #layerline) { stroke: var(--ed-ink); }
+.tree-vs-figure :is(#interp, #layermark) { stroke: var(--ed-accent); }
+.tree-vs-figure #midmark { fill: var(--ed-accent); stroke: var(--ed-paper); }
+.tree-vs-figure #layerfill { fill: var(--ed-rule); }
+.tree-vs-figure:is(#time, #layer) g[stroke] { stroke: var(--ed-rule); }
+
+@media (max-width: 44rem) {
+    .tree-vs-figure:is(#time, #layer, #timeline) .tree-vs-graphic svg { min-width: 0; }
+    .tree-vs-figure:is(#time, #layer) svg text { font-size: 23px; }
+    .tree-vs-figure:is(#time, #layer) svg g[text-anchor="end"] text { font-size: 19px; }
+    .tree-vs-figure#timeline svg text { font-size: 23px; }
+}
+
+@media print {
+    .tree-vs-figure .tree-vs-graphic svg { min-width: 0; }
+    .tree-vs-figure .slide input { display: none; }
+}

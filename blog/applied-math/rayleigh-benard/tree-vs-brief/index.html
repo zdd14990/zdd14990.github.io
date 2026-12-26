@@ -1,0 +1,1070 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从初温建树到换树重解，按程序的执行顺序说明温度、涡量和平均流如何推进，并用一次 12 步的计算核对各算子的调用次数。">
+      
+      
+        <meta name="author" content="zdd">
+      
+      
+        <link rel="canonical" href="https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-brief/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+  <style>html { background: #f4f1ea !important; color-scheme: light; }</style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('zdd-js');
+      var scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'default';
+      try {
+        var scope = new URL("../../../..", location);
+        var saved = JSON.parse(localStorage.getItem(scope.pathname + '.__palette'));
+        if (saved && saved.color && saved.color.media !== '(prefers-color-scheme)') {
+          scheme = saved.color.scheme === 'slate' ? 'slate' : 'default';
+        }
+      } catch (error) {}
+      root.dataset.zddScheme = scheme;
+      root.style.setProperty('background', scheme === 'slate' ? '#151412' : '#f4f1ea', 'important');
+      root.style.colorScheme = scheme === 'slate' ? 'dark' : 'light';
+      // Remove data left by the retired reading controls without touching other settings.
+      try {
+        localStorage.removeItem('zdd.readingRecords');
+        localStorage.removeItem('zdd.readingPreferences');
+      } catch (error) {}
+    })();
+  </script>
+
+    
+      
+        <title>Tree-VS 简介 · 二维 Rayleigh–Bénard 对流的自适应四叉树求解流程 - zdd14990</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/theme-tokens.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/solid-background.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/site-layout.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/article-toc.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/pages.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/knowledge.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/polish.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/editorial.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/reading-aids.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/console.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/zdd-story.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/blog-shelf.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/print.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+
+  <script src="../../../../javascripts/page-transitions.js"></script>
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/400.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/700.css">
+  <link rel="stylesheet" href="../../../../assets/fonts/noto-serif-sc/900.css">
+  <link rel="alternate" type="application/rss+xml" title="zdd14990" href="../../../../feed.xml">
+
+
+  <link rel="stylesheet" href="../../../../assets/tree-vs/article.css">
+
+
+
+  <script>
+    window.zddContentCatalogUrl = "../../../../assets/zdd-content-catalog.json";
+    window.zddPublicSearchIndexUrl = "../../../../assets/zdd-public-search-index.json";
+    window.zddStatementsUrl = "../../../../assets/zdd-statements.json";
+    window.zddQuizUrl = "../../../../assets/zdd-quiz.json";
+    window.zddMathJaxConfigUrl = "../../../../javascripts/mathjax.js";
+    window.zddMathJaxUrl = "../../../../assets/vendor/mathjax/tex-mml-chtml.js";
+  </script>
+
+  <meta property="og:site_name" content="zdd14990">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-brief/">
+  <meta property="og:title" content="Tree-VS 简介 · 二维 Rayleigh–Bénard 对流的自适应四叉树求解流程 - zdd14990">
+  <meta property="og:description" content="从初温建树到换树重解，按程序的执行顺序说明温度、涡量和平均流如何推进，并用一次 12 步的计算核对各算子的调用次数。">
+  <meta property="og:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <meta property="article:published_time" content="2026-12-14">
+
+<meta property="article:modified_time" content="2026-12-15">
+
+
+  <meta property="article:tag" content="tree-vs">
+
+  <meta property="article:tag" content="rayleigh-benard">
+
+  <meta property="article:tag" content="adaptive-mesh">
+
+  <meta property="article:tag" content="vorticity-streamfunction">
+
+
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="zdd14990.github.io">
+  <meta property="twitter:url" content="https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-brief/">
+  <meta name="twitter:title" content="Tree-VS 简介 · 二维 Rayleigh–Bénard 对流的自适应四叉树求解流程 - zdd14990">
+  <meta name="twitter:description" content="从初温建树到换树重解，按程序的执行顺序说明温度、涡量和平均流如何推进，并用一次 12 步的计算核对各算子的调用次数。">
+  <meta name="twitter:image" content="https://zdd14990.github.io/assets/cover.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Tree-VS \u7b80\u4ecb \u00b7 \u4e8c\u7ef4 Rayleigh\u2013B\u00e9nard \u5bf9\u6d41\u7684\u81ea\u9002\u5e94\u56db\u53c9\u6811\u6c42\u89e3\u6d41\u7a0b",
+    "description": "\u4ece\u521d\u6e29\u5efa\u6811\u5230\u6362\u6811\u91cd\u89e3\uff0c\u6309\u7a0b\u5e8f\u7684\u6267\u884c\u987a\u5e8f\u8bf4\u660e\u6e29\u5ea6\u3001\u6da1\u91cf\u548c\u5e73\u5747\u6d41\u5982\u4f55\u63a8\u8fdb\uff0c\u5e76\u7528\u4e00\u6b21 12 \u6b65\u7684\u8ba1\u7b97\u6838\u5bf9\u5404\u7b97\u5b50\u7684\u8c03\u7528\u6b21\u6570\u3002",
+    "url": "https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-brief/",
+    "mainEntityOfPage": "https://zdd14990.github.io/blog/applied-math/rayleigh-benard/tree-vs-brief/",
+    "image": "https://zdd14990.github.io/assets/cover.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "zdd"
+    },
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-15",
+    "keywords": ["tree-vs", "rayleigh-benard", "adaptive-mesh", "vorticity-streamfunction"]
+  }
+  </script>
+
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tree-vs-rayleighbenard" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+  <script>
+    document.body.setAttribute('data-md-color-scheme', document.documentElement.dataset.zddScheme);
+    document.body.classList.add('zdd-minimal-layout', "article-layout");
+  </script>
+  
+      
+
+
+<header class="md-header md-header--shadow" data-md-component="header" data-zdd-place='[["\u5e94\u7528\u6570\u5b66", "applied-math"], ["Rayleigh\u2013B\u00e9nard", "rayleigh-benard"]]'>
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          
+          <a class="md-ellipsis zdd-wordmark" href="../../../.." title="zdd14990">zdd14990</a>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到暗色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到暗色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="切换到亮色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到亮色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    <div class="zdd-header-nav" aria-label="Primary navigation">
+      <a href="../../../../index.html" data-zdd-nav="home">Home</a>
+      <a href="../../../" data-zdd-nav="blog" aria-current="true">Blog</a>
+      <a href="../../../../tags/" data-zdd-nav="tags">Tags</a>
+      <a href="../../../../friends/friends/" data-zdd-nav="friends">Friends</a>
+      <button type="button" class="zdd-header-search" data-zdd-open-search>Search</button>
+    </div>
+  </nav>
+</header>
+    
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="zdd14990" class="md-nav__button md-logo" aria-label="zdd14990" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12 8-1.33.09C9.81 7.07 7.4 4.5 5 4.5c0 0-1.97 2.96-.04 6.91-.55.83-.89 1.26-.96 2.25l-1.93.29.21.98 1.76-.26.14.71-1.57.94.47.89 1.45-.89C5.68 18.76 8.59 20 12 20s6.32-1.24 7.47-3.68l1.45.89.47-.89-1.57-.94.14-.71 1.76.26.21-.98-1.93-.29c-.07-.99-.41-1.42-.96-2.25C20.97 7.46 19 4.5 19 4.5c-2.4 0-4.81 2.57-5.67 3.59zm-3 3a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m6 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-4 3h2l-.7 1.39c.2.64.76 1.11 1.45 1.11a1.5 1.5 0 0 0 1.5-1.5h.5a2 2 0 0 1-2 2c-.75 0-1.4-.41-1.75-1-.35.59-1 1-1.75 1a2 2 0 0 1-2-2h.5a1.5 1.5 0 0 0 1.5 1.5c.69 0 1.25-.47 1.45-1.11z"/></svg>
+
+    </a>
+    zdd14990
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../friends/friends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Friends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 求解变量与初始化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. 求解变量与初始化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 三个演化通道
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 先按初温建树，再检查壁面响应
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 从步初状态算到壁面方程
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 从步初状态算到壁面方程">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 先算温度，再用中间温度计算浮力
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 哪些壁面涡量已经知道
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 求出壁面涡量并恢复速度
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. 求出壁面涡量并恢复速度">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 将面板密度转成近壁涡量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 用无滑移条件求解一维线性系统
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 在四叉树上恢复无散速度
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 完成时间步、更新网格与输出
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 完成时间步、更新网格与输出">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 重算源项与校正
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 换树后重新闭合
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 保存历史与输出
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 一次实际运行中的调用次数
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+
+
+
+
+
+
+<header class="book-opener">
+  <div class="book-runhead">
+    
+    <span>应用数学</span>
+    <span>2026 · 12</span>
+    
+  </div>
+  <div class="book-title-row">
+    
+    <h1 id="tree-vs-rayleighbenard">Tree-VS 简介 · 二维 Rayleigh–Bénard 对流的自适应四叉树求解流程</h1>
+  </div>
+  <p class="book-standfirst">窄羽流只占通道的一小部分，却决定了所需的最细网格尺度。Tree-VS 在羽流附近局部加密，在同一棵四叉树上计算温度和涡量的演化。求解的难点在于，固壁给定了速度，涡量的壁值却未知。程序先计算体积涡量引起的切向滑移，再求出抵消滑移所需的壁面涡量。这样，每步额外求解的未知量只分布在上下两条壁面上。</p>
+  
+  <div class="book-meta">
+    <span>发布于 <time datetime="2026-12-14">2026-12-14</time></span>
+    <span>更新于 <time datetime="2026-12-15">2026-12-15</time></span>
+    <span>3,081 字 · 约 9 分钟</span>
+  </div>
+  
+</header>
+
+<h2 id="1"><span class="book-secnum">§ 01</span>求解变量与初始化</h2>
+<p>程序从静止流体和给定的温度扰动出发。进入时间循环前，需要确定哪些物理量随时间推进，并检查初始网格能否同时分辨温度场和即将产生的近壁涡量层。</p>
+<h3 id="11">1.1 三个演化通道</h3>
+<p>计算域为 <span class="arithmatex zdd-mml" data-tex="$[0,1)\times[0,1]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><mo form="postfix" stretchy="false">)</mo><mo>×</mo></mrow><mrow><mo form="prefix" stretchy="false">[</mo><mn>0,1</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span>，水平方向周期，上下壁无滑移，下壁温度为 <span class="arithmatex zdd-mml" data-tex="$1$"><math><mn>1</mn></math></span>，上壁为 <span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span>。记速度为 <span class="arithmatex zdd-mml" data-tex="$\boldsymbol u=(u,w)$"><math><mrow><mi>𝒖</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>w</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>，总温度为 <span class="arithmatex zdd-mml" data-tex="$T$"><math><mi>T</mi></math></span>，水平平均为 <span class="arithmatex zdd-mml" data-tex="$\bar f(z)=\int_0^1 f(x,z)\,dx$"><math><mrow><mover><mi>f</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo></mrow><mrow><msubsup><mo movablelimits="false">∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.1667em"></mspace><mi>d</mi><mi>x</mi></mrow></math></span>。程序扣除静止传导温度 <span class="arithmatex zdd-mml" data-tex="$1-z$"><math><mrow><mn>1</mn><mo>−</mo></mrow><mrow><mi>z</mi></mrow></math></span>，用涡量消去压力，并单独保存水平平均流。这样，即使通道存在净流量，波动流函数也可以在两壁都取零。</p>
+<table>
+<thead>
+<tr>
+<th>演化量</th>
+<th>存储位置</th>
+<th>每步需要计算的更新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>温度扰动 <span class="arithmatex zdd-mml" data-tex="$\theta=T-(1-z)$"><math><mrow><mi>θ</mi><mo>=</mo></mrow><mrow><mi>T</mi><mo>−</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span></td>
+<td>二维叶盒</td>
+<td>热扩散、温度输运和竖直速度项 <span class="arithmatex zdd-mml" data-tex="$w$"><math><mi>w</mi></math></span></td>
+</tr>
+<tr>
+<td>平均水平速度 <span class="arithmatex zdd-mml" data-tex="$\bar u$"><math><mover><mi>u</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">‾</mo></mover></math></span></td>
+<td>一维竖直分段</td>
+<td>黏性扩散和雷诺应力源 <span class="arithmatex zdd-mml" data-tex="$-\partial_z\overline{uw}$"><math><mrow><mo>−</mo></mrow><mrow><msub><mi>∂</mi><mi>z</mi></msub><menclose notation="top" class="tml-overline"><mrow><mi>u</mi><mi>w</mi></mrow></menclose></mrow></math></span></td>
+</tr>
+<tr>
+<td>波动涡量 <span class="arithmatex zdd-mml" data-tex="$\omega=\zeta-\bar\zeta$"><math><mrow><mi>ω</mi><mo>=</mo></mrow><mrow><mi>ζ</mi><mo>−</mo></mrow><mrow><mover><mi>ζ</mi><mo stretchy="false" class="wbk-acc" style="math-depth:0;">‾</mo></mover></mrow></math></span></td>
+<td>二维叶盒与一维修正</td>
+<td>黏性扩散、涡量输运、浮力扭矩和壁面涡量输入</td>
+</tr>
+</tbody>
+</table>
+<p>这里 <span class="arithmatex zdd-mml" data-tex="$\zeta=\partial_xw-\partial_zu$"><math><mrow><mi>ζ</mi><mo>=</mo></mrow><mrow><msub><mi>∂</mi><mi>x</mi></msub><mi>w</mi><mo>−</mo></mrow><mrow><msub><mi>∂</mi><mi>z</mi></msub><mi>u</mi></mrow></math></span> 是总涡量。给定 <span class="arithmatex zdd-mml" data-tex="$\omega$"><math><mi>ω</mi></math></span> 和 <span class="arithmatex zdd-mml" data-tex="$\bar u$"><math><mover><mi>u</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">‾</mo></mover></math></span> 后，程序通过波动流函数 <span class="arithmatex zdd-mml" data-tex="$\psi$"><math><mi>ψ</mi></math></span> 恢复速度，</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+-\Delta\psi=\omega,\qquad \psi|_{z=0,1}=0,\qquad
+u=\bar u+\partial_z\psi,\quad w=-\partial_x\psi .
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mo>−</mo><mpadded lspace="0"><mi mathvariant="normal">Δ</mi></mpadded><mi>ψ</mi><mo>=</mo><mi>ω</mi><mo separator="true">,</mo><mspace width="2em"></mspace><mi>ψ</mi><msub><mi>|</mi><mrow><mi>z</mi><mo>=</mo><mn>0,1</mn></mrow></msub><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mspace width="2em"></mspace><mi>u</mi><mo>=</mo><mover><mi>u</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">‾</mo></mover><mo>+</mo><msub><mi>∂</mi><mi>z</mi></msub><mi>ψ</mi><mo separator="true">,</mo><mspace width="1em"></mspace><mi>w</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><msub><mi>∂</mi><mi>x</mi></msub><mi>ψ</mi><mi>.</mi></mrow></math></div>
+<p>流函数的零边值保证无穿透。温度扰动和平均流的壁值也都是零，可以直接推进。涡量的壁值未知，程序用剩下的切向无滑移条件 <span class="arithmatex zdd-mml" data-tex="$\partial_z\psi|_{z=0,1}=0$"><math><mrow><msub><mi>∂</mi><mi>z</mi></msub><mi>ψ</mi><msub><mi>|</mi><mrow><mi>z</mi><mo>=</mo><mn>0,1</mn></mrow></msub><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 确定它。</p>
+<h3 id="12">1.2 先按初温建树，再检查壁面响应</h3>
+<p>程序读入物理参数和初温函数，确定步长 <span class="arithmatex zdd-mml" data-tex="$h$"><math><mi>h</mi></math></span>。每个叶盒用 <span class="arithmatex zdd-mml" data-tex="$8\times8$"><math><mrow><mn>8</mn><mo>×</mo></mrow><mrow><mn>8</mn></mrow></math></span> 个 Chebyshev 根节点表示场量。初树检验过采样误差、中心、顶点、各高斯包中心及其邻域，并结合包宽和波数判断分辨率。局部细化后恢复 2:1 平衡。叶盒的竖直端点划分出保存水平平均量的一维分段。</p>
+<p>静止启动时，初温的水平梯度产生浮力扭矩 <span class="arithmatex zdd-mml" data-tex="$F_0=\mathrm{Ra}\,\mathrm{Pr}\,\partial_x\theta_0$"><math><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi>Ra</mi></mpadded><mspace width="0.1667em"></mspace><mpadded lspace="0"><mi>Pr</mi></mpadded><mspace width="0.1667em"></mspace><msub><mi>∂</mi><mi>x</mi></msub><msub><mi>θ</mi><mn>0</mn></msub></mrow></math></span>。程序对它作一次泊松求值并检查壁面响应。只要任一壁面负载非零，所有壁叶都需有法向节点落在厚度 <span class="arithmatex zdd-mml" data-tex="$\sigma=\sqrt{4\mathrm{Pr}\,h}$"><math><mrow><mi>σ</mi><mo>=</mo></mrow><mrow><msqrt><mrow><mn>4</mn><mpadded lspace="0"><mi>Pr</mi></mpadded><mspace width="0.1667em"></mspace><mi>h</mi></mrow></msqrt></mrow></math></span> 内。还需根据局部响应检查单位扩散层的插值误差。树改变后转移温度并重复检验。</p>
+<p>网格确定后，程序从上下壁提取一维面板，建立热传播表、泊松工作区和壁面预条件子。记初始源 <span class="arithmatex zdd-mml" data-tex="$F_0$"><math><msub><mi>F</mi><mn>0</mn></msub></math></span> 对应的泊松势在两壁的内法向导数为 <span class="arithmatex zdd-mml" data-tex="$A_0$"><math><msub><mi>A</mi><mn>0</mn></msub></math></span>，程序保存启动系数 <span class="arithmatex zdd-mml" data-tex="$B=-2\sqrt{h/(\pi\mathrm{Pr})}\,A_0$"><math><mrow><mi>B</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">−</mo></mrow><mrow><mn>2</mn><msqrt><mrow><mi>h</mi><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>π</mi><mpadded lspace="0"><mi>Pr</mi></mpadded><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">)</mo></mrow></msqrt><mspace width="0.1667em"></mspace><msub><mi>A</mi><mn>0</mn></msub></mrow></math></span>，供每步计算壁面输入时使用。</p>
+<h2 id="2"><span class="book-secnum">§ 02</span>从步初状态算到壁面方程</h2>
+<p>每一步先处理已知初值和体积源。温度与平均流由此得到本轮的步末值。涡量还缺少两壁在本步内产生的贡献，程序把这部分分成已知历史和待求的步末壁值。</p>
+<h3 id="21">2.1 先算温度，再用中间温度计算浮力</h3>
+<p>记 <span class="arithmatex zdd-mml" data-tex="$H_\kappa(a)$"><math><mrow><msub><mi>H</mi><mi>κ</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span> 为扩散系数 <span class="arithmatex zdd-mml" data-tex="$\kappa$"><math><mi>κ</mi></math></span>、传播时间 <span class="arithmatex zdd-mml" data-tex="$a$"><math><mi>a</mi></math></span> 的齐次 Dirichlet 热算子，温度取 <span class="arithmatex zdd-mml" data-tex="$\kappa=1$"><math><mrow><mi>κ</mi><mo>=</mo></mrow><mrow><mn>1</mn></mrow></math></span>，涡量和平均流取 <span class="arithmatex zdd-mml" data-tex="$\kappa=\mathrm{Pr}$"><math><mrow><mi>κ</mi><mo>=</mo></mrow><mrow><mpadded lspace="0"><mi>Pr</mi></mpadded></mrow></math></span>。以 <span class="arithmatex zdd-mml" data-tex="$q$"><math><mi>q</mi></math></span> 表示通道变量，<span class="arithmatex zdd-mml" data-tex="$S_n,S_c$"><math><mrow><msub><mi>S</mi><mi>n</mi></msub><mo separator="true">,</mo></mrow><mrow><msub><mi>S</mi><mi>c</mi></msub></mrow></math></span> 分别表示步初和 <span class="arithmatex zdd-mml" data-tex="$t_n+2h/3$"><math><mrow><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo></mrow><mrow><mn>2</mn><mi>h</mi><mi>/</mi><mn>3</mn></mrow></math></span> 处的源项。程序采用二节点左 Radau 公式计算体积部分，</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+q_{\mathrm{vol}}^{n+1}
+=H_\kappa(h)\left(q^n+\frac h4S_n\right)
++\frac{3h}{4}H_\kappa(h/3)S_c .
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msubsup><mi>q</mi><mpadded lspace="0"><mi>vol</mi></mpadded><mrow class="tml-med-pad"><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><msub><mi>H</mi><mi>κ</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>h</mi><mo form="postfix" stretchy="false">)</mo><mrow><mo fence="true" form="prefix">(</mo><msup><mi>q</mi><mi class="tml-med-pad">n</mi></msup><mo>+</mo><mfrac><mi>h</mi><mn>4</mn></mfrac><msub><mi>S</mi><mi>n</mi></msub><mo fence="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mrow><mn>3</mn><mi>h</mi></mrow><mn>4</mn></mfrac><msub><mi>H</mi><mi>κ</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>h</mi><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">)</mo><msub><mi>S</mi><mi>c</mi></msub><mi>.</mi></mrow></math></div>
+<p>二维体积热传播在四叉树上求高斯卷积。壁面二阶法向导数的时间积分修正同时计入水平周期镜像和法向奇镜像。一维平均流使用诱导分段上的热矩阵。</p>
+<ol>
+<li><strong>传播步初场。</strong> 将步初源项与温度、涡量分别合并，做两次时长为 <span class="arithmatex zdd-mml" data-tex="$h$"><math><mi>h</mi></math></span> 的热传播。另将步初温度自由扩散 <span class="arithmatex zdd-mml" data-tex="$2h/3$"><math><mrow><mn>2</mn><mi>h</mi><mi>/</mi><mn>3</mn></mrow></math></span>，留给中间温度计算。</li>
+<li><strong>预测输运源。</strong> 第一步沿用步初源，第二步用两层历史，从第三步起用三层历史外推到 <span class="arithmatex zdd-mml" data-tex="$t_n+2h/3$"><math><mrow><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo></mrow><mrow><mn>2</mn><mi>h</mi><mi>/</mi><mn>3</mn></mrow></math></span>。浮力扭矩单独计算。</li>
+<li><strong>计算两个温度场。</strong> 用上式求步末温度。另在 <span class="arithmatex zdd-mml" data-tex="$[t_n,t_n+2h/3]$"><math><mrow><mo form="prefix" stretchy="false">[</mo><msub><mi>t</mi><mi>n</mi></msub><mo separator="true">,</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mn>2</mn><mi>h</mi><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">]</mo></mrow></math></span> 上用中点求积，将两端温度源的平均值传播 <span class="arithmatex zdd-mml" data-tex="$h/3$"><math><mrow><mi>h</mi><mi>/</mi><mn>3</mn></mrow></math></span>，乘以 <span class="arithmatex zdd-mml" data-tex="$2h/3$"><math><mrow><mn>2</mn><mi>h</mi><mi>/</mi><mn>3</mn></mrow></math></span>，加到先前的自由扩散结果上，得到 <span class="arithmatex zdd-mml" data-tex="$\theta_c$"><math><msub><mi>θ</mi><mi>c</mi></msub></math></span>。</li>
+<li><strong>更新体积涡量和平均流。</strong> 窄羽流扩散很快，直接外推温度梯度容易过冲。程序从 <span class="arithmatex zdd-mml" data-tex="$\theta_c$"><math><msub><mi>θ</mi><mi>c</mi></msub></math></span> 计算 <span class="arithmatex zdd-mml" data-tex="$\mathrm{Ra}\,\mathrm{Pr}\,\partial_x\theta_c$"><math><mrow><mpadded lspace="0"><mi>Ra</mi></mpadded><mspace width="0.1667em"></mspace><mpadded lspace="0"><mi>Pr</mi></mpadded><mspace width="0.1667em"></mspace><msub><mi>∂</mi><mi>x</mi></msub><msub><mi>θ</mi><mi>c</mi></msub></mrow></math></span>，与涡量平流源合并，得到体积涡量 <span class="arithmatex zdd-mml" data-tex="$\omega_{\mathrm{vol}}^{n+1}$"><math><msubsup><mi>ω</mi><mpadded lspace="0"><mi>vol</mi></mpadded><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msubsup></math></span>。同时用雷诺应力源推进 <span class="arithmatex zdd-mml" data-tex="$\bar u$"><math><mover><mi>u</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">‾</mo></mover></math></span>。</li>
+</ol>
+<h3 id="22">2.2 哪些壁面涡量已经知道</h3>
+<p>以 <span class="arithmatex zdd-mml" data-tex="$s=(t-t_n)/h$"><math><mrow><mi>s</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>h</mi></mrow></math></span> 表示步内时间，<span class="arithmatex zdd-mml" data-tex="$n=0$"><math><mrow><mi>n</mi><mo>=</mo></mrow><mrow><mn>0</mn></mrow></math></span> 对应首步。沿用程序的正热核约定，以 <span class="arithmatex zdd-mml" data-tex="$g$"><math><mi>g</mi></math></span> 表示壁面波动涡量。它与<a href="../tree-vs-report/#zh-eq-2-7">原报告式（2.7）</a>采用外法向导数时的密度满足 <span class="arithmatex zdd-mml" data-tex="$g=-\mu$"><math><mrow><mi>g</mi><mo>=</mo></mrow><mrow><mo form="prefix" stretchy="false">−</mo></mrow><mrow><mi>μ</mi></mrow></math></span>。程序用下表四个时间函数的加权和表示 <span class="arithmatex zdd-mml" data-tex="$g$"><math><mi>g</mi></math></span>，两面壁分别取值。</p>
+<table>
+<thead>
+<tr>
+<th>时间函数</th>
+<th>首步系数</th>
+<th>后续步系数</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex zdd-mml" data-tex="$1-s$"><math><mrow><mn>1</mn><mo>−</mo></mrow><mrow><mi>s</mi></mrow></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$g^n$"><math><msup><mi>g</mi><mi class="tml-sml-pad">n</mi></msup></math></span></td>
+<td>加入已接受的步初壁值</td>
+</tr>
+<tr>
+<td><span class="arithmatex zdd-mml" data-tex="$s$"><math><mi>s</mi></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$g_*$"><math><msub><mi>g</mi><mo>∗</mo></msub></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$g_*$"><math><msub><mi>g</mi><mo>∗</mo></msub></math></span></td>
+<td>承载本轮待求的步末壁值</td>
+</tr>
+<tr>
+<td><span class="arithmatex zdd-mml" data-tex="$s(s-1)/2$"><math><mrow><mi>s</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$c_nB$"><math><mrow><msub><mi>c</mi><mi>n</mi></msub><mi>B</mi></mrow></math></span></td>
+<td>补偿平方根项在步内的曲率</td>
+</tr>
+<tr>
+<td><span class="arithmatex zdd-mml" data-tex="$\sqrt{s}-s$"><math><mrow><msqrt><mrow><mi>s</mi><mspace width="0pt" height="0.5em"></mspace></mrow></msqrt><mo>−</mo></mrow><mrow><mi>s</mi></mrow></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$B$"><math><mi>B</mi></math></span></td>
+<td><span class="arithmatex zdd-mml" data-tex="$0$"><math><mn>0</mn></math></span></td>
+<td>保留静止启动时的平方根变化</td>
+</tr>
+</tbody>
+</table>
+<p>静止启动时，壁面涡量的首项随 <span class="arithmatex zdd-mml" data-tex="$\sqrt{t}$"><math><msqrt><mi>t</mi></msqrt></math></span> 变化。首步直接使用第四行，后续各步用第三行在步中点补足平方根曲线与端点连线之差，取</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+c_n=8\left[\frac{\sqrt n+\sqrt{n+1}}{2}-\sqrt{n+\tfrac12}\right],\qquad n\ge1 .
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>c</mi><mi>n</mi></msub><mo>=</mo><mn>8</mn><mrow><mo fence="true" form="prefix">[</mo><mfrac><mrow><msqrt><mi>n</mi></msqrt><mo>+</mo><msqrt><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msqrt></mrow><mn>2</mn></mfrac><mo>−</mo><msqrt><mrow><mi>n</mi><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle></mrow></msqrt><mo fence="true" form="postfix">]</mo></mrow><mo separator="true">,</mo><mspace width="2em"></mspace><mi>n</mi><mo>≥</mo><mn>1.</mn></mrow></math></div>
+<p>每一步都只需求第二行的 <span class="arithmatex zdd-mml" data-tex="$g_*$"><math><msub><mi>g</mi><mo>∗</mo></msub></math></span>。其余各行的热响应先加到体积涡量中，合称 <span class="arithmatex zdd-mml" data-tex="$\omega_{\mathrm{known}}$"><math><msub><mi>ω</mi><mpadded lspace="0"><mi>known</mi></mpadded></msub></math></span>。</p>
+<h2 id="3"><span class="book-secnum">§ 03</span>求出壁面涡量并恢复速度</h2>
+<p>本轮已有 <span class="arithmatex zdd-mml" data-tex="$\omega_{\mathrm{known}}$"><math><msub><mi>ω</mi><mpadded lspace="0"><mi>known</mi></mpadded></msub></math></span>。程序先计算它引起的壁面滑移，再求能抵消这部分滑移的 <span class="arithmatex zdd-mml" data-tex="$g_*$"><math><msub><mi>g</mi><mo>∗</mo></msub></math></span>。壁面求解完成后，同一次全树泊松求值既用于复核无滑移条件，也用于恢复全域速度。</p>
+<h3 id="31">3.1 将面板密度转成近壁涡量</h3>
+<p>每个贴壁叶盒提供一个面板，复用横向的八个节点。程序按面板上的物理积分建立正交坐标，分别去掉上下壁的常数方向，避免把平均流再次引入波动通道。若两壁共有 <span class="arithmatex zdd-mml" data-tex="$N_w$"><math><msub><mi>N</mi><mi>w</mi></msub></math></span> 个面板，待求向量 <span class="arithmatex zdd-mml" data-tex="$\boldsymbol x$"><math><mi>𝒙</mi></math></span> 有 <span class="arithmatex zdd-mml" data-tex="$8N_w-2$"><math><mrow><mn>8</mn><msub><mi>N</mi><mi>w</mi></msub><mo>−</mo></mrow><mrow><mn>2</mn></mrow></math></span> 个分量，还原到面板节点即得到 <span class="arithmatex zdd-mml" data-tex="$g_*$"><math><msub><mi>g</mi><mo>∗</mo></msub></math></span>。</p>
+<p>壁面输入在一步内主要影响近壁薄层。程序按 <span class="arithmatex zdd-mml" data-tex="$6.8\sigma$"><math><mrow><mn>6.8</mn><mi>σ</mi></mrow></math></span> 筛选面板与目标叶盒，直接计算热双层势。为处理紧靠壁面的积分尖峰，程序对时间积分作双曲变量代换，使同一叶盒八个高度共享水平高斯积分。每种相对几何只需保存四张 <span class="arithmatex zdd-mml" data-tex="$64\times8$"><math><mrow><mn>64</mn><mo>×</mo></mrow><mrow><mn>8</mn></mrow></math></span> 的矩阵，分别对应上表四个时间函数。迭代时只使用第二张表。 热双层势要求 <span class="arithmatex zdd-mml" data-tex="$6.8\sigma&lt;1$"><math><mrow><mn>6.8</mn><mi>σ</mi><mo>&lt;</mo></mrow><mrow><mn>1</mn></mrow></math></span>。若壁面响应非零而离散层没有有效支撑，程序停止。</p>
+<h3 id="32">3.2 用无滑移条件求解一维线性系统</h3>
+<p>记 <span class="arithmatex zdd-mml" data-tex="$R_*\boldsymbol x$"><math><mrow><msub><mi>R</mi><mo>∗</mo></msub><mi>𝒙</mi></mrow></math></span> 为壁面输入 <span class="arithmatex zdd-mml" data-tex="$s\,g_*$"><math><mrow><mi>s</mi><mspace width="0.1667em"></mspace><msub><mi>g</mi><mo>∗</mo></msub></mrow></math></span> 产生的二维涡量。<span class="arithmatex zdd-mml" data-tex="$K_h$"><math><msub><mi>K</mi><mi>h</mi></msub></math></span> 对涡量做源投影并求解通道泊松方程，<span class="arithmatex zdd-mml" data-tex="$C_h$"><math><msub><mi>C</mi><mi>h</mi></msub></math></span> 提取两壁内法向导数，逐壁去均值并转到上述正交坐标。程序求解</p>
+<div class="arithmatex zdd-mml" data-tex="$$
+\underbrace{C_hK_hR_*}_{A_h}\boldsymbol x
+=\underbrace{-C_hK_h\omega_{\mathrm{known}}}_{b_h}.
+$$"><math display="block" class="tml-display" style="display:block math;"><mrow><mrow><munder><munder><mrow><msub><mi>C</mi><mi>h</mi></msub><msub><mi>K</mi><mi>h</mi></msub><msub><mi>R</mi><mo>∗</mo></msub></mrow><mo stretchy="true" style="math-depth:0;">⏟</mo></munder><msub><mi>A</mi><mi>h</mi></msub></munder></mrow><mi>𝒙</mi><mo>=</mo><mrow><munder><munder><mrow><mo lspace="0em" rspace="0em">−</mo><msub><mi>C</mi><mi>h</mi></msub><msub><mi>K</mi><mi>h</mi></msub><msub><mi>ω</mi><mpadded lspace="0"><mi>known</mi></mpadded></msub></mrow><mo stretchy="true" style="math-depth:0;">⏟</mo></munder><msub><mi>b</mi><mi>h</mi></msub></munder></mrow><mi>.</mi></mrow></math></div>
+<p><strong>计算右端。</strong> 已知涡量可以分布在全域。程序让 <code>MOI-FMM</code> 使用全部源叶，只在贴壁叶上求值。提取流函数的壁面导数、逐壁去均值并变号后，就得到需要抵消的滑移。</p>
+<p><strong>迭代求解。</strong> GMRES 每试一个向量，先通过热双层势生成近壁涡量，再用近壁源叶和贴壁目标叶做稀疏泊松求值，最后取壁面导数。整个过程直接计算 <span class="arithmatex zdd-mml" data-tex="$A_h\boldsymbol x$"><math><mrow><msub><mi>A</mi><mi>h</mi></msub><mi>𝒙</mi></mrow></math></span>，无需逐列组装 <span class="arithmatex zdd-mml" data-tex="$A_h$"><math><msub><mi>A</mi><mi>h</mi></msub></math></span>。</p>
+<p><strong>减少迭代次数。</strong> 程序用周期条带泊松核构造右预条件子。同壁相互作用采用递归 ACA 压缩，异壁耦合用 Chebyshev 插值和 Woodbury 修正。相邻两次求解之间，保留上次解与上次预条件近似解的差，用它修正本次初值。实际残差仍由 <span class="arithmatex zdd-mml" data-tex="$A_h$"><math><msub><mi>A</mi><mi>h</mi></msub></math></span> 计算。 残差递推以右端二范数的 <span class="arithmatex zdd-mml" data-tex="$2\times10^{-13}$"><math><mrow><mn>2</mn><mo>×</mo></mrow><mrow><msup><mn>10</mn><mrow><mo lspace="0em" rspace="0em">−</mo><mn>13</mn></mrow></msup></mrow></math></span> 倍为上限。另行复核的全树壁迹二范数须不超过 <span class="arithmatex zdd-mml" data-tex="$2\times10^{-8}\|b_h\|_2+10^{-13}$"><math><mrow><mn>2</mn><mo>×</mo></mrow><mrow><msup><mn>10</mn><mrow><mo lspace="0em" rspace="0em">−</mo><mn>8</mn></mrow></msup><mi>‖</mi><msub><mi>b</mi><mi>h</mi></msub><msub><mi>‖</mi><mn>2</mn></msub><mo>+</mo></mrow><mrow><msup><mn>10</mn><mrow><mo lspace="0em" rspace="0em">−</mo><mn>13</mn></mrow></msup></mrow></math></span>。</p>
+<h3 id="33">3.3 在四叉树上恢复无散速度</h3>
+<p>求出 <span class="arithmatex zdd-mml" data-tex="$\boldsymbol x$"><math><mi>𝒙</mi></math></span> 后，程序合成步末涡量 <span class="arithmatex zdd-mml" data-tex="$\omega^{n+1}=\omega_{\mathrm{known}}+R_*\boldsymbol x$"><math><mrow><msup><mi>ω</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo></mrow><mrow><msub><mi>ω</mi><mpadded lspace="0"><mi>known</mi></mpadded></msub><mo>+</mo></mrow><mrow><msub><mi>R</mi><mo form="prefix" stretchy="false">∗</mo></msub><mi>𝒙</mi></mrow></math></span>，做一次全树泊松求值。程序先复核原始泊松势的壁面滑移，再做速度重构，避免拼接时施加的零壁速掩盖闭合误差。</p>
+<p>同一高度上，粗叶和细叶的竖直跨度可能不同。为避免沿整条水平带切分粗叶，程序保留二维叶场 <span class="arithmatex zdd-mml" data-tex="$F$"><math><mi>F</mi></math></span>，在一维分段上另存 <span class="arithmatex zdd-mml" data-tex="$-\bar F(z)$"><math><mrow><mo>−</mo></mrow><mrow><mover><mi>F</mi><mo stretchy="false" class="chr-lrg wbk-lrg-acc" style="math-depth:0;">‾</mo></mover><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow></math></span>。两者合起来表示零均值涡量。程序将一维修正对应的泊松解、平均流的积分与二维泊松势相加，得到总流函数。</p>
+<p>在粗细叶交界处，程序把粗边上的流函数及法向导数限制到两个细半边，再从拼接后的分片 <span class="arithmatex zdd-mml" data-tex="$C^1$"><math><msup><mi>C</mi><mn class="tml-med-pad">1</mn></msup></math></span> 流函数求旋度。由此得到叶内无散、跨边法向速度连续的速度场。</p>
+<h2 id="4"><span class="book-secnum">§ 04</span>完成时间步、更新网格与输出</h2>
+<p>程序用暂定速度重算输运源，完成本步校正和网格调整后，才保存下一步要用的壁面数据。</p>
+<h3 id="41">4.1 重算源项与校正</h3>
+<p>程序在每个叶盒的 <span class="arithmatex zdd-mml" data-tex="$16\times16$"><math><mrow><mn>16</mn><mo>×</mo></mrow><mrow><mn>16</mn></mrow></math></span> 个节点上计算温度源 <span class="arithmatex zdd-mml" data-tex="$-\nabla\cdot(\boldsymbol u\theta)+w$"><math><mrow><mo>−</mo></mrow><mrow><mo form="prefix" stretchy="false">∇</mo><mo form="prefix" stretchy="false">⋅</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mi>𝒖</mi><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo></mrow><mrow><mi>w</mi></mrow></math></span> 和涡量平流项 <span class="arithmatex zdd-mml" data-tex="$-\boldsymbol u\cdot\nabla\zeta$"><math><mrow><mo>−</mo></mrow><mrow><mi>𝒖</mi><mo>⋅</mo></mrow><mrow><mo form="prefix" stretchy="false">∇</mo><mi>ζ</mi></mrow></math></span>，并对 <span class="arithmatex zdd-mml" data-tex="$uw$"><math><mrow><mi>u</mi><mi>w</mi></mrow></math></span> 作水平积分以更新平均流源。二维源项截回 <span class="arithmatex zdd-mml" data-tex="$8\times8$"><math><mrow><mn>8</mn><mo>×</mo></mrow><mrow><mn>8</mn></mrow></math></span> 个节点，截断误差供网格调整使用。</p>
+<p>初温随水平位置变化时，前两步因历史不足，预测后至少做一次 Picard 校正。程序复用步初三次热传播的结果，用暂定步末源更新中间源，再从温度推进算到速度恢复。后续步按设置决定校正次数，每步只接受最后一轮结果。</p>
+<h3 id="42">4.2 换树后重新闭合</h3>
+<p>程序从第 1 步起每隔 4 步检查一次网格，跳过末步和水平匀质算例。高阶模态和源项截断误差决定细化。粗化时按物理 <span class="arithmatex zdd-mml" data-tex="$L^2$"><math><msup><mi>L</mi><mn class="tml-sml-pad">2</mn></msup></math></span> 投影合并四个子叶，回到各原节点检查损失。体积涡量、旧源、分段平均量和两套壁面历史分别检查。网格不变时复用工作区与预条件子。</p>
+<p>换树会改变壁面节点和泊松求值。程序将<strong>尚未加入壁面响应的体积涡量</strong>连同温度、平均流和历史源项转到新树。在新树上重建面板、传播表和预条件子，转移壁面历史，再对同一时刻重新闭合、恢复速度并重算源项。这样可以在新网格上施加无滑移约束，避免重复计入旧壁面响应。</p>
+<h3 id="43">4.3 保存历史与输出</h3>
+<p>程序从最终接受的叶盒涡量多项式提取壁值，逐壁去均值，作为下一步的步初壁值。换树后，它可能与本步求得的 <span class="arithmatex zdd-mml" data-tex="$g_*$"><math><msub><mi>g</mi><mo>∗</mo></msub></math></span> 不同。程序另存启动系数 <span class="arithmatex zdd-mml" data-tex="$B$"><math><mi>B</mi></math></span>、输运源历史和 GMRES 初值修正。</p>
+<p>程序从初始时刻起逐步记录动能、热量、壁面热通量、散度、滑移与网格规模。按需将 <span class="arithmatex zdd-mml" data-tex="$u,w,\theta$"><math><mrow><mi>u</mi><mo separator="true">,</mo></mrow><mrow><mi>w</mi><mo separator="true">,</mo></mrow><mrow><mi>θ</mi></mrow></math></span> 输出到独立观测网格。到达终止时刻后，汇总耗时、算子调用次数和网格变化。</p>
+<h3 id="44">4.4 一次实际运行中的调用次数</h3>
+<p>底壁窄羽流 <code>focus_quarter</code> 的标准配置取 <span class="arithmatex zdd-mml" data-tex="$\mathrm{Ra}=1.28\times10^8$"><math><mrow><mpadded lspace="0"><mi>Ra</mi></mpadded><mo>=</mo></mrow><mrow><mn>1.28</mn><mo>×</mo></mrow><mrow><msup><mn>10</mn><mn>8</mn></msup></mrow></math></span>、<span class="arithmatex zdd-mml" data-tex="$\mathrm{Pr}=1.2$"><math><mrow><mpadded lspace="0"><mi>Pr</mi></mpadded><mo>=</mo></mrow><mrow><mn>1.2</mn></mrow></math></span>。程序用 12 步推进至 <span class="arithmatex zdd-mml" data-tex="$10^{-5}$"><math><msup><mn>10</mn><mrow><mo lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup></math></span>。前两步各校正一次，第 1、5、9 步换树，叶盒数从 196 增至 304。第 1 步为同一时刻完成预测、校正和换树重解，共三次闭合。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>本次运行记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>壁面闭合</td>
+<td>12 次预测、2 次校正、3 次换树重解，共 17 次</td>
+</tr>
+<tr>
+<td>二维热传播</td>
+<td>温度 52 次，涡量 26 次，共 78 次</td>
+</tr>
+<tr>
+<td>稀疏泊松求值</td>
+<td>17 次右端、17 次初始残差、32 次 GMRES 迭代，共 66 次</td>
+</tr>
+<tr>
+<td>全树泊松求值</td>
+<td>初始壁面检查 1 次，每次闭合后 1 次，共 18 次</td>
+</tr>
+</tbody>
+</table>
+<p>推导和伪代码见<a href="../tree-vs-notes/">算法笔记</a>，各算例的耗时、内存和精度对比见<a href="../tree-vs-report/#zh-sec-6">中英文报告</a>。</p>
+
+<p class="zdd-colophon" aria-label="正文完"><span>完</span></p>
+
+
+
+
+
+<footer class="zdd-article-end">
+  
+  
+  <div class="zdd-article-taxonomy zdd-end-row">
+    <span class="zdd-end-label">归档</span>
+    <div class="zdd-end-chips">
+      <a class="zdd-end-chip is-category" href="../../../#applied-math">应用数学</a><a class="zdd-end-chip is-category" href="../../../#rayleigh-benard">Rayleigh–Bénard</a>
+      <a class="zdd-end-chip" href="../../../../tags/?tag=tree-vs">#tree-vs</a><a class="zdd-end-chip" href="../../../../tags/?tag=rayleigh-benard">#rayleigh-benard</a><a class="zdd-end-chip" href="../../../../tags/?tag=adaptive-mesh">#adaptive-mesh</a><a class="zdd-end-chip" href="../../../../tags/?tag=vorticity-streamfunction">#vorticity-streamfunction</a>
+    </div>
+  </div>
+  
+  
+  <div class="zdd-backlinks zdd-end-row">
+    <span class="zdd-end-label">被引用</span>
+    <ul class="zdd-end-links">
+      <li><a href="../tree-vs-notes/">Tree-VS 笔记 · 自适应四叉树上二维 Rayleigh–Bénard 对流的涡量–流函数算法</a></li>
+    </ul>
+  </div>
+  
+</footer>
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+
+<section class="zdd-comments" aria-labelledby="zdd-comments-title">
+  <h2 id="zdd-comments-title" class="zdd-comments-title">评论</h2>
+  <div class="zdd-comments-frame" data-zdd-giscus>
+    <noscript>
+      <p class="zdd-comments-note">评论由 GitHub Discussions（giscus）提供，需要启用 JavaScript 才能加载与参与讨论。</p>
+    </noscript>
+  </div>
+  <p class="zdd-comments-note">评论由 GitHub Discussions（giscus）提供。</p>
+</section>
+<script>
+  (function () {
+    var holder = document.querySelector("[data-zdd-giscus]");
+    if (!holder) return;
+    var config = {"category": "Announcements", "category_id": "DIC_kwDOQYFCW84CyE0w", "repo": "zdd14990/zdd14990.github.io", "repo_id": "R_kgDOQYFCWw"};
+    var loaded = false;
+
+    function currentTheme() {
+      return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark_dimmed" : "light";
+    }
+
+    function syncTheme() {
+      var frame = holder.querySelector("iframe.giscus-frame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, "https://giscus.app");
+      }
+    }
+
+    function loadGiscus() {
+      if (loaded) return;
+      loaded = true;
+      var script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      var attrs = {
+        "data-repo": config.repo,
+        "data-repo-id": config.repo_id,
+        "data-category": config.category,
+        "data-category-id": config.category_id,
+        "data-mapping": "pathname",
+        "data-strict": "1",
+        "data-reactions-enabled": "1",
+        "data-emit-metadata": "0",
+        "data-input-position": "top",
+        "data-theme": currentTheme(),
+        "data-lang": "zh-CN",
+        "data-loading": "lazy"
+      };
+      Object.keys(attrs).forEach(function (name) { script.setAttribute(name, attrs[name]); });
+      script.addEventListener("load", syncTheme);
+      holder.appendChild(script);
+    }
+
+    // Follow the site light/dark switch without reloading the iframe.
+    new MutationObserver(syncTheme).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-md-color-scheme"]
+    });
+
+    // Load Giscus on demand when the comments container approaches the viewport.
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          observer.disconnect();
+          loadGiscus();
+        }
+      }, { rootMargin: "200px 0px" });
+      observer.observe(holder);
+    } else {
+      loadGiscus();
+    }
+  })();
+</script>
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">Copyright © zdd. All rights reserved.</div>
+  
+  <div class="zdd-footer-credit">Made with <span class="zdd-footer-heart" aria-hidden="true">❤</span><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">love</span> by zdd</div>
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/zdd14990" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.top", "navigation.tracking", "toc.follow", "navigation.indexes", "navigation.expand", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+
+  
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../javascripts/theme-fade.js"></script>
+      
+        <script src="../../../../javascripts/zdd-content-data.js"></script>
+      
+        <script src="../../../../javascripts/zdd-search-core.js"></script>
+      
+        <script src="../../../../javascripts/zdd-command-search.js"></script>
+      
+        <script src="../../../../javascripts/zdd-story.js"></script>
+      
+        <script src="../../../../javascripts/knowledge-preview.js"></script>
+      
+        <script src="../../../../javascripts/math-copy.js"></script>
+      
+        <script src="../../../../javascripts/reading-aids.js"></script>
+      
+        <script src="../../../../javascripts/blog-shelf.js"></script>
+      
+    
+
+
+  <script defer src="../../../../assets/tree-vs/article.js"></script>
+
+
+  <script defer src="../../../../javascripts/site-shell.js"></script>
+
+  <template id="zdd-icon-expand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></template>
+<dialog id="zdd-media-dialog" class="zdd-reader-dialog zdd-media-dialog" aria-labelledby="zdd-media-title">
+  <div class="zdd-reader-dialog-header"><strong id="zdd-media-title">查看图表</strong><a class="md-icon" data-media-download title="下载原图" aria-label="下载原图" download><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7z"/></svg></a><button type="button" class="md-icon" data-reader-close title="关闭" aria-label="关闭图表"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+  <div class="zdd-media-viewport" tabindex="0"></div>
+</dialog>
+  <script defer src="../../../../javascripts/reading.js"></script>
+
+
+
+  <button type="button" class="zdd-toc-toggle" aria-label="打开本文目录" title="本文目录" aria-haspopup="dialog" aria-controls="zdd-toc-dialog" aria-expanded="false" hidden>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 5h14v2H7zm0 8v-2h14v2zM4 4.5A1.5 1.5 0 0 1 5.5 6 1.5 1.5 0 0 1 4 7.5 1.5 1.5 0 0 1 2.5 6 1.5 1.5 0 0 1 4 4.5m0 6A1.5 1.5 0 0 1 5.5 12 1.5 1.5 0 0 1 4 13.5 1.5 1.5 0 0 1 2.5 12 1.5 1.5 0 0 1 4 10.5M7 19v-2h14v2zm-3-2.5A1.5 1.5 0 0 1 5.5 18 1.5 1.5 0 0 1 4 19.5 1.5 1.5 0 0 1 2.5 18 1.5 1.5 0 0 1 4 16.5"/></svg><span>目录</span>
+  </button>
+  <dialog id="zdd-toc-dialog" class="zdd-toc-dialog" aria-labelledby="zdd-toc-title">
+    <div class="zdd-toc-header">
+      <strong id="zdd-toc-title">本文目录</strong>
+      <button type="button" class="zdd-toc-outline" data-zdd-toc-outline aria-pressed="false" hidden>大纲模式</button>
+      <button type="button" class="md-icon" aria-label="关闭目录" title="关闭目录" data-zdd-toc-close>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <nav aria-label="本文目录"><ol class="zdd-toc-list"></ol></nav>
+  </dialog>
+  <script defer src="../../../../javascripts/article-toc.js"></script>
+
+
+  </body>
+</html>
