@@ -15,34 +15,50 @@
     try { localStorage.removeItem(key); } catch (error) {}
   }
 
+  var KNOWN_LAYOUTS = [
+    "home-layout",
+    "os-layout",
+    "blog-index-layout",
+    "tag-layout",
+    "lab-layout",
+    "article-layout",
+    "zdd-page-layout"
+  ];
+
+  function hasServerLayout() {
+    var list = document.body.classList;
+    for (var i = 0; i < KNOWN_LAYOUTS.length; i += 1) {
+      if (list.contains(KNOWN_LAYOUTS[i])) return true;
+    }
+    return false;
+  }
+
   function classifyPage() {
+    if (hasServerLayout()) {
+      document.body.classList.add("zdd-minimal-layout");
+      return;
+    }
+
     var path = window.location.pathname.replace(/^\/+/, "").replace(/\/index\.html$/, "").replace(/\/$/, "");
     var parts = path.split("/").filter(Boolean);
     var blogIndex = parts.lastIndexOf("blog");
-
-    document.body.classList.add("zdd-minimal-layout");
-    document.body.classList.remove(
-      "home-layout",
-      "os-layout",
-      "blog-index-layout",
-      "tag-layout",
-      "lab-layout",
-      "article-layout"
-    );
+    var layout = "zdd-page-layout";
 
     if (document.querySelector(".minimal-home") || path === "" || path === "index.html") {
-      document.body.classList.add("home-layout");
+      layout = "home-layout";
     } else if (parts.indexOf("os") !== -1) {
-      document.body.classList.add("os-layout");
+      layout = "os-layout";
     } else if (document.querySelector(".zdd-blog-catalog") || blogIndex === parts.length - 1) {
-      document.body.classList.add("blog-index-layout");
+      layout = "blog-index-layout";
     } else if (document.querySelector(".zdd-tag-page") || parts.indexOf("tags") !== -1) {
-      document.body.classList.add("tag-layout");
+      layout = "tag-layout";
     } else if (parts.indexOf("lab") !== -1) {
-      document.body.classList.add("lab-layout");
+      layout = "lab-layout";
     } else if (blogIndex !== -1) {
-      document.body.classList.add("article-layout");
+      layout = "article-layout";
     }
+
+    document.body.classList.add("zdd-minimal-layout", layout);
   }
 
   function readJson(key, fallback) {
@@ -81,7 +97,7 @@
     rememberArticle();
     attachCatalogAnimations(document);
     revealCourseCatalog();
-    updateReadingProgress();
+    observeReadingProgress();
   }
 
   function ensureReadingProgress() {
@@ -89,18 +105,62 @@
     if (progressBar) return progressBar;
     progressBar = document.createElement("div");
     progressBar.id = "reading-progress";
-    progressBar.style.cssText = "position:fixed;top:0;left:0;height:3px;background:var(--zdd-progress);width:0%;z-index:99999;transition:width .1s ease";
+    progressBar.style.cssText = "position:fixed;top:0;left:0;width:100%;height:3px;background:var(--zdd-progress);transform:scaleX(0);transform-origin:left center;will-change:transform;z-index:99999;pointer-events:none;transition:transform .1s ease";
     document.body.appendChild(progressBar);
     return progressBar;
   }
 
-  function updateReadingProgress() {
+  var progressMaxScroll = 0;
+  var progressRaf = 0;
+  var progressResizeObserver = null;
+
+  function measureReadingProgress() {
+    if (!document.body.classList.contains("article-layout")) {
+      progressMaxScroll = 0;
+      return;
+    }
+    var docEl = document.documentElement;
+    progressMaxScroll = Math.max(0, (docEl.scrollHeight || 0) - (docEl.clientHeight || window.innerHeight || 0));
+  }
+
+  function paintReadingProgress() {
     if (!document.body.classList.contains("article-layout")) return;
     var progressBar = ensureReadingProgress();
-    var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
-    var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    var scrolled = scrollHeight > 0 ? Math.min(100, Math.max(0, scrollTop / scrollHeight * 100)) : 0;
-    progressBar.style.width = scrolled + "%";
+    var scrollTop = document.documentElement.scrollTop || document.body.scrollTop || 0;
+    var ratio = progressMaxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / progressMaxScroll)) : 0;
+    progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  }
+
+  function updateReadingProgress() {
+    if (!document.body.classList.contains("article-layout")) return;
+    measureReadingProgress();
+    paintReadingProgress();
+  }
+
+  function scheduleReadingProgress() {
+    if (!document.body.classList.contains("article-layout") || progressRaf) return;
+    progressRaf = window.requestAnimationFrame(function() {
+      progressRaf = 0;
+      paintReadingProgress();
+    });
+  }
+
+  function observeReadingProgress() {
+    if (progressResizeObserver) {
+      progressResizeObserver.disconnect();
+      progressResizeObserver = null;
+    }
+    if (!document.body.classList.contains("article-layout")) return;
+    measureReadingProgress();
+    paintReadingProgress();
+    if (window.ResizeObserver && document.documentElement) {
+      progressResizeObserver = new ResizeObserver(function() {
+        measureReadingProgress();
+        scheduleReadingProgress();
+      });
+      progressResizeObserver.observe(document.documentElement);
+      if (document.body) progressResizeObserver.observe(document.body);
+    }
   }
 
   function revealCourseCatalog() {
@@ -207,12 +267,14 @@
     smoothScrollTo(findAnchorTarget(id), id);
   }, true);
 
-  window.addEventListener("scroll", updateReadingProgress, {passive: true});
+  window.addEventListener("scroll", scheduleReadingProgress, {passive: true});
+  window.addEventListener("resize", function() {
+    measureReadingProgress();
+    scheduleReadingProgress();
+  }, {passive: true});
 
-  if (window.document$ && document$.subscribe) {
-    document$.subscribe(refreshPageState);
-  } else if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", refreshPageState);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshPageState, {once: true});
   } else {
     refreshPageState();
   }

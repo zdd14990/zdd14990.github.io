@@ -20,7 +20,15 @@
   var CELL_Y = 68;
   var ROOM_WIDTH = 76;
   var ROOM_HEIGHT = 52;
+  var WORKER_TIMEOUT_MS = 30000;
   var SVG_NS = "http://www.w3.org/2000/svg";
+
+  var CURATED_SEEDS = [
+    {seed: "B911 99AC", label: "B911 99AC", title: "Default run seed (#1)"},
+    {seed: "B91F AMB4", label: "B91F AMB4", title: "Seeded layout (#77777)"},
+    {seed: "B9ZV KYY2", label: "B9ZV KYY2", title: "Pi seed (#314159)"},
+    {seed: "B91Y L69D", label: "B91Y L69D", title: "Site seed (#14990)"}
+  ];
 
   var FLOORS = {
     MAIN: [
@@ -159,7 +167,7 @@
 
   function mapBounds(rooms) {
     var cells = [];
-    rooms.forEach(function(room) { cells = cells.concat(roomCells(room)); });
+    (rooms || []).forEach(function(room) { cells = cells.concat(roomCells(room)); });
     if (!cells.length) return {x: 0, y: 0, width: 640, height: 420};
     var columns = cells.map(function(cell) { return cell.column; });
     var rows = cells.map(function(cell) { return cell.row; });
@@ -167,11 +175,16 @@
     var maxColumn = Math.max.apply(null, columns);
     var minRow = Math.min.apply(null, rows);
     var maxRow = Math.max.apply(null, rows);
+    var width = (maxColumn - minColumn) * CELL_X + ROOM_WIDTH + 88;
+    var height = (maxRow - minRow) * CELL_Y + ROOM_HEIGHT + 88;
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+      return {x: 0, y: 0, width: 640, height: 420};
+    }
     return {
       x: minColumn * CELL_X - 44,
       y: minRow * CELL_Y - 44,
-      width: (maxColumn - minColumn) * CELL_X + ROOM_WIDTH + 88,
-      height: (maxRow - minRow) * CELL_Y + ROOM_HEIGHT + 88
+      width: Math.max(ROOM_WIDTH + 88, width),
+      height: Math.max(ROOM_HEIGHT + 88, height)
     };
   }
 
@@ -384,12 +397,30 @@
     var state = {
       worker: null,
       requestId: 0,
+      timeoutTimer: 0,
       map: null,
       runtime: null,
       revealSecrets: true,
       selectedRoomId: null,
       bounds: null
     };
+
+    function clearWorkerTimeout() {
+      if (state.timeoutTimer) {
+        window.clearTimeout(state.timeoutTimer);
+        state.timeoutTimer = 0;
+      }
+    }
+
+    function terminateWorker() {
+      clearWorkerTimeout();
+      if (state.worker) {
+        try {
+          state.worker.terminate();
+        } catch (_error) {}
+        state.worker = null;
+      }
+    }
 
     function setStatus(message, tone) {
       status.textContent = message;
@@ -426,17 +457,31 @@
       return selected ? Number(selected.dataset.stage) : 1;
     }
 
+    function handleWorkerFailure(message) {
+      terminateWorker();
+      setBusy(false);
+      setStatus(message, "error");
+    }
+
     function startWorker() {
       if (state.worker) return state.worker;
       var workerUrl = new URL(root.dataset.workerUrl, window.location.href);
-      state.worker = new Worker(workerUrl, {type: "module"});
-      state.worker.addEventListener("message", function(event) {
+      var worker = new Worker(workerUrl, {type: "module"});
+      state.worker = worker;
+      worker.addEventListener("message", function(event) {
+        if (state.worker !== worker) return;
         var message = event.data || {};
         if (message.requestId !== state.requestId) return;
         if (message.type === "progress") {
+          clearWorkerTimeout();
+          state.timeoutTimer = window.setTimeout(function() {
+            if (state.worker !== worker || message.requestId !== state.requestId) return;
+            handleWorkerFailure("Generation timed out after 30 s and the Python worker was stopped. Check your network access to cdn.jsdelivr.net, then click Generate floor to retry.");
+          }, WORKER_TIMEOUT_MS);
           setStatus(message.message, "loading");
           return;
         }
+        clearWorkerTimeout();
         if (message.type === "result") {
           state.map = message.result;
           state.runtime = message.runtime;
@@ -456,11 +501,15 @@
           setStatus(friendlyError(message.message), "error");
         }
       });
-      state.worker.addEventListener("error", function() {
-        setBusy(false);
-        setStatus("The browser Python runtime could not start. Check the network and try again.", "error");
+      worker.addEventListener("error", function() {
+        if (state.worker !== worker) return;
+        handleWorkerFailure("The browser Python runtime crashed or could not load from cdn.jsdelivr.net. The worker was reset — check your network or ad blocker and click Generate floor to retry.");
       });
-      return state.worker;
+      worker.addEventListener("messageerror", function() {
+        if (state.worker !== worker) return;
+        handleWorkerFailure("Received an unreadable response from the Python worker. The worker was reset — click Generate floor to retry.");
+      });
+      return worker;
     }
 
     function friendlyError(message) {
@@ -468,6 +517,9 @@
       if (/checksum|invalid seed|seed.*invalid/i.test(text)) return "That seed is not valid. Check all eight Isaac seed characters.";
       if (/Labyrinth|\bXL\b/i.test(text)) return "This run contains a natural Labyrinth / XL floor, which the recovered pipeline intentionally rejects.";
       if (/unsupported/i.test(text)) return "That floor is not supported by the recovered generator.";
+      if (/failed to fetch|network|cdn|jsdelivr|load/i.test(text)) {
+        return "Failed to download the Python runtime from cdn.jsdelivr.net (" + text + "). Check your network connection and click Generate floor to retry.";
+      }
       return "Generation failed: " + text;
     }
 
@@ -478,18 +530,29 @@
         seedInput.focus();
         return;
       }
+      clearWorkerTimeout();
       state.requestId += 1;
+      var currentRequestId = state.requestId;
       setBusy(true);
       setStatus("Starting the browser Python runtime…", "loading");
-      startWorker().postMessage({
-        action: "generate",
-        requestId: state.requestId,
-        manifestUrl: new URL(root.dataset.runtimeManifest, window.location.href).href,
-        seed: normalized,
-        randomValue: randomValue,
-        difficulty: difficultyInput.value,
-        floor: floorInput.value
-      });
+      try {
+        var worker = startWorker();
+        state.timeoutTimer = window.setTimeout(function() {
+          if (state.requestId !== currentRequestId) return;
+          handleWorkerFailure("Generation timed out after 30 s while loading Python/WASM. The worker was terminated to free memory — check network access to cdn.jsdelivr.net and click Generate floor to retry.");
+        }, WORKER_TIMEOUT_MS);
+        worker.postMessage({
+          action: "generate",
+          requestId: currentRequestId,
+          manifestUrl: new URL(root.dataset.runtimeManifest, window.location.href).href,
+          seed: normalized,
+          randomValue: randomValue,
+          difficulty: difficultyInput.value,
+          floor: floorInput.value
+        });
+      } catch (_error) {
+        handleWorkerFailure("Could not start the browser Python worker. Check browser security settings or CDN access to cdn.jsdelivr.net, then click Generate floor to retry.");
+      }
     }
 
     function updateUrl() {
@@ -585,6 +648,7 @@
         order.textContent = String(room.generation_index);
         group.appendChild(order);
         group.addEventListener("click", function() { selectRoom(room.generation_index); });
+        group.addEventListener("focus", function() { selectRoom(room.generation_index); });
         group.addEventListener("keydown", function(event) {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -610,15 +674,39 @@
     }
 
     function fitMap() {
-      if (!state.bounds) return;
-      svg.setAttribute("viewBox", [state.bounds.x, state.bounds.y, state.bounds.width, state.bounds.height].join(" "));
+      var bounds = state.bounds;
+      if (!bounds && state.map) {
+        bounds = mapBounds(visibleRooms(state.map, state.revealSecrets));
+        state.bounds = bounds;
+      }
+      if (!bounds
+          || !Number.isFinite(bounds.x)
+          || !Number.isFinite(bounds.y)
+          || !Number.isFinite(bounds.width)
+          || !Number.isFinite(bounds.height)
+          || bounds.width <= 0
+          || bounds.height <= 0) {
+        bounds = {x: 0, y: 0, width: 640, height: 420};
+      }
+      svg.setAttribute("viewBox", [bounds.x, bounds.y, bounds.width, bounds.height].join(" "));
     }
 
     function selectRoom(id) {
       state.selectedRoomId = id;
-      var room = state.map.rooms.find(function(item) { return item.generation_index === id; });
-      render();
-      if (room) renderInspector(room);
+      var room = state.map && state.map.rooms
+        ? state.map.rooms.find(function(item) { return item.generation_index === id; })
+        : null;
+      if (!room) {
+        state.selectedRoomId = null;
+      }
+      svg.querySelectorAll(".zdd-isaac-room.is-selected").forEach(function(node) {
+        node.classList.remove("is-selected");
+      });
+      var target = svg.querySelector('.zdd-isaac-room[data-room-id="' + String(id) + '"]');
+      if (target && room) {
+        target.classList.add("is-selected");
+        renderInspector(room);
+      }
     }
 
     function renderInspector(room) {
@@ -695,12 +783,29 @@
       render();
     });
     routeInput.addEventListener("change", function() { populateFloors(routeInput.value, 1); });
+    var examplesContainer = root.querySelector(".zdd-isaac-examples");
+    if (examplesContainer) {
+      examplesContainer.replaceChildren();
+      var label = document.createElement("span");
+      label.textContent = "Try";
+      examplesContainer.appendChild(label);
+      CURATED_SEEDS.forEach(function(item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.isaacExample = item.seed;
+        button.textContent = item.label;
+        button.title = item.title;
+        examplesContainer.appendChild(button);
+      });
+    }
     root.querySelectorAll("[data-isaac-example]").forEach(function(button) {
       button.addEventListener("click", function() {
         seedInput.value = button.dataset.isaacExample;
         requestGeneration();
       });
     });
+
+    window.addEventListener("pagehide", terminateWorker);
 
     var query = new URL(window.location.href).searchParams;
     var queryRoute = query.get("route");
@@ -720,6 +825,8 @@
 
   return {
     FLOORS: FLOORS,
+    CURATED_SEEDS: CURATED_SEEDS,
+    WORKER_TIMEOUT_MS: WORKER_TIMEOUT_MS,
     normalizeSeed: normalizeSeed,
     floorOptions: floorOptions,
     roomCells: roomCells,

@@ -14,6 +14,7 @@ hide:
   data-runtime-manifest="../../assets/isaac-runtime.json"
 >
   <header class="zdd-isaac-page-intro">
+    <nav class="zdd-lab-crumb" aria-label="Breadcrumb"><a href="../">Lab</a><span class="zdd-lab-crumb-sep" aria-hidden="true">/</span><span aria-current="page">Isaac Map Lab</span></nav>
     <h1 id="isaac-map-lab">Isaac Map Lab</h1>
     <p>Generate deterministic <em>The Binding of Isaac: Repentance+</em> floor layouts with the recovered offline generator. Python runs in a browser worker; no seed or map data leaves this page.</p>
   </header>

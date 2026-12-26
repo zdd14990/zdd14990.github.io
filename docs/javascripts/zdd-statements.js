@@ -2,6 +2,7 @@
   "use strict";
 
   var PAGE_SIZE = 60;
+  var MATH_BATCH_SIZE = 12;
   var KIND_ORDER = [
     ["all", "全部"],
     ["definition", "定义"],
@@ -9,6 +10,8 @@
     ["proposition", "命题"],
     ["lemma", "引理"],
     ["corollary", "推论"],
+    ["property", "性质"],
+    ["example", "例"],
     ["problem", "习题"]
   ];
 
@@ -94,13 +97,41 @@
     return matches.map(function(entry) { return entry.item; });
   }
 
+  function pendingMathNodes(nodes) {
+    var pending = [];
+    (nodes || []).forEach(function(node) {
+      if (!node || !node.querySelectorAll) return;
+      Array.prototype.forEach.call(node.querySelectorAll(".arithmatex"), function(el) {
+        if (!el) return;
+        if (el.classList && el.classList.contains("zdd-mml")) return;
+        if (el.hasAttribute && el.hasAttribute("data-zdd-math-queued")) return;
+        if (el.querySelector && el.querySelector("mjx-container")) return;
+        el.setAttribute("data-zdd-math-queued", "1");
+        pending.push(el);
+      });
+    });
+    return pending;
+  }
+
   function typeset(nodes) {
+    var pending = pendingMathNodes(nodes);
+    if (!pending.length) return;
     if (window.zddTypesetMath) {
-      nodes.forEach(function(node) { window.zddTypesetMath(node); });
+      for (var i = 0; i < pending.length; i += MATH_BATCH_SIZE) {
+        var slice = pending.slice(i, i + MATH_BATCH_SIZE);
+        slice.forEach(function(el) { el.removeAttribute("data-zdd-math-queued"); });
+        window.zddTypesetMath(slice);
+      }
       return;
     }
     var math = window.MathJax;
-    if (math && math.typesetPromise) math.typesetPromise(nodes).catch(function() {});
+    if (math && math.typesetPromise) {
+      math.typesetPromise(pending).catch(function() {
+        pending.forEach(function(el) { el.removeAttribute("data-zdd-math-queued"); });
+      });
+    } else {
+      pending.forEach(function(el) { el.removeAttribute("data-zdd-math-queued"); });
+    }
   }
 
   function init(root) {
@@ -149,10 +180,16 @@
 
     function renderMore() {
       var batch = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      if (!batch.length) {
+        more.hidden = state.shown >= state.matches.length;
+        return;
+      }
       var holder = document.createElement("ol");
       holder.innerHTML = batch.map(itemHtml).join("");
       var added = Array.prototype.slice.call(holder.children);
-      added.forEach(function(node) { list.appendChild(node); });
+      var fragment = document.createDocumentFragment();
+      added.forEach(function(node) { fragment.appendChild(node); });
+      list.appendChild(fragment);
       state.shown += batch.length;
       more.hidden = state.shown >= state.matches.length;
       typeset(added);
@@ -210,7 +247,7 @@
     }
   }
 
-  var api = {PAGE_SIZE: PAGE_SIZE, itemHtml: itemHtml, whereText: whereText, bookCounts: bookCounts, filterItems: filterItems};
+  var api = {PAGE_SIZE: PAGE_SIZE, KIND_ORDER: KIND_ORDER, itemHtml: itemHtml, whereText: whereText, bookCounts: bookCounts, filterItems: filterItems, pendingMathNodes: pendingMathNodes};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
   root.ZddStatements = api;

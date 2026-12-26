@@ -183,8 +183,9 @@
     button.appendChild(el("span", "zdd-cover-rule"));
     button.appendChild(motif(shelf, title));
     var foot = el("span", "zdd-cover-foot");
-    var count = el("span", "zdd-cover-count", (meta.match(/^(\d+)/) || [, ""])[1]);
-    count.appendChild(el("small", "", "篇"));
+    var countMatch = meta.match(/(\d+)\s*篇/) || meta.match(/^(\d+)/);
+    var count = el("span", "zdd-cover-count", countMatch ? countMatch[1] : "");
+    if (countMatch) count.appendChild(el("small", "", "篇"));
     foot.appendChild(count);
     foot.appendChild(el("span", "zdd-cover-year", years(meta)));
     button.appendChild(foot);
@@ -402,6 +403,100 @@
     route();
 
     // ---- across pages: into an article from its card, and back again
+    var LAST_VISIT_KEY = "zdd.blog-last-visit";
+    var returnHint = null;
+
+    function clearReturnHint() {
+      if (returnHint && returnHint.parentNode) returnHint.remove();
+      returnHint = null;
+    }
+
+    function formatAgo(timestamp) {
+      var diff = Math.max(0, Date.now() - Number(timestamp || 0));
+      var mins = Math.floor(diff / 60000);
+      if (mins < 1) return "刚刚";
+      if (mins < 60) return mins + " 分钟前";
+      var hours = Math.floor(mins / 60);
+      if (hours < 24) return hours + " 小时前";
+      var days = Math.floor(hours / 24);
+      if (days < 30) return days + " 天前";
+      return "上次";
+    }
+
+    function showReturnHint(bookEl, cardEl, meta) {
+      clearReturnHint();
+      if (!bookEl || !cardEl) return;
+      var content = bookEl.querySelector(":scope > .zdd-folder-content");
+      if (!content) return;
+      var bar = el("div", "zdd-shelf-return-hint");
+      bar.setAttribute("role", "status");
+      bar.setAttribute("aria-live", "polite");
+      bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;"
+        + "margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-left:2px solid var(--ed-accent);"
+        + "background:var(--ed-paper-deep,var(--ed-paper));color:var(--ed-ink);font-size:0.76rem;";
+
+      var text = el("span", "");
+      var prefix = "上次阅读" + (meta && meta.at ? "（" + formatAgo(meta.at) + "）" : "") + "：";
+      text.appendChild(document.createTextNode(prefix));
+      text.appendChild(el("strong", "", (meta && meta.title) || cardEl.textContent.trim()));
+      if (meta && meta.book) {
+        text.appendChild(document.createTextNode(" · " + meta.book));
+      }
+      bar.appendChild(text);
+
+      var actions = el("span", "");
+      actions.style.cssText = "display:inline-flex;align-items:center;gap:0.6rem;flex:none;";
+      var jumpBtn = el("button", "zdd-book-end", "定位到该篇");
+      jumpBtn.type = "button";
+      jumpBtn.addEventListener("click", function() {
+        cardEl.scrollIntoView({ block: "center", behavior: reduce.matches ? "auto" : "smooth" });
+        cardEl.focus({ preventScroll: true });
+      });
+      var dismissBtn = el("button", "zdd-book-close");
+      dismissBtn.type = "button";
+      dismissBtn.setAttribute("aria-label", "关闭上次阅读提示");
+      dismissBtn.textContent = "×";
+      dismissBtn.addEventListener("click", clearReturnHint);
+      actions.appendChild(jumpBtn);
+      actions.appendChild(dismissBtn);
+      bar.appendChild(actions);
+
+      var head = content.querySelector(":scope > .zdd-book-head");
+      if (head && head.nextSibling) content.insertBefore(bar, head.nextSibling);
+      else content.insertBefore(bar, content.firstChild);
+      returnHint = bar;
+    }
+
+    function readReturnRecord(from) {
+      var raw = null;
+      try { raw = sessionStorage.getItem(RETURN_KEY); } catch (error) {}
+      if (raw) {
+        try {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.url) return parsed;
+        } catch (error) {}
+        return { url: raw };
+      }
+      if (from) {
+        try {
+          var visits = JSON.parse(sessionStorage.getItem(LAST_VISIT_KEY) || "{}");
+          if (visits && visits[from]) return visits[from];
+        } catch (error) {}
+      }
+      return null;
+    }
+
+    function applyReturnHint(from) {
+      var record = readReturnRecord(from);
+      if (!record || !record.url) return;
+      var card = cardFor(record.url);
+      if (!card) return;
+      var bookEl = card.closest(".is-open-book");
+      if (!bookEl) return;
+      showReturnHint(bookEl, card, record);
+      try { sessionStorage.removeItem(RETURN_KEY); } catch (error) {}
+    }
+
     function cardFor(url) {
       return [].slice.call(catalog.querySelectorAll(".is-open-book .zdd-post-card")).filter(function (c) { return path(c.href) === url; })[0];
     }
@@ -409,6 +504,32 @@
       var panel = card.closest(".zdd-shelf-panel");
       return [].slice.call(panel.querySelectorAll(".zdd-cover, .is-open-book .zdd-book-head, .is-open-book .zdd-post-card, .zdd-book-foot"));
     }
+    addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest && event.target.closest(".zdd-post-card");
+      if (!link || !catalog.contains(link)) return;
+      var target = path(link.href);
+      var bookEl = link.closest(".zdd-catalog-folder");
+      var bookTitleNode = bookEl && bookEl.querySelector(":scope > summary .zdd-folder-name");
+      var record = {
+        url: target,
+        title: link.textContent.trim(),
+        book: bookTitleNode ? bookTitleNode.textContent.trim() : "",
+        at: Date.now()
+      };
+      try {
+        sessionStorage.setItem("zdd.vt", "zdd-leaf");
+        sessionStorage.setItem(RETURN_KEY, JSON.stringify(record));
+        var visits = JSON.parse(sessionStorage.getItem(LAST_VISIT_KEY) || "{}");
+        visits[target] = record;
+        var keys = Object.keys(visits);
+        if (keys.length > 16) {
+          keys.sort(function (a, b) { return (visits[a].at || 0) - (visits[b].at || 0); });
+          keys.slice(0, keys.length - 16).forEach(function (k) { delete visits[k]; });
+        }
+        sessionStorage.setItem(LAST_VISIT_KEY, JSON.stringify(visits));
+      } catch (error) {}
+    });
     addEventListener("pageswap", function (event) {
       if (!event.viewTransition || !event.activation || !event.activation.entry || reduce.matches) return;
       var to = path(event.activation.entry.url);
@@ -418,20 +539,43 @@
       if (!card) return;
       try {
         sessionStorage.setItem("zdd.vt", "zdd-leaf");
-        sessionStorage.setItem(RETURN_KEY, to);
+        if (!sessionStorage.getItem(RETURN_KEY)) sessionStorage.setItem(RETURN_KEY, to);
       } catch (error) {}
     });
     addEventListener("pagereveal", function (event) {
       var from = null;
-      try { from = sessionStorage.getItem(RETURN_KEY); } catch (error) {}
+      try {
+        var raw = sessionStorage.getItem(RETURN_KEY);
+        if (raw && raw.charAt(0) === "{") from = JSON.parse(raw).url || null;
+        else from = raw;
+      } catch (error) {}
       var activation = window.navigation && navigation.activation;
       var came = activation && activation.from && activation.from.url ? path(activation.from.url) : null;
       if (!event.viewTransition || !from || came !== from || reduce.matches) return;
       var card = cardFor(from);
       if (!card) return;
-      try { sessionStorage.removeItem(RETURN_KEY); } catch (error) {}
       event.viewTransition.types.add("zdd-leaf");
       event.viewTransition.types.add("zdd-return");
+      event.viewTransition.finished.then(function () {
+        applyReturnHint(from);
+      }).catch(function () {
+        applyReturnHint(from);
+      });
+    });
+
+    // Fallback return hint for non-ViewTransition / bfcache returns from an article.
+    function showReturnFromReferrerOrHistory() {
+      var from = null;
+      try {
+        if (document.referrer) from = path(document.referrer);
+      } catch (error) {}
+      if (from && from !== location.pathname) {
+        requestAnimationFrame(function () { applyReturnHint(from); });
+      }
+    }
+    showReturnFromReferrerOrHistory();
+    addEventListener("pageshow", function (event) {
+      if (event.persisted) showReturnFromReferrerOrHistory();
     });
   }
 

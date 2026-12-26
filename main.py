@@ -18,7 +18,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from zdd_build.blog_content import content_store, parse_document
 from zdd_build.blog_text import (
-    article_description, plain_markdown as _plain_markdown,
+    article_description, count_words as _count_words, plain_markdown as _plain_markdown,
     chunk_passage_text as _chunk_passage_text, display_chunks as _display_chunks,
     markdown_passages as _markdown_passages, render_math_text as _render_math_text,
     first_content_block as _first_content_block,
@@ -41,12 +41,7 @@ def _meta_and_body(path):
 
 
 def _word_count(markdown):
-    text = _strip_frontmatter(markdown)
-    text = re.sub(r"```[\s\S]*?```", " ", text)
-    text = re.sub(r"<[^>]+>", " ", text)
-    cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
-    words = len(re.findall(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)?", text))
-    return cjk + words
+    return _count_words(markdown)
 
 
 def _date_obj(date_str):
@@ -540,7 +535,8 @@ def _statement_index_shell():
 
 def _exclude_sitemap_urls(site_dir, site_url, excluded_paths):
     sitemap_path = Path(site_dir) / "sitemap.xml"
-    if not sitemap_path.exists() or not excluded_paths:
+    all_excluded = (*excluded_paths, "404/", "404.html")
+    if not sitemap_path.exists() or not all_excluded:
         return 0
 
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -553,7 +549,7 @@ def _exclude_sitemap_urls(site_dir, site_url, excluded_paths):
 
     excluded_urls = {
         urljoin(site_url.rstrip("/") + "/", str(path).lstrip("/"))
-        for path in excluded_paths
+        for path in (*excluded_paths, "404/", "404.html")
     }
     root = tree.getroot()
     removed = 0
@@ -576,6 +572,7 @@ def _exclude_sitemap_urls(site_dir, site_url, excluded_paths):
 FEED_ITEM_LIMIT = 20
 FEED_TIMEZONE = timezone(timedelta(hours=8))
 ATOM_NAMESPACE = "http://www.w3.org/2005/Atom"
+CONTENT_NAMESPACE = "http://purl.org/rss/1.0/modules/content/"
 
 
 def _rss_date(value):
@@ -587,11 +584,53 @@ def _rss_date(value):
     return format_datetime(value)
 
 
-def _rss_feed(articles, site_name, site_url, site_description, now=None, limit=FEED_ITEM_LIMIT):
+def _rss_content_html(article, max_chars=900):
+    """Build safe HTML lead/content for RSS ``<content:encoded>`` without breaking LaTeX."""
+    body = article.get("_body") or ""
+    if not body:
+        desc = article.get("description") or ""
+        return f"<p>{html.escape(desc)}</p>" if desc else ""
+    cleaned = re.sub(r"<!--[\s\S]*?-->", " ", body)
+    cleaned = re.sub(r"```[\s\S]*?```", " ", cleaned)
+    cleaned = re.sub(r"~~~[\s\S]*?~~~", " ", cleaned)
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", cleaned) if b.strip()]
+    picked = []
+    total = 0
+    for block in blocks:
+        if (
+            block.startswith("#")
+            or block.startswith("<div")
+            or "<embed" in block
+            or "application/pdf" in block
+            or block.startswith("[点击下载")
+            or re.fullmatch(r"\[[^\]]+\]\([^)]+\.pdf(?:[?#][^)]*)?\)(?:\{[^}]*\})?", block, re.I)
+            or re.fullmatch(r"-{3,}", block)
+            or re.match(r"^(title|date|categories|tags):", block, re.I)
+        ):
+            continue
+        if picked and total + len(block) > max_chars:
+            break
+        picked.append(block)
+        total += len(block)
+        if total >= max_chars:
+            break
+    if not picked:
+        desc = article.get("description") or ""
+        return f"<p>{html.escape(desc)}</p>" if desc else ""
+    rendered_parts = []
+    for block in picked:
+        piece = _render_math_text(block, limit=max_chars)
+        rendered_parts.append(f"<p>{piece}</p>")
+    return "\n".join(rendered_parts)
+
+
+def _rss_feed(articles, site_name, site_url, site_description, now=None, limit=FEED_ITEM_LIMIT, site_author=""):
     """RSS 2.0 document (UTF-8 bytes) for the most recently published articles."""
     base = (site_url or "").rstrip("/") + "/"
+    author = (site_author or site_name or "").strip()
     posts = sorted((a for a in articles if a["published"]), key=lambda a: a["sort_key"], reverse=True)[:limit]
     ElementTree.register_namespace("atom", ATOM_NAMESPACE)
+    ElementTree.register_namespace("content", CONTENT_NAMESPACE)
     rss = ElementTree.Element("rss", {"version": "2.0"})
     channel = ElementTree.SubElement(rss, "channel")
 
@@ -600,10 +639,18 @@ def _rss_feed(articles, site_name, site_url, site_description, now=None, limit=F
         element.text = value
         return element
 
+    def cdata(parent, tag, raw_html):
+        element = ElementTree.SubElement(parent, tag)
+        safe = (raw_html or "").replace("]]>", "]]]]><![CDATA[>")
+        element.text = f"<![CDATA[{safe}]]>"
+        return element
+
     text(channel, "title", site_name or "")
     text(channel, "link", base)
     text(channel, "description", site_description or site_name or "")
     text(channel, "language", "zh-CN")
+    if author:
+        text(channel, "author", author)
     text(channel, "lastBuildDate", _rss_date(now or datetime.now().astimezone()))
     ElementTree.SubElement(channel, f"{{{ATOM_NAMESPACE}}}link",
                            {"href": urljoin(base, "feed.xml"), "rel": "self", "type": "application/rss+xml"})
@@ -614,7 +661,12 @@ def _rss_feed(articles, site_name, site_url, site_description, now=None, limit=F
         text(item, "link", link)
         text(item, "guid", link, isPermaLink="true")
         text(item, "pubDate", _rss_date(article["date"]))
+        if author:
+            text(item, "author", author)
         text(item, "description", article.get("description") or "")
+        content_html = _rss_content_html(article)
+        if content_html:
+            cdata(item, f"{{{CONTENT_NAMESPACE}}}encoded", content_html)
         for tag in article["tags"]:
             text(item, "category", tag)
     ElementTree.indent(rss, space="  ")
@@ -626,7 +678,13 @@ def _write_feed(site_dir, config):
         value = config.get(key, "") if hasattr(config, "get") else getattr(config, key, "")
         return value or ""
 
-    feed = _rss_feed(_article_data(), setting("site_name"), setting("site_url"), setting("site_description"))
+    feed = _rss_feed(
+        _article_data(),
+        setting("site_name"),
+        setting("site_url"),
+        setting("site_description"),
+        site_author=setting("site_author"),
+    )
     output = Path(site_dir) / "feed.xml"
     output.write_bytes(feed)
     return output

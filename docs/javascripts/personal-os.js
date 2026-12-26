@@ -407,7 +407,7 @@
       var label = el("div", ""); label.appendChild(el("strong", "", item.format)); label.appendChild(el("span", "", formatSize(item.size))); card.appendChild(label);
       var link = el("a", "", item.previewKind === "pdf" ? "Open original" : "Download original");
       link.href = apiRoot + (item.previewKind === "pdf" ? "/file/" : "/download/") + encodeURIComponent(item.fileBlobId);
-      link.target = "_blank"; link.rel = "noopener"; card.appendChild(link);
+      link.target = "_blank"; link.rel = "noopener noreferrer"; card.appendChild(link);
       representationList.appendChild(card);
     });
     side.appendChild(representationList);
@@ -449,27 +449,78 @@
     content.appendChild(panel);
   }
 
+  function isCommandOpen() {
+    return Boolean(command && !command.hidden);
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    if (target.isContentEditable) return true;
+    if (typeof target.closest === "function" && target.closest("input, textarea, select, [contenteditable='true'], [role='textbox']")) {
+      var tag = String(target.tagName || "").toUpperCase();
+      if (tag !== "INPUT" || !/^(button|checkbox|radio|submit|reset)$/i.test(target.type || "")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function openSearch() {
+    if (document.body.classList.contains("zdd-search-open")) return;
+    if (window.zddShortcutGuard && typeof window.zddShortcutGuard.hasBlockingSurface === "function" && window.zddShortcutGuard.hasBlockingSurface()) return;
+    if (document.querySelector && document.querySelector("dialog[open]")) return;
+    if (window.zddCommandSearch && typeof window.zddCommandSearch.close === "function") {
+      window.zddCommandSearch.close();
+    }
     command.hidden = false;
     document.body.classList.add("zdd-os-command-open");
+    if (window.ZddShortcuts && typeof window.ZddShortcuts.register === "function") {
+      window.ZddShortcuts.register("personal-os-command", closeSearch);
+    }
     window.setTimeout(function() { commandInput.focus(); }, 10);
   }
 
   function closeSearch() {
+    if (!isCommandOpen()) return;
     command.hidden = true;
     document.body.classList.remove("zdd-os-command-open");
+    if (window.ZddShortcuts && typeof window.ZddShortcuts.unregister === "function") {
+      window.ZddShortcuts.unregister("personal-os-command");
+    }
     commandInput.value = "";
     clear(commandResults);
     commandResults.appendChild(el("p", "zdd-os__empty", "Type to search the private passage index."));
   }
+
+  window.ZddPersonalOS = {
+    openSearch: openSearch,
+    closeSearch: closeSearch,
+    isOpen: isCommandOpen
+  };
 
   root.querySelectorAll("[data-os-view]").forEach(function(button) { button.addEventListener("click", function() { navigate(button.dataset.osView); }); });
   root.querySelector("[data-os-link='library']").addEventListener("click", function(event) { event.preventDefault(); navigate("library"); });
   root.querySelectorAll("[data-os-command-close]").forEach(function(button) { button.addEventListener("click", closeSearch); });
   commandInput.addEventListener("input", function() { runSearch(commandInput.value, commandResults, {command: true, limit: 20, perDocument: 2}); });
   document.addEventListener("keydown", function(event) {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openSearch(); }
-    if (event.key === "Escape" && !command.hidden) closeSearch();
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && String(event.key || "").toLowerCase() === "k") {
+      if (document.body.classList.contains("zdd-search-open")) return;
+      if (isCommandOpen()) {
+        event.preventDefault();
+        closeSearch();
+        return;
+      }
+      if (window.zddShortcutGuard && typeof window.zddShortcutGuard.shouldIgnore === "function" && window.zddShortcutGuard.shouldIgnore(event)) return;
+      if (isEditableTarget(event.target) || (document.querySelector && document.querySelector("dialog[open]"))) return;
+      event.preventDefault();
+      openSearch();
+      return;
+    }
+    if (event.key === "Escape" && isCommandOpen()) {
+      event.preventDefault();
+      closeSearch();
+    }
   });
   window.addEventListener("popstate", renderRoute);
 

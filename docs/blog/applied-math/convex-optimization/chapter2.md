@@ -83,33 +83,33 @@ $(b)$：由支持超平面定理可知，存在一个超平面分离 $C$ 和 $(\
 
 给定集合 $X\subset \mathbb{R}^n$。
 
-#### 凸组合
+### 凸组合
 
 $X$ 中元素的一个**凸组合(convex combination)**是形如
 $$\sum_{i=1}^k \alpha_i x_i,$$其中 $x_i\in X$，$\alpha_i\ge 0$ 且 $\sum_{i=1}^k \alpha_i = 1$ 的向量。
 
-#### 凸包
+### 凸包
 
 $X$ 的**凸包(convex hull)**是包含 $X$ 的所有凸集的交集，记为 $\text{conv}(X)$。
 
-#### 仿射集
+### 仿射集
 
 一个**仿射集(affine set)**形如 $\bar{x}+S$，其中 $\bar{x}\in \mathbb{R}^n$，$S$ 是 $\mathbb{R}^n$ 的子空间。 
 
-#### 仿射包
+### 仿射包
 
 $X$ 的**仿射包(affine hull)**是包含 $X$ 的所有仿射集的交集，记为 $\text{aff}(X)$。
 
-#### 非负线性组合
+### 非负线性组合
 
 $X$ 中元素的一个**非负线性组合(nonnegative linear combination)**是形如
 $ \sum_{i=1}^k \alpha_i x_i, $其中 $x_i\in X$，$\alpha_i\ge 0$ 的向量。
 
-#### 锥
+### 锥
 
 $X$ 生成的**锥(cone)**是所有 $X$ 中元素的非负线性组合的集合，记为 $\text{cone}(X)$。
 
-#### Caratheodory's Theorem
+### Caratheodory's Theorem
 
 设 $X$ 是 $\mathbb{R}^n$ 的子集。
 * 任意非零元 $x\in \text{cone}(X)$ 可表示为 $X$ 中至多 $n$ 个元素的非负线性组合。
@@ -140,12 +140,12 @@ $$y_{k_j} = \sum_{i=1}^m \alpha_{k_j,i} x_{k_j,i}, \quad \sum_{i=1}^m \alpha_{k_
 $$y = \lim_{j\to\infty} y_{k_j} = \sum_{i=1}^m \alpha_i x_i,$$
 即 $y\in \text{conv}(X)$。
 
-#### 相对内点
+### 相对内点
 
 称 $x$ 是 $C$ 的**相对内点(relative interior)**，记为 $\text{ri}(C)$，若 $x$ 是一个 $C$ 在 $\text{aff}(C)$ 中的内点。
 记 $\text{ri}(C)$ 为 $C$ 所有相对内点的集合。
 
-#### Line Segment Principle
+### Line Segment Principle
 
 设 $C$ 是 $\mathbb{R}^n$ 中的非空凸集，则对任意 $x\in \text{ri}(C)$ 和 $\bar{x}\in \text{cl}(C)$，都有 $$\alpha x + (1-\alpha)\bar{x} \in \text{ri}(C), \forall \alpha\in [0,1).$$
 
@@ -224,7 +224,7 @@ $(b)$：我们有 $A\cdot \text{cl}(C)\subseteq \text{cl}(A\cdot C)$，这是因
 **证明：**
 证明留给读者。
 
-#### Cartesian Product
+### Cartesian Product
 
 设 $C$ 是 $\mathbb{R}^{n+m}$ 中的非空凸集，对 $x\in \mathbb{R}^n$，定义
 $$C_x = \{y\in \mathbb{R}^m | (x,y)\in C\}.$$

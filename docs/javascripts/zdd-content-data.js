@@ -4,8 +4,10 @@
   var catalogPromise = null;
   var indexPromise = null;
 
-  function read(url) {
-    return fetch(url, {credentials: "same-origin", cache: "no-cache"}).then(function(response) {
+  function read(url, cacheMode) {
+    var options = {credentials: "same-origin"};
+    if (cacheMode) options.cache = cacheMode;
+    return fetch(url, options).then(function(response) {
       if (!response.ok) throw new Error("Content data unavailable");
       return response.json();
     });
@@ -13,7 +15,7 @@
 
   function loadCatalog() {
     if (!catalogPromise) {
-      catalogPromise = read(window.zddContentCatalogUrl || "/assets/zdd-content-catalog.json")
+      catalogPromise = read(window.zddContentCatalogUrl || "/assets/zdd-content-catalog.json", "no-cache")
         .then(function(data) {
           if (!data || data.scope !== "public" || data.version !== 1
               || typeof data.contentHash !== "string" || !Array.isArray(data.documents)) {

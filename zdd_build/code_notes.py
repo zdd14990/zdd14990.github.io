@@ -52,8 +52,8 @@ class Article(HTMLParser):
 
     def text(self, node):
         inner = self.source[node.opening_end:node.closing_start]
-        inner = re.sub(r'<a\b[^>]*class="headerlink".*?</a>', '', inner, flags=re.S)
-        return html.unescape(re.sub(r'<[^>]+>', '', inner))
+        inner = re.sub(r'<a\b[^>]*\bclass="[^"]*\bheaderlink\b[^"]*"[^>]*>.*?</a>', '', inner, flags=re.S)
+        return html.unescape(re.sub(r'<[^>]+>', '', inner)).strip()
 
     def handle_comment(self, data):
         start = self.position()
@@ -98,12 +98,15 @@ class HighlightLines(HTMLParser):
 
 
 NOTE_ID = r'[A-Za-z][\w.-]*'
-CODE_MARKER = re.compile(r'\s*!\s*@note-(start|end)\s+(' + NOTE_ID + r')\s*')
+CODE_MARKER = re.compile(r'^\s*!\s*@note-(start|end)\s+(' + NOTE_ID + r')\s*$')
+_ANY_CODE_MARKER = re.compile(r'^\s*(?:(?:!|#|//)\s*)?@note-(start|end)\s+(' + NOTE_ID + r')\s*$')
+_MALFORMED_CODE_MARKER = re.compile(r'^\s*(?:(?:!|#|//)\s*)?@note-')
+_MODULE_DECL = re.compile(r'^\s*(?:module|program)\s+([A-Za-z]\w*)\b', re.I)
 PROSE_MARKER = re.compile(r'note-(start|end):\s*(' + NOTE_ID + r'(?:\s+' + NOTE_ID + r')*)')
 
 
 def _code_ranges(code, markup):
-    """Resolve stable markers to visible lines, hiding the Fortran comments."""
+    """Resolve stable markers to visible lines, hiding marker comment lines."""
     raw_lines = code.rstrip('\n').split('\n')
     highlighted = HighlightLines(markup).lines
     if len(raw_lines) != len(highlighted):
@@ -111,7 +114,7 @@ def _code_ranges(code, markup):
     lines, clean, ranges = [], [], []
     active, seen = None, set()
     for raw, rendered in zip(raw_lines, highlighted):
-        marker = CODE_MARKER.fullmatch(raw)
+        marker = _ANY_CODE_MARKER.fullmatch(raw)
         if marker:
             action, name = marker.groups()
             if action == 'start':
@@ -129,7 +132,7 @@ def _code_ranges(code, markup):
                 ranges.append((name, active[1], len(lines)))
                 active = None
         else:
-            if re.match(r'\s*!\s*@note-', raw):
+            if _MALFORMED_CODE_MARKER.match(raw):
                 raise ValueError(f'Code notes: malformed code marker {raw.strip()}')
             lines.append(rendered)
             clean.append(raw)
@@ -181,15 +184,15 @@ def bind_annotations(source):
             headings.append((article.text(node).strip(), node))
         if node.tag == 'code' and node.parent.tag == 'pre':
             code = article.text(node).replace('\r\n', '\n')
-            if not re.match(r'(?:module|program)\s+\w+\s*\n', code) and not re.search(r'^\s*!\s*@note-', code, re.M):
+            decl = _MODULE_DECL.match(code)
+            has_marker = bool(re.search(r'^\s*(?:!|#|//)\s*@note-', code, re.M))
+            if not decl and not has_marker:
                 continue
             clean, lines, ranges = _code_ranges(code, source[node.opening_end:node.closing_start])
-            match = re.match(r'(?:module|program)\s+(\w+)\s*\n', clean)
-            if not match:
-                if ranges:
-                    raise ValueError('Code notes: marked code must start with a module or program')
+            clean_decl = _MODULE_DECL.match(clean)
+            if not clean_decl and not ranges:
                 continue
-            name = match[1]
+            name = clean_decl[1] if clean_decl else f'code-{len(modules) + 1}'
             if name in modules:
                 raise ValueError(f'Code notes: duplicate module {name}')
             modules[name] = (node, code, lines, ranges)
@@ -219,9 +222,9 @@ def bind_annotations(source):
                 title, heading = heading
                 if heading.start not in sections:
                     heading_html = source[heading.opening_end:heading.closing_start]
-                    heading_html = re.sub(r'<a\b[^>]*class="headerlink".*?</a>', '', heading_html, flags=re.S)
-                    heading_html = re.sub(r'^\d+(?:\.\d+)*\.?\s+', '', heading_html)
-                    ref = {'title': re.sub(r'^\d+(?:\.\d+)*\.?\s+', '', title), 'heading': heading_html, 'sources': []}
+                    heading_html = re.sub(r'<a\b[^>]*\bclass="[^"]*\bheaderlink\b[^"]*"[^>]*>.*?</a>', '', heading_html, flags=re.S)
+                    heading_html = re.sub(r'^\s*\d+(?:\.\d+)*\.?\s+', '', heading_html).strip()
+                    ref = {'title': re.sub(r'^\d+(?:\.\d+)*\.?\s+', '', title).strip(), 'heading': heading_html, 'sources': []}
                     sections[heading.start] = ref
                     refs.append(ref)
                 if node.start not in source_keys:
@@ -249,11 +252,41 @@ def bind_annotations(source):
         edits.append((position, position, f' data-zdd-code="{name}"'))
     # Remove headings whose entire section has moved into annotations. Parent
     # headings remain when any prose, formula, code or child section remains.
+    # Preserve removed heading IDs inside the enclosing code block wrapper
+    # (or as a placeholder anchor if no wrapper exists) so external links keep working.
+    def _code_wrapper(code_node):
+        cur = code_node.parent
+        wrapper = code_node.parent
+        while cur is not None and cur is not article.root:
+            if cur.tag == 'div' and 'highlight' in cur.attrs.get('class', '').split():
+                return cur
+            cur = cur.parent
+        return wrapper
+
+    default_wrapper_pos = None
+    if modules:
+        first_code_node = next(iter(modules.values()))[0]
+        wrapper = _code_wrapper(first_code_node)
+        if wrapper.tag == 'div':
+            default_wrapper_pos = wrapper.opening_end
+        else:
+            default_wrapper_pos = wrapper.start
+    wrapper_anchors = {}
     for title, heading in headings:
         stop = next((node.start for _, node in headings if node.start > heading.start and int(node.tag[1]) <= int(heading.tag[1])), len(source))
         remaining = [node for node in article.root.children if heading.end <= node.start < stop and node.tag not in ('h2', 'h3', 'h4') and node.start not in source_keys and 'zdd-article-taxonomy' not in node.attrs.get('class', '')]
         if not remaining:
-            edits.append((heading.start, heading.end, ''))
+            heading_id = heading.attrs.get('id')
+            if heading_id and default_wrapper_pos is not None:
+                wrapper_anchors.setdefault(default_wrapper_pos, []).append(
+                    f'<span id="{html.escape(heading_id, quote=True)}" class="zdd-note-anchor"></span>'
+                )
+                edits.append((heading.start, heading.end, ''))
+            else:
+                replacement = f'<span id="{html.escape(heading_id, quote=True)}" class="zdd-note-anchor"></span>' if heading_id else ''
+                edits.append((heading.start, heading.end, replacement))
+    for pos, anchor_tags in wrapper_anchors.items():
+        edits.append((pos, pos, ''.join(anchor_tags)))
     for start, end, replacement in sorted(edits, reverse=True):
         source = source[:start] + replacement + source[end:]
     payload = json.dumps({'notes': notes, 'sources': excerpts}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')

@@ -83,7 +83,7 @@ class CodeNotesTests(unittest.TestCase):
         self.assertNotIn('@note-start', ''.join(codes(after)))
         self.assertNotIn('<!-- note-start:', self.result)
         original_blocks = [before.text(node) for node in before.root.children if node.tag not in ('h1', 'h2', 'h3', 'h4')]
-        remaining_blocks = [after.text(node) for node in after.root.children if node.tag not in ('h1', 'h2', 'h3', 'h4', 'script')]
+        remaining_blocks = [after.text(node) for node in after.root.children if node.tag not in ('h1', 'h2', 'h3', 'h4', 'script') and 'zdd-note-anchor' not in node.attrs.get('class', '').split()]
         moved_blocks = []
         for fragment in data['sources'].values():
             excerpt = Article(fragment)
@@ -247,6 +247,73 @@ class InlineNotesTests(unittest.TestCase):
     def test_multiline_highlighting_keeps_balanced_spans(self):
         lines = HighlightLines('<span class="s">first\nsecond\n</span>').lines
         self.assertEqual(lines, ['<span class="s">first</span>', '<span class="s">second</span>'])
+
+    def test_headerlink_stripped_and_heading_ids_preserved_in_code_wrapper(self):
+        html = (
+            '<h2 id="s1">1. Section<a class="headerlink" href="#s1" title="Permanent link">&para;</a></h2>\n'
+            '<p>Visible intro.</p>\n'
+            '<div class="highlight"><pre><code>module demo\n'
+            '    ! @note-start k1\n'
+            '    x = 1\n'
+            '    ! @note-end k1\n'
+            'end module demo</code></pre></div>\n'
+            '<h4 id="note-k1">14. Kernel Note<a class="headerlink" href="#note-k1">&para;</a></h4>\n'
+            '<!-- note-start: k1 -->\n<p>Explanation text.</p>\n<!-- note-end: k1 -->\n'
+        )
+        from mkdocs.structure.toc import AnchorLink, TableOfContents
+        toc = TableOfContents([
+            AnchorLink('1. Section', 's1', 2),
+            AnchorLink('14. Kernel Note', 'note-k1', 4),
+        ])
+        result = bind_annotations(html)
+        data = payload(result)
+        ref = data['notes'][0]['references'][0]
+        self.assertEqual(ref['title'], 'Kernel Note')
+        self.assertEqual(ref['heading'], 'Kernel Note')
+        self.assertNotIn('headerlink', ref['heading'])
+        self.assertNotIn('<h4', result)
+        # Original heading id is preserved inside the code block wrapper for external links.
+        article = Article(result)
+        highlight = next(n for n in article.elements if n.tag == 'div' and 'highlight' in n.attrs.get('class', '').split())
+        self.assertIn('id="note-k1"', result[highlight.opening_end:highlight.closing_start])
+        # TOC still prunes the moved heading.
+        prune_note_toc(result, toc)
+        self.assertEqual({node.id for node in toc}, {'s1'})
+
+    def test_relaxed_markers_and_non_module_code_blocks(self):
+        md = (
+            '## Python Example\n\n'
+            '```python\n'
+            'def solve(x):\n'
+            '    # @note-start step1\n'
+            '    return x + 1\n'
+            '    # @note-end step1\n'
+            '```\n\n'
+            '#### Step 1\n\n'
+            '<!-- note-start: step1 -->\n\n'
+            'Add one.\n\n'
+            '<!-- note-end: step1 -->\n'
+        )
+        data = payload(self.build(md))
+        self.assertEqual(len(data['notes']), 1)
+        self.assertEqual(data['notes'][0]['module'], 'code-1')
+        self.assertEqual(data['notes'][0]['lines'], [2, 2])
+
+        upper_fortran = (
+            '```fortran\n'
+            'MODULE DEMO\n'
+            '    ! @note-start k\n'
+            '    INTEGER :: A\n'
+            '    ! @note-end k\n'
+            'END MODULE DEMO\n'
+            '```\n\n'
+            '#### Upper\n\n'
+            '<!-- note-start: k -->\n\n'
+            'Upper Fortran.\n\n'
+            '<!-- note-end: k -->\n'
+        )
+        upper_data = payload(self.build(upper_fortran))
+        self.assertEqual(upper_data['notes'][0]['module'], 'DEMO')
 
 
 if __name__ == '__main__':

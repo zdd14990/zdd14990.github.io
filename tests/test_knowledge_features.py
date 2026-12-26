@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from zdd_build.blog_links import linked_sources  # noqa: E402
-from zdd_build.blog_statements import extract_statements, statement_kind, statement_name, statement_records  # noqa: E402
+from zdd_build.blog_statements import anchor_tagged_equations, extract_statements, statement_kind, statement_name, statement_records  # noqa: E402
 from main import _truncate_math_text  # noqa: E402
 
 
@@ -78,8 +78,42 @@ class StatementExtractionTests(unittest.TestCase):
         self.assertEqual(statement_kind("theorem", "Lemma 4: Zorn"), "lemma")
         self.assertEqual(statement_kind("theorem", "命题（Kronecker）"), "proposition")
         self.assertEqual(statement_kind("theorem", "Hahn–Banach 定理"), "theorem")
+        self.assertEqual(statement_kind("collary", "CGF 模板引理"), "corollary")
+        self.assertEqual(statement_kind("claim", "断言"), "claim")
+        self.assertEqual(statement_kind("remark", "说明"), "remark")
+        self.assertEqual(statement_kind("assumption", "Assumption"), "assumption")
         self.assertEqual(statement_name("定理 9.1.1：Hahn–Banach 定理"), "Hahn–Banach 定理")
         self.assertEqual(statement_name("引理 3.2"), "")
+
+    def test_unified_statement_classes_and_collary_alias(self):
+        html = (
+            '<div class="admonition claim"><p class="admonition-title">断言</p><p>A</p></div>\n'
+            '<div class="admonition remark"><p class="admonition-title">注 2.1</p><p>B</p></div>\n'
+            '<div class="admonition assumption"><p class="admonition-title">假设 A</p><p>C</p></div>\n'
+            '<div class="admonition collary"><p class="admonition-title">Collary 2.2</p><p>D</p></div>\n'
+        )
+        out, items = extract_statements(html)
+        self.assertEqual([i["kind"] for i in items], ["claim", "remark", "assumption", "corollary"])
+        self.assertEqual([i["anchor"] for i in items], ["clm-1", "rem-1", "asm-1", "cor-1"])
+        self.assertIn('id="clm-1"', out)
+        self.assertIn('id="cor-1"', out)
+
+    def test_anchor_tagged_equations_injects_unique_ids_and_preserves_existing(self):
+        html = (
+            '<div class="arithmatex">\\[\na^2 + b^2 = c^2\n\\tag{1.1}\n\\]</div>\n'
+            '<div id="eq-1.2" class="arithmatex">\\[\nx = 1 \\tag{1.2}\n\\]</div>\n'
+            '<div id="wrap-2"><div class="arithmatex">\\[\ny = 2 \\tag{2.1}\n\\]</div></div>\n'
+            '<div class="arithmatex">\\[\nz = 3 \\tag{2.2}\n\\]</div>\n'
+            '<div class="arithmatex">\\[\nw = 4 \\tag{2.2}\n\\]</div>\n'
+        )
+        out, anchored = anchor_tagged_equations(html)
+        self.assertIn('<div id="eq-1.1" class="arithmatex">', out)
+        self.assertEqual(out.count('id="eq-1.2"'), 1)
+        self.assertNotIn('id="eq-2.1"', out)
+        self.assertIn('<div id="eq-2.2" class="arithmatex">', out)
+        self.assertIn('<div id="eq-2.2-2" class="arithmatex">', out)
+        self.assertEqual(anchored["1.1"], "eq-1.1")
+        self.assertEqual(anchored["1.2"], "eq-1.2")
 
 
 class TruncationTests(unittest.TestCase):
@@ -99,6 +133,17 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(
             linked_sources("blog/analysis/fa/chapter-02.md", body),
             ["blog/analysis/fa/chapter-01.md", "blog/analysis/other/appendix.md"],
+        )
+
+    def test_multiline_and_four_backtick_fences(self):
+        body = (
+            "跨行链接 [下一篇](\n  chapter-03.md#sec\n) 与行内代码 `[示例](fake.md)`。\n"
+            "````markdown\n```md\n[四反引号里](ignored-4.md)\n```\n````\n"
+            "四反引号之后的 [有效链接](chapter-04.md)\n"
+        )
+        self.assertEqual(
+            linked_sources("blog/analysis/fa/chapter-02.md", body),
+            ["blog/analysis/fa/chapter-03.md", "blog/analysis/fa/chapter-04.md"],
         )
 
 

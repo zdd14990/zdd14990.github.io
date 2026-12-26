@@ -17,23 +17,24 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
 
-from .blog_statements import _GENERIC_PREFIX, plain_text, statement_name, trim_unmatched_parens
+from .blog_statements import (
+    EXPLICIT_NUM_RE,
+    KIND_LABELS,
+    KIND_LABELS_EN,
+    _GENERIC_PREFIX,
+    plain_text,
+    statement_name,
+    trim_unmatched_parens,
+)
 
-KINDS = {
-    "theorem": "定理", "proposition": "命题", "prop": "命题", "lemma": "引理",
-    "corollary": "推论", "definition": "定义", "example": "例", "problem": "习题",
-    "property": "性质",
-}
-KINDS_EN = {
-    "theorem": "Theorem", "proposition": "Proposition", "prop": "Proposition",
-    "lemma": "Lemma", "corollary": "Corollary", "definition": "Definition",
-    "example": "Example", "problem": "Problem", "property": "Property",
-}
-WORDS = ("定理", "命题", "引理", "推论", "定义", "例子", "例", "习题", "练习", "性质")
+KINDS = {**KIND_LABELS, "prop": KIND_LABELS["proposition"], "collary": KIND_LABELS["corollary"]}
+KINDS_EN = {**KIND_LABELS_EN, "prop": KIND_LABELS_EN["proposition"], "collary": KIND_LABELS_EN["corollary"]}
+WORDS = ("定理", "命题", "引理", "推论", "断言", "注", "假设", "定义", "例子", "例", "习题", "练习", "性质")
 WORDS_EN = (
     ("proposition", "Proposition"), ("lemma", "Lemma"), ("corollary", "Corollary"),
-    ("theorem", "Theorem"), ("definition", "Definition"), ("example", "Example"),
-    ("exercise", "Problem"), ("problem", "Problem"), ("property", "Property"),
+    ("assumption", "Assumption"), ("theorem", "Theorem"), ("definition", "Definition"),
+    ("example", "Example"), ("exercise", "Problem"), ("problem", "Problem"),
+    ("property", "Property"), ("remark", "Remark"), ("claim", "Claim"),
 )
 _CN = {"零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 _VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
@@ -43,16 +44,13 @@ _LEAD_PARAGRAPH = re.compile(r'^(\s*(?:<h2[^>]*>.*?</h2>\s*)?)<p>((?:(?!</p>).)*
 _FIRST_PARAGRAPH = re.compile(r'^(?P<ws>\s*)<p>(?P<body>(?:(?!</p>).)*)</p>', re.S)
 _INLINE_HEAD = re.compile(r'^\s*<(?:strong|b|em|code|a|img|span|br)\b', re.I)
 _CHAPTER = re.compile(r"^第([零〇一二三四五六七八九十\d]+)章[：:\s]\s*(.+)$")
-_EXPLICIT_NUM = re.compile(
-    r"^\s*(?:定理|命题|引理|推论|定义|习题|练习|例子|例题|例|性质"
-    r"|theorem|proposition|lemma|corollary|definition|exercise|problem|example|property)"
-    r"\s*(\d+(?:[.．]\d+)*)",
-    re.IGNORECASE,
-)
+_EXPLICIT_NUM = EXPLICIT_NUM_RE
 _FIG_ALT = re.compile(r"^\s*(?:图|Figure|Fig\.)\s*(\d+(?:\.\d+)*)\s*[：:.\-–—]\s*(.+)$", re.S | re.I)
 _TOKENS = re.compile(
     r'(?P<h2><h2(?P<h2attrs>[^>]*)>(?P<num>\d+)[.．、]\s*)'
     r'|(?P<plainh2><h2[^>]*>)'
+    r'|(?P<h3><h3[^>]*>(?P<subnum>\d+)[.．](?P<subrest>\d+)(?![.．]\d)\s*)'
+    r'|(?P<plainh3><h3[^>]*>)'
     r'|(?P<div><div(?: id="[^"]*")? class="admonition (?P<dclass>[\w\s-]+)">\s*<p class="admonition-title">)(?P<dtitle>.*?)</p>'
     r'|(?P<det><details class="(?P<sclass>[\w\s-]+)"(?: open(?:="open")?)?>\s*<summary>)(?P<stitle>.*?)</summary>'
     r'|<p>(?P<img><img [^>]*?alt="(?P<alt>[^"]+)"[^>]*>)</p>',
@@ -290,17 +288,33 @@ def apply_book_layout(content, page_title, lang="zh", preserve_numbers=False, pa
         content = _format_algo_boxes(_format_table_captions(content))
     content, opener = _lift_opener(content, page_title)
     numbered = bool(re.search(r"<h2[^>]*>\d+[.．、]", content))
-    section, count, figure = 0, 0, 0
+    seen_explicit_h2 = False
+    section, subsection, count, figure = 0, 0, 0, 0
     numbers = {}
 
     def replace(match):
-        nonlocal section, count, figure
+        nonlocal section, subsection, count, figure, seen_explicit_h2, numbered
         if match.group("h2"):
-            section, count = int(match.group("num")), 0
+            section, subsection, count = int(match.group("num")), 0, 0
+            seen_explicit_h2 = True
+            numbered = True
             return f'<h2{match.group("h2attrs")}><span class="book-secnum">§ {section:02d}</span>'
         if match.group("plainh2"):
-            if numbered:
-                section, count = section + 1, 0
+            if numbered and not seen_explicit_h2:
+                section, subsection, count = section + 1, 0, 0
+            else:
+                subsection = 0
+            return match.group(0)
+        if match.group("h3"):
+            sub = int(match.group("subnum"))
+            subsection = int(match.group("subrest"))
+            if seen_explicit_h2:
+                section = sub
+                numbered = True
+            count = 0
+            return match.group(0)
+        if match.group("plainh3"):
+            subsection = 0
             return match.group(0)
         if match.group("img"):
             if "/diagrams/" in match.group("img"):
@@ -325,9 +339,15 @@ def apply_book_layout(content, page_title, lang="zh", preserve_numbers=False, pa
         kind = next((name for name in classes.split() if name in KINDS), None)
         if kind is None:
             return match.group(0)
-        count += 1
         explicit = _EXPLICIT_NUM.match(plain_text(title)) if preserve_numbers else None
-        label = explicit.group(1).replace("．", ".") if explicit else (f"{section}.{count}" if numbered and section else str(count))
+        if explicit:
+            label = explicit.group(1).replace("．", ".")
+        else:
+            count += 1
+            if numbered and section:
+                label = f"{section}.{subsection}.{count}" if subsection else f"{section}.{count}"
+            else:
+                label = str(count)
         word, name = _statement_title(kind, title, lang=lang)
         anchor = _ID.search(head)
         if anchor:

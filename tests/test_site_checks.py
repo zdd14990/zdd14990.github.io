@@ -84,6 +84,73 @@ class SiteChecksTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'sharing images'):
                 check_site(root)
 
+    def test_forbidden_artifact_extensions_are_rejected(self):
+        for ext in ('.bak', '.aux', '.log', '.tmp', '.swp'):
+            with self.subTest(ext=ext), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.fixture(root)
+                (root / f'leftover{ext}').write_text('junk', encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, 'Forbidden temporary or build artifact'):
+                    check_site(root)
+
+    def test_404_in_sitemap_and_invalid_feed_are_rejected(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.fixture(root)
+            (root / 'sitemap.xml').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                '<url><loc>https://zdd14990.github.io/404.html</loc></url></urlset>',
+                encoding='utf-8',
+            )
+            (root / 'feed.xml').write_text('<rss><broken>', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, '404 page is present in the sitemap'):
+                check_site(root)
+            (root / 'sitemap.xml').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                '<url><loc>https://zdd14990.github.io/blog/one/</loc></url></urlset>',
+                encoding='utf-8',
+            )
+            with self.assertRaisesRegex(ValueError, 'feed.xml is not valid XML'):
+                check_site(root)
+            (root / 'feed.xml').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>z</title></channel></rss>',
+                encoding='utf-8',
+            )
+            self.assertEqual(check_site(root)['documents'], 1)
+
+    def test_duplicate_ids_and_broken_body_links_are_rejected(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            article = self.fixture(root)
+            original = article.read_text(encoding='utf-8')
+            # Valid external / mailto / javascript / #top links must pass.
+            article.write_text(
+                original + '<body><a href="https://elsewhere.test/x#y">ext</a>'
+                           '<a href="mailto:test@example.com">mail</a>'
+                           '<a href="javascript:void(0)">js</a>'
+                           '<a href="#top">top</a>'
+                           '<a href="#details">ok</a></body>',
+                encoding='utf-8',
+            )
+            self.assertEqual(check_site(root)['documents'], 1)
+
+            # Missing in-page anchor in body must fail.
+            article.write_text(original + '<body><a href="#does-not-exist">bad</a></body>', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'missing anchor #does-not-exist'):
+                check_site(root)
+
+            # Missing target page in body must fail.
+            article.write_text(original + '<body><a href="../missing-post/">bad</a></body>', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'missing target'):
+                check_site(root)
+
+            # Duplicate id must fail.
+            article.write_text(original + '<div id="details">dup</div>', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'duplicate id'):
+                check_site(root)
+
 
 if __name__ == '__main__':
     unittest.main()

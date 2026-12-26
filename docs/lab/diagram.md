@@ -7,6 +7,8 @@ hide:
   - toc
 ---
 
+<nav class="zdd-lab-crumb" aria-label="Breadcrumb"><a href="../">Lab</a><span class="zdd-lab-crumb-sep" aria-hidden="true">/</span><span aria-current="page">Commutative Diagram</span></nav>
+
 # Commutative Diagram
 
 Build visually. Export as TikZ-CD.

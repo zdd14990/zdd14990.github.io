@@ -7,9 +7,11 @@ hide:
   - toc
 ---
 
+<nav class="zdd-lab-crumb" aria-label="Breadcrumb"><a href="../">Lab</a><span class="zdd-lab-crumb-sep" aria-hidden="true">/</span><span aria-current="page">Function Plotter</span></nav>
+
 # Function Plotter
 
-Plot a real-valued function of (x). The parser supports arithmetic, powers, `pi`, `e`, and common functions such as `sin`, `cos`, `sqrt`, `abs`, `exp`, and `log`—without using `eval()`.
+Plot a real-valued function of $x$. The parser supports arithmetic, powers, `pi`, `e`, and common functions such as `sin`, `cos`, `sqrt`, `abs`, `exp`, and `log`—without using `eval()`.
 
 <div class="zdd-lab-tool" id="zdd-function-plotter">
   <form data-plot-form>

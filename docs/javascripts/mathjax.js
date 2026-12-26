@@ -1,7 +1,23 @@
 (function () {
   "use strict";
 
+  var MIN_DISPLAY_SCALE = 0.75;
   var fitQueued = false;
+  var resizeTimer = 0;
+  var styleInjected = false;
+
+  function ensureOverflowStyle() {
+    if (styleInjected || !document.head) return;
+    if (document.getElementById("zdd-mathjax-overflow-style")) {
+      styleInjected = true;
+      return;
+    }
+    var style = document.createElement("style");
+    style.id = "zdd-mathjax-overflow-style";
+    style.textContent = 'mjx-container[display="true"].is-math-overflow { overflow-x: auto; overflow-y: hidden; max-width: 100%; scrollbar-width: thin; }';
+    document.head.appendChild(style);
+    styleInjected = true;
+  }
 
   function availableWidth(mjx) {
     var el = mjx.parentElement;
@@ -38,10 +54,8 @@
       if (mjx.hasAttribute("data-zdd-scaled")) {
         mjx.removeAttribute("data-zdd-scaled");
         mjx.style.removeProperty("--zdd-math-fit");
-        mjx.style.transform = "";
-        mjx.style.transformOrigin = "";
-        mjx.style.marginBottom = "";
       }
+      mjx.classList.remove("is-math-overflow");
       visible.push(mjx);
     }
     if (!visible.length) return;
@@ -56,34 +70,33 @@
       var mathW = mathEl ? mathEl.getBoundingClientRect().width : 0;
       var naturalW = Math.max(rectW, node.scrollWidth || 0, mathW);
       if (naturalW > availW + 0.5) {
-        toScale.push({ mjx: node, mathEl: mathEl, availW: availW, naturalW: naturalW });
+        toScale.push({ mjx: node, availW: availW, naturalW: naturalW });
       }
     }
     if (!toScale.length) return;
 
+    ensureOverflowStyle();
+    var overflowCandidates = [];
     for (var k = 0; k < toScale.length; k += 1) {
       var item = toScale[k];
-      var fit = Math.min(1, Math.max(0.1, (item.availW - 1) / item.naturalW));
+      var fit = Math.min(1, Math.max(MIN_DISPLAY_SCALE, (item.availW - 1) / item.naturalW));
       item.mjx.style.setProperty("--zdd-math-fit", fit.toFixed(4));
       item.mjx.setAttribute("data-zdd-scaled", "1");
-    }
-
-    var clamped = [];
-    for (var m = 0; m < toScale.length; m += 1) {
-      var s = toScale[m];
-      var afterRect = s.mjx.getBoundingClientRect();
-      var afterMathW = s.mathEl ? s.mathEl.getBoundingClientRect().width : 0;
-      var afterW = Math.max(afterRect.width, afterMathW);
-      if (afterW > s.availW + 1.5 && afterRect.height > 0) {
-        clamped.push({ mjx: s.mjx, availW: s.availW, afterW: afterW, afterH: afterRect.height });
+      if (fit <= MIN_DISPLAY_SCALE + 1e-4) {
+        overflowCandidates.push(item);
       }
     }
-    for (var n = 0; n < clamped.length; n += 1) {
-      var c = clamped[n];
-      var rem = Math.min(1, Math.max(0.1, (c.availW - 1) / c.afterW));
-      c.mjx.style.transformOrigin = "left top";
-      c.mjx.style.transform = "scale(" + rem.toFixed(4) + ")";
-      c.mjx.style.marginBottom = "calc(1rem - " + (c.afterH * (1 - rem)).toFixed(1) + "px)";
+
+    for (var m = 0; m < overflowCandidates.length; m += 1) {
+      var candidate = overflowCandidates[m];
+      candidate.mjx.classList.add("is-math-overflow");
+      var afterW = Math.max(
+        candidate.mjx.getBoundingClientRect().width,
+        candidate.mjx.scrollWidth || 0
+      );
+      if (afterW <= candidate.availW + 1.5) {
+        candidate.mjx.classList.remove("is-math-overflow");
+      }
     }
   }
 
@@ -96,8 +109,14 @@
     });
   }
 
+  function scheduleDebouncedFit() {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(scheduleFit, 120);
+  }
+
   function zddMathReady() {
     fitDisplayMath();
+    if (window.zddEnhanceMathCopy) window.zddEnhanceMathCopy();
     if (document.body) document.body.classList.add("zdd-math-ready");
   }
 
@@ -144,10 +163,11 @@
   };
 
   window.zddFitDisplayMath = fitDisplayMath;
-  window.addEventListener("resize", scheduleFit, { passive: true });
+  window.zddMathMinScale = MIN_DISPLAY_SCALE;
+  window.addEventListener("resize", scheduleDebouncedFit, { passive: true });
   document.addEventListener("toggle", function (event) {
     var target = event.target;
-    if (target && target.open) fitDisplayMath(target);
+    if (target && target.open) scheduleFit();
   }, true);
 
   function observeLayout() {

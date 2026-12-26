@@ -12,18 +12,24 @@ from xml.etree import ElementTree
 VOID_TAGS = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
 GENERATED_LINKS = {'zdd-header-nav', 'zdd-blog-catalog', 'zdd-tag-cloud', 'zdd-article-taxonomy', 'zdd-course-navigation'}
 PRIVATE_FILES = {'private-search-index.json', 'import-manifest.jsonl', 'import-summary.json', 'extraction-cache.jsonl', 'review-queue.json'}
+FORBIDDEN_SUFFIXES = {'.bak', '.aux', '.log', '.tmp', '.swp'}
+SKIP_LINK_SCHEMES = ('mailto:', 'javascript:', 'tel:', 'data:')
 
 
 class PageInfo(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.ids = set()
+        self.duplicate_ids = []
         self.resources = []
         self.links = []
+        self.body_links = []
         self.metadata = {}
         self.canonical = ''
         self.structured = []
         self.stack = []
+        self.in_body = False
+        self.skip_depth = 0
         self.json_text = None
         self.feed(text)
 
@@ -31,7 +37,15 @@ class PageInfo(HTMLParser):
         attrs = dict(attrs)
         classes = set(attrs.get('class', '').split())
         if attrs.get('id'):
-            self.ids.add(attrs['id'])
+            elem_id = attrs['id']
+            if elem_id in self.ids:
+                self.duplicate_ids.append(elem_id)
+            else:
+                self.ids.add(elem_id)
+        if tag == 'body':
+            self.in_body = True
+        if tag in {'script', 'style', 'template'}:
+            self.skip_depth += 1
         if tag == 'meta':
             self.metadata[attrs.get('property') or attrs.get('name')] = attrs.get('content', '')
         if tag == 'link' and 'canonical' in attrs.get('rel', '').split():
@@ -40,14 +54,20 @@ class PageInfo(HTMLParser):
             self.resources.append(attrs['href'])
         if tag in {'script', 'img', 'embed', 'source'} and attrs.get('src'):
             self.resources.append(attrs['src'])
-        if tag == 'a' and attrs.get('href') and (classes & GENERATED_LINKS or any(item[1] & GENERATED_LINKS for item in self.stack)):
-            self.links.append(attrs['href'])
+        if tag == 'a' and attrs.get('href'):
+            href = attrs['href'].strip()
+            if href and (classes & GENERATED_LINKS or any(item[1] & GENERATED_LINKS for item in self.stack)):
+                self.links.append(href)
+            if href and self.in_body and self.skip_depth == 0:
+                self.body_links.append(href)
         if tag == 'script' and attrs.get('type') == 'application/ld+json':
             self.json_text = ''
         if tag not in VOID_TAGS:
             self.stack.append((tag, classes))
 
     def handle_endtag(self, tag):
+        if tag in {'script', 'style', 'template'} and self.skip_depth > 0:
+            self.skip_depth -= 1
         if tag == 'script' and self.json_text is not None:
             self.structured.append(json.loads(self.json_text))
             self.json_text = None
@@ -115,6 +135,7 @@ def check_site(site_dir, site_url='https://zdd14990.github.io/'):
 
     for path in root.rglob('*'):
         require(path.name not in PRIVATE_FILES, f'Private data was published: {path.relative_to(root)}')
+        require(path.suffix.lower() not in FORBIDDEN_SUFFIXES, f'Forbidden temporary or build artifact was published: {path.relative_to(root)}')
 
     index = json.loads((root / 'assets/zdd-public-search-index.json').read_text(encoding='utf-8'))
     catalog = json.loads((root / 'assets/zdd-content-catalog.json').read_text(encoding='utf-8'))
@@ -161,10 +182,21 @@ def check_site(site_dir, site_url='https://zdd14990.github.io/'):
     for path in root.rglob('*.html'):
         info = page(path)
         source = path.relative_to(root).as_posix()
+        require(not info.duplicate_ids, f'{source}: duplicate id(s): {", ".join(sorted(set(info.duplicate_ids)))}')
         for resource in info.resources:
             check_link(source, resource, anchors=False)
         for link in info.links:
             check_link(source, link)
+        if path.name != '404.html':
+            for link in info.body_links:
+                lowered = link.lower()
+                if not link or link in {'#', '#top'} or lowered.startswith(SKIP_LINK_SCHEMES):
+                    continue
+                if link.startswith('#'):
+                    anchor = unquote(link[1:])
+                    require(anchor in info.ids, f'{source}: missing anchor {link}')
+                    continue
+                check_link(source, link)
     os_page = root / 'os/index.html'
     if os_page.is_file():
         require('noindex' in page(os_page).metadata.get('robots', ''), 'Local library shell must be noindex')
@@ -172,6 +204,14 @@ def check_site(site_dir, site_url='https://zdd14990.github.io/'):
     if sitemap_path.is_file():
         locations = [node.text for node in ElementTree.parse(sitemap_path).iter() if node.tag.endswith('}loc')]
         require(urljoin(site_url, 'os/') not in locations, 'Local library shell is present in the sitemap')
+        for not_found in ('404.html', '404/'):
+            require(urljoin(site_url, not_found) not in locations, f'404 page is present in the sitemap: {not_found}')
+    feed_path = root / 'feed.xml'
+    if feed_path.is_file():
+        try:
+            ElementTree.parse(feed_path)
+        except ElementTree.ParseError as exc:
+            errors.append(f'feed.xml is not valid XML: {exc}')
     native_index = root / 'search/search_index.json'
     if native_index.is_file():
         native = json.loads(native_index.read_text(encoding='utf-8'))

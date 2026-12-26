@@ -13,6 +13,38 @@ FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 PASSAGE_CHAR_LIMIT = 900
 PASSAGE_OVERLAP = 120
 
+_FRONTMATTER_RE = re.compile(r"\A\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|\Z)")
+_WORD_COUNT_MATH_RE = re.compile(
+    r"(?<!\\)\$\$[\s\S]*?(?<!\\)\$\$"
+    r"|(?<![\\$])\$(?:\\.|[^$\\\n])+\$(?!\$)"
+    r"|\\\([\s\S]*?\\\)"
+    r"|\\\[[\s\S]*?\\\]"
+)
+_DESC_MATH_RE = re.compile(
+    r"\$\$[\s\S]*?\$\$"
+    r"|(?<![\\$])\$(?:\\.|[^$\\\n])+\$(?!\$)"
+    r"|\\\[[\s\S]*?\\\]"
+    r"|\\\([\s\S]*?\\\)"
+)
+
+
+def _strip_math_for_words(text):
+    text = _FRONTMATTER_RE.sub("", text)
+    text = re.sub(r"```[\s\S]*?```", " ", text)
+    text = re.sub(r"~~~[\s\S]*?~~~", " ", text)
+    text = re.sub(r"<!--[\s\S]*?-->", " ", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = _WORD_COUNT_MATH_RE.sub(" ", text)
+    return text
+
+
+def count_words(markdown):
+    """Count CJK characters and Latin/numeric words, excluding frontmatter, code and LaTeX math."""
+    text = _strip_math_for_words(markdown or "")
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
+    words = len(re.findall(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)?", text))
+    return cjk + words
+
 
 def plain_markdown(text):
     text = re.sub(r"```[\s\S]*?```", " ", text)
@@ -33,6 +65,38 @@ def plain_markdown(text):
     text = re.sub(r"^\s*(?:!!!|\?\?\?\+?).*$", "", text, flags=re.M)
     text = re.sub(r"^\s*(?:[-+*]|\d+[.)])\s+", "", text, flags=re.M)
     text = re.sub(r"[*`#|{}\[\]]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _description_plain_markdown(text):
+    """Like ``plain_markdown`` but keeps LaTeX formulas intact and uncorrupted."""
+    text = re.sub(r"```[\s\S]*?```", " ", text)
+    text = re.sub(r"~~~[\s\S]*?~~~", " ", text)
+    text = re.sub(r"!\[[^\]]*\]\([^)]+\)", " ", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    math_slots = []
+
+    def hold(token):
+        math_slots.append(token.group(0))
+        return f"\x00MATH{len(math_slots) - 1}\x00"
+
+    text = re.sub(
+        r"\$\$[\s\S]*?\$\$"
+        r"|(?<![\\$])\$(?:\\.|[^$\\\n])+\$(?!\$)"
+        r"|\\\[[\s\S]*?\\\]"
+        r"|\\\([\s\S]*?\\\)"
+        r'|<!--[\s\S]*?-->|</?[A-Za-z][A-Za-z0-9-]*'
+        r"""(?:\s+[A-Za-z_:][A-Za-z0-9_.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*/?>""",
+        lambda match: hold(match) if match.lastindex is None and match.group(0).startswith(("$", "\\(", "\\[")) else (match.group(0) if match.lastindex else " "),
+        text,
+    )
+    text = re.sub(r"^\s{0,3}(?:>\s*)+", " ", text, flags=re.M)
+    text = re.sub(r"^\s*#{1,6}\s*", "", text, flags=re.M)
+    text = re.sub(r"^\s*(?:!!!|\?\?\?\+?).*$", "", text, flags=re.M)
+    text = re.sub(r"^\s*(?:[-+*]|\d+[.)])\s+", "", text, flags=re.M)
+    text = re.sub(r"[*`#|{}\[\]]", " ", text)
+    for idx, raw_math in enumerate(math_slots):
+        text = text.replace(f"\x00MATH{idx}\x00", raw_math)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -301,6 +365,7 @@ def render_math_text(text, limit=180):
 
 def first_content_block(body):
     body = re.sub(r"```[\s\S]*?```", " ", body)
+    body = re.sub(r"~~~[\s\S]*?~~~", " ", body)
     body = re.sub(r"<!--[\s\S]*?-->", " ", body)
     blocks = [block.strip() for block in re.split(r"\n\s*\n", body) if block.strip()]
     for block in blocks:
@@ -319,10 +384,21 @@ def first_content_block(body):
     return ""
 
 
-def article_description(body, limit=160):
-    description = plain_markdown(first_content_block(body))
-    if len(description) <= limit:
-        return description
-    shortened = description[: limit - 1].rstrip(" ,.;:。，；：")
+def _truncate_safe_description(text, limit):
+    """Shorten description text without slicing through a LaTeX formula."""
+    if len(text) <= limit:
+        return text
+    spans = [(m.start(), m.end()) for m in _DESC_MATH_RE.finditer(text)]
+    cut = limit - 1
+    for start, end in spans:
+        if start < cut < end:
+            cut = start
+            break
+    shortened = text[:cut].rstrip(" ,.;:。，；：")
     return shortened + "…"
+
+
+def article_description(body, limit=160):
+    description = _description_plain_markdown(first_content_block(body))
+    return _truncate_safe_description(description, limit)
 

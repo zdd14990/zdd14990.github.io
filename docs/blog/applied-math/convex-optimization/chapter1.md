@@ -10,7 +10,7 @@ categories:
 ---
 # 凸分析
 
-### 一些符号约定
+## 一些符号约定
 
 * 我们只考虑 $\mathbb{R}^n$ 空间上的优化问题。
 * 所有的向量约定为列向量。
@@ -18,9 +18,9 @@ categories:
 * $x'y$ 为 $\sum_{i=1}^{n}$ 表示 $x$ 和 $y$ 的内积。
 * $||x||_2 = (x'x)^{1/2}$ 为 $x$ 的欧几里得范数。
 
-### 凸集与凸函数
+## 凸集与凸函数
 
-#### 凸集
+### 凸集
 
 设 $C \subseteq \mathbb{R}^n$，如果对于任意 $x,y \in C$ 和 $\alpha \in [0,1]$，都有
 $$\alpha x + (1-\alpha)y \in C,$$
@@ -32,7 +32,7 @@ $$\alpha x + (1-\alpha)y \in C,$$
 
 * **Cones**：满足对任意的 $x\in C,\lambda>0$ 均有 $\lambda x \in C$ 的集合。
 
-#### 凸函数
+### 凸函数
 
 设 $C \subseteq \mathbb{R}^n$ 是凸集，$f: C \to \mathbb{R}$，如果对于任意 $x,y \in C$ 和 $\alpha \in [0,1]$，都有
 $$f(\alpha x + (1-\alpha)y) \le \alpha f(x) + (1-\alpha)f(y),$$
@@ -42,26 +42,26 @@ $$f(\alpha x + (1-\alpha)y) \le \alpha f(x) + (1-\alpha)f(y),$$
 **性质：**
 若 $f$ 是凸函数，则 $\left\{ x\in C\Big| f(x)\le \gamma\right\}$ 与 $\left\{ x\in C\Big| f(x)< \gamma\right\}$ 均为凸集。
 
-#### Epigraph
+### Epigraph
 
 $f:X\rightarrow [-\infty,+\infty]$ 的 **epigraph** 定义为
 $$\text{epi} (f) = \left\{(x,w) \Big| x\in X,w\in \mathbb{R},w\ge f(x)\right\}.$$
 
-#### Effective domain
+### Effective domain
 
 $f$ 的 **effective domain** 定义为
 $$\text{dom} (f) = \left\{x\in X \Big| f(x)<+\infty\right\}.$$
 
-#### 凸的
+### 凸的
 
 我们称 $f$ 是 **凸的**，若 $\text{epi}(f)$ 是凸集。
 注意到，若 $f(x)\in \mathbb{R}$，则该定义与之前的定义等价。
 
-#### 闭的
+### 闭的
 
 我们称 $f$ 是**闭的**，若 $\text{epi}(f)$ 是闭集。
 
-#### 下半连续
+### 下半连续
 
 我们称 $f$ 在 $x\in X$ 处是**下半连续的(lower semicontinuous)**，若对于任意 $\{x_k\}\subseteq X$ 满足 $x_k\to x$ 时，有
 $$\liminf_{k\to\infty} f(x^k) \ge f(x).$$
@@ -91,7 +91,7 @@ $(3)\Longrightarrow(1)$：设 $\{x_k\}\subseteq V_\gamma$ 且 $x_k\to x$，则 $
 $$w = \lim_{k\to\infty} w_k \ge \liminf_{k\to\infty} f(x_k) \ge f(x),$$
 因此，$(x,w)\in \text{epi}(f)$。若 $x\notin \text{dom}(f)$，则 $f(x)=+\infty$，显然 $(x,w)\in \text{epi}(f)$。
 
-#### Proper
+### Proper
 
 我们称 $f$ 是 **proper** 若 $\text{dom}(f)\neq \emptyset$ 且 $f(x)>-\infty$ 对任意 $x\in X$ 成立。我们称 $f$ 是 **improper** 若 $f$ 不是 proper。
 
@@ -103,7 +103,7 @@ $$w = \lim_{k\to\infty} w_k \ge \liminf_{k\to\infty} f(x_k) \ge f(x),$$
 **证明：**
 证明留给读者。
 
-### 可微凸函数
+## 可微凸函数
 
 **性质：**
 设 $C\subset \mathbb{R}^n$ 是凸集，$f:\mathbb{R}^n\rightarrow \mathbb{R}$ 是可微函数，则 $f$ 是 $C$ 上的凸函数当且仅当
@@ -138,7 +138,7 @@ $$0 \le -\frac{f(z)-f(x)}{(1-\alpha)^2} + \frac{1}{1-\alpha} \nabla f(y)'(y-x).$
 令 $\alpha\to 0$，则 $y\to z$，从而
 $$f(z) \ge f(x) + (z-x)'\nabla f(z).$$
 
-#### Optimality Condition
+### Optimality Condition
 
 设 $C$ 是 $\mathbb{R}^n$ 中的非空凸集，$f:\mathbb{R}^n\rightarrow \mathbb{R}$ 是凸函数且在 $C$ 上可微，则 $x^*\in C$ 是 $\min_{x\in C} f(x)$ 的解当且仅当
 $$(x-x^*)'\nabla f(x^*) \ge 0, \forall x\in C.$$
@@ -162,7 +162,7 @@ $$f(x) - f(x^*) \ge 0.$$
 因此，
 $$f(\alpha x + (1-\alpha)x^*) \le \alpha f(x) + (1-\alpha)f(x^*) \le \alpha f(x^*) + (1-\alpha)f(x^*) = f(x^*).$$
 
-#### Projection Theorem
+### Projection Theorem
 
 设 $C$ 是 $\mathbb{R}^n$ 中的非空闭凸集。
 * 对于任意 $z\in \mathbb{R}^n$，存在唯一的 $x^*\in C$ 使得 $f(x)=||x-z||^2$ 在 $C$ 上取得最小值，$x^*$称为 $z$ 在 $C$ 上的**投影(projection)**。
@@ -217,11 +217,11 @@ $$f(0)\le \frac{\|x_k\|_\infty }{\|x_k\|_\infty +1}f(z_k)+\frac{1}{\|x_k\|_\inft
 
 不仅如此，我们还可以将连续性延拓到 $\text{ri} (\text{dom}(f))$ 上。
 
-#### 闭包
+### 闭包
 
 函数 $f:X\rightarrow [-\infty,+\infty]$ 的**闭包**为函数 $\text{cl} f:\mathbb{R}^n\rightarrow [-\infty,+\infty]$ 定义为 $$\text{epi}(\text{cl} f)=\text{cl}(\text{epi}(f)). $$
 
-#### 凸包
+### 凸包
 
 $f$ 的 **凸包** 为函数 $\check{\text{cl}}f$ 定义为 $$\text{epi}(\check{\text{cl}} f)=\text{cl}(\text{conv}(\text{epi}(f))). $$
 
@@ -237,11 +237,11 @@ $$(\text{cl}f)(x)=f(x), \forall x\in \text{ri}(\text{dom}(f)). $$
 且若 $x\in \text{ri}(\text{dom}(f))$，$y\in \text{dom}(\text{cl}f)$，则
 $$(\text{cl}f)(y)=\lim_{\alpha\rightarrow 0^+} f(y+\alpha(x-y)). $$
 
-#### 回收方向
+### 回收方向
 
 给定非空凸集 $C$，向量 $d$ 称为 **回收方向(a direction of recession)**，若从任意点 $x\in C$ 沿 $d$ 方向出发的射线都包含在 $C$ 中，即 $$x+\alpha d\in C, \forall x\in C, \forall \alpha\ge 0.$$
 
-#### 回收锥
+### 回收锥
 
 $C$ 的**回收锥(recession cone)** 定义为所有回收方向构成的集合，记为 $R_C$。
 
@@ -263,7 +263,7 @@ $(b)$的证明：
 我们有 $$\frac{d_k}{\|d_k\|}=\frac{z_k-\bar{x}}{\|z_k-\bar{x}\|}\frac{d}{\|d\|}+\frac{x-\bar{x}}{\|z_k-\bar{x}\|},\frac{z_k-\bar{x}}{\|z_k-\bar{x}\|}\rightarrow 1,\frac{x-\bar{x}}{\|z_k-\bar{x}\|}\rightarrow 0$$
 故 $d_k\rightarrow d$ 且 $\bar{x}+d_k\rightarrow \bar{x}+d$。由于 $C$ 是闭凸集，故 $\bar{x}+d\in C$。
 
-#### 线性空间
+### 线性空间
 
 凸集 $C$ 的**线性空间(lineality space)** 定义为 $C$ 的回收锥与其负回收锥的交集，记为 $$L_C=R_C\cap (-R_C). $$
 
@@ -283,14 +283,14 @@ $(a)$：显然。
 
 $(b)$：由$(a)$即得。
 
-#### 函数的回收锥
+### 函数的回收锥
 
 对闭且 proper 的凸函数 $f:\mathbb{R}^n\rightarrow (-\infty,+\infty]$，$V_\gamma$ 的回收锥称为称为 $f$ 的**回收锥(recession cone)**，记为 $R_f$。同上定义 $d\in R_f$ 为 $f$ 的**回收方向**，$L_f=R_f\cap (-R_f)$ 为 $f$ 的**线性空间**，$d\in L_f$ 称为 $f$ 的**不变空间**。
 
 **例子：**
 对半正定矩阵 $Q$，函数 $f(x)=x'Qx+a'x+b$，我们有 $$R_f=\left\{ d\Big|Qd=0,a'd\le 0\right\},L_f=\left\{d\Big| Qd=0,a'd=0\right\}. $$
 
-#### 回收函数
+### 回收函数
 
 定义 $f$ 的**回收函数(recession function)** 为 $r_f:\mathbb{R}^n\rightarrow (-\infty,+\infty]$，其满足 $$\text{epi}(r_f)=R_{\text{epi}(f)}. $$
 
@@ -306,7 +306,7 @@ $$r_f(d)=\sup_\alpha \frac{f(x+\alpha d)-f(x)}{\alpha}=\lim_{\alpha\rightarrow +
 
 考虑在集合 $X\subset \mathbb{R}^n$ 上极小化 $f:\mathbb{R}^n \rightarrow \mathbb{R}$ 的问题。
 
-#### 定义
+### 定义
 
 * 称 $x$ 是**可行的(feasible)** 若 $x\in X\cap \text{dom}(f)$ 。
 * 称 $x^*$ 是 $f$ 在 $X$ 上的(全局) **最小值点(minimum)**，若 $x^*$ 可行且 $f(x^*)=\inf_{x\in X} f(x)$。
@@ -321,7 +321,7 @@ $$r_f(d)=\sup_\alpha \frac{f(x+\alpha d)-f(x)}{\alpha}=\lim_{\alpha\rightarrow +
 
 注意到 $f$ 最小值点的集合是 $f$ 的水平集的交集。若某个水平集是紧的，则所有水平集都是紧的，且最小值点存在。
 
-#### (An Extension of the) Weierstrass's Theorem
+### (An Extension of the) Weierstrass's Theorem
 
 $f$ 最小值点的集合是非空且紧的，若 $X$ 是闭的，$f$ 在 $X$ 上下半连续，且下述条件有一者成立：
 * $X$ 有界；
@@ -387,18 +387,18 @@ $$P(\text{epi}(F))\subset \text{epi}(f)\subset \text{cl}(P(\text{epi}(F))),$$其
 
 ## 渐进序列
 
-#### 渐近序列
+### 渐近序列
 
 给定闭凸集序列 $\left\{C_k\right\}$，$\left\{x_k\right\}$ 称为 **渐近序列(asymptotic sequence)**，若 $$0\neq x_k\in C_k,\|x_k\|\rightarrow +\infty,\lim_{k\rightarrow \infty}\frac{x_k}{\|x_k\|}=\frac{d}{\|d\|} $$其中 $d$ 是 $C_k$ 共有的非零回收方向。
 
 **性质：**
 任意无界序列 $\left\{x_k\right\}$ 中存在一个渐近子序列。
 
-#### 可收缩
+### 可收缩
 
 $\left\{x_k\right\}$ 称为 **可收缩的(retractive)**，若存在某个非零回收方向 $d$ ，存在某个 $\bar{k}>0$ 使得 $$x_k-d\in C_k,\forall k\ge \bar{k}. $$
 
-#### 可收缩集
+### 可收缩集
 
 一个闭凸集序列 $\left\{C_k\right\}$ 称为 **可收缩的(retractive)**，若其任意渐近序列都是可收缩的。
 

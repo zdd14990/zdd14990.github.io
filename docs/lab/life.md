@@ -7,6 +7,8 @@ hide:
   - toc
 ---
 
+<nav class="zdd-lab-crumb" aria-label="Breadcrumb"><a href="../">Lab</a><span class="zdd-lab-crumb-sep" aria-hidden="true">/</span><span aria-current="page">Game of Life</span></nav>
+
 # Game of Life
 
 Conway's cellular automaton needs only two rules: neighbors determine survival, and three neighbors create new life. Click a cell—or focus the grid and use arrow keys plus <kbd>Space</kbd>—to edit the board.

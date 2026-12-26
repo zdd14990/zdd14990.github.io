@@ -7,6 +7,8 @@ hide:
   - toc
 ---
 
+<nav class="zdd-lab-crumb" aria-label="Breadcrumb"><a href="../">Lab</a><span class="zdd-lab-crumb-sep" aria-hidden="true">/</span><span aria-current="page">LaTeX Playground</span></nav>
+
 # LaTeX Playground
 
 Write a formula and see the display-math result immediately. This reuses the same MathJax setup as the rest of the notebook.

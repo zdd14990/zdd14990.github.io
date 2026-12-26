@@ -1,18 +1,63 @@
-/* Personal Knowledge Playground additions.
-   Keep these rules isolated from the site's older theme overrides. */
+/* Personal Knowledge Playground — Editorial Paper-Ink-Vermilion Unification */
 
 :root {
-  --zdd-playground-line: var(--zdd-surface-border, rgba(94, 159, 199, 0.42));
-  --zdd-playground-ink: var(--zdd-surface-ink, #183746);
-  --zdd-playground-muted: var(--zdd-surface-muted, #4a6a78);
-  --zdd-playground-panel: var(--zdd-surface, rgba(247, 252, 255, 0.96));
-  --zdd-playground-accent: #2e7491;
-  --zdd-playground-error: #b34545;
+  --zdd-playground-line: var(--ed-rule, rgba(28, 27, 25, 0.16));
+  --zdd-playground-line-strong: var(--ed-rule-strong, #1c1b19);
+  --zdd-playground-ink: var(--ed-ink, #1c1b19);
+  --zdd-playground-muted: var(--ed-muted, #6b665e);
+  --zdd-playground-panel: var(--ed-paper, #f4f1ea);
+  --zdd-playground-panel-deep: var(--ed-paper-deep, #ebe6db);
+  --zdd-playground-accent: var(--ed-accent, #a8361f);
+  --zdd-playground-error: var(--ed-accent, #a8361f);
 }
 
 body[data-md-color-scheme="slate"] {
-  --zdd-playground-accent: #77bdd8;
-  --zdd-playground-error: #f09999;
+  --zdd-playground-line: var(--ed-rule, rgba(233, 228, 216, 0.14));
+  --zdd-playground-line-strong: var(--ed-rule-strong, #e9e4d8);
+  --zdd-playground-ink: var(--ed-ink, #e9e4d8);
+  --zdd-playground-muted: var(--ed-muted, #a9a295);
+  --zdd-playground-panel: var(--ed-paper, #151412);
+  --zdd-playground-panel-deep: var(--ed-paper-deep, #1d1c19);
+  --zdd-playground-accent: var(--ed-accent, #e0805f);
+  --zdd-playground-error: var(--ed-accent, #e0805f);
+}
+
+/* Shared minimal editorial eyebrow breadcrumb for Lab tools */
+.zdd-lab-crumb,
+.md-typeset .zdd-lab-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.65rem;
+  font-family: var(--ed-mono);
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ed-muted);
+  line-height: 1.2;
+}
+
+.md-typeset .zdd-lab-crumb a {
+  color: var(--ed-muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.md-typeset .zdd-lab-crumb a:hover {
+  color: var(--ed-accent);
+  border-bottom-color: var(--ed-accent);
+}
+
+.zdd-lab-crumb .zdd-lab-crumb-sep {
+  color: var(--ed-accent);
+  opacity: 0.85;
+}
+
+.zdd-lab-crumb [aria-current="page"] {
+  color: var(--ed-ink);
 }
 
 body.lab-layout .md-content {
@@ -274,12 +319,34 @@ body.lab-layout .md-content__inner {
   cursor: crosshair;
 }
 
-/* Commutative Diagram Lab */
+/* Commutative Diagram Lab — Editorial Paper-Ink-Vermilion Unification */
+html body.lab-layout:has(.zdd-diagram) .md-content__inner {
+  max-width: 60rem !important;
+  margin-inline: auto !important;
+  padding-top: 1.35rem !important;
+}
+
+.md-typeset #commutative-diagram {
+  margin: 0 0 0.42rem;
+  color: var(--ed-ink);
+  font-family: var(--ed-serif);
+  font-size: 2.15rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.md-typeset #commutative-diagram + p {
+  margin: 0 0 1.25rem;
+  color: var(--ed-muted);
+  font-size: 0.86rem;
+}
+
 .zdd-diagram {
   --zdd-diagram-cell-height: 5.2rem;
-  margin: 1.6rem 0;
+  margin: 0 0 2rem;
   color: var(--zdd-playground-ink);
-  border-block: 1px solid var(--zdd-playground-line);
+  border-top: 1px solid var(--zdd-playground-line-strong);
+  border-bottom: 1px solid var(--zdd-playground-line);
 }
 
 .zdd-diagram-toolbar,
@@ -293,39 +360,50 @@ body.lab-layout .md-content__inner {
 
 .zdd-diagram-toolbar {
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.8rem 0;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--zdd-playground-panel-deep);
   border-bottom: 1px solid var(--zdd-playground-line);
+}
+
+.zdd-diagram-history-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding-right: 0.55rem;
+  margin-right: 0.12rem;
+  border-right: 1px solid var(--zdd-playground-line);
 }
 
 .zdd-diagram-toolbar-actions,
 .zdd-diagram-code-actions {
-  gap: 0.42rem;
+  gap: 0.4rem;
 }
 
 .zdd-diagram-example-picker {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   color: var(--zdd-playground-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
+  font-family: var(--ed-mono);
+  font-size: 0.63rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .zdd-diagram-example-picker select,
 .zdd-diagram-inspector input,
 .zdd-diagram-inspector select {
-  min-height: 2.15rem;
+  min-height: 2.1rem;
   box-sizing: border-box;
-  padding: 0.32rem 0.5rem;
+  padding: 0.3rem 0.6rem;
   color: var(--zdd-playground-ink);
   background: var(--zdd-playground-panel);
   border: 1px solid var(--zdd-playground-line);
-  border-radius: 0.25rem;
-  font: inherit;
-  font-size: 0.76rem;
+  border-radius: 2px;
+  font-family: var(--ed-mono);
+  font-size: 0.71rem;
 }
 
 .zdd-diagram-example-picker select:focus-visible,
@@ -333,23 +411,80 @@ body.lab-layout .md-content__inner {
 .zdd-diagram-inspector select:focus-visible,
 .zdd-diagram-node:focus-visible,
 .zdd-diagram-node-input:focus-visible {
-  outline: 0.14rem solid var(--zdd-playground-accent);
-  outline-offset: 0.12rem;
+  border-color: var(--zdd-playground-accent);
+  outline: 1px solid var(--zdd-playground-accent);
+  outline-offset: 1px;
+}
+
+.zdd-diagram-toolbar-actions .zdd-lab-button,
+.zdd-diagram-history-actions .zdd-lab-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  min-height: 2.1rem;
+  padding: 0.32rem 0.68rem;
+  color: var(--zdd-playground-ink);
+  background: var(--zdd-playground-panel);
+  border: 1px solid var(--zdd-playground-line);
+  border-radius: 2px !important;
+  font-family: var(--ed-mono);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.zdd-diagram-history-actions .zdd-lab-button {
+  padding: 0.32rem 0.58rem;
+}
+
+.zdd-diagram-history-actions .zdd-lab-button[data-diagram-redo] {
+  color: var(--zdd-playground-muted);
+}
+
+.zdd-diagram-history-actions .zdd-lab-button svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.zdd-diagram-toolbar-actions .zdd-lab-button:hover:not(:disabled),
+.zdd-diagram-history-actions .zdd-lab-button:hover:not(:disabled) {
+  color: var(--zdd-playground-accent);
+  border-color: var(--zdd-playground-accent);
+  background: color-mix(in srgb, var(--zdd-playground-accent) 7%, var(--zdd-playground-panel));
+}
+
+.zdd-diagram-toolbar-actions .zdd-lab-button:disabled,
+.zdd-diagram-history-actions .zdd-lab-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  background: var(--zdd-playground-panel);
+  border-color: var(--zdd-playground-line);
+  color: var(--zdd-playground-muted);
 }
 
 .zdd-diagram-workbench {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12rem, 14rem);
-  min-height: 31rem;
+  grid-template-columns: minmax(0, 1fr) minmax(14.5rem, 16rem);
+  min-height: 33rem;
 }
 
 .zdd-diagram-canvas-panel,
 .zdd-diagram-inspector,
 .zdd-diagram-code-panel {
-  padding: 0.85rem;
+  padding: 1rem 1.05rem;
 }
 
 .zdd-diagram-inspector {
+  background: var(--zdd-playground-panel-deep);
   border-left: 1px solid var(--zdd-playground-line);
 }
 
@@ -363,9 +498,11 @@ body.lab-layout .md-content__inner {
 .md-typeset .zdd-diagram-section-heading h2,
 .md-typeset .zdd-diagram-edge-list-wrap h3 {
   margin: 0;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.055em;
+  color: var(--zdd-playground-ink);
+  font-family: var(--ed-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -374,7 +511,9 @@ body.lab-layout .md-content__inner {
 .zdd-diagram-import-note,
 .zdd-diagram-empty {
   color: var(--zdd-playground-muted);
-  font-size: 0.7rem;
+  font-family: var(--ed-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
 }
 
 .zdd-diagram-stage {
@@ -382,13 +521,13 @@ body.lab-layout .md-content__inner {
   width: 100%;
   max-height: 36rem;
   overflow: auto;
-  background-color: color-mix(in srgb, var(--zdd-playground-panel) 82%, transparent);
+  background-color: var(--zdd-playground-panel-deep);
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--zdd-playground-line) 38%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--zdd-playground-line) 38%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--ed-ink) 6.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ed-ink) 6.5%, transparent) 1px, transparent 1px);
   background-size: 1.3rem 1.3rem;
   border: 1px solid var(--zdd-playground-line);
-  border-radius: 0.25rem;
+  border-radius: 2px !important;
 }
 
 .zdd-diagram-surface {
@@ -407,6 +546,7 @@ body.lab-layout .md-content__inner {
   display: grid;
   place-items: center;
   min-width: 0;
+  overflow: visible;
 }
 
 .zdd-diagram-cell-add {
@@ -416,7 +556,7 @@ body.lab-layout .md-content__inner {
   color: transparent;
   background: transparent;
   border: 0;
-  border-radius: 0.2rem;
+  border-radius: 2px;
   cursor: crosshair;
 }
 
@@ -433,20 +573,120 @@ body.lab-layout .md-content__inner {
   z-index: 4;
   display: grid;
   place-items: center;
-  min-width: 2.5rem;
+  min-width: 2.55rem;
   max-width: calc(100% - 1.15rem);
-  min-height: 2.1rem;
-  padding: 0.3rem 0.5rem;
+  min-height: 2.15rem;
+  padding: 0.34rem 0.62rem;
   color: var(--zdd-playground-ink);
   background: var(--zdd-playground-panel);
-  border: 1px solid transparent;
-  border-radius: 0.2rem;
+  border: 1px solid color-mix(in srgb, var(--ed-ink) 24%, transparent);
+  border-radius: 2px !important;
   font: inherit;
   cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .zdd-diagram-node:hover {
-  border-color: var(--zdd-playground-line);
+  border-color: var(--zdd-playground-ink);
+  background: var(--zdd-playground-panel);
+}
+
+.zdd-diagram-node[aria-pressed="true"] {
+  border-color: var(--zdd-playground-accent);
+  background: var(--zdd-playground-panel);
+  box-shadow: 0 0 0 1px var(--zdd-playground-accent), 0 2px 10px color-mix(in srgb, var(--ed-ink) 8%, transparent);
+}
+
+.zdd-diagram-node[data-connecting="true"] {
+  border-color: var(--zdd-playground-accent);
+  background: color-mix(in srgb, var(--zdd-playground-accent) 9%, var(--zdd-playground-panel));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--zdd-playground-accent) 26%, transparent);
+}
+
+/* Four-direction editorial ink-framed vermilion connection handles */
+.zdd-diagram-handle {
+  position: absolute;
+  z-index: 7;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ed-ink, #1c1b19);
+  background: var(--ed-paper, #f4f1ea);
+  border: 1.25px solid var(--ed-ink, #1c1b19);
+  border-radius: 50% !important;
+  font-family: var(--ed-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--zdd-playground-panel-deep), 0 1px 3px rgba(28, 27, 25, 0.16);
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.zdd-diagram-handle[data-direction="u"] {
+  top: 0.12rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.zdd-diagram-handle[data-direction="r"] {
+  right: 0.22rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.zdd-diagram-handle[data-direction="d"] {
+  bottom: 0.12rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.zdd-diagram-handle[data-direction="l"] {
+  left: 0.22rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.zdd-diagram-handle:hover,
+.zdd-diagram-handle:focus-visible {
+  color: var(--ed-paper, #f4f1ea);
+  background: var(--ed-accent, #a8361f);
+  border-color: var(--ed-ink, #1c1b19);
+  box-shadow: 0 0 0 2px var(--ed-paper, #f4f1ea), 0 0 0 3.2px var(--ed-accent, #a8361f);
+  outline: none !important;
+}
+
+.zdd-diagram-handle[data-direction="u"]:hover,
+.zdd-diagram-handle[data-direction="u"]:focus-visible {
+  transform: translateX(-50%) scale(1.22);
+}
+
+.zdd-diagram-handle[data-direction="r"]:hover,
+.zdd-diagram-handle[data-direction="r"]:focus-visible {
+  transform: translateY(-50%) scale(1.22);
+}
+
+.zdd-diagram-handle[data-direction="d"]:hover,
+.zdd-diagram-handle[data-direction="d"]:focus-visible {
+  transform: translateX(-50%) scale(1.22);
+}
+
+.zdd-diagram-handle[data-direction="l"]:hover,
+.zdd-diagram-handle[data-direction="l"]:focus-visible {
+  transform: translateY(-50%) scale(1.22);
+}
+
+.zdd-diagram-cell:has(.zdd-diagram-node[data-connecting="true"]) .zdd-diagram-handle {
+  background: var(--ed-accent, #a8361f);
+  color: var(--ed-paper, #f4f1ea);
+  border-color: var(--ed-ink, #1c1b19);
 }
 
 .zdd-diagram-node .arithmatex,
@@ -470,9 +710,13 @@ body.lab-layout .md-content__inner {
 .zdd-diagram-edge {
   color: var(--zdd-playground-ink);
   fill: none;
-  stroke: currentColor;
+  stroke: var(--zdd-playground-ink);
   stroke-width: 1.45;
   vector-effect: non-scaling-stroke;
+}
+
+.zdd-diagram-edge-group[data-selected="true"] .zdd-diagram-edge {
+  stroke: var(--zdd-playground-accent);
 }
 
 .zdd-diagram-edge-hit {
@@ -490,15 +734,40 @@ body.lab-layout .md-content__inner {
 
 .zdd-diagram-edge-label {
   fill: var(--zdd-playground-ink);
-  stroke: var(--zdd-playground-panel);
-  stroke-width: 3px;
+  stroke: var(--zdd-playground-panel-deep);
+  stroke-width: 4px;
   paint-order: stroke fill;
-  font: 0.72rem var(--md-code-font-family, monospace);
+  font-family: var(--ed-serif);
+  font-style: italic;
+  font-size: 0.8rem;
   pointer-events: none;
 }
 
 .zdd-diagram-hint {
-  margin: 0.55rem 0 0;
+  margin: 0.6rem 0 0;
+}
+
+.zdd-diagram-inspector-actions .zdd-lab-button {
+  min-height: 2.05rem;
+  border-radius: 2px !important;
+  border: 1px solid var(--zdd-playground-line);
+  background: var(--zdd-playground-panel);
+  color: var(--zdd-playground-ink);
+  font-family: var(--ed-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.zdd-diagram-inspector-actions .zdd-lab-button[data-inspector-connect] {
+  border-color: var(--zdd-playground-accent);
+  color: var(--zdd-playground-accent);
+}
+
+.zdd-diagram-inspector-actions .zdd-lab-button:hover {
+  background: var(--zdd-playground-accent);
+  border-color: var(--zdd-playground-accent);
+  color: var(--ed-paper, #f4f1ea);
 }
 
 .zdd-diagram-edge-list-wrap {
@@ -518,13 +787,13 @@ body.lab-layout .md-content__inner {
 
 .zdd-diagram-edge-list button {
   width: 100%;
-  padding: 0.36rem 0.45rem;
+  padding: 0.36rem 0.5rem;
   overflow: hidden;
   color: var(--zdd-playground-muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 0.2rem;
-  font: 0.68rem/1.35 var(--md-code-font-family, monospace);
+  border-radius: 2px;
+  font: 0.67rem/1.35 var(--ed-mono, monospace);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -535,12 +804,14 @@ body.lab-layout .md-content__inner {
 .zdd-diagram-edge-list button:focus-visible,
 .zdd-diagram-edge-list button[aria-pressed="true"] {
   color: var(--zdd-playground-ink);
+  background: var(--zdd-playground-panel);
   border-color: var(--zdd-playground-line);
   outline: none;
 }
 
 .zdd-diagram-code-panel {
   border-top: 1px solid var(--zdd-playground-line);
+  background: var(--zdd-playground-panel);
 }
 
 .zdd-diagram-code {
@@ -549,11 +820,29 @@ body.lab-layout .md-content__inner {
   overflow: auto;
   padding: 0.85rem;
   color: var(--zdd-playground-ink);
-  background: color-mix(in srgb, var(--zdd-playground-panel) 82%, transparent);
+  background: var(--zdd-playground-panel-deep);
   border: 1px solid var(--zdd-playground-line);
-  border-radius: 0.25rem;
-  font-size: 0.74rem;
+  border-radius: 2px !important;
+  font-family: var(--ed-mono);
+  font-size: 0.72rem;
   white-space: pre;
+}
+
+.zdd-diagram-code-actions .zdd-lab-button {
+  border-radius: 2px !important;
+  border: 1px solid var(--zdd-playground-line);
+  background: var(--zdd-playground-panel);
+  color: var(--zdd-playground-ink);
+  font-family: var(--ed-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.zdd-diagram-code-actions .zdd-lab-button:hover {
+  color: var(--zdd-playground-accent);
+  border-color: var(--zdd-playground-accent);
+  background: var(--zdd-playground-panel);
 }
 
 .zdd-diagram-import {

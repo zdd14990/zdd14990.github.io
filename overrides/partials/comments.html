@@ -2,44 +2,75 @@
 {% if zdd_is_article and zdd_giscus and page.meta.comments is not false %}
 <section class="zdd-comments" aria-labelledby="zdd-comments-title">
   <h2 id="zdd-comments-title" class="zdd-comments-title">评论</h2>
-  <div class="zdd-comments-frame" data-zdd-giscus></div>
+  <div class="zdd-comments-frame" data-zdd-giscus>
+    <noscript>
+      <p class="zdd-comments-note">评论由 GitHub Discussions（giscus）提供，需要启用 JavaScript 才能加载与参与讨论。</p>
+    </noscript>
+  </div>
+  <p class="zdd-comments-note">评论由 GitHub Discussions（giscus）提供。</p>
 </section>
 <script>
   (function () {
     var holder = document.querySelector("[data-zdd-giscus]");
     if (!holder) return;
-    function theme() {
+    var config = {{ zdd_giscus | tojson }};
+    var loaded = false;
+
+    function currentTheme() {
       return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark_dimmed" : "light";
     }
-    var config = {{ zdd_giscus | tojson }};
-    var script = document.createElement("script");
-    script.src = "https://giscus.app/client.js";
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    var attrs = {
-      "data-repo": config.repo,
-      "data-repo-id": config.repo_id,
-      "data-category": config.category,
-      "data-category-id": config.category_id,
-      "data-mapping": "pathname",
-      "data-strict": "1",
-      "data-reactions-enabled": "1",
-      "data-emit-metadata": "0",
-      "data-input-position": "top",
-      "data-theme": theme(),
-      "data-lang": "zh-CN",
-      "data-loading": "lazy"
-    };
-    Object.keys(attrs).forEach(function (name) { script.setAttribute(name, attrs[name]); });
-    holder.appendChild(script);
+
+    function syncTheme() {
+      var frame = holder.querySelector("iframe.giscus-frame");
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, "https://giscus.app");
+      }
+    }
+
+    function loadGiscus() {
+      if (loaded) return;
+      loaded = true;
+      var script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      var attrs = {
+        "data-repo": config.repo,
+        "data-repo-id": config.repo_id,
+        "data-category": config.category,
+        "data-category-id": config.category_id,
+        "data-mapping": "pathname",
+        "data-strict": "1",
+        "data-reactions-enabled": "1",
+        "data-emit-metadata": "0",
+        "data-input-position": "top",
+        "data-theme": currentTheme(),
+        "data-lang": "zh-CN",
+        "data-loading": "lazy"
+      };
+      Object.keys(attrs).forEach(function (name) { script.setAttribute(name, attrs[name]); });
+      script.addEventListener("load", syncTheme);
+      holder.appendChild(script);
+    }
 
     // Follow the site light/dark switch without reloading the iframe.
-    new MutationObserver(function () {
-      var frame = document.querySelector("iframe.giscus-frame");
-      if (frame && frame.contentWindow) {
-        frame.contentWindow.postMessage({giscus: {setConfig: {theme: theme()}}}, "https://giscus.app");
-      }
-    }).observe(document.body, {attributes: true, attributeFilter: ["data-md-color-scheme"]});
+    new MutationObserver(syncTheme).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-md-color-scheme"]
+    });
+
+    // Load Giscus on demand when the comments container approaches the viewport.
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          observer.disconnect();
+          loadGiscus();
+        }
+      }, { rootMargin: "200px 0px" });
+      observer.observe(holder);
+    } else {
+      loadGiscus();
+    }
   })();
 </script>
 {% endif %}

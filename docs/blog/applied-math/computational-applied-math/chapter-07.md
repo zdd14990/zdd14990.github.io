@@ -113,7 +113,7 @@ $$
     - Diffusion：若 $F=-\beta u_x$，$G=0$，则 $u_t=\beta u_{xx}$。
     - Steady：若 $F=-\beta u_x$，$G\neq 0$，$u_t\rightarrow 0(t\rightarrow \infty)$，则 $-\beta u_{xx}=G$。
 
-### 0.1 Fourier 分析 { #s0-1 }
+## 0.1 Fourier 分析 { #s0-1 }
 
 回忆，我们有
 

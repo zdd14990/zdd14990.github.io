@@ -151,7 +151,6 @@
     ui: api
   };
 
-  if (window.document$ && document$.subscribe) document$.subscribe(scan);
-  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function() { scan(document); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function() { scan(document); }, {once: true});
   else scan(document);
 })();

@@ -8,6 +8,8 @@ hide:
   - toc
 ---
 
+<nav class="zdd-lab-crumb" aria-label="Breadcrumb"><a href="../">Lab</a><span class="zdd-lab-crumb-sep" aria-hidden="true">/</span><span aria-current="page">Fourier Series Visualizer</span></nav>
+
 # Fourier Series Visualizer
 
 A square wave is discontinuous, but a sum of smooth sine waves can approach it. Increase the number of odd harmonics to see the partial sum sharpen—and the Gibbs overshoot remain near each jump.

@@ -12,19 +12,38 @@ const dataPath = path.resolve(__dirname, "../docs/javascripts/zdd-content-data.j
 // Small event/DOM fixture: exercise the production handlers without a browser dependency.
 // Layout, native focus traversal and a real IME still require browser verification.
 class Element {
-  constructor(id = "") {
+  constructor(id = "", tagName = "DIV") {
     this.id = id;
+    this.tagName = tagName;
     this.value = "";
     this.dataset = {};
     this.listeners = {};
     this.attributes = {};
     this.hidden = false;
+    this.inert = false;
+    this.isConnected = true;
+    this.children = [];
     this.rows = [];
     this.classes = new Set();
     this.classList = {
       toggle: (name, on) => on ? this.classes.add(name) : this.classes.delete(name),
-      add: name => this.classes.add(name), remove: name => this.classes.delete(name)
+      add: (...names) => names.forEach(name => this.classes.add(name)),
+      remove: (...names) => names.forEach(name => this.classes.delete(name)),
+      contains: name => this.classes.has(name)
     };
+  }
+  get className() { return [...this.classes].join(" "); }
+  set className(value) { this.classes = new Set(String(value || "").split(/\s+/).filter(Boolean)); }
+  appendChild(child) {
+    if (child && child.isFragment) {
+      child.children.forEach(node => this.appendChild(node));
+      return child;
+    }
+    if (child) {
+      child.parentElement = this;
+      this.children.push(child);
+    }
+    return child;
   }
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
   emit(type, values = {}) {
@@ -32,19 +51,54 @@ class Element {
     (this.listeners[type] || []).forEach(fn => fn(event));
     return event;
   }
-  setAttribute(name, value) { this.attributes[name] = value; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null; }
+  hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
   removeAttribute(name) { delete this.attributes[name]; }
+  matches(selector) {
+    if (selector === ".arithmatex") return this.classes.has("arithmatex");
+    if (selector === ".zdd-mml") return this.classes.has("zdd-mml");
+    if (selector === "dialog[open]") return this.tagName === "DIALOG" && this.open === true;
+    return false;
+  }
+  closest() { return null; }
   get innerHTML() { return this.html || ""; }
   set innerHTML(value) {
     this.html = value;
+    this.children = [];
+    for (const match of value.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/gi)) {
+      const child = new Element(match[2], match[1].toUpperCase());
+      this.appendChild(child);
+    }
     this.rows = [...value.matchAll(/<a class="zdd-search-result zdd-passage-result" href="([^"]+)"/g)].map(match => {
       const row = new Element();
       row.href = match[1].replaceAll("&amp;", "&");
       return row;
     });
   }
-  querySelectorAll(selector) { return selector === ".zdd-passage-result" ? this.rows : []; }
+  querySelector(selector) {
+    if (selector === "mjx-container") return this.hasMjx ? new Element() : null;
+    if (selector.startsWith("#")) {
+      const id = selector.slice(1);
+      const search = root => {
+        for (const child of root.children) {
+          if (child.id === id) return child;
+          const found = search(child);
+          if (found) return found;
+        }
+        return null;
+      };
+      return search(this);
+    }
+    return null;
+  }
+  querySelectorAll(selector) {
+    if (selector === ".zdd-passage-result") return this.rows;
+    if (selector === ".arithmatex") return this.mathNodes || [];
+    return [];
+  }
   scrollIntoView() { this.scrolled = true; }
+  select() {}
   focus() { this.emit("focus"); }
 }
 
@@ -58,9 +112,38 @@ const ok = data => ({ok: true, json: async () => data});
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function fixture(fetcher = async () => ok(index)) {
   const nodes = Object.fromEntries(["home-search-form", "home-search-input", "home-search-results", "home-search-ghost"].map(id => [id, new Element(id)]));
-  const document = new Element();
+  const registerNode = el => { if (el && el.id) nodes[el.id] = el; return el; };
+  Object.values(nodes).forEach(registerNode);
+  const document = new Element("#document", "#document");
   document.readyState = "loading";
-  document.body = new Element();
+  document.body = new Element("body", "BODY");
+  document.head = new Element("head", "HEAD");
+  document.documentElement = new Element("html", "HTML");
+  document.activeElement = null;
+  document.createElement = tagName => {
+    const el = new Element("", String(tagName || "DIV").toUpperCase());
+    el.select = () => {};
+    Object.defineProperty(el, "id", {
+      get() { return this._id || ""; },
+      set(val) { this._id = val; if (val) nodes[val] = this; }
+    });
+    return el;
+  };
+  const origSetHtml = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML").set;
+  Object.defineProperty(Element.prototype, "innerHTML", {
+    configurable: true,
+    get() { return this.html || ""; },
+    set(value) {
+      origSetHtml.call(this, value);
+      const walk = node => {
+        for (const child of node.children) {
+          if (child.id) nodes[child.id] = child;
+          walk(child);
+        }
+      };
+      walk(this);
+    }
+  });
   document.getElementById = id => nodes[id] || null;
   document.querySelectorAll = () => [];
   document.querySelector = () => null;
@@ -224,4 +307,107 @@ test("/thm searches statement names first and /quiz filters the card deck", asyn
   for (let i = 0; i < 5; i++) await tick();
   assert.match(f.box.innerHTML, /回忆这个定义的内容：<b>紧算子<\/b>/);
   assert.match(f.box.innerHTML, /紧算子/);
+});
+
+test("/thm matches item.book and displays book in result metadata", async () => {
+  const statements = {statements: [
+    {id: "book#thm-1", kind: "theorem", label: "定理", title: "定理 1.1", name: "谱定理", book: "泛函分析讲义", text: "紧自伴算子可对角化", url: "/fa/#thm-1", article: "第一章", section: "1.1", tags: []},
+    {id: "other#thm-2", kind: "theorem", label: "定理", title: "定理 2.1", name: "中心极限定理", book: "概率论", text: "独立同分布收敛", url: "/prob/#thm-2", article: "第二章", section: "2.1", tags: []}
+  ]};
+  const f = fixture(async () => ok(statements));
+  f.window.zddStatementsUrl = "/assets/zdd-statements.json";
+  f.type("/thm 泛函分析");
+  for (let i = 0; i < 5; i++) await tick();
+  f.input.emit("keydown", {key: "Enter"});
+  for (let i = 0; i < 5; i++) await tick();
+  const titles = [...f.box.innerHTML.matchAll(/zdd-search-title">([^<]+)</g)].map(m => m[1]);
+  assert.deepEqual(titles, ["定理 1.1"]);
+  assert.match(f.box.innerHTML, /泛函分析讲义/);
+});
+
+test("/ip requires explicit privacy confirmation before requesting external API", async () => {
+  let ipCalls = 0;
+  const f = fixture(async () => {
+    ipCalls += 1;
+    return ok({ip: "203.0.113.42"});
+  });
+  f.type("/ip");
+  f.input.emit("keydown", {key: "Enter"});
+  assert.equal(ipCalls, 0);
+  assert.match(f.box.innerHTML, /api\.ipify\.org/);
+  assert.match(f.box.innerHTML, /data-zdd-ip-confirm/);
+
+  f.box.emit("click", {target: {closest: selector => selector === "[data-zdd-ip-confirm]" ? {} : null}});
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(ipCalls, 1);
+  assert.match(f.box.innerHTML, /203\.0\.113\.42/);
+});
+
+test("typesetMath skips already rendered mjx-container and never calls typesetClear on them", async () => {
+  const f = fixture();
+  const typesetCalls = [];
+  const clearCalls = [];
+  f.window.MathJax = {
+    typesetPromise: async nodes => { typesetCalls.push(nodes); },
+    typesetClear: nodes => { clearCalls.push(nodes); }
+  };
+  const rendered = new Element("m1", "SPAN");
+  rendered.className = "arithmatex";
+  rendered.hasMjx = true;
+  const fresh = new Element("m2", "SPAN");
+  fresh.className = "arithmatex";
+  fresh.hasMjx = false;
+  const container = new Element("box", "DIV");
+  container.mathNodes = [rendered, fresh];
+  container.querySelector = sel => sel === ".arithmatex" ? rendered : null;
+  container.querySelectorAll = sel => sel === ".arithmatex" ? [rendered, fresh] : [];
+
+  await f.window.zddTypesetMath(container);
+  assert.equal(clearCalls.length, 0);
+  assert.equal(typesetCalls.length, 1);
+  assert.equal(typesetCalls[0].length, 1);
+  assert.equal(typesetCalls[0][0], fresh);
+});
+
+test("global search supports Ctrl+K, / outside inputs, clean empty state, ARIA and inert toggle", async () => {
+  const f = fixture();
+  assert.equal(f.input.getAttribute("role"), "combobox");
+  assert.equal(f.input.getAttribute("aria-autocomplete"), "list");
+  assert.equal(f.input.getAttribute("aria-expanded"), "false");
+
+  // Ctrl+K opens modal with clean empty state and sets body children inert
+  const main = f.document.createElement("main");
+  f.document.body.appendChild(main);
+  const ev = f.document.emit("keydown", {key: "k", ctrlKey: true});
+  assert.equal(ev.defaultPrevented, true);
+  assert.equal(f.document.body.classList.contains("zdd-search-open"), true);
+  assert.equal(main.inert, true);
+  const modalBox = f.document.getElementById("zdd-global-search-results");
+  assert.ok(modalBox);
+  assert.equal(modalBox.hidden, true);
+  assert.equal(modalBox.innerHTML, "");
+
+  // Close modal via backdrop restores inert
+  const overlay = f.document.body.children.find(c => c.className === "zdd-global-search");
+  overlay.emit("click", {target: {closest: sel => sel === "[data-zdd-close-search]" ? {} : null}});
+  assert.equal(f.document.body.classList.contains("zdd-search-open"), false);
+  assert.equal(main.inert, false);
+
+  // "/" opens modal when not in editable element
+  const slashEv = f.document.emit("keydown", {key: "/"});
+  assert.equal(slashEv.defaultPrevented, true);
+  assert.equal(f.document.body.classList.contains("zdd-search-open"), true);
+});
+
+test("shortcut guard respects os-layout, open dialog and defaultPrevented", () => {
+  const f = fixture();
+  f.document.body.classList.add("os-layout");
+  const blocked = f.document.emit("keydown", {key: "k", ctrlKey: true});
+  assert.equal(blocked.defaultPrevented, undefined);
+  f.document.body.classList.remove("os-layout");
+
+  const prevented = f.document.emit("keydown", {key: "k", ctrlKey: true, defaultPrevented: true});
+  assert.equal(f.document.body.classList.contains("zdd-search-open"), false);
+  assert.equal(prevented.defaultPrevented, true);
+  assert.equal(f.window.zddShortcutGuard.shouldIgnore({defaultPrevented: false, isComposing: false}), false);
 });

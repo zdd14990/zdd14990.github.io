@@ -118,6 +118,7 @@
     var importSource = root.querySelector("[data-diagram-import-source]");
     var importError = root.querySelector("[data-diagram-import-error]");
 
+    var MAX_HISTORY = 30;
     var diagram = EXAMPLES.square();
     var selected = null;
     var connectingSource = "";
@@ -125,8 +126,70 @@
     var nodeCounter = 4;
     var edgeCounter = 4;
     var mathVersion = 0;
+    var svgMathVersion = 0;
     var copyTimer = 0;
     var initialNotice = "";
+    var undoStack = [];
+    var redoStack = [];
+    var pendingLabelUndo = null;
+    var undoButton = null;
+    var redoButton = null;
+
+    function snapshotState() {
+      return {
+        diagram: clone(diagram),
+        selected: selected ? clone(selected) : null
+      };
+    }
+
+    function updateHistoryControls() {
+      if (undoButton) undoButton.disabled = undoStack.length === 0;
+      if (redoButton) redoButton.disabled = redoStack.length === 0;
+    }
+
+    function pushUndo(snapshot) {
+      undoStack.push(snapshot || snapshotState());
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack = [];
+      updateHistoryControls();
+    }
+
+    function flushPendingLabelUndo() {
+      if (!pendingLabelUndo) return;
+      var snap = pendingLabelUndo;
+      pendingLabelUndo = null;
+      pushUndo(snap);
+    }
+
+    function undo() {
+      flushPendingLabelUndo();
+      if (!undoStack.length) return;
+      redoStack.push(snapshotState());
+      if (redoStack.length > MAX_HISTORY) redoStack.shift();
+      var previous = undoStack.pop();
+      diagram = previous.diagram;
+      selected = previous.selected;
+      connectingSource = "";
+      editing = null;
+      syncCounters();
+      announce("Undone.", "ready");
+      renderAll();
+    }
+
+    function redo() {
+      flushPendingLabelUndo();
+      if (!redoStack.length) return;
+      undoStack.push(snapshotState());
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      var next = redoStack.pop();
+      diagram = next.diagram;
+      selected = next.selected;
+      connectingSource = "";
+      editing = null;
+      syncCounters();
+      announce("Redone.", "ready");
+      renderAll();
+    }
 
     function findNode(id) {
       return diagram.nodes.find(function(item) { return item.id === id; }) || null;
@@ -266,6 +329,27 @@
       return "X_{" + (diagram.nodes.length + 1) + "}";
     }
 
+    function typesetElement(element, onDone) {
+      if (!element) return;
+      if (typeof window.zddTypesetMath === "function") {
+        window.zddTypesetMath(element).then(function() {
+          if (onDone) onDone();
+        }).catch(function() {
+          if (onDone) onDone();
+        });
+        return;
+      }
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([element]).then(function() {
+          if (onDone) onDone();
+        }).catch(function() {
+          if (onDone) onDone();
+        });
+        return;
+      }
+      if (onDone) onDone();
+    }
+
     function renderGrid() {
       var version = ++mathVersion;
       if (window.MathJax && window.MathJax.typesetClear) window.MathJax.typesetClear([grid]);
@@ -311,13 +395,9 @@
         editor.select();
       }
 
-      if (window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise([grid]).then(function() {
-          if (version === mathVersion) renderSvg();
-        }).catch(function() {
-          if (version === mathVersion) renderSvg();
-        });
-      }
+      typesetElement(grid, function() {
+        if (version === mathVersion) renderSvg();
+      });
     }
 
     function svgElement(name, attributes) {
@@ -366,7 +446,17 @@
       return defs;
     }
 
+    function canTypesetMath() {
+      return typeof window.zddTypesetMath === "function" || Boolean(window.MathJax && window.MathJax.typesetPromise);
+    }
+
+    function shouldTypesetLabel(label) {
+      return /[\\^_{}]/.test(String(label || ""));
+    }
+
     function renderSvg() {
+      var version = ++svgMathVersion;
+      if (window.MathJax && window.MathJax.typesetClear) window.MathJax.typesetClear([svg]);
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.appendChild(markerDefinitions());
       var width = surface.clientWidth;
@@ -374,6 +464,8 @@
       if (!width || !height) return;
       svg.setAttribute("viewBox", "0 0 " + width + " " + height);
       var surfaceRect = surface.getBoundingClientRect();
+      var mathForeignObjects = [];
+      var mathAvailable = canTypesetMath();
 
       diagram.edges.forEach(function(item) {
         var sourceNode = findNode(item.source);
@@ -430,18 +522,65 @@
           if (item.labelPosition === "below") labelY += 13;
           if (item.labelPosition === "left") labelX -= 14;
           if (item.labelPosition === "right") labelX += 14;
-          var label = svgElement("text", {
+
+          var useMath = mathAvailable && shouldTypesetLabel(item.label);
+          var textLabel = svgElement("text", {
             "class": "zdd-diagram-edge-label",
             x: labelX,
             y: labelY,
             "text-anchor": "middle",
             "dominant-baseline": "central"
           });
-          label.textContent = item.label;
-          group.appendChild(label);
+          textLabel.textContent = item.label;
+          group.appendChild(textLabel);
+
+          if (useMath) {
+            var estW = Math.max(36, item.label.length * 9 + 16);
+            var estH = 24;
+            var fo = svgElement("foreignObject", {
+              "class": "zdd-diagram-edge-label-fo",
+              x: labelX - estW / 2,
+              y: labelY - estH / 2,
+              width: estW,
+              height: estH
+            });
+            var container = document.createElement("div");
+            container.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+            container.style.cssText = "display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:0.82em;line-height:1;pointer-events:none;text-align:center;color:var(--zdd-playground-ink,currentColor);";
+            var mathSpan = document.createElement("span");
+            mathSpan.className = "arithmatex";
+            mathSpan.textContent = "\\(" + item.label + "\\)";
+            container.appendChild(mathSpan);
+            fo.appendChild(container);
+            mathForeignObjects.push({fo: fo, textLabel: textLabel, centerX: labelX, centerY: labelY});
+          }
         }
         svg.appendChild(group);
       });
+
+      if (mathForeignObjects.length) {
+        mathForeignObjects.forEach(function(entry) {
+          if (entry.textLabel && entry.textLabel.parentNode) entry.textLabel.parentNode.removeChild(entry.textLabel);
+        });
+        typesetElement(svg, function() {
+          if (version !== svgMathVersion) return;
+          mathForeignObjects.forEach(function(entry) {
+            var content = entry.fo.firstChild && entry.fo.firstChild.firstChild;
+            if (!content) return;
+            var rect = content.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              var w = Math.ceil(rect.width + 8);
+              var h = Math.ceil(rect.height + 6);
+              entry.fo.setAttribute("x", String(entry.centerX - w / 2));
+              entry.fo.setAttribute("y", String(entry.centerY - h / 2));
+              entry.fo.setAttribute("width", String(w));
+              entry.fo.setAttribute("height", String(h));
+            }
+          });
+        });
+      }
+
+      typesetElement(edgeList);
     }
 
     function optionList(values, selectedValue, labels) {
@@ -518,6 +657,7 @@
       sizeLabel.textContent = diagram.rows + " × " + diagram.cols;
       addRowButton.disabled = diagram.rows >= core.MAX_SIZE;
       addColButton.disabled = diagram.cols >= core.MAX_SIZE;
+      updateHistoryControls();
     }
 
     function renderAll(options) {
@@ -549,12 +689,13 @@
     }
 
     function startEditing(id, isNew) {
+      flushPendingLabelUndo();
       var item = findNode(id);
       if (!item) return;
       connectingSource = "";
       selected = {type: "node", id: id};
       editing = {id: id, original: item.label, isNew: Boolean(isNew)};
-      renderAll({remember: !isNew});
+      renderAll({remember: false});
     }
 
     function removeNode(id) {
@@ -571,9 +712,11 @@
       if (!item) return;
       var label = input.value.trim();
       if (!label) {
+        pushUndo();
         removeNode(item.id);
         announce("Empty object removed.", "ready");
       } else {
+        if (label !== item.label) pushUndo();
         item.label = label;
         selected = {type: "node", id: item.id};
         editing = null;
@@ -599,6 +742,7 @@
     }
 
     function createNode(row, col) {
+      flushPendingLabelUndo();
       if (nodeAt(row, col)) return;
       var item = node(nextId("n"), row, col, defaultNodeLabel());
       diagram.nodes.push(item);
@@ -631,6 +775,7 @@
         announce("That arrow already exists.", "error");
         return true;
       }
+      pushUndo();
       var item = edge(nextId("e"), sourceId, targetId, "");
       diagram.edges.push(item);
       connectingSource = "";
@@ -642,7 +787,9 @@
     }
 
     function deleteSelected() {
+      flushPendingLabelUndo();
       if (!selected) return;
+      pushUndo();
       if (selected.type === "node") {
         removeNode(selected.id);
         announce("Object and its arrows deleted.", "ready");
@@ -675,11 +822,13 @@
     }
 
     function replaceDiagram(nextDiagram, message) {
+      flushPendingLabelUndo();
       var validation = core.validateDiagram(nextDiagram);
       if (!validation.ok) {
         announce(validation.error, "error");
         return;
       }
+      pushUndo();
       diagram = clone(nextDiagram);
       syncCounters();
       selected = null;
@@ -752,6 +901,18 @@
       if (event.target.closest("[data-inspector-connect]") && selected && selected.type === "node") startConnect(selected.id);
     });
 
+    inspector.addEventListener("focusin", function(event) {
+      if (event.target.matches("[data-inspector-node-label], [data-inspector-edge-label]")) {
+        if (!pendingLabelUndo) pendingLabelUndo = snapshotState();
+      }
+    });
+
+    inspector.addEventListener("focusout", function(event) {
+      if (event.target.matches("[data-inspector-node-label], [data-inspector-edge-label]")) {
+        flushPendingLabelUndo();
+      }
+    });
+
     inspector.addEventListener("change", function(event) {
       if (!selected) return;
       if (event.target.matches("[data-inspector-node-label]")) {
@@ -762,6 +923,10 @@
           announce("Node labels cannot be empty.", "error");
           return;
         }
+        if (nodeLabel !== item.label) {
+          flushPendingLabelUndo();
+          pushUndo();
+        }
         item.label = nodeLabel;
         announce("Object updated.", "ready");
         renderAll();
@@ -769,10 +934,26 @@
       }
       var arrow = findEdge(selected.id);
       if (!arrow) return;
-      if (event.target.matches("[data-inspector-edge-style]")) arrow.style = event.target.value;
-      if (event.target.matches("[data-inspector-edge-position]")) arrow.labelPosition = event.target.value;
-      if (event.target.matches("[data-inspector-edge-bend]")) arrow.bend = event.target.value;
-      renderAll();
+      var changed = false;
+      if (event.target.matches("[data-inspector-edge-style]") && arrow.style !== event.target.value) {
+        flushPendingLabelUndo();
+        pushUndo();
+        arrow.style = event.target.value;
+        changed = true;
+      }
+      if (event.target.matches("[data-inspector-edge-position]") && arrow.labelPosition !== event.target.value) {
+        flushPendingLabelUndo();
+        pushUndo();
+        arrow.labelPosition = event.target.value;
+        changed = true;
+      }
+      if (event.target.matches("[data-inspector-edge-bend]") && arrow.bend !== event.target.value) {
+        flushPendingLabelUndo();
+        pushUndo();
+        arrow.bend = event.target.value;
+        changed = true;
+      }
+      if (changed) renderAll();
     });
 
     inspector.addEventListener("input", function(event) {
@@ -783,6 +964,7 @@
       }
       var arrow = findEdge(selected.id);
       if (!arrow) return;
+      if (!pendingLabelUndo) pendingLabelUndo = snapshotState();
       arrow.label = event.target.value;
       if (!arrow.label) {
         arrow.labelPosition = "above";
@@ -800,7 +982,28 @@
       if (button) selectEdge(button.dataset.edgeListId);
     });
 
+    function isUndoShortcut(event) {
+      return (event.ctrlKey || event.metaKey) && !event.altKey && String(event.key || "").toLowerCase() === "z";
+    }
+
+    function isRedoShortcut(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return false;
+      var key = String(event.key || "").toLowerCase();
+      return (key === "z" && event.shiftKey) || (key === "y" && !event.shiftKey);
+    }
+
     root.addEventListener("keydown", function(event) {
+      if (isUndoShortcut(event)) {
+        event.preventDefault();
+        if (event.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (isRedoShortcut(event)) {
+        event.preventDefault();
+        redo();
+        return;
+      }
       if (event.target.matches("input, textarea, select")) return;
       if (event.key === "Escape") {
         connectingSource = "";
@@ -823,6 +1026,8 @@
 
     addRowButton.addEventListener("click", function() {
       if (diagram.rows >= core.MAX_SIZE) return;
+      flushPendingLabelUndo();
+      pushUndo();
       diagram.rows += 1;
       announce("Row added.", "ready");
       renderAll();
@@ -830,10 +1035,58 @@
 
     addColButton.addEventListener("click", function() {
       if (diagram.cols >= core.MAX_SIZE) return;
+      flushPendingLabelUndo();
+      pushUndo();
       diagram.cols += 1;
       announce("Column added.", "ready");
       renderAll();
     });
+
+    var toolbarActions = root.querySelector(".zdd-diagram-toolbar-actions");
+    if (toolbarActions && !root.querySelector("[data-diagram-undo]")) {
+      var historyGroup = document.createElement("div");
+      historyGroup.className = "zdd-diagram-history-actions";
+      historyGroup.setAttribute("role", "group");
+      historyGroup.setAttribute("aria-label", "Edit history");
+
+      undoButton = document.createElement("button");
+      undoButton.type = "button";
+      undoButton.className = "zdd-lab-button";
+      undoButton.setAttribute("data-diagram-undo", "");
+      undoButton.setAttribute("aria-label", "Undo");
+      undoButton.title = "Undo (Ctrl/Cmd+Z)";
+      undoButton.disabled = true;
+      var undoIcon = document.createElement("span");
+      undoIcon.setAttribute("aria-hidden", "true");
+      undoIcon.style.display = "inline-flex";
+      undoIcon.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2.5 7l3 3"/><path d="M3 7h6.2a3.3 3.3 0 1 1 0 6.6H7"/></svg>';
+      var undoLabel = document.createElement("span");
+      undoLabel.textContent = "Undo";
+      undoButton.appendChild(undoIcon);
+      undoButton.appendChild(undoLabel);
+      undoButton.addEventListener("click", undo);
+
+      redoButton = document.createElement("button");
+      redoButton.type = "button";
+      redoButton.className = "zdd-lab-button";
+      redoButton.setAttribute("data-diagram-redo", "");
+      redoButton.setAttribute("aria-label", "Redo");
+      redoButton.title = "Redo (Ctrl/Cmd+Shift+Z)";
+      redoButton.disabled = true;
+      var redoIcon = document.createElement("span");
+      redoIcon.setAttribute("aria-hidden", "true");
+      redoIcon.style.display = "inline-flex";
+      redoIcon.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 4l3 3-3 3"/><path d="M13 7H6.8a3.3 3.3 0 1 0 0 6.6H9"/></svg>';
+      var redoLabel = document.createElement("span");
+      redoLabel.textContent = "Redo";
+      redoButton.appendChild(redoIcon);
+      redoButton.appendChild(redoLabel);
+      redoButton.addEventListener("click", redo);
+
+      historyGroup.appendChild(undoButton);
+      historyGroup.appendChild(redoButton);
+      toolbarActions.insertBefore(historyGroup, toolbarActions.firstChild);
+    }
 
     root.querySelector("[data-diagram-clear]").addEventListener("click", function() {
       if (hasContent() && !window.confirm("Clear the current diagram?")) return;

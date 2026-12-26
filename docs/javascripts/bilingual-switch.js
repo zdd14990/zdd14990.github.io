@@ -162,6 +162,30 @@
     return null;
   }
 
+  function refreshDesktopTocActive() {
+    var nav = document.querySelector(".md-nav--secondary");
+    if (!nav) return;
+    var visibleLinks = Array.prototype.slice.call(
+      nav.querySelectorAll('.md-nav__item:not([hidden]) > a.md-nav__link[href^="#"]')
+    );
+    if (!visibleLinks.length) return;
+    var header = document.querySelector(".md-header");
+    var limit = (header ? header.getBoundingClientRect().bottom : 0) + 80;
+    var activeIdx = 0;
+    visibleLinks.forEach(function (link, i) {
+      var rawHash = link.getAttribute("href") || "";
+      var id = rawHash ? decodeURIComponent(rawHash.slice(1)) : "";
+      var h = id ? document.getElementById(id) : null;
+      if (h && !h.hidden && h.offsetParent !== null && h.getBoundingClientRect().top <= limit) {
+        activeIdx = i;
+      }
+    });
+    nav.querySelectorAll('a.md-nav__link[aria-current="location"]').forEach(function (a) {
+      a.removeAttribute("aria-current");
+    });
+    visibleLinks[activeIdx].setAttribute("aria-current", "location");
+  }
+
   function refreshMobileTocActive() {
     var list = document.querySelector("#zdd-toc-dialog .zdd-toc-list");
     if (!list) return;
@@ -177,8 +201,17 @@
     });
     list.querySelectorAll("a[aria-current]").forEach(function (a) { a.removeAttribute("aria-current"); });
     visibleLinks[activeIdx].setAttribute("aria-current", "location");
-    visibleLinks[activeIdx].focus({ preventScroll: true });
-    visibleLinks[activeIdx].scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (typeof visibleLinks[activeIdx].focus === "function") {
+      visibleLinks[activeIdx].focus({ preventScroll: true });
+    }
+    if (typeof visibleLinks[activeIdx].scrollIntoView === "function") {
+      visibleLinks[activeIdx].scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }
+
+  function syncTocActive() {
+    refreshDesktopTocActive();
+    refreshMobileTocActive();
   }
 
   function applyLang(lang, options) {
@@ -187,6 +220,9 @@
     var anchorState = options.preserveScroll && prevLang !== lang ? currentAnchorHeading(prevLang) : null;
 
     document.body.setAttribute("data-zdd-active-lang", lang);
+    if (document.documentElement) {
+      document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    }
     buttons.forEach(function (btn) {
       var active = btn.getAttribute("data-set-lang") === lang;
       btn.classList.toggle("is-active", active);
@@ -228,6 +264,8 @@
         window.scrollBy({ top: delta, behavior: "instant" });
       }
     }
+
+    syncTocActive();
 
     if (window.zddFitStaticMath) {
       window.zddFitStaticMath(inner);

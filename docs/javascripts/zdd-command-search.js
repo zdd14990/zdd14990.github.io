@@ -14,6 +14,9 @@
     ghost: null,
     overlay: null,
     returnFocus: null,
+    inertSnapshot: [],
+    liveStatus: null,
+    lastIpCommand: "/ip",
     selectedCommandIndex: 0,
     selectedSuggestionIndex: 0,
     commandRows: [],
@@ -42,7 +45,7 @@
     {name: "/theme", syntax: "/theme [light|dark]", kind: "view", category: "Site", fill: "/theme ", desc: "Switch the color theme."},
     {name: "/count", syntax: "/count", kind: "stats", category: "Site", desc: "Show content, category, tag, word and PDF counts."},
     {name: "/log", syntax: "/log", kind: "query", category: "Site", advanced: true, desc: "Show recent update notes."},
-    {name: "/ip", syntax: "/ip", kind: "query", category: "Site", advanced: true, desc: "Show your visitor IP address."},
+    {name: "/ip", syntax: "/ip", kind: "query", category: "Site", advanced: true, desc: "Show your visitor IP address (asks before contacting external API)."},
     {name: "/404", syntax: "/404", kind: "jump", category: "Site", advanced: true, desc: "Enter the 404 page on purpose."},
     {name: "/clear", syntax: "/clear", kind: "system", category: "Site", desc: "Clear the console result."},
     {name: "/kill", syntax: "/kill", kind: "system", category: "Site", advanced: true, desc: "Crash the page, politely."},
@@ -161,11 +164,68 @@
     window.location.href = url;
   }
 
+  function hasBlockingSurface() {
+    if (!document.body) return false;
+    if (document.body.classList.contains("os-layout")) return true;
+    if (document.querySelector && document.querySelector("dialog[open]")) return true;
+    if (state.overlay && !state.overlay.hidden) return true;
+    return !!(document.body.classList && document.body.classList.contains("zdd-search-open"));
+  }
+
+  function shouldIgnoreShortcut(event) {
+    if (!event) return true;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return true;
+    return hasBlockingSurface();
+  }
+
+  function isEditableElement(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || "");
+  }
+
+  window.zddShortcutGuard = {
+    hasBlockingSurface: hasBlockingSurface,
+    shouldIgnore: shouldIgnoreShortcut,
+    isEditable: isEditableElement
+  };
+
   function clearResultSelection() {
     state.resultRows = [];
     state.selectedResultIndex = -1;
     state.resultQuery = "";
     if (state.input) state.input.removeAttribute("aria-activedescendant");
+  }
+
+  function syncComboboxAria(expanded) {
+    if (!state.input) return;
+    state.input.setAttribute("aria-expanded", expanded ? "true" : "false");
+  }
+
+  function ensureLiveStatus() {
+    if (state.liveStatus && state.liveStatus.isConnected !== false) return state.liveStatus;
+    if (!document.body || !document.createElement) return null;
+    var node = document.getElementById("zdd-search-live-status");
+    if (!node) {
+      node = document.createElement("div");
+      node.id = "zdd-search-live-status";
+      node.className = "zdd-sr-only";
+      node.setAttribute("role", "status");
+      node.setAttribute("aria-live", "polite");
+      node.setAttribute("aria-atomic", "true");
+      document.body.appendChild(node);
+    }
+    state.liveStatus = node;
+    return node;
+  }
+
+  function announceStatus(message) {
+    var node = ensureLiveStatus();
+    if (!node) return;
+    node.textContent = "";
+    window.setTimeout(function() {
+      if (state.liveStatus === node) node.textContent = String(message || "");
+    }, 20);
   }
 
   function hideResults() {
@@ -178,6 +238,7 @@
     state.commandRows = [];
     state.suggestionRows = [];
     updateGhost("");
+    syncComboboxAria(false);
   }
 
   function updateHomeSearchState() {
@@ -243,7 +304,7 @@
 
   function commandButton(command, index) {
     var active = index === state.selectedCommandIndex ? " is-active" : "";
-    return '<button class="zdd-command-row' + active + '" type="button" data-command-index="' + index + '">'
+    return '<button class="zdd-command-row' + active + '" type="button" role="option" aria-selected="' + (index === state.selectedCommandIndex ? "true" : "false") + '" data-command-index="' + index + '">'
       + '<span class="zdd-command-main">'
       + '<span class="zdd-command-name">' + escapeHtml(command.name) + '</span>'
       + '<span class="zdd-command-desc">' + escapeHtml(command.desc) + '</span>'
@@ -257,7 +318,7 @@
 
   function suggestionButton(item, index) {
     var active = index === state.selectedSuggestionIndex ? " is-active" : "";
-    return '<button class="zdd-command-row zdd-command-suggestion' + active + '" type="button" data-suggestion-index="' + index + '">'
+    return '<button class="zdd-command-row zdd-command-suggestion' + active + '" type="button" role="option" aria-selected="' + (index === state.selectedSuggestionIndex ? "true" : "false") + '" data-suggestion-index="' + index + '">'
       + '<span class="zdd-command-main">'
       + '<span class="zdd-command-name">' + escapeHtml(item.label) + '</span>'
       + '<span class="zdd-command-desc">' + escapeHtml(item.desc || "Complete with Tab") + '</span>'
@@ -294,7 +355,9 @@
       + (state.suggestionRows.length ? state.suggestionRows.map(suggestionButton).join("") : '<div class="zdd-command-empty">No matching option found.</div>')
       + '</div>';
     state.resultBox.hidden = false;
+    syncComboboxAria(true);
     updateGhost(firstCompletion());
+    announceStatus(state.suggestionRows.length ? "找到 " + state.suggestionRows.length + " 个补全项" : "没有匹配的补全项");
   }
 
   function renderCommandParameters(raw) {
@@ -373,11 +436,14 @@
     state.resultBox.innerHTML = '<div class="zdd-command-panel">'
       + (rows || '<div class="zdd-command-empty">No command found.</div>') + '</div>';
     state.resultBox.hidden = false;
+    syncComboboxAria(true);
     updateGhost(firstCompletion());
+    announceStatus(state.commandRows.length ? "找到 " + state.commandRows.length + " 个命令" : "没有匹配的命令");
   }
 
   function renderCommandOutput(command, title, body) {
     if (!state.resultBox) return;
+    state.requestVersion += 1;
     state.commandRows = [];
     state.suggestionRows = [];
     updateGhost("");
@@ -388,6 +454,8 @@
       + '<div class="zdd-command-hint">Enter: rerun · Esc: close</div>'
       + '</div>';
     state.resultBox.hidden = false;
+    syncComboboxAria(true);
+    announceStatus(title);
   }
 
   function renderPostOutput(command, title, matches, emptyText) {
@@ -532,15 +600,16 @@
   }
 
   function renderIp(commandLine) {
-    renderCommandOutput(commandLine, "Visitor IP", '<div class="zdd-command-empty">Checking...</div>');
-    fetch("https://api.ipify.org?format=json")
-      .then(function(response) { return response.json(); })
-      .then(function(data) {
-        renderCommandOutput(commandLine, "Visitor IP", '<div class="zdd-ip-value">' + escapeHtml(data.ip || "unknown") + '</div>');
-      })
-      .catch(function() {
-        renderCommandOutput(commandLine, "Visitor IP", '<div class="zdd-command-empty">Unable to read IP from this network.</div>');
-      });
+    state.lastIpCommand = commandLine || "/ip";
+    renderCommandOutput(
+      state.lastIpCommand,
+      "Visitor IP · 隐私提示",
+      '<div class="zdd-command-empty">查询公网 IP 需要向第三方接口 <code>https://api.ipify.org</code> 发送网络请求。是否继续？</div>'
+      + '<div class="zdd-quiz-actions">'
+      + '<button type="button" class="zdd-quiz-button" data-zdd-ip-confirm>确认查询</button>'
+      + '<button type="button" class="zdd-quiz-button" data-zdd-ip-cancel>取消</button>'
+      + '</div>'
+    );
   }
 
   // ---- Theorem index (/thm) and review cards (/quiz) ----
@@ -612,11 +681,42 @@
     return mathJaxLoading;
   }
 
+  function collectUnrenderedMath(root) {
+    if (!root) return [];
+    var list = Array.isArray(root) ? root : (root.querySelectorAll ? [root] : []);
+    var seen = [];
+    var targets = [];
+    list.forEach(function(container) {
+      if (!container) return;
+      var isArith = container.matches && container.matches(".arithmatex");
+      var candidates = isArith ? [container] : (container.querySelectorAll ? Array.prototype.slice.call(container.querySelectorAll(".arithmatex")) : []);
+      candidates.forEach(function(node) {
+        if (!node || seen.indexOf(node) >= 0) return;
+        if (node.classList && node.classList.contains("zdd-mml")) return;
+        if (node.hasAttribute && node.hasAttribute("data-zdd-mml-scaled")) return;
+        if (node.querySelector && node.querySelector("mjx-container")) return;
+        seen.push(node);
+        targets.push(node);
+      });
+    });
+    return targets;
+  }
+
   function typesetMath(root) {
-    if (!root || !root.querySelector || !root.querySelector(".arithmatex")) return Promise.resolve();
+    var targets = collectUnrenderedMath(root);
+    if (!targets.length) return Promise.resolve();
     return ensureMathJax().then(function(math) {
-      if (math.typesetClear) math.typesetClear([root]);
-      return math.typesetPromise([root]);
+      var pending = targets.filter(function(node) {
+        if (!node || (node.isConnected === false)) return false;
+        if (node.querySelector && node.querySelector("mjx-container")) return false;
+        return true;
+      });
+      if (!pending.length) return;
+      var stale = pending.filter(function(node) {
+        return !!(node.querySelector && node.querySelector("mjx-container"));
+      });
+      if (stale.length && math.typesetClear) math.typesetClear(stale);
+      return math.typesetPromise(pending);
     }).catch(function() {});
   }
   window.zddTypesetMath = typesetMath;
@@ -625,7 +725,7 @@
     var terms = normalize(query).split(/\s+/).filter(Boolean);
     return items.map(function(item) {
       var head = normalize([item.title, item.name].join(" "));
-      var context = normalize([item.section, item.article, (item.tags || []).join(" ")].join(" "));
+      var context = normalize([item.book, item.section, item.article, (item.tags || []).join(" ")].join(" "));
       var body = normalize(item.text);
       var score = 0;
       for (var i = 0; i < terms.length; i += 1) {
@@ -645,7 +745,7 @@
   }
 
   function statementResult(item) {
-    var meta = [item.label, item.article, item.section].filter(Boolean).join(" · ");
+    var meta = [item.label, item.book, item.article, item.section].filter(Boolean).join(" · ");
     return '<a class="zdd-search-result zdd-statement-result" href="' + escapeHtml(item.url) + '">'
       + '<span class="zdd-search-title">' + escapeHtml(item.title) + '</span>'
       + '<span class="zdd-search-preview arithmatex">' + escapeHtml(item.text) + '</span>'
@@ -928,11 +1028,15 @@
       ? matches.map(passageResult).join("")
       : '<div class="zdd-search-empty">No matching passage found.</div>';
     state.resultBox.hidden = false;
+    syncComboboxAria(true);
     state.resultRows = Array.from(state.resultBox.querySelectorAll(".zdd-passage-result"));
     state.resultQuery = query;
     state.resultRows.forEach(function(row, index) {
       row.id = state.resultBox.id + "-result-" + index;
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", "false");
     });
+    announceStatus(matches.length ? "找到 " + matches.length + " 条结果" : "没有匹配的内容");
     renderStoryCard(query);
   }
 
@@ -971,7 +1075,10 @@
     state.suggestionRows = [];
     state.retryAction = action || null;
     updateGhost("");
-    if (!raw.trim()) { hideResults(); return; }
+    if (!raw.trim()) {
+      hideResults();
+      return;
+    }
     function current() {
       return version === state.requestVersion && state.input === input
         && state.resultBox === box && input.value === raw && !isComposing();
@@ -980,6 +1087,8 @@
     if (!state.loaded || (includePassages && !state.searchIndex)) {
       box.innerHTML = '<div class="zdd-search-empty" role="status">正在加载搜索索引…</div>';
       box.hidden = false;
+      syncComboboxAria(true);
+      announceStatus("正在加载搜索索引");
     }
     loadPosts(includePassages).then(function() {
       if (!current()) return;
@@ -1002,11 +1111,36 @@
       ? (direction > 0 ? 0 : state.resultRows.length - 1)
       : moveSelection(state.resultRows, state.selectedResultIndex, direction);
     state.resultRows.forEach(function(row, index) {
-      row.classList.toggle("is-active", index === state.selectedResultIndex);
+      var active = index === state.selectedResultIndex;
+      row.classList.toggle("is-active", active);
+      row.setAttribute("aria-selected", active ? "true" : "false");
     });
     var row = state.resultRows[state.selectedResultIndex];
     state.input.setAttribute("aria-activedescendant", row.id);
-    row.scrollIntoView({block: "nearest"});
+    if (typeof row.scrollIntoView === "function") row.scrollIntoView({block: "nearest"});
+    announceStatus("第 " + (state.selectedResultIndex + 1) + " / " + state.resultRows.length + " 项");
+  }
+
+  function syncCommandOptionAria() {
+    if (!state.resultBox || !state.resultBox.querySelectorAll) return;
+    var activeCmd = state.commandRows[state.selectedCommandIndex];
+    if (activeCmd && typeof activeCmd.scrollIntoView === "function") {
+      activeCmd.scrollIntoView({block: "nearest"});
+    }
+    var activeSug = state.suggestionRows[state.selectedSuggestionIndex];
+    if (activeSug && typeof activeSug.scrollIntoView === "function") {
+      activeSug.scrollIntoView({block: "nearest"});
+    }
+    var cmdNodes = state.resultBox.querySelectorAll(".zdd-command-row[data-command-index]");
+    for (var i = 0; i < cmdNodes.length; i += 1) {
+      var selected = Number(cmdNodes[i].getAttribute("data-command-index")) === state.selectedCommandIndex;
+      cmdNodes[i].setAttribute("aria-selected", selected ? "true" : "false");
+    }
+    var sugNodes = state.resultBox.querySelectorAll(".zdd-command-suggestion[data-suggestion-index]");
+    for (var j = 0; j < sugNodes.length; j += 1) {
+      var sugSelected = Number(sugNodes[j].getAttribute("data-suggestion-index")) === state.selectedSuggestionIndex;
+      sugNodes[j].setAttribute("aria-selected", sugSelected ? "true" : "false");
+    }
   }
 
   function submitSearch() {
@@ -1048,7 +1182,14 @@
       updateHomeSearchState();
     });
 
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
     input.setAttribute("aria-controls", resultBox.id);
+    if (resultBox) {
+      resultBox.setAttribute("role", "listbox");
+      resultBox.setAttribute("aria-label", "搜索结果与命令");
+    }
     input.addEventListener("compositionstart", function() {
       input.dataset.zddComposing = "1";
       hideResults();
@@ -1097,7 +1238,8 @@
         } else {
           state.selectedCommandIndex = moveSelection(state.commandRows, state.selectedCommandIndex, event.key === "ArrowDown" ? 1 : -1);
         }
-        renderCommandPanel(input.value);
+        syncCommandOptionAria();
+        updateGhost(firstCompletion());
       } else if (event.key === "Tab" && !event.shiftKey) {
         // Nothing to complete: leave Tab to move focus.
         if (!state.suggestionRows.length && !state.commandRows[state.selectedCommandIndex]) return;
@@ -1118,6 +1260,23 @@
         if (event.target.closest("[data-zdd-search-retry]")) {
           input.focus();
           requestResults(state.retryAction);
+          return;
+        }
+        if (event.target.closest("[data-zdd-ip-confirm]")) {
+          var ipCmd = state.lastIpCommand || "/ip";
+          renderCommandOutput(ipCmd, "Visitor IP", '<div class="zdd-command-empty">Checking...</div>');
+          fetch("https://api.ipify.org?format=json")
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+              renderCommandOutput(ipCmd, "Visitor IP", '<div class="zdd-ip-value">' + escapeHtml(data.ip || "unknown") + '</div>');
+            })
+            .catch(function() {
+              renderCommandOutput(ipCmd, "Visitor IP", '<div class="zdd-command-empty">Unable to read IP from this network.</div>');
+            });
+          return;
+        }
+        if (event.target.closest("[data-zdd-ip-cancel]")) {
+          hideResults();
           return;
         }
         var reveal = event.target.closest("[data-zdd-quiz-reveal]");
@@ -1231,8 +1390,41 @@
     }, 80);
   }
 
+  function setPageInert(inert) {
+    if (!document.body || !document.body.children) return;
+    if (inert) {
+      state.inertSnapshot = [];
+      var statusNode = state.liveStatus;
+      Array.prototype.forEach.call(document.body.children, function(child) {
+        if (!child || child === state.overlay || child === statusNode) return;
+        if (child.tagName === "SCRIPT" || child.tagName === "STYLE" || child.tagName === "LINK") return;
+        var hadInert = !!child.inert;
+        var prevAriaHidden = child.getAttribute ? child.getAttribute("aria-hidden") : null;
+        if (!hadInert) {
+          state.inertSnapshot.push({ node: child, prevAriaHidden: prevAriaHidden });
+          child.inert = true;
+          if (child.setAttribute) child.setAttribute("aria-hidden", "true");
+        }
+      });
+    } else if (state.inertSnapshot.length) {
+      state.inertSnapshot.forEach(function(entry) {
+        if (!entry.node) return;
+        entry.node.inert = false;
+        if (entry.node.removeAttribute) {
+          if (entry.prevAriaHidden === null || entry.prevAriaHidden === undefined) {
+            entry.node.removeAttribute("aria-hidden");
+          } else {
+            entry.node.setAttribute("aria-hidden", entry.prevAriaHidden);
+          }
+        }
+      });
+      state.inertSnapshot = [];
+    }
+  }
+
   function createModal() {
     if (state.overlay) return;
+    ensureLiveStatus();
     var overlay = document.createElement("div");
     overlay.className = "zdd-global-search";
     overlay.hidden = true;
@@ -1278,7 +1470,9 @@
   function openModal() {
     if (!state.overlay || state.overlay.hidden) state.returnFocus = document.activeElement;
     createModal();
+    var wasHidden = state.overlay.hidden;
     state.overlay.hidden = false;
+    if (wasHidden) setPageInert(true);
     document.body.classList.add("zdd-search-open");
     var input = state.overlay.querySelector("#zdd-global-search-input");
     var resultBox = state.overlay.querySelector("#zdd-global-search-results");
@@ -1286,7 +1480,12 @@
     state.input = input;
     state.resultBox = resultBox;
     state.ghost = ghost;
-    hideResults();
+    state.activeScope = "modal";
+    if (input.value.trim()) {
+      requestResults();
+    } else {
+      hideResults();
+    }
     input.focus();
     input.select();
   }
@@ -1294,6 +1493,7 @@
   function closeModal() {
     if (!state.overlay || state.overlay.hidden) return;
     state.overlay.hidden = true;
+    setPageInert(false);
     document.body.classList.remove("zdd-search-open");
     hideResults();
     var trigger = state.returnFocus;
@@ -1359,10 +1559,16 @@
     if (!window.zddCommandSearchKeyBound) {
       window.zddCommandSearchKeyBound = true;
       document.addEventListener("keydown", function(event) {
-        if (!isComposing(event) && (event.ctrlKey || event.metaKey) && event.key === "Enter") {
-          event.preventDefault();
-          openModal();
-        }
+        if (isComposing(event)) return;
+        var isCtrlEnter = (event.ctrlKey || event.metaKey) && event.key === "Enter";
+        var isCtrlK = (event.ctrlKey || event.metaKey) && !event.altKey && String(event.key || "").toLowerCase() === "k";
+        var isSlash = event.key === "/"
+          && !event.ctrlKey && !event.metaKey && !event.altKey
+          && !isEditableElement(document.activeElement);
+        if (!isCtrlEnter && !isCtrlK && !isSlash) return;
+        if (shouldIgnoreShortcut(event)) return;
+        event.preventDefault();
+        openModal();
       });
     }
     var input = document.getElementById("home-search-input");
@@ -1380,10 +1586,8 @@
     }
   }
 
-  if (window.document$ && document$.subscribe) {
-    document$.subscribe(init);
-  } else if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, {once: true});
   } else {
     init();
   }
