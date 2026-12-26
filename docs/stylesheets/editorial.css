@@ -968,6 +968,9 @@ body.article-layout .md-typeset :is(.md-typeset__scrollwrap, .admonition .md-typ
     overflow-x: auto;
     scrollbar-width: thin;
 }
+html.zdd-js body.article-layout .md-typeset :is(.md-typeset__scrollwrap, .admonition .md-typeset__scrollwrap, details .md-typeset__scrollwrap):not(.is-table-overflow) {
+    overflow-x: hidden;
+}
 body.article-layout .md-typeset :is(.md-typeset__table, .admonition .md-typeset__table, details .md-typeset__table) {
     display: block;
     width: 100%;
@@ -1277,14 +1280,33 @@ body.article-layout:not(.zdd-math-ready) .md-content__inner .arithmatex:not(.zdd
 }
 .zdd-mml math * { border-color: currentColor; }
 .zdd-mml math > mrow { padding: 0.4ex 0; }
+body .md-typeset div.arithmatex {
+    overflow: visible !important;
+    margin-inline: 0 !important;
+}
+body .md-typeset div.arithmatex.zdd-mml > * {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
 .zdd-mml math.tml-display {
+    box-sizing: border-box;
     display: block;
     width: 100%;
+    max-width: 100%;
+    padding: 0;
     margin: 1.05rem 0;
     text-align: center;
+    overflow: visible;
+}
+html:not(.zdd-js) .zdd-mml math.tml-display {
     overflow-x: auto;
     overflow-y: hidden;
-    scrollbar-width: none;
+    scrollbar-width: thin;
 }
 .zdd-mml math .mathcal { font-feature-settings: "ss01"; }
 .zdd-mml math .mathscr, .zdd-mml mo.tml-prime { font-family: "Temml"; }

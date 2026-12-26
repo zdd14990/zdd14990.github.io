@@ -141,6 +141,7 @@
         var containerW = wrap.clientWidth > 0 ? wrap.clientWidth : article.clientWidth;
         var isWide = table.scrollWidth > containerW + 2;
         button.hidden = !isWide;
+        wrap.classList.toggle('is-table-overflow', isWide);
         if (isWide) table.setAttribute('data-zdd-wide', '');
         else table.removeAttribute('data-zdd-wide');
       }

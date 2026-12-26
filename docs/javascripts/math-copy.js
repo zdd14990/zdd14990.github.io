@@ -425,7 +425,7 @@
     for (var j = 0; j < visible.length; j += 1) {
       var availW = visible[j].wrap.clientWidth;
       var natW = visible[j].math.scrollWidth;
-      if (availW > 0 && natW > availW + 1.5) {
+      if (availW > 0 && natW > availW + 2) {
         var ratio = Math.max(MIN_STATIC_SCALE, (availW - 1) / natW);
         toScale.push({
           math: visible[j].math,
@@ -443,7 +443,7 @@
     var scrollableStages = [];
     for (var n = 0; n < toScale.length; n += 1) {
       var item = toScale[n];
-      if (item.ratio <= MIN_STATIC_SCALE + 1e-4 && item.math.scrollWidth > item.availW + 1.5) {
+      if (item.ratio <= MIN_STATIC_SCALE + 1e-4 && item.math.scrollWidth > item.availW + 2) {
         item.wrap.classList.add("is-math-overflow", "zdd-math-scrollable");
         if (item.stage && item.stage._zddScroller) {
           item.stage._zddScroller.setAttribute("tabindex", "0");
